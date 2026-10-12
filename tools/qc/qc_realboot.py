@@ -65,7 +65,7 @@ def main():
         check("ground reference line present", False, "no ground_ref line in boot log")
 
     check("sensor NOT reported silent", "SENSOR SILENT" not in txt)
-    check("no ground-ref fallback needed", "no ground reference" not in txt)
+    check("no ground-ref fallback needed", "calibration error" not in txt)
     check("UART up at 460800 XTAL-clocked", "460800" in txt and "XTAL" in txt)
     check("SF30/C profile detected", "SF30/C" in txt)
     check("audio I2S up", "I2S up" in txt)

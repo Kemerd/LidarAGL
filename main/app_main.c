@@ -1750,9 +1750,13 @@ void app_main(void)
     /* 6. Calibration error -> warn the pilot: the chirp grabs attention, then the
      *    spoken instruction tells them what to do ("please reset unit on the
      *    ground"). Both are blocking so they play in order before tasks start.   */
+    /*  Log the reference actually in use. calib_error has two causes: no stored
+     *  ground (resolve fell back to MOUNT_OFFSET_FALLBACK_FT) or a reading far
+     *  BELOW a stored ground (obstruction/jacks — the stored value is kept).
+     *  Printing the fallback constant mislabelled the second case.            */
     if (br.calib_error) {
-        ESP_LOGW(TAG, "no ground reference; using %.1f ft fallback (chirp + voice)",
-                 (double)MOUNT_OFFSET_FALLBACK_FT);
+        ESP_LOGW(TAG, "calibration error; using %.2f ft ground ref, not persisted "
+                      "(chirp + voice)", (double)br.ground_ref_ft);
         audio_play_chirp();
         audio_play_clip_blocking(callout_calib_voice());
     }

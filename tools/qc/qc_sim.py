@@ -201,7 +201,7 @@ def main():
         check("dead-sensor alarm fires when no LiDAR data (expected in sim)",
               "SENSOR SILENT" in boot_txt or "calib_err=1" in boot_txt)
         check("falls back safely with no ground reference",
-              "fallback" in boot_txt or "calib_err=0" in boot_txt)
+              "calibration error" in boot_txt or "calib_err=0" in boot_txt)
 
         # Let the box settle on the ground and learn its ground reference.
         print("\n[1] Ground settle (learning ground ref)")

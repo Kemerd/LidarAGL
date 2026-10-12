@@ -1453,9 +1453,11 @@ void audio_task(void *arg)
         size_t off = 0;
         while (off < sizeof frame) {
             size_t wrote = 0;
+            /*  i2s_channel_write() takes MILLISECONDS. Passing pdMS_TO_TICKS(100)
+             *  (= 10 at 100 Hz) made this a 10 ms (1-tick) timeout, shorter than
+             *  one 15 ms DMA descriptor, so routine waits were logged as stalls. */
             esp_err_t werr = i2s_channel_write(s_tx, (const uint8_t *)frame + off,
-                                               sizeof frame - off, &wrote,
-                                               pdMS_TO_TICKS(100));
+                                               sizeof frame - off, &wrote, 100);
             off += wrote;                      /* advance past whatever was accepted  */
             if (off >= sizeof frame) {
                 break;                         /* whole frame queued — done           */
