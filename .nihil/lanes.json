@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "queued",
+      "status": "running",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -62,15 +62,15 @@
           ]
         }
       ],
-      "step": "CI1: scripts done and landed (8bc9b87); 11 audit findings wait on the owner",
-      "note": "Portability gate on dev (job 20261210-051743-e18cf778): 97 of 113 scripts portable; all 19 project scripts now pass. What still fails is not tracked by the project: 13 scripts in the git-ignored SampleLibrary-master folder (LightWare's samples) and Nihil's own staged files (BR-27b7cdcf2c39). The 11 audit findings in project files are ordinary words in comments and two constant getters; only the owner can waive them.",
-      "updated": "2026-12-10T05:19:38.752Z",
+      "step": "FW2 running: recorder and UART frame-error fixes, test first (swarm/fw2)",
+      "note": "FW1 landed (99c1a93). CI1: scripts landed (8bc9b87); 11 audit findings wait on the owner. FW2: F6 and F1 from the firmware host, each proven against the source, a failing test first, then the fix; firmware becomes v1.66. The callout logic and sleep stay untouched until Q-052 and Q-053 are answered.",
+      "updated": "2026-12-10T06:26:52.020Z",
       "started": "2026-12-10T05:10:30.122Z"
     },
     {
       "id": "TWIN",
       "title": "The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights",
-      "status": "queued",
+      "status": "running",
       "model": "opus",
       "branch": "swarm/twin",
       "worktree": ".claude/worktrees/twin",
@@ -86,12 +86,14 @@
             {
               "text": "T1: host library builds, ctest T1.a to T1.f pass, same trace hash on a repeat run. T2: scenario catalogue (nominal approach, lost signal, UART garbage, brown-out reboot, long taxi) on seeds 1 to 3, each verdict with its trace hash"
             }
-          ]
+          ],
+          "report": ".nihil/reports/TWIN.md"
         }
       ],
       "started": "2026-12-10T04:58:05.724Z",
-      "step": "T1: level-3 firmware host",
-      "updated": "2026-12-10T04:58:05.724Z"
+      "step": "T1 landed (629c09c); T2 running: the scenario catalogue",
+      "updated": "2026-12-10T06:27:12.342Z",
+      "note": "T1: the unmodified flight firmware runs on a deterministic PC host (sim/twin/plant/fwhost), both build variants, 0 compiler warnings, same trace hash across runs. ctest 7 pass, 5 red; every red is a firmware finding: F5 \"thirty\" dropped and \"ten\" at 3 ft in an unflared 2000 ft/min descent (Q-052); F6 the flight recorder opens no flash sector after an in-flight restart until 30 s parked (fix in card FW2); F2 the sleep-on build never enters light sleep (Q-053); F1 UART frame-error events are never delivered by the driver, read in the IDF source (fix in card FW2). T2: truth models of aircraft, sensor and faults, named flights on seeds 1 to 3, wired into Nihil."
     },
     {
       "id": "HW",
@@ -154,5 +156,5 @@
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:22:49.355Z"
+  "updated": "2026-12-10T06:27:12.342Z"
 }

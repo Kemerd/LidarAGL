@@ -1,4 +1,12 @@
 {
   "schema": "nihil-boards/2",
-  "boards": []
+  "boards": [
+    {
+      "name": "esp32s3_supermini",
+      "path": "pcb/esp32s3_supermini",
+      "summary": "1:1 model of bought ESP32-S3 Super Mini (HW-747 V0.0.2, ESP32-S3FH4R2) — bought module model, not a board to order",
+      "worktree": "swarm/boards",
+      "updated": "2026-12-10T05:40:45.058Z"
+    }
+  ]
 }
