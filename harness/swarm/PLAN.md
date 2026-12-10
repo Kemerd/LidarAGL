@@ -37,7 +37,7 @@ Cards, in lane order (state: queued / running / reported / done):
 | T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | running |
 | T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | queued (after T1) |
 | H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | landed on dev 2026-12-09 (2a5e525, with D1): 18 mismatches, 25 open items |
-| H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | running |
+| H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | partial, landed on dev 2026-12-09 (bfe3d78): CITATION 18 rows, bench register 11 OPEN rows, body basis recorded; system declaration stopped (Nihil needs a board in a system, Q-051); no body drawn until B-MECH-01 and B-MECH-02 are measured |
 | D1 | DOC | README and structure docs | landed on dev 2026-12-09 (2a5e525) |
 | CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | running: the 19 scripts on a local Basalt worker (`swarm/ci1`, brief `harness/swarm/briefs/brief_CI1_portability.md`); the 11 audit findings are ordinary words in comments and two constant getters, left for the owner to judge |
 | CI2 | DOC | 18 stale-doc findings (untagged claims, dead paths) in the records and docs; CITATION rows for the project's own sources | queued (after H0) |
@@ -80,5 +80,7 @@ Cards, in lane order (state: queued / running / reported / done):
 | 2026-12-10T05:08Z | lead | Owner answered Q-050 (D-063): backup branch `pre-nihil` made at v1.65 and pushed; `dev` published to origin | a2e380a, 27249a8 | Q-002 to Q-004 answered too: Super Mini HW-747 (D-064), only the planned USB supply (D-065), purple GY-PCM5102 (D-066) |
 | 2026-12-10T05:08Z | FW | FW1 landed on dev with merge_to_dev.sh | 99c1a93 | gate note in harness/swarm/dev_merges.log |
 | 2026-12-10T05:09Z | DOC | D1 landed on dev, carrying H0 (docs/datasheets/SOURCES.md) | 2a5e525 | README, WIRING, PROJECT_STRUCTURE; 45 links checked, 0 broken |
+| 2026-12-10T05:16Z | FW | CI1 part landed: 19 scripts name their interpreter, 4 print UTF-8 (done by script after the local worker exited without work; the owner said not to use Basalt for now) | 8bc9b87 | 51 lines added, 0 changed; py_compile, bash -n, test_codec pass |
+| 2026-12-10T05:17Z | HW | H1 landed, partial | bfe3d78 | CITATION 18 rows; bench 11 OPEN rows, bench check gating 0; cabling gate NOT JUDGED (0 leads); Q-051 asked |
 
 ## Where I stopped

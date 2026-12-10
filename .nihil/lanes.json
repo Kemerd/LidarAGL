@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "queued",
+      "status": "partial",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -62,9 +62,10 @@
           ]
         }
       ],
-      "step": "FW1 reported, not landed",
-      "note": "Layout port done on swarm/firmware (45e8521, dev merged in). 31 flight files, 0 differ against main. Host tests through Nihil: 8 of 8 suites, 690 checks, 0 failed. Landing waits on Q-050 (the landing script pushes to origin).",
-      "updated": "2026-12-10T04:58:05.051Z"
+      "step": "CI1: scripts done and landed (8bc9b87); 11 audit findings wait on the owner",
+      "note": "Portability gate on dev (job 20261210-051743-e18cf778): 97 of 113 scripts portable; all 19 project scripts now pass. What still fails is not tracked by the project: 13 scripts in the git-ignored SampleLibrary-master folder (LightWare's samples) and Nihil's own staged files (BR-27b7cdcf2c39). The 11 audit findings in project files are ordinary words in comments and two constant getters; only the owner can waive them.",
+      "updated": "2026-12-10T05:19:38.752Z",
+      "started": "2026-12-10T05:10:30.122Z"
     },
     {
       "id": "TWIN",
@@ -95,7 +96,7 @@
     {
       "id": "HW",
       "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
-      "status": "queued",
+      "status": "partial",
       "model": "opus",
       "branch": "swarm/hw",
       "worktree": ".claude/worktrees/hw",
@@ -119,9 +120,9 @@
         }
       ],
       "started": "2026-12-10T04:58:07.002Z",
-      "step": "H1: system declaration, bodies, bench rows (H0 reported)",
-      "note": "H0 reported on swarm/hw aa9675c: docs/datasheets/SOURCES.md, 786 lines, every source with URL and SHA-256, 18 mismatches against the firmware and docs. No maker schematic, drawing or 3-D model exists for the Super Mini (HW-747) or the GY-PCM5102; board-level sources are secondary. Top hardware suspects: the DAC breakout's regulators are in dropout when VIN is fed 3.3 V; the GMA 245 music input is 600 ohm against the PCM5102A's 1 kohm minimum load; XSMT has no internal pull-down.",
-      "updated": "2026-12-10T05:04:09.633Z"
+      "step": "H1 partial, landed (bfe3d78); system declaration waits on Q-051",
+      "note": "Landed: CITATION.md 18 rows (REF-001 to REF-018), docs/bench/BENCH_REGISTER.md 11 OPEN rows (B-PWR-01..03, B-DAC-01..02, B-AUD-01, B-HAR-01, B-LID-01..02, B-MECH-01..02), cad/bodies/BODY_BASIS.md. Stopped: Nihil refuses a system with no board, so the WIRING.md wire list is not a harness yet and the cabling gate judged 0 leads (Q-051). No 3-D body drawn: no source gives a thickness; both boards wait on the caliper rows. The SF30 STEP is not committed (LightWare's terms).",
+      "updated": "2026-12-10T05:18:06.064Z"
     },
     {
       "id": "DOC",
@@ -147,11 +148,11 @@
         }
       ],
       "started": "2026-12-10T05:05:10.642Z",
-      "step": "D1 reported, not landed",
+      "step": "CI2 queued (D1 landed, 2a5e525)",
       "note": "swarm/doc 1a1de30 (after ff05db6). README: a \"Running it in Nihil\" section with the four verified commands, the fitted board and 4 MB flash, 460800 baud matching config.h, the #S1: return-mode disagreement stated, LROUT, UART0 TX/RX, the GMA 245 MUSIC input, the SF30C_ASCII protocol paragraph. WIRING: MUSIC naming, LROUT, UART0, edge pads against back test pads. PROJECT_STRUCTURE matches the tree. 45 links and paths checked, 0 broken. Landing waits on Q-050.",
-      "updated": "2026-12-10T05:07:40.404Z"
+      "updated": "2026-12-10T05:10:30.771Z"
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:07:40.404Z"
+  "updated": "2026-12-10T05:19:38.752Z"
 }

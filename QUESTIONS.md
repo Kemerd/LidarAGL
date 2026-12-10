@@ -75,6 +75,7 @@ and a row goes into `DECISIONS.md`.
 | Q-002 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? | i just gave u a screnshot bro | D-064 | 2026-12-09 |
 | Q-003 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? | Only the planned USB supply | D-065 | 2026-12-09 |
 | Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout | D-066 | 2026-12-09 |
+| Q-051 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? | just make 1:1 clones of the baords i use.. isnt hard theyre not complex boards at all man | D-067 | 2026-12-09 |
 
 ## Question details
 
@@ -147,3 +148,22 @@ Options:
 - `local` **Keep it local for now** (default): Nothing leaves this machine. Lanes stay un-landed on their own branches until you say otherwise.
 - `push` **Yes, push dev and the lane branches**: Lanes land on dev through merge_to_dev.sh as Nihil intends; main still moves only on a promotion.
 - `nolanes` **Push dev only, not the lane branches**: Needs a change to the landing script, which pushes both today; lanes wait until that exists.
+
+### Q-051: How to model a box with no PCB
+
+What the hardware lane found:
+- A harness is declared only through `System.harness()` or `Board.harness()` in a board generator, and the pipeline refuses a system with no board ("no board was added").
+- `nihil_things` lists no system, harness or part for this project, and `nihil gate cabling` reads NOT JUDGED.
+- The CAD-only harness route needs an assembly builder, 3-D route points and the cable's mass per metre, none of which exist yet.
+
+Read by hand against your cabling policy, WIRING.md already breaks it in two places: +5 V and GND share one jacket and shield with the audio and button conductors (policy: power apart, power twisted), and the shield is bonded at the panel end, which is the receiving end for audio but the source end for power.
+
+A carrier board would also remove the hand-soldered joints on the Super Mini's edge pads, one of the open suspects for the cut-outs, and gives the planned USB supply's filter a place to live.
+
+Options:
+
+- `nihil` **Teach Nihil module-only systems** (default): I file it as a suggestion for Nihil; the wire-list model waits until Nihil can declare bought modules joined by a harness. Nothing about the aircraft unit changes.
+- `carrier` **Design a small carrier PCB**: A real board the Super Mini and the GY-PCM5102 plug into, with the sensor and cockpit connectors and the 5 V filter. Goes through Nihil's 14-step board pipeline; replaces the hand wiring; costs a fab order and a rebuild of the unit.
+- `cad` **CAD-only harness**: Build the housing as a Nihil assembly and route the wires in 3-D. Needs the housing's CAD and caliper numbers for both boards first; the cabling gate still does not read it.
+
+Refs: `interfaces/WIRING.md`, `docs/bench/BENCH_REGISTER.md`, `docs/datasheets/SOURCES.md`
