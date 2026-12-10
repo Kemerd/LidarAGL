@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "reported",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -69,7 +69,7 @@
     {
       "id": "TWIN",
       "title": "The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights",
-      "status": "running",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/twin",
       "worktree": ".claude/worktrees/twin",
@@ -95,7 +95,7 @@
     {
       "id": "HW",
       "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
-      "status": "running",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/hw",
       "worktree": ".claude/worktrees/hw",
