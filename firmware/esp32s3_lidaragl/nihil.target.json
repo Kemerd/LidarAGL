@@ -1,0 +1,7 @@
+{
+  "kind": "idf",
+  "title": "LidarAGL flight firmware (ESP32-S3)",
+  "chip": "esp32s3",
+  "artifacts": ["LidarAGL.elf", "LidarAGL.bin"],
+  "hostTest": { "kind": "cmake", "dir": "host_tests" }
+}

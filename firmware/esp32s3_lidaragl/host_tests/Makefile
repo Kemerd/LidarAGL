@@ -8,8 +8,9 @@
 #      make            # build + run every test
 #      make clean
 #
-#  If you don't have 'make', the equivalent one-liners are in README.md and the
-#  CI snippet below; e.g.:
+#  If you don't have 'make', CMakeLists.txt in this folder builds the same eight
+#  suites for CTest, and the equivalent one-liners are in the repo-root
+#  README.md and the CI snippet below (run from this folder); e.g.:
 #      gcc -I../main -DUNIT_TEST ../main/robust.c ../main/sensor_profile.c \
 #          test_robust.c -lm -o run_robust && ./run_robust
 # =============================================================================
