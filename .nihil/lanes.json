@@ -126,7 +126,7 @@
     {
       "id": "DOC",
       "title": "The README shows the project runs in Nihil and no longer contradicts the wiring guide",
-      "status": "reported",
+      "status": "queued",
       "model": "sonnet",
       "branch": "swarm/doc",
       "worktree": ".claude/worktrees/doc",
