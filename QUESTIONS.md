@@ -20,6 +20,8 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
+| Q-052 | 2026-12-09 | When the aircraft sinks faster than the voice can keep up below 50 ft, which callouts should win? | Keep the logic, test a real flared approach (recommended); Low rungs win: skip ahead so "ten" is on time; Shorter clips below 50 ft | The pass line of the twin's approach tests (T1b, T1d), and whether the callout logic in audio.c changes before the next flash. The recorder and UART fixes do not wait on it. | 2026-12-12T06:00:00Z | open |
+| Q-053 | 2026-12-09 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? | Default to sleep off, as flown (recommended); Fix it so light sleep really happens, keep it on; Sleep off, and take the sleep code out | The default of SLEEP_MODE_ENABLE in config.h, and whether the twin's parked test (T1a) is judged on a build that sleeps. | 2026-12-12T06:00:00Z | open |
 
 ## Closed
 
@@ -167,3 +169,38 @@ Options:
 - `cad` **CAD-only harness**: Build the housing as a Nihil assembly and route the wires in 3-D. Needs the housing's CAD and caliper numbers for both boards first; the cabling gate still does not read it.
 
 Refs: `interfaces/WIRING.md`, `docs/bench/BENCH_REGISTER.md`, `docs/datasheets/SOURCES.md`
+
+### Q-052: Callouts in a fast, unflared descent
+
+The real v1.65 firmware, run on the new PC host through a 2000 ft/min descent held all the way to the ground (no flare):
+- 300, 200, 100, 50 and 40 are spoken on time.
+- "Thirty" is decided on time (aircraft at 36 ft) and then dropped: the voice was still busy, and the newest rung wins.
+- "Ten" starts at 3 ft above the ground. On time would have been between 5.5 and 17 ft.
+
+Why: at that sink rate a 10 ft rung passes every 0.3 s, and each spoken clip lasts 0.43 to 0.55 s.
+
+This is a test with no flare. In a normal landing the sink rate near 10 ft is far lower, and nothing here shows the flown unit mis-speaking in a real flare. I have no recorded approach to check that against yet.
+
+Options:
+
+- `flare` **Keep the logic, test a real flared approach** (default): audio.c stays as flown. The twin gets an approach with a flare as its pass or fail case; the no-flare descent stays as a recorded stress case that shows this behaviour.
+- `lowwins` **Low rungs win: skip ahead so "ten" is on time**: Change the callout logic: a rung is skipped when speaking it would make a lower one late. At 2000 ft/min you would hear fewer numbers, each on time. A flight-behaviour change to test hard before a flash.
+- `short` **Shorter clips below 50 ft**: Re-cut the 40 to 10 clips to about 0.25 s so every rung fits. Needs new audio and your ear on how they sound.
+
+Refs: `sim/twin/plant/fwhost/README.md`, `firmware/esp32s3_lidaragl/main/audio.c`
+
+### Q-053: Light sleep: what the default build does
+
+Two facts from this port:
+- The firmware on the aircraft was built with `SLEEP_MODE_ENABLE=0`. A fresh build defaults to 1, so today a new build is not the build that flew.
+- With sleep on, the host counted 0 light-sleep entries in 120 s parked. While audio is suspended its task still wakes every 20 ms (2 ticks), and the chip needs 3 idle ticks before it sleeps. So the sleep-on build draws about what the sleep-off build does, with the audio channel suspended.
+
+Light-sleep wake edges are also what put garbage on the sensor's UART in the v1.59 investigation, and the box runs from aircraft power.
+
+Options:
+
+- `off` **Default to sleep off, as flown** (default): A fresh build equals the flown configuration. The sleep code stays in the source behind the switch, untouched.
+- `fix` **Fix it so light sleep really happens, keep it on**: The suspended audio task waits on a wake-up instead of polling. Then sleep on wake edges is real again and has to be proven clean on the UART before a flight.
+- `remove` **Sleep off, and take the sleep code out**: Less code in the flight image and one fewer build variant. A larger change to a flown source file.
+
+Refs: `firmware/esp32s3_lidaragl/main/config.h`, `docs/data/flown_config/2026-12-09/README.md`
