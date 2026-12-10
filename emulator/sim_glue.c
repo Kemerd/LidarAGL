@@ -20,7 +20,8 @@
  *
  *          Compiled with -DUNIT_TEST (exactly like the host unit tests), so
  *          config.h fences out its REGION 2 (ESP-IDF GPIO block) and this stays
- *          a hardware-free translation unit. Mirrors test/Makefile's PURE set.
+ *          a hardware-free translation unit. Mirrors the PURE set of
+ *          firmware/esp32s3_lidaragl/host_tests/Makefile.
  *
  *          NOTE: callouts.c is deliberately NOT part of this build. Its only
  *          pure piece (callout_id_for_ft) shares a translation unit with the

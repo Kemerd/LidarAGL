@@ -27,10 +27,11 @@ import createLidarSim from './dist/lidar_sim.js?v=3';
  * ===========================================================================*/
 
 // Where the real callout recordings live, relative to index.html. We serve from
-// the repo root so ../assets reaches the firmware's audio masters. NOTE: the
-// standalone-site packager (package_demo.ps1) rewrites this literal to './audio'
-// so the deployed demo is fully self-contained — keep it on one line.
-const AUDIO_BASE = '../assets/original_audio';
+// the repo root so ../firmware/esp32s3_lidaragl/assets reaches the firmware's
+// audio masters. NOTE: the standalone-site packager (package_demo.ps1) rewrites
+// this literal to './audio' so the deployed demo is fully self-contained — keep
+// it on one line.
+const AUDIO_BASE = '../firmware/esp32s3_lidaragl/assets/original_audio';
 
 // Asset version for the .wasm cache-buster (see the import note above). Keep it
 // in lockstep with the ?v= literals on the dist import and the index.html tag.

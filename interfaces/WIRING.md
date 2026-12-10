@@ -3,7 +3,7 @@
 > Advisory AGL callout box. **Not certified.** Never a substitute for visual flare judgment.
 
 This is the physical wiring for the ESP32-S3 + LightWare SF30/C (or /D) + PCM5102A
-DAC build. All GPIO numbers are defaults defined in `main/config.h` — change them
+DAC build. All GPIO numbers are defaults defined in `firmware/esp32s3_lidaragl/main/config.h` — change them
 there if your devkit conflicts, don't hand-edit the wiring assumptions in code.
 
 ---

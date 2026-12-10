@@ -93,9 +93,9 @@ USB (flash/log). All sensor & DAC logic is 3.3 V.
 
 ## GPIO pinout & wiring
 
-> All GPIO numbers are **defaults defined in [`main/config.h`](main/config.h)** — if
+> All GPIO numbers are **defaults defined in [`firmware/esp32s3_lidaragl/main/config.h`](firmware/esp32s3_lidaragl/main/config.h)** — if
 > they conflict on your specific devkit, change them there (not in the wiring). A
-> standalone copy of this map with extra notes is in **[WIRING.md](WIRING.md)**.
+> standalone copy of this map with extra notes is in **[WIRING.md](interfaces/WIRING.md)**.
 
 ### Block diagram
 
@@ -144,7 +144,7 @@ sensor's own memory, so it's a per-sensor, one-time job.
 
 | Studio parameter | Set to | Why |
 |------------------|--------|-----|
-| **Serial port baud rate** | **460800** | Must equal `SF30C_BAUD` in `main/config.h` — **460800 as shipped**. This is a SENSOR-side setting stored in the SF30's own memory: the legacy `#` command set has **no baud command**, so the firmware genuinely cannot set or fix it over the wire — Studio is the only place. A mismatch yields `n=0` (huge mismatch) or a `CE`-heavy garbage stream decoding to ~328 ft (~2× mismatch). Want a different rate for cable margin? Change BOTH sides together (Studio + `SF30C_BAUD`) and rebuild. |
+| **Serial port baud rate** | **460800** | Must equal `SF30C_BAUD` in `firmware/esp32s3_lidaragl/main/config.h` — **460800 as shipped**. This is a SENSOR-side setting stored in the SF30's own memory: the legacy `#` command set has **no baud command**, so the firmware genuinely cannot set or fix it over the wire — Studio is the only place. A mismatch yields `n=0` (huge mismatch) or a `CE`-heavy garbage stream decoding to ~328 ft (~2× mismatch). Want a different rate for cable margin? Change BOTH sides together (Studio + `SF30C_BAUD`) and rebuild. |
 | **Output type** | **Distance over Serial** | The only mode that streams on the UART pins. Factory default *"Distance over USB"* puts nothing on the serial port. |
 | **Exposure time** | **12793 µs (78 / sec)** | Long exposure = best precision; staying **under 500 / sec keeps the rated ±5 cm** (above it the spec drops to ±10 cm). |
 | **Serial port output rate** | **78 / sec** | Matches the sampling rate; ~156 B/s at 115200 — trivial load for the ESP32, plenty fresh for flare callouts. |
@@ -301,8 +301,8 @@ spoken number trustworthy. The SF30/D, with twice the range, adds the **600 / 50
 high-altitude callouts on top of the same set.
 
 Callout ladders, cruise altitude, and max range live in
-[`main/sensor_profile.c`](main/sensor_profile.c); everything else (pins, dB levels,
-tone band, timing) is in [`main/config.h`](main/config.h).
+[`firmware/esp32s3_lidaragl/main/sensor_profile.c`](firmware/esp32s3_lidaragl/main/sensor_profile.c); everything else (pins, dB levels,
+tone band, timing) is in [`firmware/esp32s3_lidaragl/main/config.h`](firmware/esp32s3_lidaragl/main/config.h).
 
 ---
 
@@ -417,7 +417,7 @@ Double-tap (or wait) to confirm → **chirp**. The cadence is modelled on the
 open-source **BlueFlyVario**: below **~40 fpm** the tone is steady, then the blip rate
 rises in proportion to vertical speed up to a **~600 bpm (10 Hz) cap at 1000 fpm**.
 The **pitch is unaffected** — it still tracks altitude only; the vario adds only the
-rhythm. Tune the curve via `VARIO_*` in [`config.h`](main/config.h).
+rhythm. Tune the curve via `VARIO_*` in [`config.h`](firmware/esp32s3_lidaragl/main/config.h).
 
 **Level 8 — Tone start altitude.** Sets where the presence tone begins its fade-in.
 You'll hear *"Tone Only"* then the current altitude; a tap toggles **100 ft ↔ 200 ft**
@@ -463,11 +463,12 @@ to mono still works perfectly — the lean just isn't there.
 # 0. Clone, then from the project root:
 
 # 1. Generate the voice clips (see the next section). Either convert your own WAVs:
-python tools/wav_to_pcm.py assets/original_audio/*.wav     # -> assets/clips/*.pcm
+python tools/wav_to_pcm.py firmware/esp32s3_lidaragl/assets/original_audio/*.wav     # -> firmware/esp32s3_lidaragl/assets/clips/*.pcm
 #    ...or synthesize them with TTS:
 python tools/gen_clips.py                                  # needs: pip install pyttsx3
 
 # 2. Build & flash.
+cd firmware/esp32s3_lidaragl
 idf.py set-target esp32s3
 idf.py build
 idf.py -p <PORT> flash monitor
@@ -483,11 +484,11 @@ required for sensor auto-detect).
 ## Voice clips
 
 The spoken clips are raw **16 kHz mono signed-16-bit-LE PCM** (headerless `.pcm`) in
-`assets/clips/`. The build **globs that folder and embeds whatever exists**; any missing
+`firmware/esp32s3_lidaragl/assets/clips/`. The build **globs that folder and embeds whatever exists**; any missing
 clip is skipped gracefully by the firmware (the tone keeps running).
 
 **Config-menu clips.** Beyond the altitude numbers + `calibration_error.pcm`, the
-[config menu](#configuring-the-unit) uses these files (drop them in `assets/clips/` —
+[config menu](#configuring-the-unit) uses these files (drop them in `firmware/esp32s3_lidaragl/assets/clips/` —
 the build picks them up automatically). To save flash the spoken options are
 **composed from pieces** (a channel piece + a stream piece) rather than one clip per
 phrase, and the start-altitude reuses the existing number clips:
@@ -509,13 +510,13 @@ phrase, and the start-altitude reuses the existing number clips:
 | `off.pcm` / `on.pcm` | "Off" / "On" (the choices in the toggle menus) |
 
 The converter sniffs the header, so a `.pcm` file that is secretly a renamed WAV
-still converts — you can pass `assets/original_audio/*.pcm` alongside the WAVs.
+still converts — you can pass `firmware/esp32s3_lidaragl/assets/original_audio/*.pcm` alongside the WAVs.
 
 You have two ways to make them:
 
 **A) Convert your own / AI-generated WAVs (recommended):**
 ```sh
-python tools/wav_to_pcm.py assets/original_audio/*.wav
+python tools/wav_to_pcm.py firmware/esp32s3_lidaragl/assets/original_audio/*.wav
 ```
 `wav_to_pcm.py` resamples to 16 kHz, downmixes to mono, **trims leading/trailing
 silence** (with a small pad + click-free fades), normalizes the level, and strips the
@@ -649,7 +650,7 @@ Print files and ready-made units are at **[Novabox.Works](https://novabox.works/
 ## Project layout
 
 ```
-main/
+firmware/esp32s3_lidaragl/main/
   config.h          all profile-independent tunables (pins, dB, tone band, timing)
   sensor_profile.*  the SF30/C & SF30/D profiles (callout ladders, cruise, range)
   lwnx.*            LightWare LWNX binary protocol (build/parse + hand-rolled CRC)
@@ -664,15 +665,15 @@ main/
   audio.*           i2s_std engine: NCO tone, dB volume, ducking, clip mixing, runtime mono/stereo pan, vario blip, suspend/resume
   callouts.*        callout enum + embedded-clip manifest (graceful on missing clips); config-menu clips
   app_main.c        boot sequence (incl. the hold-at-boot config menu), task spawning, the logic loop
-assets/
+firmware/esp32s3_lidaragl/assets/
   clips/            generated raw PCM voice clips (+ calib chirp) — embedded by the build
   original_audio/   source WAV masters (re-convert with tools/wav_to_pcm.py)
 tools/
   wav_to_pcm.py     WAV → 16k mono PCM, with silence trim + normalize
   gen_clips.py      offline SAPI5 TTS clip generator
   voice_prompts.txt phrase→filename list + a paste-ready TTS prompt
-test/               host unit tests (no hardware) for the pure modules
-WIRING.md           standalone wiring reference
+firmware/esp32s3_lidaragl/host_tests/  host unit tests (no hardware) for the pure modules
+interfaces/WIRING.md standalone wiring reference
 ```
 
 ---
@@ -684,7 +685,7 @@ machine over **both** profiles, the perceptual audio math, and the LWNX framing/
 exercised on the host — no hardware required:
 
 ```sh
-cd test
+cd firmware/esp32s3_lidaragl/host_tests
 make            # builds + runs all four suites
 
 # No 'make'? Run one suite directly, e.g.:
@@ -714,16 +715,16 @@ See [`emulator/README.md`](emulator/README.md) for the full write-up.
 - **Python 3** — only to serve the files over http for local testing.
 
 ### Run it (one click)
-From the repo root, double-click **[`run_emulator.bat`](run_emulator.bat)** (or run it
+From the repo root, double-click **[`emulator/run_emulator.bat`](emulator/run_emulator.bat)** (or run it
 from a terminal). It builds the WASM via `emulator/build_wasm.ps1`, serves the repo root
 on `http://localhost:8000`, and opens the emulator page in your browser:
 
 ```powershell
-.\run_emulator.bat
+.\emulator\run_emulator.bat
 ```
 
 > Serving from the **repo root** (not `emulator/`) is deliberate — both `emulator/` and
-> the `assets/` voice clips must be reachable over http. Ctrl+C in the window stops the
+> the `firmware/esp32s3_lidaragl/assets/` voice clips must be reachable over http. Ctrl+C in the window stops the
 > server.
 
 ---

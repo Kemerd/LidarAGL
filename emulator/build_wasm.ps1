@@ -1,7 +1,8 @@
 # =============================================================================
 #  build_wasm.ps1 — compile the REAL LidarAGL logic to WebAssembly
 # -----------------------------------------------------------------------------
-#  Mirrors test/Makefile's host build (gcc -I../main -DUNIT_TEST) but swaps
+#  Mirrors firmware/esp32s3_lidaragl/host_tests/Makefile's host build
+#  (gcc -I../main -DUNIT_TEST) but swaps
 #  gcc -> emcc and adds the module options the browser needs. Run this from the
 #  emulator/ directory after any change to the C logic or the shim:
 #
@@ -35,9 +36,10 @@ if (-not (Get-Command emcc -ErrorAction SilentlyContinue)) {
 
 # --- Paths -------------------------------------------------------------------
 # Resolve everything relative to THIS script so it works no matter where it's
-# invoked from. main/ holds the firmware sources we compile unchanged.
+# invoked from. firmware/esp32s3_lidaragl/main/ holds the firmware sources we
+# compile unchanged.
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$main = Join-Path $here '..\main'
+$main = Join-Path $here '..\firmware\esp32s3_lidaragl\main'
 $dist = Join-Path $here 'dist'
 
 # Ensure the output directory exists.

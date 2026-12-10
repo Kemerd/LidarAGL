@@ -12,8 +12,10 @@
         dist/lidar_sim.wasm   the compiled firmware (WebAssembly binary)
         audio/*.wav           the callout / config-prompt voice masters
 
-  The repo layout serves audio from ../assets/original_audio (one level above
-  the emulator), which doesn't exist on a standalone host — so the ONE edit
+  The repo layout serves audio from
+  ../firmware/esp32s3_lidaragl/assets/original_audio (reached from the repo
+  root, one level above the emulator), which doesn't exist on a standalone
+  host — so the ONE edit
   this script makes is rewriting sim.js's AUDIO_BASE literal to './audio' and
   copying the WAV masters alongside. Every other path in the demo is already
   relative, so the folder works from any URL depth (site.com/, site.com/demo/,
@@ -40,7 +42,7 @@ $ErrorActionPreference = 'Stop'
 $EmuDir   = $PSScriptRoot
 $RepoRoot = Split-Path $EmuDir -Parent
 $DistDir  = Join-Path $EmuDir 'dist'
-$AudioSrc = Join-Path $RepoRoot 'assets\original_audio'
+$AudioSrc = Join-Path $RepoRoot 'firmware\esp32s3_lidaragl\assets\original_audio'
 $OutDir   = Join-Path $EmuDir 'package'
 $ZipPath  = Join-Path $EmuDir 'lidaragl-demo.zip'
 
@@ -64,11 +66,12 @@ New-Item -ItemType Directory -Force (Join-Path $OutDir 'audio') | Out-Null
 Copy-Item (Join-Path $EmuDir 'index.html') $OutDir
 
 # ---- 4. sim.js with the audio path retargeted ----------------------------------
-# The dev tree fetches WAVs from ../assets/original_audio (served from the repo
-# root); the package bundles them in ./audio instead. The literal below is kept
-# on one line in sim.js specifically so this replace stays deterministic.
+# The dev tree fetches WAVs from ../firmware/esp32s3_lidaragl/assets/original_audio
+# (served from the repo root); the package bundles them in ./audio instead. The
+# literal below is kept on one line in sim.js specifically so this replace stays
+# deterministic.
 $SimJs   = Get-Content (Join-Path $EmuDir 'sim.js') -Raw
-$DevPath = "'../assets/original_audio'"
+$DevPath = "'../firmware/esp32s3_lidaragl/assets/original_audio'"
 if ($SimJs.IndexOf($DevPath) -lt 0) {
     throw "sim.js no longer contains the AUDIO_BASE literal $DevPath - update package_demo.ps1 to match."
 }

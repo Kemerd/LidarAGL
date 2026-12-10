@@ -31,8 +31,9 @@ fi
 
 # --- Paths -------------------------------------------------------------------
 # Resolve relative to this script so the build is location-independent.
+# The firmware sources live in firmware/esp32s3_lidaragl/main/.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-main="$here/../main"
+main="$here/../firmware/esp32s3_lidaragl/main"
 dist="$here/dist"
 mkdir -p "$dist"
 

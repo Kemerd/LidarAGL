@@ -17,7 +17,7 @@ chain — so what you hear on the bench is what you'll get in the aircraft.
 - **Unreliable sensor (fault injection)**: deliberately corrupt the stream —
   one-shot **spikes**, continuous **random garbage**, periodic **corruption
   bursts**, and a **stuck-value** fault — to prove the robust range pipeline
-  (median-of-drain → Hampel gate → re-acquire, `main/range_filter.c`) holds the
+  (median-of-drain → Hampel gate → re-acquire, `firmware/esp32s3_lidaragl/main/range_filter.c`) holds the
   line on real hardware. See the pass/fail table below.
 - **Self-learned ground offset**: stream a few feet of "ground" while the box
   boots and its real ground-fill learns the mount offset (AGL = range − ground).
@@ -91,7 +91,7 @@ box to enter sim at all.
 | File | Role |
 |------|------|
 | `lwnx_codec.py` | byte-exact port of the firmware's CRC + frame builder |
-| `protocol.py` | constants mirrored from `main/lwnx.h` + `main/config.h` |
+| `protocol.py` | constants mirrored from `firmware/esp32s3_lidaragl/main/lwnx.h` + `firmware/esp32s3_lidaragl/main/config.h` |
 | `serial_worker.py` | thread-safe pyserial TX + RX-log reader |
 | `altitude_model.py` | manual drag source + ILS glideslope generator |
 | `noise.py` | gaussian jitter + lost-signal dropouts + FaultInjector (spikes/bursts/random/stuck) |

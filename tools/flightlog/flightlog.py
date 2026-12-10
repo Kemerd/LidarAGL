@@ -3,7 +3,7 @@
 """
 flightlog.py -- pull and decode the LidarAGL black-box recorder.
 
-The firmware (main/flightlog.c) writes every raw SF30 sample, the logic task's
+The firmware (firmware/esp32s3_lidaragl/main/flightlog.c) writes every raw SF30 sample, the logic task's
 decisions, audio-path events and every console line into the 'flightlog' flash
 partition. This tool reads that partition over USB and turns it into files you
 can read, grep and plot.
@@ -24,7 +24,8 @@ Output (one folder per run, next to the .bin):
     audio.csv       1 Hz audio-engine snapshots
     events.csv      discrete events
 
-The on-flash format is defined ONCE in main/flightlog_codec.h; the constants
+The on-flash format is defined ONCE in
+firmware/esp32s3_lidaragl/main/flightlog_codec.h; the constants
 below mirror it byte-for-byte. Change one, change the other.
 
 Needs: pyserial + esptool (both ship in the ESP-IDF Python env). Pulling reboots
@@ -52,7 +53,7 @@ except Exception:
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 # =============================================================================
-#  Format constants -- mirror of main/flightlog_codec.h
+#  Format constants -- mirror of firmware/esp32s3_lidaragl/main/flightlog_codec.h
 # =============================================================================
 SECTOR_SIZE = 4096
 MAGIC = 0x31474C46                 # "FLG1"
@@ -155,8 +156,10 @@ def flags_str(f, f2):
 
 # =============================================================================
 #  Partition location (from partitions.csv, so the tool follows the firmware)
+#  The table lives beside the ESP-IDF project: firmware/esp32s3_lidaragl/.
 # =============================================================================
-def find_partition(csv_path=os.path.join(REPO, "partitions.csv"), label="flightlog"):
+def find_partition(csv_path=os.path.join(REPO, "firmware", "esp32s3_lidaragl", "partitions.csv"),
+                   label="flightlog"):
     with open(csv_path, encoding="utf-8") as f:
         for line in f:
             line = line.split("#", 1)[0].strip()

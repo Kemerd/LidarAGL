@@ -6,7 +6,7 @@ test_codec.py -- self-check that the Python LWNX encoder matches the firmware.
 Run:  python tools/bench_sim/test_codec.py
 
 It round-trips frames through a parser that mirrors the firmware's lwnx_feed
-(main/lwnx.c) -- same flags decode, same CRC span, same payload slicing -- so a
+(firmware/esp32s3_lidaragl/main/lwnx.c) -- same flags decode, same CRC span, same payload slicing -- so a
 PASS means a frame this tool emits is exactly what the device will accept and
 decode. The on-device test is the ultimate proof, but this catches mistakes
 (e.g. reaching for a reflected CRC) before you ever flash.

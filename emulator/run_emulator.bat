@@ -4,14 +4,15 @@ REM  run_emulator.bat - one-click build + serve the LidarAGL web emulator
 REM ----------------------------------------------------------------------------
 REM  1. Compiles the real firmware logic to WASM via emulator/build_wasm.ps1
 REM  2. Launches a local http server from the REPO ROOT (so emulator/ AND
-REM     assets/ are both reachable - the WAV clips live under assets/).
+REM     firmware/esp32s3_lidaragl/assets/ are both reachable - the WAV clips
+REM     live under firmware/esp32s3_lidaragl/assets/).
 REM  3. Pops open the browser at the emulator page.
 REM
 REM  Just double-click me. Run from anywhere - paths are anchored to this file.
 REM ============================================================================
 
-REM --- Anchor to this script's own directory (the repo root) ------------------
-cd /d "%~dp0"
+REM --- Anchor to the repo root (this script lives in emulator/, one below) -----
+cd /d "%~dp0.."
 
 REM --- Step 1: build the WASM module -----------------------------------------
 echo [run_emulator] Building WASM...

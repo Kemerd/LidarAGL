@@ -19,6 +19,7 @@ emulator/
   sim_glue.c      # tiny flat-ABI shim over the firmware's sm_* + audio_math
   build_wasm.ps1  # emcc build (PowerShell)
   build_wasm.sh   # emcc build (bash/WSL)
+  run_emulator.bat # one-click build + serve from the repo root
   dist/           # build output: lidar_sim.js + lidar_sim.wasm (gitignored)
 ```
 
@@ -52,7 +53,7 @@ This produces `emulator/dist/lidar_sim.js` and `emulator/dist/lidar_sim.wasm`.
 ## Run
 
 WASM and the WAV clips must be served over http (not `file://`). Serve from the
-**repo root** so both `emulator/` and `assets/` are reachable:
+**repo root** so both `emulator/` and `firmware/esp32s3_lidaragl/assets/` are reachable:
 
 ```powershell
 cd L:\Dev\LidarAGL
@@ -132,9 +133,9 @@ Every number you hear and every state you see comes from the compiled
   callout WAVs are named by height (`50.wav`), which comes straight from the
   profile's callout list.
 - No existing firmware source is modified; the `emulator/` directory is invisible
-  to the ESP-IDF build (`main/CMakeLists.txt` uses an explicit source list).
+  to the ESP-IDF build (`firmware/esp32s3_lidaragl/main/CMakeLists.txt` uses an explicit source list).
 - The manual config menu speaks its prompts from the WAV masters in
-  `assets/original_audio/`. Two pieces (`mono`, `config_mode`) currently exist
+  `firmware/esp32s3_lidaragl/assets/original_audio/`. Two pieces (`mono`, `config_mode`) currently exist
   only as `.pcm`, with no `.wav` master — they are left out of sim.js's
   `CONFIG_PIECE_WAV` map (probing for them would 404 on every load) and their
   words are silently skipped, the same graceful handling the firmware applies to
