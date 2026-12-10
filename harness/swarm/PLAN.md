@@ -24,6 +24,21 @@ section. Opinions and plans do not belong in recon.
 
 | Lane | Branch / worktree | Owns (files) | Goal | Acceptance numbers | Model |
 |---|---|---|---|---|---|
+| FW | `swarm/firmware` / `.claude/worktrees/firmware` | `firmware/esp32s3_lidaragl/**`, `emulator/**`, `tools/**`, `interfaces/WIRING.md`, `docs/LidarAGL_SPEC.md`, `docs/data/flown_config/**`, `.gitignore`, `.claude/settings.json` | The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil | flight sources: 31 files, 0 differ against `main`; `nihil firmware test esp32s3_lidaragl`: 8 of 8 suites, 0 failed; `nihil build firmware esp32s3_lidaragl`: a `LidarAGL.bin`, 0 compiler warnings; flown `sdkconfig` kept with its diff table | opus |
+| TWIN | `swarm/twin` / `.claude/worktrees/twin` | `sim/**` | The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights | T1: host library builds, ctest T1.a to T1.f pass, same trace hash on a repeat run. T2: scenario catalogue (nominal approach, lost signal, UART garbage, brown-out reboot, long taxi) on seeds 1 to 3, each verdict with its trace hash | opus |
+| HW | `swarm/hw` / `.claude/worktrees/hw` | `docs/datasheets/**`, `cad/**` (the system's own files), `pcb/**` (the system declaration), `docs/bench/**`, `CITATION.md` | The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated | H0: every fact with its primary source in `docs/datasheets/SOURCES.md`, mismatches listed. H1: system declared, each body with its source note, `nihil gate cabling` findings 0 or named, bench rows for XSMT, the 5 V rail and each soldered lead | opus |
+| DOC | `swarm/doc` / `.claude/worktrees/doc` | `README.md`, `PROJECT_STRUCTURE.md` | The README shows the project runs in Nihil and no longer contradicts the wiring guide | README names the fitted board and its 4 MB flash, one UART baud that matches `config.h`, the Nihil commands that build, test and fly it; 0 broken links | sonnet |
+
+Cards, in lane order (state: queued / running / reported / done):
+
+| Card | Lane | What | State |
+|---|---|---|---|
+| FW1 | FW | Move to `firmware/esp32s3_lidaragl`, CMake host tests, target file, flown config record | reported 2026-12-09, not landed (waits on Q-050) |
+| T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | running |
+| T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | queued (after T1) |
+| H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | running |
+| H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | queued (after H0) |
+| D1 | DOC | README and structure docs | queued (after FW1 lands) |
 
 ### File ownership rules
 
@@ -55,5 +70,8 @@ section. Opinions and plans do not belong in recon.
 
 | Time | Lane | Event | SHA | Numbers |
 |---|---|---|---|---|
+| 2026-12-10T04:54Z | lead | Project skeleton written by Create, committed on `dev`; `main` stays at v1.65 | 35aa2fa | 30 files, 45 defaults recorded as decisions |
+| 2026-12-10T04:55Z | FW | FW1 reported: layout port, host tests, firmware build, flown config record | 68d3e0f | 31 flight files 0 differ; host tests 8/8, 690 checks, 0 failed; BIN 1,099,616 B (flown 1,097,680 B); flown image built with light sleep off, a fresh build turns it on |
+| 2026-12-10T04:57Z | FW | `dev` merged into the lane (one `.gitignore` conflict, both sides kept) | 45e8521 | landing waits on Q-050 (push to origin) |
 
 ## Where I stopped
