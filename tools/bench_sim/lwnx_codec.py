@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 lwnx_codec.py -- byte-exact Python encoder for the LightWare LWNX protocol.
 

@@ -33,13 +33,13 @@ Cards, in lane order (state: queued / running / reported / done):
 
 | Card | Lane | What | State |
 |---|---|---|---|
-| FW1 | FW | Move to `firmware/esp32s3_lidaragl`, CMake host tests, target file, flown config record | reported 2026-12-09, not landed (waits on Q-050) |
+| FW1 | FW | Move to `firmware/esp32s3_lidaragl`, CMake host tests, target file, flown config record | landed on dev 2026-12-09 (99c1a93) |
 | T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | running |
 | T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | queued (after T1) |
-| H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | reported 2026-12-09 (aa9675c): 18 mismatches, 25 open items |
+| H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | landed on dev 2026-12-09 (2a5e525, with D1): 18 mismatches, 25 open items |
 | H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | running |
-| D1 | DOC | README and structure docs | reported 2026-12-09 (1a1de30), not landed (waits on Q-050) |
-| CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | queued (after FW1 lands) |
+| D1 | DOC | README and structure docs | landed on dev 2026-12-09 (2a5e525) |
+| CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | running: the 19 scripts on a local Basalt worker (`swarm/ci1`, brief `harness/swarm/briefs/brief_CI1_portability.md`); the 11 audit findings are ordinary words in comments and two constant getters, left for the owner to judge |
 | CI2 | DOC | 18 stale-doc findings (untagged claims, dead paths) in the records and docs; CITATION rows for the project's own sources | queued (after H0) |
 
 ### File ownership rules
@@ -77,5 +77,8 @@ Cards, in lane order (state: queued / running / reported / done):
 | 2026-12-10T04:55Z | FW | FW1 reported: layout port, host tests, firmware build, flown config record | 68d3e0f | 31 flight files 0 differ; host tests 8/8, 690 checks, 0 failed; BIN 1,099,616 B (flown 1,097,680 B); flown image built with light sleep off, a fresh build turns it on |
 | 2026-12-10T04:57Z | FW | `dev` merged into the lane (one `.gitignore` conflict, both sides kept) | 45e8521 | landing waits on Q-050 (push to origin) |
 | 2026-12-10T04:59Z | FW | Through Nihil on the lane branch (job 20261210-045713-1eae048b): `nihil firmware test` 8 of 8 suites; `nihil build firmware` done, `LidarAGL.bin` 1,099,616 B; first `nihil gate ci` RED | 45e8521 | CI: pass 4, fail 5, build_fail 1, error 4. Nihil's own (reported BR-eea1539cf12c, BR-27b7cdcf2c39): circuit_build, twin_abi, 30 of 41 audit findings, the citation tags. The project's own: audit 11, portability 19 scripts, stale_docs 18 (cards CI1, CI2) |
+| 2026-12-10T05:08Z | lead | Owner answered Q-050 (D-063): backup branch `pre-nihil` made at v1.65 and pushed; `dev` published to origin | a2e380a, 27249a8 | Q-002 to Q-004 answered too: Super Mini HW-747 (D-064), only the planned USB supply (D-065), purple GY-PCM5102 (D-066) |
+| 2026-12-10T05:08Z | FW | FW1 landed on dev with merge_to_dev.sh | 99c1a93 | gate note in harness/swarm/dev_merges.log |
+| 2026-12-10T05:09Z | DOC | D1 landed on dev, carrying H0 (docs/datasheets/SOURCES.md) | 2a5e525 | README, WIRING, PROJECT_STRUCTURE; 45 links checked, 0 broken |
 
 ## Where I stopped

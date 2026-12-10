@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Interpreter: bash (Git Bash on Windows, bash 4+ on Linux)
 # =============================================================================
 #  build_wasm.sh — compile the REAL LidarAGL logic to WebAssembly (bash/WSL)
 # -----------------------------------------------------------------------------

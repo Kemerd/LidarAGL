@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 wav_to_pcm.py -- convert a WAV file (any rate/width/channels) to the headerless
 raw 16 kHz mono signed-16-bit-LE PCM format the LidarAGL firmware embeds.

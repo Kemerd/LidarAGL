@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 flightlog.py -- pull and decode the LidarAGL black-box recorder.
 
@@ -423,6 +424,14 @@ def pull(port, out_path):
     if rc != 0:
         raise SystemExit(f"esptool failed (exit {rc}). Is a serial monitor holding the port?")
     return out_path
+
+# A Windows console starts in a legacy code page; a character it cannot encode would
+# raise in the middle of a print. Switch both streams to UTF-8 and replace what the
+# console still cannot show, so output never stops a run.
+for _stream in (sys.stdout, sys.stderr):
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 
 def main():

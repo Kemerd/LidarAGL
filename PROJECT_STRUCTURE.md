@@ -39,17 +39,16 @@ Data > Archive also shows what `.tmp/` holds and the free space on both disks.
 
 | Tree | Contents |
 |---|---|
-| `firmware/` | one folder per microcontroller target, a group folder of targets one level down (`nodes/sensor/`), or a source library (`"kind": "library"` in its `nihil.target.json`); `host_tests/` builds and runs the control code on the PC |
-| `sim/` | the project's own simulation files; the engines (the native C digital twin, the circuit simulator, the HilTwin plugin) ship built with Nihil. `twin/<plant>/` (the plant code, its params, the scenario catalogue, the scene), `circuit/` (the project's own devices, chips and firmware hosts: `devices/`, `chips/`, `firmware/`), `rigs/`, `sessions/`, and a host project when the project has one (`unreal/`). The plant, device and firmware code is the project module (`nihil build module`): every host runs the same `hil_twin_api` library |
-| `firmware/core/` | the portable control code (C11, no vendor headers, hardware only through `hal.h`): compiled for the target and, unchanged, into the twin |
+| `firmware/` | one folder per microcontroller target: `esp32s3_lidaragl/` (ESP-IDF, ESP32-S3) holds `main/` (the flight code), `host_tests/` (builds and runs the pure modules on the PC), `assets/` (`clips/` the embedded PCM voice clips, `original_audio/` the source WAVs), `partitions.csv`, `sdkconfig.defaults` and `nihil.target.json` |
+| `emulator/` | the web emulator: the firmware's pure logic modules compiled to WebAssembly (`build_wasm.ps1`, `sim_glue.c`, `sim.js`, `index.html`, `run_emulator.bat`) |
 | `cad/` | CadQuery builders, one folder per assembly, each with `parts/` plug-ins and its exports (`<asm>_cad.json`, `parts.json`, `articulation.json`, `stl/`, `step/`) |
 | `pcb/` | one folder per board: its generator script, `kicad/` project, `fab/` set, results JSON; `wires/` (the project's wire list); `DESIGN_STANDARDS.md` (the rule book). The board pipeline ships with Nihil: `nihil gate pcb <board>` runs it |
-| `docs/` | design notes, `bench/` (procedures + `BENCH_REGISTER.md`), `cad_decisions/<date>/<topic>/` (fit and clash PNGs with the decision note), `data/<topic>/<date>/` (tracked results), `datasheets/` |
-| `tools/` | the project's own scripts, when it has any, and the audit's control files (`audit_baseline.json`, `audit_waivers.json` and the like; `.nihil/audit/` is read first). The checks and the CI runner ship with Nihil (`nihil gate ci`), and so does the 3-D view of the CAD (Nihil's CAD lens, `nihil render <assembly> --view cad --out <png>`) |
-| `interfaces/` | the contracts between parts: pin maps, wire list, protocol notes |
+| `docs/` | design notes (`LidarAGL_SPEC.md`, `LESSONS.md`), `bench/` (procedures + `BENCH_REGISTER.md`), `data/<topic>/<date>/` (tracked results), `datasheets/` |
+| `tools/` | the project's own scripts (`wav_to_pcm.py` and `gen_clips.py` for the voice clips, `bench_sim/` the bench serial simulator, `flightlog/` the flight-recorder reader, `qc/` boot and sim checks), and the audit's control files (`audit_baseline.json`, `audit_waivers.json` and the like; `.nihil/audit/` is read first). The checks and the CI runner ship with Nihil (`nihil gate ci`), and so does the 3-D view of the CAD (Nihil's CAD lens, `nihil render <assembly> --view cad --out <png>`) |
+| `interfaces/` | the contracts between parts: the pin map and wiring (`WIRING.md`) |
 
 Root files: `README.md`, `README_AGENT.md`, `PROJECT_STRUCTURE.md`, `REQUIREMENTS.md`, `CODING_RULES.md`,
-`DECISIONS.md`, `QUESTIONS.md`, `CITATION.md`, `.gitignore`, `.gitattributes`. Anything else at the root is a mistake to be filed into a tree above.
+`DECISIONS.md`, `QUESTIONS.md`, `CITATION.md`, `LICENSE.md`, `DISCLAIMER.md`, the README images (`banner.jpg`, `16_9_photo.png`, `photo.png`), `.gitignore`, `.gitattributes`. Anything else at the root is a mistake to be filed into a tree above.
 
 ## 3. Rules for results
 

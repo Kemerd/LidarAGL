@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 gen_clips.py -- generate the LidarAGL voice callout clips + calibration chirp.
 
