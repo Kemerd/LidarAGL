@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 controller.py -- bench-control sender + boot-window "attach" spammer.
 

@@ -3,7 +3,7 @@
 > Advisory AGL callout box. **Not certified.** Never a substitute for visual flare judgment.
 
 This is the physical wiring for the ESP32-S3 + LightWare SF30/C (or /D) + PCM5102A
-DAC build. All GPIO numbers are defaults defined in `main/config.h` — change them
+DAC build. All GPIO numbers are defaults defined in `firmware/esp32s3_lidaragl/main/config.h` — change them
 there if your devkit conflicts, don't hand-edit the wiring assumptions in code.
 
 ---
@@ -16,10 +16,10 @@ there if your devkit conflicts, don't hand-edit the wiring assumptions in code.
                                                                            │
                                                                            ▼
                                                             GMA 245 audio panel
-                                                            (stereo aux input)
+                                                            (stereo MUSIC input)
 ```
 
-The reference install feeds a **GMA 245** stereo aux input, which accepts a line-level
+The reference install feeds a **GMA 245** stereo MUSIC input (MUSIC 1 or 2), which accepts a line-level
 source directly and provides its own **audio LO** (signal-ground) reference — so the
 standalone isolation transformer isn't required. Referencing the audio return to the
 panel's LO (not power ground) keeps DAC/MCU switching noise off the audio. If you ever
@@ -64,8 +64,8 @@ GND, VIN — and **cap off the other three** (Alarm, Sync, Analog) unused.
 >
 > This one cost real bench hours. The firmware reads the SF30 on **UART1 (GPIO 8 / 9)**.
 > The header pins silk-screened **`TX`/`RX`** on most ESP32-S3 boards are a *different*
-> UART — **UART0 / the USB-console (GPIO 43/44)** — which the firmware does **not** use
-> for the sensor. Wire the SF30 to `TX`/`RX` and GPIO 8 sits floating: you'll get
+> UART — **UART0 (GPIO 43/44)** — which the firmware does **not** use for the
+> sensor. (They are not the USB console: that is USB-Serial-JTAG, on the USB-C socket.) Wire the SF30 to `TX`/`RX` and GPIO 8 sits floating: you'll get
 > `raw UART1 drain: n=0` (zero bytes) plus occasional random "readings" from line noise.
 >
 > - 🟡 **Yellow (sensor TXD)** → the pad printed **`8`** / `IO8`  (the S3's RX)
@@ -114,23 +114,23 @@ GND, VIN — and **cap off the other three** (Alarm, Sync, Analog) unused.
 > an install / re-install so the ground reference re-learns fresh. In the aircraft the
 > button is **cockpit-mounted** on harness conductor 6.
 
-### Analog output → GMA 245 (stereo aux)
+### Analog output → GMA 245 (stereo MUSIC input)
 
 The PCM5102A's analog output is the 4-pin header silkscreened
-**`LOUT · AGND · ROUT · AGND`**. The two **AGND** pins are the **same net** (the
+**`LROUT · AGND · ROUT · AGND`** (`LROUT` = left out). The two **AGND** pins are the **same net** (the
 DAC's analog ground) — they're doubled up only so each channel has a return pin
 next to it. This AGND is the **audio return**, and it is a *separate net* from the
 digital `GND` / `DGND` on the I2S side of the board.
 
 ```
-PCM5102A LOUT ───────────────────► GMA 245 aux L      (conductor 3)
-PCM5102A ROUT ───────────────────► GMA 245 aux R      (conductor 4)
+PCM5102A LROUT ──────────────────► GMA 245 MUSIC L    (conductor 3)
+PCM5102A ROUT ───────────────────► GMA 245 MUSIC R    (conductor 4)
 PCM5102A AGND ─┐  (both AGND pins,
 PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (conductor 5)
 ```
 
 - **Line level, no trim pot** — the DAC puts out ~2.1 Vrms (TI datasheet typ.),
-  which is line level, so it goes straight to the GMA 245 aux, which sets the
+  which is line level, so it goes straight to the GMA 245 MUSIC input, which sets the
   volume. The firmware only shapes the perceptual dB ramp.
 - **Stereo by default** — firmware emits L/R and gently pans the streams apart
   (voice right, tone left). Mono/stereo is a **runtime** choice from the config
@@ -138,7 +138,7 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
   channels, so mono just duplicates the signal to L and R (safe if wired mono).
 - Land L and R against the GMA's **audio LO** reference (not power ground) — that
   isolation is what replaces the old transformer. **Tie the audio LO to BOTH
-  AGND pins** on the `LOUT/ROUT` header; do **not** jump AGND to the board's
+  AGND pins** on the `LROUT/ROUT` header; do **not** jump AGND to the board's
   digital `GND`/`DGND` — bridging analog return to power ground reintroduces the
   ground loop (the supply-whine path) this isolation exists to avoid.
 
@@ -148,8 +148,8 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
 |---|-----------|-----------|
 | 1 | **+** (5 V) | clean 5 V rail → box |
 | 2 | **−** (GND) | power ground → box |
-| 3 | **L** | DAC LOUT → GMA 245 aux L (line level) |
-| 4 | **R** | DAC ROUT → GMA 245 aux R (line level) |
+| 3 | **L** | DAC LROUT → GMA 245 MUSIC L (line level) |
+| 4 | **R** | DAC ROUT → GMA 245 MUSIC R (line level) |
 | 5 | **LO** | GMA 245 audio-LO ref ← box audio return |
 | 6 | **BTN** | cockpit config button → GPIO 4 |
 
@@ -173,8 +173,9 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
 
 ## 4. GPIO cautions
 
-- **Mini ESP32-S3 board:** only GPIO **1–13** are broken out (plus 5V/GND/3V3 and
-  USB TX/RX). All defaults fit: UART **8/9**, I2S **5/6/7**, config button **4**.
+- **Mini ESP32-S3 board:** GPIO **1–13** are on the castellated edge pads (with 5V/GND/3V3 and
+  the UART0 TX/RX pads); further GPIOs (14–18, 21, 33–42, 45–48) exist only as small test pads
+  on the back of the HW-747 board. All defaults fit: UART **8/9**, I2S **5/6/7**, config button **4**.
 - Avoid the strapping pins (**0, 3, 45, 46**) and the native-USB pins (**19, 20**) —
   logging uses the USB-Serial-JTAG console.
 - Any other free GPIOs are fine for I2S/UART/button; keep the defaults above

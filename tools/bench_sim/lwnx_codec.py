@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 lwnx_codec.py -- byte-exact Python encoder for the LightWare LWNX protocol.
 
@@ -9,8 +10,8 @@ validates every frame with its own CRC, so any mismatch here would simply be
 dropped on the device -- the whole point of the bench is that it is NOT dropped.
 
 Mirrors (must stay in lock-step):
-    lwnx_crc16() ... main/lwnx.c:21-36   (MSB-first poly-0x1021, init 0)
-    lwnx_build() ... main/lwnx.c:38-68   (frame layout + flags + CRC span)
+    lwnx_crc16() ... firmware/esp32s3_lidaragl/main/lwnx.c:21-36   (MSB-first poly-0x1021, init 0)
+    lwnx_build() ... firmware/esp32s3_lidaragl/main/lwnx.c:38-68   (frame layout + flags + CRC span)
 
 Frame on the wire (little-endian flags & CRC):
     [0]        0xAA                      start byte
@@ -26,7 +27,7 @@ import protocol as P
 
 
 def lwnx_crc16(data: bytes) -> int:
-    """CRC-16 -- exact port of LightWare's lwnxCreateCrc (main/lwnx.c:21-36).
+    """CRC-16 -- exact port of LightWare's lwnxCreateCrc (firmware/esp32s3_lidaragl/main/lwnx.c:21-36).
 
     Init 0, processed MSB-first. This is the *unrolled* poly-0x1021 (CCITT)
     update used by the sensor. It is NOT the reflected (LSB-first) variant, so
@@ -50,7 +51,7 @@ def lwnx_crc16(data: bytes) -> int:
 
 
 def lwnx_build(cmd: int, payload: bytes = b"", write: bool = False) -> bytes:
-    """Build a complete LWNX frame -- exact port of lwnx_build (main/lwnx.c:38-68).
+    """Build a complete LWNX frame -- exact port of lwnx_build (firmware/esp32s3_lidaragl/main/lwnx.c:38-68).
 
     `payload` is the data AFTER the command id (NOT counting it). Returns the
     full framed bytes ready to write to the serial port.

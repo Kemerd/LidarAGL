@@ -1,0 +1,90 @@
+# LidarAGL: swarm plan (wave plan, written by the lead)
+
+Mode: swarm. Started 2026-12-09. Token warning: a swarm day has burned 4-5 million tokens; most of it is waking agents
+that carry 300-800k tokens of context. Keep lanes few, briefs exact, and stop lanes that have nothing left to do.
+
+This file is the single source of truth for the run. The lead edits it; lanes read it. When the session has to stop,
+the lead appends a "## Where I stopped" section at the bottom and the next session starts there.
+
+## 0. Ground rules
+
+`harness/swarm/AGENT_RULES.md` (binding), `CODING_RULES.md`, `REQUIREMENTS.md`. Machine limits: CPU cap 90 %,
+4 GB RAM kept free, 50 GB disk floor. Integrator: the lead (or the lane named here).
+
+## 1. Recon (wave 1)
+
+| Recon file | Scope | Agent | State |
+|---|---|---|---|
+| `harness/swarm/recon_<area>.md` | what to verify, with file:line anchors | model | open / done |
+
+Recon agents write VERIFIED facts only, each with a file:line anchor, a command and its output, or a datasheet
+section. Opinions and plans do not belong in recon.
+
+## 2. Teams and lanes
+
+| Lane | Branch / worktree | Owns (files) | Goal | Acceptance numbers | Model |
+|---|---|---|---|---|---|
+| FW | `swarm/firmware` / `.claude/worktrees/firmware` | `firmware/esp32s3_lidaragl/**`, `emulator/**`, `tools/**`, `interfaces/WIRING.md`, `docs/LidarAGL_SPEC.md`, `docs/data/flown_config/**`, `.gitignore`, `.claude/settings.json` | The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil | flight sources: 31 files, 0 differ against `main`; `nihil firmware test esp32s3_lidaragl`: 8 of 8 suites, 0 failed; `nihil build firmware esp32s3_lidaragl`: a `LidarAGL.bin`, 0 compiler warnings; flown `sdkconfig` kept with its diff table | opus |
+| TWIN | `swarm/twin` / `.claude/worktrees/twin` | `sim/**` | The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights | T1: host library builds, ctest T1.a to T1.f pass, same trace hash on a repeat run. T2: scenario catalogue (nominal approach, lost signal, UART garbage, brown-out reboot, long taxi) on seeds 1 to 3, each verdict with its trace hash | opus |
+| HW | `swarm/hw` / `.claude/worktrees/hw` | `docs/datasheets/**`, `cad/**` (the system's own files), `pcb/**` (the system declaration), `docs/bench/**`, `CITATION.md` | The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated | H0: every fact with its primary source in `docs/datasheets/SOURCES.md`, mismatches listed. H1: system declared, each body with its source note, `nihil gate cabling` findings 0 or named, bench rows for XSMT, the 5 V rail and each soldered lead | opus |
+| DOC | `swarm/doc` / `.claude/worktrees/doc` | `README.md`, `PROJECT_STRUCTURE.md` | The README shows the project runs in Nihil and no longer contradicts the wiring guide | README names the fitted board and its 4 MB flash, one UART baud that matches `config.h`, the Nihil commands that build, test and fly it; 0 broken links | sonnet |
+
+Cards, in lane order (state: queued / running / reported / done):
+
+| Card | Lane | What | State |
+|---|---|---|---|
+| FW1 | FW | Move to `firmware/esp32s3_lidaragl`, CMake host tests, target file, flown config record | landed on dev 2026-12-09 (99c1a93) |
+| T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | running |
+| T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | queued (after T1) |
+| H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | landed on dev 2026-12-09 (2a5e525, with D1): 18 mismatches, 25 open items |
+| H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | partial, landed on dev 2026-12-09 (bfe3d78): CITATION 18 rows, bench register 11 OPEN rows, body basis recorded; system declaration stopped (Nihil needs a board in a system, Q-051); no body drawn until B-MECH-01 and B-MECH-02 are measured |
+| D1 | DOC | README and structure docs | landed on dev 2026-12-09 (2a5e525) |
+| CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | running: the 19 scripts on a local Basalt worker (`swarm/ci1`, brief `harness/swarm/briefs/brief_CI1_portability.md`); the 11 audit findings are ordinary words in comments and two constant getters, left for the owner to judge |
+| CI2 | DOC | 18 stale-doc findings (untagged claims, dead paths) in the records and docs; CITATION rows for the project's own sources | stale documents done and landed 2026-12-09 (42e6c7c, and the SOURCES tag through HW): project-own findings 0; 16 left in Nihil's staged sim tree (BR-27b7cdcf2c39); project citation rows landed with H1 |
+| H2a | HW | 1:1 clone of the ESP32-S3 Super Mini (HW-747) as a board in the pipeline, `pcb/esp32s3_supermini/` (D-067) | handed to the Gemini (Antigravity) agent on `swarm/boards`, brief `harness/swarm/briefs/brief_H2_board_clones.md` |
+| H2b | HW | 1:1 clone of the GY-PCM5102 DAC breakout as a board, `pcb/gy_pcm5102/` (D-067) | handed to the Gemini (Antigravity) agent on `swarm/boards`, after H2a |
+| H2c | HW | 1:1 clone of the flown buck converter module (17.5 x 12.3 x 4.3 mm, SO-8 regulator, 4.7 uH), `pcb/buck_5v/`: identify the module and its regulator from sources first; the fitted module's marking confirms it (B-PWR-02) | handed to the Gemini (Antigravity) agent on `swarm/boards`, after H2b |
+| H3 | HW | The system: the cloned boards, the SF30/C, the button and the panel, joined by the harness of `interfaces/WIRING.md`; cabling gate judged | queued (after H2a to H2c) |
+
+### File ownership rules
+
+- One owner per file. A lane that needs a change in another lane's file writes a patch into
+  `harness/swarm/handoff/<from>_to_<to>_<topic>.patch` with a one-line note and tells the lead.
+- Shared interface files (`interfaces/`) change only through the "Interface additions" table below.
+
+## 3. Interface additions
+
+| # | Interface / file | Change | Producer lane | Consumer lanes | State |
+|---|---|---|---|---|---|
+| 1 | `interfaces/WIRING.md` | Two label corrections from H0: the DAC pad is `LROUT` (silk), and the Super Mini's TX/RX pads are UART0 (GPIO43/44), not the USB console | DOC | FW, HW | done on `swarm/doc` 1a1de30, also the MUSIC input naming and the edge-pad wording |
+
+## 4. Waves
+
+| Wave | What | Starts when | Done when |
+|---|---|---|---|
+| 1 | recon | now | every recon file written and read by the lead |
+| 2 | plan + briefs | recon done | this file and `briefs.md` complete; owner questions batched |
+| 3 | lanes work | briefs out | every lane returned its structured report |
+| 4 | skeptics | a lane reports done | skeptic verdict per lane (audit `--changed-since dev`, gates re-run) |
+| 5 | integration | skeptic green or red-with-note | every lane on dev; dev CI green with 0 regressions vs main; promoted |
+
+## 5. Owner questions (batched, recommended default first)
+
+| # | Question | Options | Default | Answer / default taken |
+|---|---|---|---|---|
+
+## 6. Board log (milestones, newest at the bottom)
+
+| Time | Lane | Event | SHA | Numbers |
+|---|---|---|---|---|
+| 2026-12-10T04:54Z | lead | Project skeleton written by Create, committed on `dev`; `main` stays at v1.65 | 35aa2fa | 30 files, 45 defaults recorded as decisions |
+| 2026-12-10T04:55Z | FW | FW1 reported: layout port, host tests, firmware build, flown config record | 68d3e0f | 31 flight files 0 differ; host tests 8/8, 690 checks, 0 failed; BIN 1,099,616 B (flown 1,097,680 B); flown image built with light sleep off, a fresh build turns it on |
+| 2026-12-10T04:57Z | FW | `dev` merged into the lane (one `.gitignore` conflict, both sides kept) | 45e8521 | landing waits on Q-050 (push to origin) |
+| 2026-12-10T04:59Z | FW | Through Nihil on the lane branch (job 20261210-045713-1eae048b): `nihil firmware test` 8 of 8 suites; `nihil build firmware` done, `LidarAGL.bin` 1,099,616 B; first `nihil gate ci` RED | 45e8521 | CI: pass 4, fail 5, build_fail 1, error 4. Nihil's own (reported BR-eea1539cf12c, BR-27b7cdcf2c39): circuit_build, twin_abi, 30 of 41 audit findings, the citation tags. The project's own: audit 11, portability 19 scripts, stale_docs 18 (cards CI1, CI2) |
+| 2026-12-10T05:08Z | lead | Owner answered Q-050 (D-063): backup branch `pre-nihil` made at v1.65 and pushed; `dev` published to origin | a2e380a, 27249a8 | Q-002 to Q-004 answered too: Super Mini HW-747 (D-064), only the planned USB supply (D-065), purple GY-PCM5102 (D-066) |
+| 2026-12-10T05:08Z | FW | FW1 landed on dev with merge_to_dev.sh | 99c1a93 | gate note in harness/swarm/dev_merges.log |
+| 2026-12-10T05:09Z | DOC | D1 landed on dev, carrying H0 (docs/datasheets/SOURCES.md) | 2a5e525 | README, WIRING, PROJECT_STRUCTURE; 45 links checked, 0 broken |
+| 2026-12-10T05:16Z | FW | CI1 part landed: 19 scripts name their interpreter, 4 print UTF-8 (done by script after the local worker exited without work; the owner said not to use Basalt for now) | 8bc9b87 | 51 lines added, 0 changed; py_compile, bash -n, test_codec pass |
+| 2026-12-10T05:17Z | HW | H1 landed, partial | bfe3d78 | CITATION 18 rows; bench 11 OPEN rows, bench check gating 0; cabling gate NOT JUDGED (0 leads); Q-051 asked |
+
+## Where I stopped

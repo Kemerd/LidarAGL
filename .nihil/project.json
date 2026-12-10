@@ -1,0 +1,74 @@
+{
+  "schema": "nihil-project/1",
+  "id": "153b067f-1314-4ecd-866f-c641f0d90b76",
+  "name": "LidarAGL",
+  "nihil_version": "0.7.9",
+  "created": "2026-12-10T04:54:39Z",
+  "units": "metric",
+  "cabling": {
+    "shield": [
+      "analogue",
+      "high_speed",
+      "long_run",
+      "motor"
+    ],
+    "shield_or_twisted": [
+      "motor"
+    ],
+    "shield_end": {
+      "all": "load"
+    },
+    "shell_first": false,
+    "pigtail_max_mm": 40,
+    "splice": "continue",
+    "twist": [
+      "power",
+      "motor",
+      "signal"
+    ],
+    "lay_od": 8,
+    "separation": "apart",
+    "ferrites": [
+      "as_needed"
+    ],
+    "retention": {
+      "order": [
+        "adhesive_mount",
+        "screw_mount",
+        "printed_tie_point",
+        "clamp"
+      ],
+      "at": [
+        "spacing",
+        "bends",
+        "connectors"
+      ]
+    },
+    "look": "product",
+    "dressing": "clean"
+  },
+  "fabrication": {
+    "printer": {
+      "kind": "none"
+    },
+    "cnc": {
+      "kind": "none"
+    }
+  },
+  "carry_over": {
+    "repo": "L:/Dev/LidarAGL (this folder; origin https://github.com/Kemerd/LidarAGL)",
+    "older": [
+      "firmware v1.61 audit fixes (flown): branch v161-audit-fixes",
+      "firmware v1.64 Kalman tracker rewrite: branch v1.64-kalman-tracker",
+      "Oshkosh pulley-rig demo build (DEMO_MODE): branch demo-mode"
+    ],
+    "carry": "design+history"
+  },
+  "housekeeping": {
+    "branch_model": "main-dev"
+  },
+  "media": {
+    "run_videos": true,
+    "video_codec": "auto"
+  }
+}

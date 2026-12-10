@@ -30,7 +30,8 @@ REM    path to the aircraft, so it pins the flag rather than trusting the cache.
 REM ============================================================================
 setlocal enabledelayedexpansion
 
-REM --- Always build from the directory this script lives in (the project root). ---
+REM --- Always build from the directory this script lives in (the ESP-IDF project
+REM --- folder, firmware\esp32s3_lidaragl, where CMakeLists.txt lives). ----------
 cd /d "%~dp0"
 
 REM ----------------------------------------------------------------------------

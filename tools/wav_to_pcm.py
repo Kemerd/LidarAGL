@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 wav_to_pcm.py -- convert a WAV file (any rate/width/channels) to the headerless
 raw 16 kHz mono signed-16-bit-LE PCM format the LidarAGL firmware embeds.
@@ -9,14 +10,14 @@ SAPI5 TTS generator (gen_clips.py).
 
 Usage:
     python tools/wav_to_pcm.py fifty.wav
-    python tools/wav_to_pcm.py fifty.wav -o assets/clips/fifty.pcm
+    python tools/wav_to_pcm.py fifty.wav -o firmware/esp32s3_lidaragl/assets/clips/fifty.pcm
     python tools/wav_to_pcm.py *.wav            # batch (shell-expanded)
 
     # Convert everything (numbers + chirp + the boot-config-menu prompts):
-    python tools/wav_to_pcm.py assets/original_audio/*.wav assets/original_audio/*.pcm
+    python tools/wav_to_pcm.py firmware/esp32s3_lidaragl/assets/original_audio/*.wav firmware/esp32s3_lidaragl/assets/original_audio/*.pcm
 
 Config-menu prompts the firmware expects (drop the WAVs in original_audio/ and
-convert; the build globs assets/clips/ and embeds whatever exists):
+convert; the build globs firmware/esp32s3_lidaragl/assets/clips/ and embeds whatever exists):
     chirp.wav                 -> chirp.pcm                  (short menu chirp)
     config_mode.wav           -> config_mode.pcm            ("config mode, memory cleared")
     mono.wav / stereo.wav     -> mono.pcm / stereo.pcm      (channel pieces)
@@ -100,9 +101,11 @@ DEESS_RATIO       = 4.0       # compression ratio applied to the high band
 DEESS_FLOOR_GAIN  = 0.40      # most we ever attenuate the band (~ -8 dB)
 DEESS_RELEASE_MS  = 35.0      # how quickly the duck recovers after a consonant
 
+# Repo paths (this file lives in tools/; the firmware project, whose
+# main/CMakeLists.txt embeds the clips, is firmware/esp32s3_lidaragl/).
 HERE     = os.path.dirname(os.path.abspath(__file__))
 ROOT     = os.path.dirname(HERE)
-CLIP_DIR = os.path.join(ROOT, "assets", "clips")
+CLIP_DIR = os.path.join(ROOT, "firmware", "esp32s3_lidaragl", "assets", "clips")
 
 # --- Numeric-master -> spelled-clip name bridge ------------------------------
 # The voice masters are named by HEIGHT (e.g. 600.wav) because that reads cleanly
@@ -397,7 +400,7 @@ def main():
     ap.add_argument("inputs", nargs="+", help="input WAV file(s)")
     ap.add_argument("-o", "--output", default=None,
                     help="output .pcm path (single input only; "
-                         "default: assets/clips/<stem>.pcm)")
+                         "default: firmware/esp32s3_lidaragl/assets/clips/<stem>.pcm)")
     args = ap.parse_args()
 
     if args.output and len(args.inputs) > 1:

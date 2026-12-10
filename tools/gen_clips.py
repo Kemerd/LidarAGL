@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 gen_clips.py -- generate the LidarAGL voice callout clips + calibration chirp.
 
 Produces headerless raw 16 kHz mono signed-16-bit-LE PCM files in
-assets/clips/, which the firmware embeds via EMBED_FILES.
+firmware/esp32s3_lidaragl/assets/clips/, which the firmware embeds via EMBED_FILES.
 
 Real speech is synthesized with an OFFLINE TTS engine (pyttsx3 -> Windows SAPI5
 by default). This script will NOT silently fabricate fake speech: if no TTS
@@ -55,14 +56,15 @@ CLIPS = {
     "six_hundred":   "six hundred",
 }
 
-# Repo paths (this file lives in tools/).
+# Repo paths (this file lives in tools/; the firmware project, whose
+# main/CMakeLists.txt embeds the clips, is firmware/esp32s3_lidaragl/).
 HERE     = os.path.dirname(os.path.abspath(__file__))
 ROOT     = os.path.dirname(HERE)
-CLIP_DIR = os.path.join(ROOT, "assets", "clips")
+CLIP_DIR = os.path.join(ROOT, "firmware", "esp32s3_lidaragl", "assets", "clips")
 
 
 def ensure_clip_dir():
-    """Create assets/clips/ if it doesn't exist yet."""
+    """Create firmware/esp32s3_lidaragl/assets/clips/ if it doesn't exist yet."""
     os.makedirs(CLIP_DIR, exist_ok=True)
 
 

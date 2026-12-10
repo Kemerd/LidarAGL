@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Interpreter: bash (Git Bash on Windows, bash 4+ on Linux)
 # =============================================================================
 #  build_wasm.sh — compile the REAL LidarAGL logic to WebAssembly (bash/WSL)
 # -----------------------------------------------------------------------------
@@ -31,8 +32,9 @@ fi
 
 # --- Paths -------------------------------------------------------------------
 # Resolve relative to this script so the build is location-independent.
+# The firmware sources live in firmware/esp32s3_lidaragl/main/.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-main="$here/../main"
+main="$here/../firmware/esp32s3_lidaragl/main"
 dist="$here/dist"
 mkdir -p "$dist"
 

@@ -57,7 +57,26 @@ short flare window). WiFi/Bluetooth are **off by design** — no EMI into the av
 
 ---
 
+## Running it in Nihil
+
+The project runs in Nihil, the hardware-in-the-loop IDE, as an added way in: the
+classic `idf.py` and `make`/gcc routes below still work exactly as written. Verified
+on 2026-12-09, from the repo root:
+
+| Command | What you get |
+|---|---|
+| `nihil firmware list` | the target `esp32s3_lidaragl` (ESP-IDF, ESP32-S3) |
+| `nihil firmware test esp32s3_lidaragl` | builds and runs the 8 host test suites (690 checks) <!-- verified 2026-12-09 --> |
+| `nihil build firmware esp32s3_lidaragl` | builds `LidarAGL.bin` out of tree |
+| `nihil gate ci` | runs the project gates |
+
+The simulated-flight twin (the whole firmware flown through approaches, lost signal,
+UART garbage and brown-out reboots) and the hardware model are in progress.
+
+---
+
 ## Table of contents
+- [Running it in Nihil](#running-it-in-nihil)
 - [What you need (Bill of Materials)](#what-you-need-bill-of-materials)
 - [GPIO pinout & wiring](#gpio-pinout--wiring)
 - [Power](#power)
@@ -78,7 +97,7 @@ short flare window). WiFi/Bluetooth are **off by design** — no EMI into the av
 
 | # | Component | Role | Notes |
 |---|-----------|------|-------|
-| 1 | **ESP32-S3** devkit or module (≥8 MB flash, PSRAM helpful) | The MCU / brain | e.g. ESP32-S3-DevKitC-1. Native USB used for flashing + logging. |
+| 1 | **ESP32-S3 Super Mini** (ESP32-S3FH4R2: 4 MB flash, 2 MB PSRAM in package) | The MCU / brain | The fitted and supported board. `firmware/esp32s3_lidaragl/partitions.csv` and the sdkconfig are 4 MB. Native USB (USB-Serial-JTAG) used for flashing + logging. |
 | 2 | **LightWare SF30/C** (100 m) **or SF30/D** (200 m) micro-lidar | Slant-range rangefinder | SF30/C is the default. The box auto-detects which is fitted. |
 | 3 | **PCM5102A** I2S DAC breakout | Digital audio → **line level** (stereo) | The common purple/black breakout. **SCK jumper must go to GND** (internal PLL). Output goes straight to the panel — it's line level, so the panel sets volume (no trim pot needed). |
 | 4 | **Momentary push button** | Config button (set audio modes + re-learn ground) | Hold at power-on for the config menu; wipes the learned ground + saved config. Active-low, internal pull-up. Mount in the cockpit on a harness conductor. |
@@ -93,9 +112,9 @@ USB (flash/log). All sensor & DAC logic is 3.3 V.
 
 ## GPIO pinout & wiring
 
-> All GPIO numbers are **defaults defined in [`main/config.h`](main/config.h)** — if
+> All GPIO numbers are **defaults defined in [`firmware/esp32s3_lidaragl/main/config.h`](firmware/esp32s3_lidaragl/main/config.h)** — if
 > they conflict on your specific devkit, change them there (not in the wiring). A
-> standalone copy of this map with extra notes is in **[WIRING.md](WIRING.md)**.
+> standalone copy of this map with extra notes is in **[WIRING.md](interfaces/WIRING.md)**.
 
 ### Block diagram
 
@@ -104,10 +123,10 @@ USB (flash/log). All sensor & DAC logic is 3.3 V.
    (belly lidar)                         (MCU)             (DAC)                     │
                                                                                      ▼
                                                                        GMA 245 audio panel
-                                                                       (stereo aux input)
+                                                                       (stereo MUSIC input)
 ```
 
-### 1) SF30 lidar → ESP32-S3 — UART1, 115200 8N1
+### 1) SF30 lidar → ESP32-S3 — UART1, 460800 8N1
 
 | SF30 pin | wire to | ESP32-S3 GPIO | `config.h` |
 |----------|:-------:|---------------|------------|
@@ -119,8 +138,9 @@ USB (flash/log). All sensor & DAC logic is 3.3 V.
 > Note the crossover: sensor **TX** → S3 **RX**, sensor **RX** → S3 **TX**.
 >
 > ⚠️ **Use the pads numbered `8` and `9`, NOT the pins marked `TX`/`RX`.** Those
-> `TX`/`RX` labels are the S3's UART0 / USB-console (GPIO 43/44) — a *different* UART
-> the firmware doesn't read the sensor on. Wire the SF30 there and GPIO 8 floats →
+> `TX`/`RX` labels are the S3's UART0 (GPIO 43/44) — a *different* UART the firmware
+> doesn't read the sensor on. (They are not the USB console either: that is
+> USB-Serial-JTAG, on the USB-C socket.) Wire the SF30 there and GPIO 8 floats →
 > `raw UART1 drain: n=0` and only noise. Yellow → pad **8**, Orange → pad **9**.
 > In an aircraft you'll run everything from one regulated 5 V rail (a separate
 > sensor rail isn't practical in the panel). The SF30 draws real current and is
@@ -129,8 +149,9 @@ USB (flash/log). All sensor & DAC logic is 3.3 V.
 
 #### One-time sensor setup in LightWare Studio
 
-The SF30/C ships configured for **USB output at 921600 baud** — neither of which
-the firmware can read off the serial pins. You must point it at the serial port
+The SF30/C ships configured for **USB output** and a **115200 baud** serial port (the
+maker's factory default, per LightWare's product guide) — the firmware needs neither
+as shipped: it reads **460800** baud, **Distance over Serial**. You must point it at the serial port
 **once** with the free [LightWare Studio](https://lightwarelidar.com/) app (connect
 the sensor to a PC over micro-USB → **Parameters**). These settings persist in the
 sensor's own memory, so it's a per-sensor, one-time job.
@@ -144,11 +165,11 @@ sensor's own memory, so it's a per-sensor, one-time job.
 
 | Studio parameter | Set to | Why |
 |------------------|--------|-----|
-| **Serial port baud rate** | **460800** | Must equal `SF30C_BAUD` in `main/config.h` — **460800 as shipped**. This is a SENSOR-side setting stored in the SF30's own memory: the legacy `#` command set has **no baud command**, so the firmware genuinely cannot set or fix it over the wire — Studio is the only place. A mismatch yields `n=0` (huge mismatch) or a `CE`-heavy garbage stream decoding to ~328 ft (~2× mismatch). Want a different rate for cable margin? Change BOTH sides together (Studio + `SF30C_BAUD`) and rebuild. |
+| **Serial port baud rate** | **460800** (factory default 115200) | Must equal `SF30C_BAUD` in `firmware/esp32s3_lidaragl/main/config.h` — **460800 as shipped**. This is a SENSOR-side setting stored in the SF30's own memory: the legacy `#` command set has **no baud command**, so the firmware genuinely cannot set or fix it over the wire — Studio is the only place. A mismatch yields `n=0` (huge mismatch) or a `CE`-heavy garbage stream decoding to ~328 ft (~2× mismatch). Want a different rate for cable margin? Change BOTH sides together (Studio + `SF30C_BAUD`) and rebuild. |
 | **Output type** | **Distance over Serial** | The only mode that streams on the UART pins. Factory default *"Distance over USB"* puts nothing on the serial port. |
 | **Exposure time** | **12793 µs (78 / sec)** | Long exposure = best precision; staying **under 500 / sec keeps the rated ±5 cm** (above it the spec drops to ±10 cm). |
-| **Serial port output rate** | **78 / sec** | Matches the sampling rate; ~156 B/s at 115200 — trivial load for the ESP32, plenty fresh for flare callouts. |
-| **Return mode** | **First** | First return = the nearest surface = true AGL. (Last return can read *through* to a lower surface.) |
+| **Serial port output rate** | **78 / sec** | Matches the sampling rate; ~156 B/s at 460800 — trivial load for the ESP32, plenty fresh for flare callouts. |
+| **Return mode** | **Last** (`#S1:`) | The firmware sends `#S1:` (last return) to the sensor on every boot. First return would be the nearest surface, so the two disagree and the bench check is open. |
 | **Lost signal confirmations** | **3** | A few confirms stop a single dropped reading flagging "lost"; the firmware also holds last-good across dropouts. |
 | **Zero offset** | **0** | Leave it — the firmware learns the mount/ground offset itself at boot, so any offset here would double-correct. |
 
@@ -200,7 +221,7 @@ sensor's own memory, so it's a per-sensor, one-time job.
 
 ### 4) Analog output → audio panel (GMA 245)
 
-The reference install feeds a **Garmin GMA 245**'s stereo unbalanced **aux input**.
+The reference install feeds a **Garmin GMA 245**'s stereo **MUSIC input** (MUSIC 1 or 2).
 That input is built to take a consumer/line-level stereo source directly and
 provides its own **audio LO** (signal-ground reference), so the standalone
 600:600 Ω isolation transformer of the original bench design is **not required** —
@@ -208,9 +229,9 @@ the panel's input stage does the level/impedance work, and referencing both audi
 channels to the panel's LO keeps the audio return off the noisy power ground.
 
 ```
-PCM5102A LOUT ─┐
-PCM5102A ROUT ─┼─► GMA 245 aux  (L, R, audio-LO ref)
-   panel LO  ◄──┘
+PCM5102A LROUT (left out) ─┐
+PCM5102A ROUT ─────────────┼─► GMA 245 MUSIC  (L, R, audio-LO ref)
+   panel LO  ◄──────────────┘
 ```
 
 - **Line level — no trim pot.** The DAC output is line level and goes **straight to
@@ -235,8 +256,8 @@ power, stereo audio + its reference, and the remote button:
 |---|-----------|-----------|
 | 1 | **+** (5 V) | clean 5 V rail → box supply |
 | 2 | **−** (GND) | power ground → box ground |
-| 3 | **L** | DAC LOUT → GMA 245 aux **L** (line level) |
-| 4 | **R** | DAC ROUT → GMA 245 aux **R** (line level) |
+| 3 | **L** | DAC LROUT → GMA 245 MUSIC **L** (line level) |
+| 4 | **R** | DAC ROUT → GMA 245 MUSIC **R** (line level) |
 | 5 | **LO** | GMA 245 **audio-LO** reference ← box audio return |
 | 6 | **BTN** | cockpit config button → **GPIO 4** (`PIN_CONFIG_BTN`) |
 
@@ -249,16 +270,17 @@ power, stereo audio + its reference, and the remote button:
 > tap to set the audio mode + start altitude — see
 > [Configuring the unit](#configuring-the-unit)).
 >
-> **Ground-loop fallback:** a GMA aux input + single-end shield is normally quiet.
+> **Ground-loop fallback:** a GMA music input + single-end shield is normally quiet.
 > If you ever hear supply-correlated whine (alternator buzz / switching hash) in
 > the channel, drop a small **inline aux ground-loop isolator** (a compact dual
 > 1:1 transformer barrel) into the L/R lines — same fix as the old transformer,
 > far smaller.
 
 ### ⚠️ GPIO cautions
-- **Mini-board pin budget.** The reference build targets a **mini ESP32-S3** that only
-  breaks out **GPIO 1–13** (plus 5 V, GND, 3V3, and the USB TX/RX), so every default
-  pin lives in that range: UART **8/9**, I2S **5/6/7**, config button **4**.
+- **Mini-board pin budget.** The reference build targets a **mini ESP32-S3** whose
+  castellated edge pads carry **GPIO 1–13** (plus 5 V, GND, 3V3, and the UART0 TX/RX pads); further
+  GPIOs (14–18, 21, 33–42, 45–48) exist only as small test pads on the back of the HW-747 board.
+  Every default pin lives on the edge pads: UART **8/9**, I2S **5/6/7**, config button **4**.
 - Avoid the **strapping pins (0, 3, 45, 46)** and the **native-USB pins (19, 20)** — the
   console logs over USB-Serial-JTAG.
 - Any other free GPIOs work for UART/I2S/button; if you remap, do it in `config.h`.
@@ -301,8 +323,8 @@ spoken number trustworthy. The SF30/D, with twice the range, adds the **600 / 50
 high-altitude callouts on top of the same set.
 
 Callout ladders, cruise altitude, and max range live in
-[`main/sensor_profile.c`](main/sensor_profile.c); everything else (pins, dB levels,
-tone band, timing) is in [`main/config.h`](main/config.h).
+[`firmware/esp32s3_lidaragl/main/sensor_profile.c`](firmware/esp32s3_lidaragl/main/sensor_profile.c); everything else (pins, dB levels,
+tone band, timing) is in [`firmware/esp32s3_lidaragl/main/config.h`](firmware/esp32s3_lidaragl/main/config.h).
 
 ---
 
@@ -417,7 +439,7 @@ Double-tap (or wait) to confirm → **chirp**. The cadence is modelled on the
 open-source **BlueFlyVario**: below **~40 fpm** the tone is steady, then the blip rate
 rises in proportion to vertical speed up to a **~600 bpm (10 Hz) cap at 1000 fpm**.
 The **pitch is unaffected** — it still tracks altitude only; the vario adds only the
-rhythm. Tune the curve via `VARIO_*` in [`config.h`](main/config.h).
+rhythm. Tune the curve via `VARIO_*` in [`config.h`](firmware/esp32s3_lidaragl/main/config.h).
 
 **Level 8 — Tone start altitude.** Sets where the presence tone begins its fade-in.
 You'll hear *"Tone Only"* then the current altitude; a tap toggles **100 ft ↔ 200 ft**
@@ -433,8 +455,8 @@ the unit works either way — but to actually *hear* stereo separation you must 
 
 | Want | Wire |
 |---|---|
-| **Stereo** (separation) | DAC **LOUT → L**, **ROUT → R**, both referenced to the panel **audio LO** (a stereo aux, e.g. GMA 245) |
-| **Mono** | tie **LOUT + ROUT** together (or use one), into one input + LO |
+| **Stereo** (separation) | DAC **LROUT → L**, **ROUT → R**, both referenced to the panel **audio LO** (a stereo music input, e.g. GMA 245 MUSIC 1/2) |
+| **Mono** | tie **LROUT + ROUT** together (or use one), into one input + LO |
 
 See [Analog output → audio panel (GMA 245)](#4-analog-output--audio-panel-gma-245)
 and the [cockpit harness](#cockpit-harness-6-conductor-shielded). In *Mono* mode
@@ -463,31 +485,33 @@ to mono still works perfectly — the lean just isn't there.
 # 0. Clone, then from the project root:
 
 # 1. Generate the voice clips (see the next section). Either convert your own WAVs:
-python tools/wav_to_pcm.py assets/original_audio/*.wav     # -> assets/clips/*.pcm
+python tools/wav_to_pcm.py firmware/esp32s3_lidaragl/assets/original_audio/*.wav     # -> firmware/esp32s3_lidaragl/assets/clips/*.pcm
 #    ...or synthesize them with TTS:
 python tools/gen_clips.py                                  # needs: pip install pyttsx3
 
 # 2. Build & flash.
+cd firmware/esp32s3_lidaragl
 idf.py set-target esp32s3
 idf.py build
 idf.py -p <PORT> flash monitor
 ```
 
-**First bring-up tip:** to confirm the UART and ranging before exercising the binary
-protocol, set `#define SF30C_MODE SF30C_ASCII` in `config.h` — this uses the legacy
-ASCII distance stream and just prints range. Production uses `SF30C_BINARY` (also
-required for sensor auto-detect).
+**Sensor protocol:** the fitted SF30/C only speaks the legacy 2-byte "Distance over
+Serial" stream, so `config.h` ships `#define SF30C_MODE SF30C_ASCII` and that is what
+the real sensor is read with. The bench simulator stays on the binary LWNX protocol.
+Sensor auto-detect is compiled only for `SF30C_BINARY`, so it does not run in the
+ASCII build.
 
 ---
 
 ## Voice clips
 
 The spoken clips are raw **16 kHz mono signed-16-bit-LE PCM** (headerless `.pcm`) in
-`assets/clips/`. The build **globs that folder and embeds whatever exists**; any missing
+`firmware/esp32s3_lidaragl/assets/clips/`. The build **globs that folder and embeds whatever exists**; any missing
 clip is skipped gracefully by the firmware (the tone keeps running).
 
 **Config-menu clips.** Beyond the altitude numbers + `calibration_error.pcm`, the
-[config menu](#configuring-the-unit) uses these files (drop them in `assets/clips/` —
+[config menu](#configuring-the-unit) uses these files (drop them in `firmware/esp32s3_lidaragl/assets/clips/` —
 the build picks them up automatically). To save flash the spoken options are
 **composed from pieces** (a channel piece + a stream piece) rather than one clip per
 phrase, and the start-altitude reuses the existing number clips:
@@ -509,19 +533,18 @@ phrase, and the start-altitude reuses the existing number clips:
 | `off.pcm` / `on.pcm` | "Off" / "On" (the choices in the toggle menus) |
 
 The converter sniffs the header, so a `.pcm` file that is secretly a renamed WAV
-still converts — you can pass `assets/original_audio/*.pcm` alongside the WAVs.
+still converts — you can pass `firmware/esp32s3_lidaragl/assets/original_audio/*.pcm` alongside the WAVs.
 
 You have two ways to make them:
 
 **A) Convert your own / AI-generated WAVs (recommended):**
 ```sh
-python tools/wav_to_pcm.py assets/original_audio/*.wav
+python tools/wav_to_pcm.py firmware/esp32s3_lidaragl/assets/original_audio/*.wav
 ```
 `wav_to_pcm.py` resamples to 16 kHz, downmixes to mono, **trims leading/trailing
 silence** (with a small pad + click-free fades), normalizes the level, and strips the
-header. Filenames map to the firmware clip names — see
-[`tools/voice_prompts.txt`](tools/voice_prompts.txt) for the exact phrase→filename list
-and a ready-made prompt you can paste into any TTS/voice generator.
+header. Filenames map to the firmware clip names — the table above is the exact
+phrase→filename list.
 
 **B) Synthesize with offline Windows SAPI5 TTS:**
 ```sh
@@ -581,7 +604,7 @@ per boot**, so flash wear is negligible. `AGL = measured_range − ground_avg`.
 - The tone **ducks ~4 dB** while a number plays, so numbers are never masked. No alerting
   chirp before the numbers (it slows pilot response).
 - Every gain change and tone start/stop is raised-cosine ramped — no clicks, no startle.
-- **Gentle stereo separation (default on).** Into a stereo panel (e.g. the GMA 245 aux)
+- **Gentle stereo separation (default on).** Into a stereo panel (e.g. the GMA 245 MUSIC input)
   the firmware pans the two streams to opposite sides by a small, **equal-power** amount
   (`STEREO_PAN`, ~15% — most of each stream stays centered). The **voice leans right**
   and the **tone leans left**: the right ear has a documented advantage for processing
@@ -649,7 +672,7 @@ Print files and ready-made units are at **[Novabox.Works](https://novabox.works/
 ## Project layout
 
 ```
-main/
+firmware/esp32s3_lidaragl/main/
   config.h          all profile-independent tunables (pins, dB, tone band, timing)
   sensor_profile.*  the SF30/C & SF30/D profiles (callout ladders, cruise, range)
   lwnx.*            LightWare LWNX binary protocol (build/parse + hand-rolled CRC)
@@ -664,15 +687,14 @@ main/
   audio.*           i2s_std engine: NCO tone, dB volume, ducking, clip mixing, runtime mono/stereo pan, vario blip, suspend/resume
   callouts.*        callout enum + embedded-clip manifest (graceful on missing clips); config-menu clips
   app_main.c        boot sequence (incl. the hold-at-boot config menu), task spawning, the logic loop
-assets/
+firmware/esp32s3_lidaragl/assets/
   clips/            generated raw PCM voice clips (+ calib chirp) — embedded by the build
   original_audio/   source WAV masters (re-convert with tools/wav_to_pcm.py)
 tools/
   wav_to_pcm.py     WAV → 16k mono PCM, with silence trim + normalize
   gen_clips.py      offline SAPI5 TTS clip generator
-  voice_prompts.txt phrase→filename list + a paste-ready TTS prompt
-test/               host unit tests (no hardware) for the pure modules
-WIRING.md           standalone wiring reference
+firmware/esp32s3_lidaragl/host_tests/  host unit tests (no hardware) for the pure modules
+interfaces/WIRING.md standalone wiring reference
 ```
 
 ---
@@ -684,8 +706,8 @@ machine over **both** profiles, the perceptual audio math, and the LWNX framing/
 exercised on the host — no hardware required:
 
 ```sh
-cd test
-make            # builds + runs all four suites
+cd firmware/esp32s3_lidaragl/host_tests
+make            # builds + runs all eight suites
 
 # No 'make'? Run one suite directly, e.g.:
 gcc -I../main -DUNIT_TEST ../main/robust.c ../main/sensor_profile.c \
@@ -714,16 +736,16 @@ See [`emulator/README.md`](emulator/README.md) for the full write-up.
 - **Python 3** — only to serve the files over http for local testing.
 
 ### Run it (one click)
-From the repo root, double-click **[`run_emulator.bat`](run_emulator.bat)** (or run it
+From the repo root, double-click **[`emulator/run_emulator.bat`](emulator/run_emulator.bat)** (or run it
 from a terminal). It builds the WASM via `emulator/build_wasm.ps1`, serves the repo root
 on `http://localhost:8000`, and opens the emulator page in your browser:
 
 ```powershell
-.\run_emulator.bat
+.\emulator\run_emulator.bat
 ```
 
 > Serving from the **repo root** (not `emulator/`) is deliberate — both `emulator/` and
-> the `assets/` voice clips must be reachable over http. Ctrl+C in the window stops the
+> the `firmware/esp32s3_lidaragl/assets/` voice clips must be reachable over http. Ctrl+C in the window stops the
 > server.
 
 ---
