@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "queued",
+      "status": "partial",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -62,9 +62,9 @@
           ]
         }
       ],
-      "step": "CI1: the project's own CI findings (FW1 landed, 99c1a93)",
-      "note": "FW1 landed on dev at 99c1a93. Through Nihil: host tests 8 of 8 suites, firmware build done (BIN 1,099,616 B). CI1 in work: 19 scripts for the portability gate on a local Basalt worker (swarm/ci1). The 11 audit findings in project files are ordinary words in comments (\"assumed\", \"fake\", \"placeholder\") and two constant getters in emulator/sim_glue.c; only the owner can waive them.",
-      "updated": "2026-12-10T05:10:30.122Z",
+      "step": "CI1: scripts done and landed (8bc9b87); 11 audit findings wait on the owner",
+      "note": "Portability gate on dev (job 20261210-051743-e18cf778): 97 of 113 scripts portable; all 19 project scripts now pass. What still fails is not tracked by the project: 13 scripts in the git-ignored SampleLibrary-master folder (LightWare's samples) and Nihil's own staged files (BR-27b7cdcf2c39). The 11 audit findings in project files are ordinary words in comments and two constant getters; only the owner can waive them.",
+      "updated": "2026-12-10T05:19:38.752Z",
       "started": "2026-12-10T05:10:30.122Z"
     },
     {
@@ -154,5 +154,5 @@
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:18:06.064Z"
+  "updated": "2026-12-10T05:19:38.752Z"
 }
