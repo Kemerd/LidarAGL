@@ -24,6 +24,7 @@ and a row goes into `DECISIONS.md`.
 | Q-002 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? | ESP32-S3 Super Mini (ESP32-S3FH4R2, 4 MB flash, 2 MB PSRAM) (recommended); Waveshare ESP32-S3-Zero; Espressif ESP32-S3-DevKitC-1; Another board | The dev board's 3-D body and pin declaration in the system model (lane HW) | 2026-12-11T05:00:00Z | open |
 | Q-003 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? | Both: the buck as it flies today, and the USB supply as the fix (recommended); Only the buck that is in the aircraft now; Only the planned USB supply | The supply in the system model and the brown-out scenarios (lanes HW and TWIN) | 2026-12-11T05:00:00Z | open |
 | Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout (recommended); A different PCM5102A board | The DAC's 3-D body and pin declaration in the system model (lane HW) | 2026-12-11T05:00:00Z | open |
+| Q-050 | 2026-12-09 | May landing push `dev` and the `swarm/*` lane branches to your public GitHub repository (origin)? | Keep it local for now (recommended); Yes, push dev and the lane branches; Push dev only, not the lane branches | critical: Landing every lane on dev: Nihil's merge_to_dev.sh always pushes the lane branch and dev when the repository has an origin, and nothing may be merged into dev by hand. | 2026-12-11T04:56:37Z | open |
 
 ## Closed
 
@@ -129,3 +130,20 @@ Options:
 
 - `gy` **Purple GY-PCM5102 breakout** (default): The one WIRING.md describes: SCK to GND, XSMT jumper to H, 4-pin LOUT / AGND / ROUT / AGND header.
 - `other` **A different PCM5102A board**: Tell me the name or a link and I use that.
+
+### Q-050: Push dev and lane branches to GitHub?
+
+Nothing has been pushed so far. `main` is untouched at v1.65 and stays that way until a promotion.
+
+What a push would publish on the public repo:
+- the new layout (`firmware/esp32s3_lidaragl/`, `interfaces/`, `docs/`)
+- a copy of the flown `sdkconfig` (checked: no credentials in it)
+- the files Nihil's Create wrote (`AGENT_RULES.md`, `README_AGENT.md`, `CODING_RULES.md`, the harness scripts, the filament and wire catalogs, `DECISIONS.md`, `QUESTIONS.md`)
+
+I would push: you already keep `demo-mode`, `v1.64-kalman-tracker` and `v161-audit-fixes` there. The Nihil template files going public is your call as its developer, so I will not push without your yes. Until you answer, lanes stay finished but un-landed on their own local branches.
+
+Options:
+
+- `local` **Keep it local for now** (default): Nothing leaves this machine. Lanes stay un-landed on their own branches until you say otherwise.
+- `push` **Yes, push dev and the lane branches**: Lanes land on dev through merge_to_dev.sh as Nihil intends; main still moves only on a promotion.
+- `nolanes` **Push dev only, not the lane branches**: Needs a change to the landing script, which pushes both today; lanes wait until that exists.
