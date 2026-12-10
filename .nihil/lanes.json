@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "queued",
+      "status": "running",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -62,9 +62,10 @@
           ]
         }
       ],
-      "step": "FW1 reported, not landed",
-      "note": "Layout port done on swarm/firmware (45e8521, dev merged in). 31 flight files, 0 differ against main. Host tests through Nihil: 8 of 8 suites, 690 checks, 0 failed. Landing waits on Q-050 (the landing script pushes to origin).",
-      "updated": "2026-12-10T04:58:05.051Z"
+      "step": "CI1: the project's own CI findings (FW1 landed, 99c1a93)",
+      "note": "FW1 landed on dev at 99c1a93. Through Nihil: host tests 8 of 8 suites, firmware build done (BIN 1,099,616 B). CI1 in work: 19 scripts for the portability gate on a local Basalt worker (swarm/ci1). The 11 audit findings in project files are ordinary words in comments (\"assumed\", \"fake\", \"placeholder\") and two constant getters in emulator/sim_glue.c; only the owner can waive them.",
+      "updated": "2026-12-10T05:10:30.122Z",
+      "started": "2026-12-10T05:10:30.122Z"
     },
     {
       "id": "TWIN",
@@ -126,7 +127,7 @@
     {
       "id": "DOC",
       "title": "The README shows the project runs in Nihil and no longer contradicts the wiring guide",
-      "status": "queued",
+      "status": "running",
       "model": "sonnet",
       "branch": "swarm/doc",
       "worktree": ".claude/worktrees/doc",
@@ -147,11 +148,11 @@
         }
       ],
       "started": "2026-12-10T05:05:10.642Z",
-      "step": "D1 reported, not landed",
+      "step": "CI2 queued (D1 landed, 2a5e525)",
       "note": "swarm/doc 1a1de30 (after ff05db6). README: a \"Running it in Nihil\" section with the four verified commands, the fitted board and 4 MB flash, 460800 baud matching config.h, the #S1: return-mode disagreement stated, LROUT, UART0 TX/RX, the GMA 245 MUSIC input, the SF30C_ASCII protocol paragraph. WIRING: MUSIC naming, LROUT, UART0, edge pads against back test pads. PROJECT_STRUCTURE matches the tree. 45 links and paths checked, 0 broken. Landing waits on Q-050.",
-      "updated": "2026-12-10T05:07:40.404Z"
+      "updated": "2026-12-10T05:10:30.771Z"
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:07:40.404Z"
+  "updated": "2026-12-10T05:10:30.771Z"
 }
