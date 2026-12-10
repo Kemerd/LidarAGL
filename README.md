@@ -277,9 +277,10 @@ power, stereo audio + its reference, and the remote button:
 > far smaller.
 
 ### ⚠️ GPIO cautions
-- **Mini-board pin budget.** The reference build targets a **mini ESP32-S3** that only
-  breaks out **GPIO 1–13** (plus 5 V, GND, 3V3, and the UART0 TX/RX pads), so every default
-  pin lives in that range: UART **8/9**, I2S **5/6/7**, config button **4**.
+- **Mini-board pin budget.** The reference build targets a **mini ESP32-S3** whose
+  castellated edge pads carry **GPIO 1–13** (plus 5 V, GND, 3V3, and the UART0 TX/RX pads); further
+  GPIOs (14–18, 21, 33–42, 45–48) exist only as small test pads on the back of the HW-747 board.
+  Every default pin lives on the edge pads: UART **8/9**, I2S **5/6/7**, config button **4**.
 - Avoid the **strapping pins (0, 3, 45, 46)** and the **native-USB pins (19, 20)** — the
   console logs over USB-Serial-JTAG.
 - Any other free GPIOs work for UART/I2S/button; if you remap, do it in `config.h`.
@@ -495,10 +496,11 @@ idf.py build
 idf.py -p <PORT> flash monitor
 ```
 
-**First bring-up tip:** to confirm the UART and ranging before exercising the binary
-protocol, set `#define SF30C_MODE SF30C_ASCII` in `config.h` — this uses the legacy
-ASCII distance stream and just prints range. Production uses `SF30C_BINARY` (also
-required for sensor auto-detect).
+**Sensor protocol:** the fitted SF30/C only speaks the legacy 2-byte "Distance over
+Serial" stream, so `config.h` ships `#define SF30C_MODE SF30C_ASCII` and that is what
+the real sensor is read with. The bench simulator stays on the binary LWNX protocol.
+Sensor auto-detect is compiled only for `SF30C_BINARY`, so it does not run in the
+ASCII build.
 
 ---
 

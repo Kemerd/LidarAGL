@@ -16,10 +16,10 @@ there if your devkit conflicts, don't hand-edit the wiring assumptions in code.
                                                                            │
                                                                            ▼
                                                             GMA 245 audio panel
-                                                            (stereo aux input)
+                                                            (stereo MUSIC input)
 ```
 
-The reference install feeds a **GMA 245** stereo aux input, which accepts a line-level
+The reference install feeds a **GMA 245** stereo MUSIC input (MUSIC 1 or 2), which accepts a line-level
 source directly and provides its own **audio LO** (signal-ground) reference — so the
 standalone isolation transformer isn't required. Referencing the audio return to the
 panel's LO (not power ground) keeps DAC/MCU switching noise off the audio. If you ever
@@ -114,7 +114,7 @@ GND, VIN — and **cap off the other three** (Alarm, Sync, Analog) unused.
 > an install / re-install so the ground reference re-learns fresh. In the aircraft the
 > button is **cockpit-mounted** on harness conductor 6.
 
-### Analog output → GMA 245 (stereo aux)
+### Analog output → GMA 245 (stereo MUSIC input)
 
 The PCM5102A's analog output is the 4-pin header silkscreened
 **`LROUT · AGND · ROUT · AGND`** (`LROUT` = left out). The two **AGND** pins are the **same net** (the
@@ -123,14 +123,14 @@ next to it. This AGND is the **audio return**, and it is a *separate net* from t
 digital `GND` / `DGND` on the I2S side of the board.
 
 ```
-PCM5102A LROUT ──────────────────► GMA 245 aux L      (conductor 3)
-PCM5102A ROUT ───────────────────► GMA 245 aux R      (conductor 4)
+PCM5102A LROUT ──────────────────► GMA 245 MUSIC L    (conductor 3)
+PCM5102A ROUT ───────────────────► GMA 245 MUSIC R    (conductor 4)
 PCM5102A AGND ─┐  (both AGND pins,
 PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (conductor 5)
 ```
 
 - **Line level, no trim pot** — the DAC puts out ~2.1 Vrms (TI datasheet typ.),
-  which is line level, so it goes straight to the GMA 245 aux, which sets the
+  which is line level, so it goes straight to the GMA 245 MUSIC input, which sets the
   volume. The firmware only shapes the perceptual dB ramp.
 - **Stereo by default** — firmware emits L/R and gently pans the streams apart
   (voice right, tone left). Mono/stereo is a **runtime** choice from the config
@@ -148,8 +148,8 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
 |---|-----------|-----------|
 | 1 | **+** (5 V) | clean 5 V rail → box |
 | 2 | **−** (GND) | power ground → box |
-| 3 | **L** | DAC LROUT → GMA 245 aux L (line level) |
-| 4 | **R** | DAC ROUT → GMA 245 aux R (line level) |
+| 3 | **L** | DAC LROUT → GMA 245 MUSIC L (line level) |
+| 4 | **R** | DAC ROUT → GMA 245 MUSIC R (line level) |
 | 5 | **LO** | GMA 245 audio-LO ref ← box audio return |
 | 6 | **BTN** | cockpit config button → GPIO 4 |
 
@@ -173,8 +173,9 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
 
 ## 4. GPIO cautions
 
-- **Mini ESP32-S3 board:** only GPIO **1–13** are broken out (plus 5V/GND/3V3 and
-  the UART0 TX/RX pads). All defaults fit: UART **8/9**, I2S **5/6/7**, config button **4**.
+- **Mini ESP32-S3 board:** GPIO **1–13** are on the castellated edge pads (with 5V/GND/3V3 and
+  the UART0 TX/RX pads); further GPIOs (14–18, 21, 33–42, 45–48) exist only as small test pads
+  on the back of the HW-747 board. All defaults fit: UART **8/9**, I2S **5/6/7**, config button **4**.
 - Avoid the strapping pins (**0, 3, 45, 46**) and the native-USB pins (**19, 20**) —
   logging uses the USB-Serial-JTAG console.
 - Any other free GPIOs are fine for I2S/UART/button; keep the defaults above
