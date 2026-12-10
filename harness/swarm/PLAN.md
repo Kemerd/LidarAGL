@@ -39,6 +39,8 @@ Cards, in lane order (state: queued / running / reported / done):
 | H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | running |
 | H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | queued (after H0) |
 | D1 | DOC | README and structure docs | queued (after FW1 lands) |
+| CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | queued (after FW1 lands) |
+| CI2 | DOC | 18 stale-doc findings (untagged claims, dead paths) in the records and docs; CITATION rows for the project's own sources | queued (after H0) |
 
 ### File ownership rules
 
@@ -73,5 +75,6 @@ Cards, in lane order (state: queued / running / reported / done):
 | 2026-12-10T04:54Z | lead | Project skeleton written by Create, committed on `dev`; `main` stays at v1.65 | 35aa2fa | 30 files, 45 defaults recorded as decisions |
 | 2026-12-10T04:55Z | FW | FW1 reported: layout port, host tests, firmware build, flown config record | 68d3e0f | 31 flight files 0 differ; host tests 8/8, 690 checks, 0 failed; BIN 1,099,616 B (flown 1,097,680 B); flown image built with light sleep off, a fresh build turns it on |
 | 2026-12-10T04:57Z | FW | `dev` merged into the lane (one `.gitignore` conflict, both sides kept) | 45e8521 | landing waits on Q-050 (push to origin) |
+| 2026-12-10T04:59Z | FW | Through Nihil on the lane branch (job 20261210-045713-1eae048b): `nihil firmware test` 8 of 8 suites; `nihil build firmware` done, `LidarAGL.bin` 1,099,616 B; first `nihil gate ci` RED | 45e8521 | CI: pass 4, fail 5, build_fail 1, error 4. Nihil's own (reported BR-eea1539cf12c, BR-27b7cdcf2c39): circuit_build, twin_abi, 30 of 41 audit findings, the citation tags. The project's own: audit 11, portability 19 scripts, stale_docs 18 (cards CI1, CI2) |
 
 ## Where I stopped
