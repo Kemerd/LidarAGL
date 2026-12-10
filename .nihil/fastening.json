@@ -1,0 +1,93 @@
+{
+  "schema": "nihil-fastening/1",
+  "about": "The project's fastener and hole standard: the fastener system, how each material is made, how each kind of hole is sized from the fastener table (pipeline/pcb/library/threads/fastener_systems.json) and finished, the thread engagement wanted, the margins the print rules add, and the exceptions. Builders size every hole through cad/fastening.py, which reads this file; Settings > Fasteners and holes edits it. A number is a source (src), the owner's decision (a bare number, or basis decision), a measurement (basis measured, with its bench row), or a gap that is never filled in.",
+  "fasteners": "metric",
+  "drill_out_printed": true,
+  "sources": {
+    "nordlock_engagement": {
+      "kind": "article",
+      "title": "Nord-Lock Group, The Experts: Thread engagement in a tapped hole (Bolting tips): about 1 times the nominal diameter in steel, 2 times in aluminium",
+      "url": "https://www.nord-lock.com/insights/bolting-tips/2015/the-experts-thread-engagement-in-a-tapped-hole/",
+      "date": "2026-11-14"
+    }
+  },
+  "processes": {
+    "fdm": {
+      "printed": true,
+      "hole_undersize_mm": {
+        "vertical": { "gap": "how far under its modelled size a vertical hole prints is not measured on this project's printer" },
+        "horizontal": { "gap": "how far under its modelled size a horizontal hole prints is not measured on this project's printer" }
+      },
+      "drill_stock_mm": { "value": 0.2, "basis": "decision", "note": "a drilled-out hole is modelled this far under its drill so the drill cuts all round" },
+      "nozzle_mm": { "gap": "state it here or per assembly in cad/filaments/print_choice.json (print.nozzle_mm)" },
+      "layer_mm": { "gap": "state it here or per assembly in cad/filaments/print_choice.json (print.layer_mm)" },
+      "line_mm": { "gap": "state it here or per assembly in cad/filaments/print_choice.json (print.line_mm)" }
+    },
+    "sla": {
+      "printed": true,
+      "hole_undersize_mm": {
+        "vertical": { "gap": "how far under its modelled size a vertical hole prints is not measured on this project's printer" },
+        "horizontal": { "gap": "how far under its modelled size a horizontal hole prints is not measured on this project's printer" }
+      },
+      "drill_stock_mm": { "value": 0.2, "basis": "decision", "note": "a drilled-out hole is modelled this far under its drill so the drill cuts all round" }
+    },
+    "machined-metal": { "printed": false },
+    "sheet": { "printed": false },
+    "molded": { "printed": false },
+    "pcb": { "printed": false },
+    "bought": { "printed": false }
+  },
+  "materials": {
+    "PETG": { "process": "fdm", "class": "plastic" },
+    "PLA": { "process": "fdm", "class": "plastic" },
+    "ABS": { "process": "fdm", "class": "plastic" },
+    "ASA": { "process": "fdm", "class": "plastic" },
+    "PC": { "process": "fdm", "class": "plastic" },
+    "PA12-CF": { "process": "fdm", "class": "plastic" },
+    "PA612-CF15": { "process": "fdm", "class": "plastic" },
+    "resin": { "process": "sla", "class": "plastic" },
+    "6061": { "process": "machined-metal", "class": "aluminium" },
+    "6061 aluminium": { "process": "machined-metal", "class": "aluminium" },
+    "aluminium": { "process": "machined-metal", "class": "aluminium" },
+    "steel": { "process": "machined-metal", "class": "steel" },
+    "A2": { "process": "machined-metal", "class": "steel" },
+    "stainless steel": { "process": "machined-metal", "class": "steel" },
+    "brass": { "process": "machined-metal", "class": "brass" },
+    "FR4": { "process": "pcb", "class": "laminate" },
+    "EPDM": { "process": "molded", "class": "elastomer" }
+  },
+  "holes": {
+    "clearance": { "fit": "normal", "precision": ["close"], "finish": "auto" },
+    "tapped": { "finish": "auto", "model_at": "tap_drill" },
+    "self_tap": {
+      "pilot_d": { "gap": "the pilot hole of a self-tapping screw is the screw maker's: name the series and copy its boss table here with its source" },
+      "boss_d": { "gap": "the boss of a self-tapping screw is the screw maker's: name the series and copy its boss table here with its source" },
+      "finish": "auto"
+    },
+    "heat_insert": {
+      "series": "cnck",
+      "melt_pocket_mm": { "value": 1.0, "basis": "decision", "note": "room under the insert for the plastic it pushes down" },
+      "finish": "auto"
+    },
+    "counterbore": { "recess_mm": { "value": 0, "basis": "decision", "note": "0 seats the head flush; more sinks it below the face" }, "finish": "auto" },
+    "countersink": { "recess_mm": { "value": 0, "basis": "decision", "note": "0 seats the head flush; more sinks it below the face" }, "after_print": true },
+    "spotface": { "depth_mm": { "gap": "a spotface's depth is the joint's: give it where the hole is declared" } }
+  },
+  "engagement": {
+    "tapped_min_d": {
+      "steel": { "value": 1.0, "basis": "source", "src": "nordlock_engagement" },
+      "aluminium": { "value": 2.0, "basis": "source", "src": "nordlock_engagement" },
+      "brass": { "gap": "no opened source gives the engagement a tapped hole in brass needs" },
+      "plastic": { "gap": "no opened source gives the engagement a tapped hole in plastic needs" },
+      "elastomer": { "gap": "a thread is not tapped into an elastomer" },
+      "laminate": { "gap": "no opened source gives the engagement a tapped hole in a laminate needs" }
+    },
+    "self_tap_d": { "gap": "the owner's target: how many screw diameters of thread a self-tapping screw engages" }
+  },
+  "print_rules": {
+    "seat_top_layers_margin": { "value": 2, "basis": "decision", "note": "solid layers under a counterbore or countersink beyond its depth" },
+    "thread_perimeter_margin_mm": { "value": 0.4, "basis": "decision", "note": "wall beyond the thread's depth, so a thread is formed in perimeters, not infill" },
+    "insert_floor_layers": { "value": 3, "basis": "decision", "note": "solid layers under a heat-set insert's pocket" }
+  },
+  "exceptions": []
+}

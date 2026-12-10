@@ -37,3 +37,9 @@ diag.txt
 vid_script.md
 /ref
 AUDIT_2026-07-25.md
+
+# Nihil: requests for the agent, module builds, the undo journal and the whole-history store stay on this machine
+.nihil/inbox/
+.nihil/build/
+.nihil/journal/
+.nihil/archive/history/
