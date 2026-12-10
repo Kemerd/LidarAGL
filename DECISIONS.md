@@ -85,3 +85,7 @@ can point at the decision it builds on or overturns. Started from the onboarding
 | D-060 | 2026-12-09 | Working style: Questions while you are away: batch with a deadline; defaults become decisions (picked for the owner, who did not know); default taken (Q-047) (source: Q-047) |
 | D-061 | 2026-12-09 | Working style: A video of every run: yes (picked for the owner, who did not know); default taken (Q-048) (source: Q-048) |
 | D-062 | 2026-12-09 | Working style: Video codec: auto (picked for the owner, who did not know); default taken (Q-049) (source: Q-049) |
+| D-063 | 2026-12-09 | May landing push `dev` and the `swarm/*` lane branches to your public GitHub repository (origin)? make old ackup branch pre-nihil (source: Q-050) |
+| D-064 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? i just gave u a screnshot bro (source: Q-002) |
+| D-065 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? Only the planned USB supply (source: Q-003) |
+| D-066 | 2026-12-09 | Which PCM5102A DAC board is in the box? Purple GY-PCM5102 breakout (source: Q-004) |

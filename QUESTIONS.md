@@ -21,10 +21,6 @@ and a row goes into `DECISIONS.md`.
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
 | Q-001 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? | Done, the skeleton is written (recommended); The screen does not offer Create | critical: The Nihil project file, the plan (harness/swarm/PLAN.md), nihil gate ci, landing lanes on dev | 2026-12-11T04:41:48Z | open |
-| Q-002 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? | ESP32-S3 Super Mini (ESP32-S3FH4R2, 4 MB flash, 2 MB PSRAM) (recommended); Waveshare ESP32-S3-Zero; Espressif ESP32-S3-DevKitC-1; Another board | The dev board's 3-D body and pin declaration in the system model (lane HW) | 2026-12-11T05:00:00Z | open |
-| Q-003 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? | Both: the buck as it flies today, and the USB supply as the fix (recommended); Only the buck that is in the aircraft now; Only the planned USB supply | The supply in the system model and the brown-out scenarios (lanes HW and TWIN) | 2026-12-11T05:00:00Z | open |
-| Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout (recommended); A different PCM5102A board | The DAC's 3-D body and pin declaration in the system model (lane HW) | 2026-12-11T05:00:00Z | open |
-| Q-050 | 2026-12-09 | May landing push `dev` and the `swarm/*` lane branches to your public GitHub repository (origin)? | Keep it local for now (recommended); Yes, push dev and the lane branches; Push dev only, not the lane branches | critical: Landing every lane on dev: Nihil's merge_to_dev.sh always pushes the lane branch and dev when the repository has an origin, and nothing may be merged into dev by hand. | 2026-12-11T04:56:37Z | open |
 
 ## Closed
 
@@ -75,6 +71,10 @@ and a row goes into `DECISIONS.md`.
 | Q-047 | 2026-12-09 | Questions while you are away | default taken: batch with a deadline, defaults become decisions | D-060 | 2026-12-09 |
 | Q-048 | 2026-12-09 | Should every simulation run be rendered to a video, so you see what it did and not only its numbers? | default taken: yes | D-061 | 2026-12-09 |
 | Q-049 | 2026-12-09 | Which codec do those videos use? | default taken: auto | D-062 | 2026-12-09 |
+| Q-050 | 2026-12-09 | May landing push `dev` and the `swarm/*` lane branches to your public GitHub repository (origin)? | make old ackup branch pre-nihil | D-063 | 2026-12-09 |
+| Q-002 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? | i just gave u a screnshot bro | D-064 | 2026-12-09 |
+| Q-003 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? | Only the planned USB supply | D-065 | 2026-12-09 |
+| Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout | D-066 | 2026-12-09 |
 
 ## Question details
 
