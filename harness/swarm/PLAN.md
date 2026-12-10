@@ -41,6 +41,10 @@ Cards, in lane order (state: queued / running / reported / done):
 | D1 | DOC | README and structure docs | landed on dev 2026-12-09 (2a5e525) |
 | CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | running: the 19 scripts on a local Basalt worker (`swarm/ci1`, brief `harness/swarm/briefs/brief_CI1_portability.md`); the 11 audit findings are ordinary words in comments and two constant getters, left for the owner to judge |
 | CI2 | DOC | 18 stale-doc findings (untagged claims, dead paths) in the records and docs; CITATION rows for the project's own sources | queued (after H0) |
+| H2a | HW | 1:1 clone of the ESP32-S3 Super Mini (HW-747) as a board in the pipeline, `pcb/esp32s3_supermini/` (D-067) | running (`swarm/supermini`) |
+| H2b | HW | 1:1 clone of the GY-PCM5102 DAC breakout as a board, `pcb/gy_pcm5102/` (D-067) | running (`swarm/gydac`) |
+| H2c | HW | 1:1 clone of the flown buck converter module (17.5 x 12.3 x 4.3 mm, SO-8 regulator, 4.7 uH), `pcb/buck_5v/`: identify the module and its regulator from sources first; the fitted module's marking confirms it (B-PWR-02) | queued (next free agent slot) |
+| H3 | HW | The system: the cloned boards, the SF30/C, the button and the panel, joined by the harness of `interfaces/WIRING.md`; cabling gate judged | queued (after H2a to H2c) |
 
 ### File ownership rules
 
