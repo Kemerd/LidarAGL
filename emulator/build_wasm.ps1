@@ -1,3 +1,4 @@
+# Interpreter: PowerShell 5.1 or PowerShell 7 (run: powershell -ExecutionPolicy Bypass -File <this file>)
 # =============================================================================
 #  build_wasm.ps1 — compile the REAL LidarAGL logic to WebAssembly
 # -----------------------------------------------------------------------------

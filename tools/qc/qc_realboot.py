@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 qc_realboot.py -- normal-boot health check (NO bench sim attached).
 
@@ -20,6 +21,14 @@ PASS, FAIL = [], []
 def check(name, cond, detail=""):
     (PASS if cond else FAIL).append(name)
     print(f"  [{'PASS' if cond else 'FAIL'}] {name}" + (f"  -- {detail}" if detail else ""))
+
+# A Windows console starts in a legacy code page; a character it cannot encode would
+# raise in the middle of a print. Switch both streams to UTF-8 and replace what the
+# console still cannot show, so output never stops a run.
+for _stream in (sys.stdout, sys.stderr):
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 
 def main():

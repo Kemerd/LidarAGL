@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Interpreter: Python 3 (run: python <this file>)
 """
 test_codec.py -- self-check that the Python LWNX encoder matches the firmware.
 
@@ -43,6 +44,14 @@ def expect(cond, msg):
     if not cond:
         print("FAIL:", msg)
         sys.exit(1)
+
+# A Windows console starts in a legacy code page; a character it cannot encode would
+# raise in the middle of a print. Switch both streams to UTF-8 and replace what the
+# console still cannot show, so output never stops a run.
+for _stream in (sys.stdout, sys.stderr):
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 
 def main():

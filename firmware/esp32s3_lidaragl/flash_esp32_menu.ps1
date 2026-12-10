@@ -1,3 +1,4 @@
+# Interpreter: PowerShell 5.1 or PowerShell 7 (run: powershell -ExecutionPolicy Bypass -File <this file>)
 # ============================================================================
 #  flash_esp32_menu.ps1  -  Interactive arrow-key COM-port picker.
 #

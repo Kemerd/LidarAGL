@@ -1,3 +1,4 @@
+# Interpreter: PowerShell 5.1 or PowerShell 7 (run: powershell -ExecutionPolicy Bypass -File <this file>)
 <#
  =============================================================================
   package_demo.ps1 — bundle the web emulator into a self-contained demo site.
