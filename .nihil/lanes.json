@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "running",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -96,7 +96,7 @@
     {
       "id": "HW",
       "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
-      "status": "queued",
+      "status": "partial",
       "model": "opus",
       "branch": "swarm/hw",
       "worktree": ".claude/worktrees/hw",
@@ -120,14 +120,14 @@
         }
       ],
       "started": "2026-12-10T04:58:07.002Z",
-      "step": "H1: system declaration, bodies, bench rows (H0 reported)",
-      "note": "H0 reported on swarm/hw aa9675c: docs/datasheets/SOURCES.md, 786 lines, every source with URL and SHA-256, 18 mismatches against the firmware and docs. No maker schematic, drawing or 3-D model exists for the Super Mini (HW-747) or the GY-PCM5102; board-level sources are secondary. Top hardware suspects: the DAC breakout's regulators are in dropout when VIN is fed 3.3 V; the GMA 245 music input is 600 ohm against the PCM5102A's 1 kohm minimum load; XSMT has no internal pull-down.",
-      "updated": "2026-12-10T05:04:09.633Z"
+      "step": "H1 partial, landed (bfe3d78); system declaration waits on Q-051",
+      "note": "Landed: CITATION.md 18 rows (REF-001 to REF-018), docs/bench/BENCH_REGISTER.md 11 OPEN rows (B-PWR-01..03, B-DAC-01..02, B-AUD-01, B-HAR-01, B-LID-01..02, B-MECH-01..02), cad/bodies/BODY_BASIS.md. Stopped: Nihil refuses a system with no board, so the WIRING.md wire list is not a harness yet and the cabling gate judged 0 leads (Q-051). No 3-D body drawn: no source gives a thickness; both boards wait on the caliper rows. The SF30 STEP is not committed (LightWare's terms).",
+      "updated": "2026-12-10T05:18:06.064Z"
     },
     {
       "id": "DOC",
       "title": "The README shows the project runs in Nihil and no longer contradicts the wiring guide",
-      "status": "running",
+      "status": "queued",
       "model": "sonnet",
       "branch": "swarm/doc",
       "worktree": ".claude/worktrees/doc",
@@ -154,5 +154,5 @@
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:10:30.771Z"
+  "updated": "2026-12-10T05:18:06.064Z"
 }

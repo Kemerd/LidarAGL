@@ -21,7 +21,6 @@ and a row goes into `DECISIONS.md`.
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
 | Q-001 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? | Done, the skeleton is written (recommended); The screen does not offer Create | critical: The Nihil project file, the plan (harness/swarm/PLAN.md), nihil gate ci, landing lanes on dev | 2026-12-11T04:41:48Z | open |
-| Q-051 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? | Teach Nihil module-only systems (recommended); Design a small carrier PCB; CAD-only harness | The system model of the box: the wire list of WIRING.md as a harness Nihil can check, the cabling gate (it judged 0 leads), and the 3-D layout. The firmware twin, the bench register and the citations do not wait on it. | 2026-12-12T05:00:00Z | open |
 
 ## Closed
 
@@ -76,6 +75,7 @@ and a row goes into `DECISIONS.md`.
 | Q-002 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? | i just gave u a screnshot bro | D-064 | 2026-12-09 |
 | Q-003 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? | Only the planned USB supply | D-065 | 2026-12-09 |
 | Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout | D-066 | 2026-12-09 |
+| Q-051 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? | just make 1:1 clones of the baords i use.. isnt hard theyre not complex boards at all man | D-067 | 2026-12-09 |
 
 ## Question details
 
