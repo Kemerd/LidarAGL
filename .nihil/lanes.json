@@ -119,9 +119,9 @@
         }
       ],
       "started": "2026-12-10T04:58:07.002Z",
-      "step": "H0: primary sources",
-      "note": "Boards identified by the owner's photos 2026-12-09: ESP32-S3 Super Mini (HW-747 V0.0.2) and the purple GY-PCM5102.",
-      "updated": "2026-12-10T04:58:07.002Z"
+      "step": "H1: system declaration, bodies, bench rows (H0 reported)",
+      "note": "H0 reported on swarm/hw aa9675c: docs/datasheets/SOURCES.md, 786 lines, every source with URL and SHA-256, 18 mismatches against the firmware and docs. No maker schematic, drawing or 3-D model exists for the Super Mini (HW-747) or the GY-PCM5102; board-level sources are secondary. Top hardware suspects: the DAC breakout's regulators are in dropout when VIN is fed 3.3 V; the GMA 245 music input is 600 ohm against the PCM5102A's 1 kohm minimum load; XSMT has no internal pull-down.",
+      "updated": "2026-12-10T05:04:09.633Z"
     },
     {
       "id": "DOC",
@@ -145,9 +145,13 @@
             }
           ]
         }
-      ]
+      ],
+      "started": "2026-12-10T05:05:10.642Z",
+      "step": "D1 reported, not landed",
+      "note": "swarm/doc 1a1de30 (after ff05db6). README: a \"Running it in Nihil\" section with the four verified commands, the fitted board and 4 MB flash, 460800 baud matching config.h, the #S1: return-mode disagreement stated, LROUT, UART0 TX/RX, the GMA 245 MUSIC input, the SF30C_ASCII protocol paragraph. WIRING: MUSIC naming, LROUT, UART0, edge pads against back test pads. PROJECT_STRUCTURE matches the tree. 45 links and paths checked, 0 broken. Landing waits on Q-050.",
+      "updated": "2026-12-10T05:07:40.404Z"
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T04:58:07.002Z"
+  "updated": "2026-12-10T05:07:40.404Z"
 }
