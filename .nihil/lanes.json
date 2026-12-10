@@ -1,5 +1,153 @@
 {
   "schema": "nihil-lanes/2",
-  "waves": [],
-  "lanes": []
+  "waves": [
+    {
+      "id": "wave 1",
+      "title": "recon",
+      "done": "every recon file written and read by the lead",
+      "starts": "now"
+    },
+    {
+      "id": "wave 2",
+      "title": "plan + briefs",
+      "done": "this file and `briefs.md` complete; owner questions batched",
+      "starts": "recon done"
+    },
+    {
+      "id": "wave 3",
+      "title": "lanes work",
+      "done": "every lane returned its structured report",
+      "starts": "briefs out"
+    },
+    {
+      "id": "wave 4",
+      "title": "skeptics",
+      "done": "skeptic verdict per lane (audit `--changed-since dev`, gates re-run)",
+      "starts": "a lane reports done"
+    },
+    {
+      "id": "wave 5",
+      "title": "integration",
+      "done": "every lane on dev; dev CI green with 0 regressions vs main; promoted",
+      "starts": "skeptic green or red-with-note"
+    }
+  ],
+  "lanes": [
+    {
+      "id": "FW",
+      "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
+      "status": "reported",
+      "model": "opus",
+      "branch": "swarm/firmware",
+      "worktree": ".claude/worktrees/firmware",
+      "files": [
+        "firmware/esp32s3_lidaragl/**",
+        "emulator/**",
+        "tools/**",
+        "interfaces/WIRING.md",
+        "docs/LidarAGL_SPEC.md",
+        "docs/data/flown_config/**",
+        ".gitignore",
+        ".claude/settings.json"
+      ],
+      "cards": [
+        {
+          "id": "FW",
+          "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
+          "status": "queued",
+          "acceptance": [
+            {
+              "text": "flight sources: 31 files, 0 differ against `main`; `nihil firmware test esp32s3_lidaragl`: 8 of 8 suites, 0 failed; `nihil build firmware esp32s3_lidaragl`: a `LidarAGL.bin`, 0 compiler warnings; flown `sdkconfig` kept with its diff table"
+            }
+          ]
+        }
+      ],
+      "step": "FW1 reported, not landed",
+      "note": "Layout port done on swarm/firmware (45e8521, dev merged in). 31 flight files, 0 differ against main. Host tests through Nihil: 8 of 8 suites, 690 checks, 0 failed. Landing waits on Q-050 (the landing script pushes to origin).",
+      "updated": "2026-12-10T04:58:05.051Z"
+    },
+    {
+      "id": "TWIN",
+      "title": "The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights",
+      "status": "running",
+      "model": "opus",
+      "branch": "swarm/twin",
+      "worktree": ".claude/worktrees/twin",
+      "files": [
+        "sim/**"
+      ],
+      "cards": [
+        {
+          "id": "TWIN",
+          "title": "The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights",
+          "status": "queued",
+          "acceptance": [
+            {
+              "text": "T1: host library builds, ctest T1.a to T1.f pass, same trace hash on a repeat run. T2: scenario catalogue (nominal approach, lost signal, UART garbage, brown-out reboot, long taxi) on seeds 1 to 3, each verdict with its trace hash"
+            }
+          ]
+        }
+      ],
+      "started": "2026-12-10T04:58:05.724Z",
+      "step": "T1: level-3 firmware host",
+      "updated": "2026-12-10T04:58:05.724Z"
+    },
+    {
+      "id": "HW",
+      "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
+      "status": "running",
+      "model": "opus",
+      "branch": "swarm/hw",
+      "worktree": ".claude/worktrees/hw",
+      "files": [
+        "docs/datasheets/**",
+        "cad/**",
+        "pcb/**",
+        "docs/bench/**",
+        "CITATION.md"
+      ],
+      "cards": [
+        {
+          "id": "HW",
+          "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
+          "status": "queued",
+          "acceptance": [
+            {
+              "text": "H0: every fact with its primary source in `docs/datasheets/SOURCES.md`, mismatches listed. H1: system declared, each body with its source note, `nihil gate cabling` findings 0 or named, bench rows for XSMT, the 5 V rail and each soldered lead"
+            }
+          ]
+        }
+      ],
+      "started": "2026-12-10T04:58:07.002Z",
+      "step": "H0: primary sources",
+      "note": "Boards identified by the owner's photos 2026-12-09: ESP32-S3 Super Mini (HW-747 V0.0.2) and the purple GY-PCM5102.",
+      "updated": "2026-12-10T04:58:07.002Z"
+    },
+    {
+      "id": "DOC",
+      "title": "The README shows the project runs in Nihil and no longer contradicts the wiring guide",
+      "status": "queued",
+      "model": "sonnet",
+      "branch": "swarm/doc",
+      "worktree": ".claude/worktrees/doc",
+      "files": [
+        "README.md",
+        "PROJECT_STRUCTURE.md"
+      ],
+      "cards": [
+        {
+          "id": "DOC",
+          "title": "The README shows the project runs in Nihil and no longer contradicts the wiring guide",
+          "status": "queued",
+          "acceptance": [
+            {
+              "text": "README names the fitted board and its 4 MB flash, one UART baud that matches `config.h`, the Nihil commands that build, test and fly it; 0 broken links"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mode": "swarm",
+  "updated": "2026-12-10T04:58:07.002Z"
 }
