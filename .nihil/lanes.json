@@ -36,7 +36,7 @@
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "partial",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -96,7 +96,7 @@
     {
       "id": "HW",
       "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
-      "status": "partial",
+      "status": "running",
       "model": "opus",
       "branch": "swarm/hw",
       "worktree": ".claude/worktrees/hw",
@@ -120,9 +120,9 @@
         }
       ],
       "started": "2026-12-10T04:58:07.002Z",
-      "step": "H1 partial, landed (bfe3d78); system declaration waits on Q-051",
-      "note": "Landed: CITATION.md 18 rows (REF-001 to REF-018), docs/bench/BENCH_REGISTER.md 11 OPEN rows (B-PWR-01..03, B-DAC-01..02, B-AUD-01, B-HAR-01, B-LID-01..02, B-MECH-01..02), cad/bodies/BODY_BASIS.md. Stopped: Nihil refuses a system with no board, so the WIRING.md wire list is not a harness yet and the cabling gate judged 0 leads (Q-051). No 3-D body drawn: no source gives a thickness; both boards wait on the caliper rows. The SF30 STEP is not committed (LightWare's terms).",
-      "updated": "2026-12-10T05:18:06.064Z"
+      "step": "H2a to H2c: 1:1 board clones, with the Gemini (Antigravity) agent on swarm/boards (D-067)",
+      "note": "H1 landed, partial (bfe3d78, 88150e6): CITATION 18 rows, bench register 11 OPEN rows, body basis. D-067: the three bought boards are cloned 1:1 as boards in the pipeline (Super Mini, GY-PCM5102, buck module), then joined by the harness of WIRING.md in a system (H3, the lead). The Gemini agent has the brief, the photo paths, the saved schematics and leave to search online. My two agents on the first two boards were stopped before they wrote anything.",
+      "updated": "2026-12-10T05:22:49.355Z"
     },
     {
       "id": "DOC",
@@ -154,5 +154,5 @@
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:19:38.752Z"
+  "updated": "2026-12-10T05:22:49.355Z"
 }

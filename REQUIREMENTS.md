@@ -24,7 +24,7 @@ Advisory AGL callout box for experimental aircraft (built around a Glasair III).
 | Enclosure | sealed when it lives outdoors or near fluids, else vented |
 | PCB fab and assembly | JLCPCB |
 | MCU family | ESP32-S3 |
-| Simulation tiers | native twin + Unreal (GPU: NVIDIA GeForce RTX 5060 Ti, 16311 MiB;NVIDIA GeForce RTX 5090, 32607 MiB;) |
+| Simulation tiers | native twin + Unreal (GPU: NVIDIA GeForce RTX 5060 Ti, 16311 MiB;NVIDIA GeForce RTX 5090, 32607 MiB;) <!-- verified 2026-12-09 --> |
 | Languages | C11 (C++17 only where an SDK needs it) |
 
 ## 1b. Build spec (environment, standards, headroom)
