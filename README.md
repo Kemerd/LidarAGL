@@ -66,7 +66,7 @@ on 2026-12-09, from the repo root:
 | Command | What you get |
 |---|---|
 | `nihil firmware list` | the target `esp32s3_lidaragl` (ESP-IDF, ESP32-S3) |
-| `nihil firmware test esp32s3_lidaragl` | builds and runs the 8 host test suites (690 checks) |
+| `nihil firmware test esp32s3_lidaragl` | builds and runs the 8 host test suites (690 checks) <!-- verified 2026-12-09 --> |
 | `nihil build firmware esp32s3_lidaragl` | builds `LidarAGL.bin` out of tree |
 | `nihil gate ci` | runs the project gates |
 
