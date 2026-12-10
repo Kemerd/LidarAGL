@@ -95,7 +95,7 @@
     {
       "id": "HW",
       "title": "The box as built: ESP32-S3 Super Mini (HW-747), GY-PCM5102, SF30/C, the 5 V supply and the 6-conductor cockpit harness of `interfaces/WIRING.md`, declared, drawn and gated",
-      "status": "running",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/hw",
       "worktree": ".claude/worktrees/hw",
@@ -126,7 +126,7 @@
     {
       "id": "DOC",
       "title": "The README shows the project runs in Nihil and no longer contradicts the wiring guide",
-      "status": "running",
+      "status": "reported",
       "model": "sonnet",
       "branch": "swarm/doc",
       "worktree": ".claude/worktrees/doc",
@@ -147,11 +147,11 @@
         }
       ],
       "started": "2026-12-10T05:05:10.642Z",
-      "step": "D1: README and structure docs",
-      "note": "Worktree .claude/worktrees/doc on swarm/doc, based on swarm/hw aa9675c. Also makes two label corrections in interfaces/WIRING.md (LROUT; TX/RX pads are UART0), recorded in the plan's interface table.",
-      "updated": "2026-12-10T05:05:10.642Z"
+      "step": "D1 reported, not landed",
+      "note": "swarm/doc 1a1de30 (after ff05db6). README: a \"Running it in Nihil\" section with the four verified commands, the fitted board and 4 MB flash, 460800 baud matching config.h, the #S1: return-mode disagreement stated, LROUT, UART0 TX/RX, the GMA 245 MUSIC input, the SF30C_ASCII protocol paragraph. WIRING: MUSIC naming, LROUT, UART0, edge pads against back test pads. PROJECT_STRUCTURE matches the tree. 45 links and paths checked, 0 broken. Landing waits on Q-050.",
+      "updated": "2026-12-10T05:07:40.404Z"
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T05:05:10.642Z"
+  "updated": "2026-12-10T05:07:40.404Z"
 }
