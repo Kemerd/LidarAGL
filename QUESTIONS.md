@@ -1,0 +1,131 @@
+# Questions for the owner
+
+Open questions live here, not in chat scrollback. An agent that needs a project decision writes the question here,
+asks it through the question dialog (batched, at most four at a time, the recommended default first), and carries on
+with other work. When the answer comes, or when the deadline passes and the default is taken, the question closes
+and a row goes into `DECISIONS.md`.
+
+## How to write a question
+
+- **Id** `Q-nnn` (next free number, never reused).
+- **The question** in one sentence a person can answer without opening the code.
+- **Options**, with the recommended one first and marked, each with its consequence in numbers (cost, mass, time,
+  margin): "PETG (recommended): 0 USD, creeps above 60 degC; PA12-CF: +40 USD per set, holds 120 degC".
+- **Why it matters / what it blocks**: the plan step or lane that waits on it.
+- **Deadline / default rule**: when the agent will take the default if nobody answers (overnight runs take it at
+  once and record it).
+- **Status**: `open` -> `answered` (with the answer) or `default taken`, and the `D-nnn` it became.
+
+## Open
+
+| Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
+|---|---|---|---|---|---|---|
+| Q-001 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? | Done, the skeleton is written (recommended); The screen does not offer Create | critical: The Nihil project file, the plan (harness/swarm/PLAN.md), nihil gate ci, landing lanes on dev | 2026-12-11T04:41:48Z | open |
+| Q-002 | 2026-12-09 | Which ESP32-S3 dev board is actually in the box? | ESP32-S3 Super Mini (ESP32-S3FH4R2, 4 MB flash, 2 MB PSRAM) (recommended); Waveshare ESP32-S3-Zero; Espressif ESP32-S3-DevKitC-1; Another board | The dev board's 3-D body and pin declaration in the system model (lane HW) | 2026-12-11T05:00:00Z | open |
+| Q-003 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? | Both: the buck as it flies today, and the USB supply as the fix (recommended); Only the buck that is in the aircraft now; Only the planned USB supply | The supply in the system model and the brown-out scenarios (lanes HW and TWIN) | 2026-12-11T05:00:00Z | open |
+| Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout (recommended); A different PCM5102A board | The DAC's 3-D body and pin declaration in the system model (lane HW) | 2026-12-11T05:00:00Z | open |
+
+## Closed
+
+| Id | Asked | Question | Answer | Decision | Closed |
+|---|---|---|---|---|---|
+| Q-005 | 2026-12-09 | How much of the past work is carried over, and into where? | default taken: the current design with its history: boards, CAD and firmware into Corpus, the whole history of decisions, runs and reports into Memoria, twins and rigs into Replica where they still run | D-018 | 2026-12-09 |
+| Q-006 | 2026-12-09 | How many units: 1 prototype, 5-10 pilot units, 100+? | default taken: 1 prototype | D-019 | 2026-12-09 |
+| Q-007 | 2026-12-09 | how the project measures things: millimetres, inches, or inches with metric where a process needs it | default taken: Metric | D-020 | 2026-12-09 |
+| Q-008 | 2026-12-09 | which screws the project is built with: metric (M3) or SAE inch sizes (#4-40) | default taken: Metric | D-021 | 2026-12-09 |
+| Q-009 | 2026-12-09 | Which 3D printer do you have? | default taken: none: a print service prints the parts | D-022 | 2026-12-09 |
+| Q-010 | 2026-12-09 | Do you have a CNC machine? | default taken: none: a machine shop makes the parts | D-023 | 2026-12-09 |
+| Q-011 | 2026-12-09 | Default material for printed parts | default taken: Polymaker Fiberon PA612-CF (the starter) | D-024 | 2026-12-09 |
+| Q-012 | 2026-12-09 | what you want for flame proofing of printed parts | default taken: nylons are fine | D-025 | 2026-12-09 |
+| Q-013 | 2026-12-09 | Fastening into plastic | default taken: heat-set inserts at every repeat-service joint | D-026 | 2026-12-09 |
+| Q-014 | 2026-12-09 | Enclosure | default taken: sealed when it lives outdoors or near fluids, else vented | D-027 | 2026-12-09 |
+| Q-015 | 2026-12-09 | Mechanical clearance rule | default taken: 1.0 mm static, 3.0 mm for moving parts and cables | D-028 | 2026-12-09 |
+| Q-016 | 2026-12-09 | PCB fab and assembly vendor | default taken: JLCPCB | D-029 | 2026-12-09 |
+| Q-017 | 2026-12-09 | Board class and coating | default taken: Class 2, coated when the enclosure is vented | D-030 | 2026-12-09 |
+| Q-018 | 2026-12-09 | whether the team already describes boards in a board-as-code tool (SKiDL, atopile, circuit-synth) | default taken: the Python generator pipeline of the skeleton | D-031 | 2026-12-09 |
+| Q-019 | 2026-12-09 | Simulation tiers wanted | default taken: native twin + Unreal | D-032 | 2026-12-09 |
+| Q-020 | 2026-12-09 | Is the GPU shared (other people's jobs, an ML job, games)? | default taken: yes, other jobs have priority (the gate then refuses to start while it sees them) | D-033 | 2026-12-09 |
+| Q-021 | 2026-12-09 | Machine limits | default taken: 90 % / 4 GB / 50 GB | D-034 | 2026-12-09 |
+| Q-022 | 2026-12-09 | Archive location for big results | default taken: V:\archive\LidarAGL | D-035 | 2026-12-09 |
+| Q-023 | 2026-12-09 | Storage layout | default taken: repo on an NVMe / SSD, `.archive` a junction or symlink to the big disk | D-036 | 2026-12-09 |
+| Q-024 | 2026-12-09 | Web CAD viewer | default taken: copy the viewer into the project | D-037 | 2026-12-09 |
+| Q-025 | 2026-12-09 | Usage tripwire | default taken: 95 | D-038 | 2026-12-09 |
+| Q-026 | 2026-12-09 | Which branch does your own checkout show: dev, with every lane's work the moment it lands, or main, with only what was promoted? | default taken: dev | D-039 | 2026-12-09 |
+| Q-027 | 2026-12-09 | Temperature range, operating and storage | default taken: 0..40 operating, -20..60 storage | D-040 | 2026-12-09 |
+| Q-028 | 2026-12-09 | Conductor plating | default taken: tinned copper | D-041 | 2026-12-09 |
+| Q-029 | 2026-12-09 | Gauges you stock | default taken: AWG 22 for signals, AWG 18-20 for power up to a few amps | D-042 | 2026-12-09 |
+| Q-030 | 2026-12-09 | Exact part numbers (or "add your own") | default taken: the starter entries matching 24-24c, any part number not in the list is added from its datasheet before the first harness uses it | D-043 | 2026-12-09 |
+| Q-031 | 2026-12-09 | EMI / EMC | default taken: shielded motor and long sensor cables, a single-point ground plan | D-044 | 2026-12-09 |
+| Q-032 | 2026-12-09 | Vibration and shock | default taken: handled and dropped (1 m onto concrete) | D-045 | 2026-12-09 |
+| Q-033 | 2026-12-09 | Design headroom (derating) | default taken: 50 % voltage, 70 % current, 50 % power, junctions 20 K below their maximum at the hottest ambient | D-046 | 2026-12-09 |
+| Q-034 | 2026-12-09 | Field simulation in the stress gate: simulate ESD strikes (IEC 61000-4-2, through the routed board's extracted parasitics) and emissions (radiated through the field solver, conducted through a LISN on each supply lead: FCC 15.109 / 15.107 or a CISPR 32 class, or a DO-160G category from your own limit table) in every post-route circuit run? It costs minutes per board per run on the CPU; a GPU shortens the emissions part. | default taken: yes | D-047 | 2026-12-09 |
+| Q-035 | 2026-12-09 | which leads get a shielded cable | default taken: Sensitive, fast and long leads: analogue sensor leads, fast digital leads and any lead over 3 m are shielded, motor leads are shielded, or twisted and kept apart from signal leads | D-048 | 2026-12-09 |
+| Q-036 | 2026-12-09 | how a shield carries through a junction or a splice | default taken: Carried through: the shield is joined to itself across the junction and insulated from everything else, so it stays one shield grounded only where its ending says | D-049 | 2026-12-09 |
+| Q-037 | 2026-12-09 | which leads are twisted pairs | default taken: Power, motor and signal pairs: every supply with its return, every motor lead, and every two-wire signal lead is a twisted pair, at 8 times the pair's diameter per turn | D-050 | 2026-12-09 |
+| Q-038 | 2026-12-09 | whether power and motor leads are kept apart from signal leads | default taken: Apart: power and motor leads in bundles of their own, as far from signal leads as the layout allows, crossing them at right angles | D-051 | 2026-12-09 |
+| Q-039 | 2026-12-09 | where ferrites go | default taken: Only where needed: a ferrite only where a measurement or a part's sheet calls for one, on the lead it names, as close to the noise source as possible | D-052 | 2026-12-09 |
+| Q-040 | 2026-12-09 | how leads are held down, and what is tried first | default taken: Stick-on mounts first: stick-on tie mounts with a separate tie, then screw-down mounts, then printed tie points or clamps where space demands, plenty of them: at the standard's spacing, at every bend and near every connector | D-053 | 2026-12-09 |
+| Q-041 | 2026-12-09 | the look of the leads | default taken: Product-clean: a lead of several wires is one jacketed cable, with twisted pairs inside where the lead has pairs, a two-wire power lead is a twisted pair | D-054 | 2026-12-09 |
+| Q-042 | 2026-12-09 | how the leads are dressed | default taken: Clean: every lead lies on the structure and is tied to it, it crosses open air only as a short, tied bridge | D-055 | 2026-12-09 |
+| Q-043 | 2026-12-09 | Long simulations (seed sweeps, Unreal or Isaac runs, Monte Carlo) | default taken: detached in the background at below-normal priority, with a slot and a timeout | D-056 | 2026-12-09 |
+| Q-044 | 2026-12-09 | Overnight runs | default taken: yes: a night chain (40-seed matrix, sweeps, renders) plus morning questions | D-057 | 2026-12-09 |
+| Q-045 | 2026-12-09 | Engines while you are at the machine | default taken: only when you say, or overnight | D-058 | 2026-12-09 |
+| Q-046 | 2026-12-09 | How results reach you | default taken: in the session, plus a morning report after a night chain | D-059 | 2026-12-09 |
+| Q-047 | 2026-12-09 | Questions while you are away | default taken: batch with a deadline, defaults become decisions | D-060 | 2026-12-09 |
+| Q-048 | 2026-12-09 | Should every simulation run be rendered to a video, so you see what it did and not only its numbers? | default taken: yes | D-061 | 2026-12-09 |
+| Q-049 | 2026-12-09 | Which codec do those videos use? | default taken: auto | D-062 | 2026-12-09 |
+
+## Question details
+
+The context, options and references of questions asked with them. The tables above stay the record.
+
+### Q-001: Press Create to write the project skeleton
+
+The interview is fully answered (18 rows from you and the repo, 45 recommended answers marked as picked for you). Nihil writes the skeleton itself from the app: I am not allowed to run a scaffold by hand.
+
+- Open **Interview** in Atlas, go to the last step (**What Nihil writes**) and press **Create**.
+- It never overwrites a file you already have (README.md, .gitignore stay yours).
+- It adds `.nihil/project.json`, DECISIONS.md, QUESTIONS.md, CITATION.md, the bench register and `harness/swarm/` with the merge scripts.
+
+Until it exists, `nihil gate ci`, `nihil build firmware` and landing on `dev` cannot run. Lane FW (moving the firmware into `firmware/esp32s3_lidaragl/`) is already working in its own worktree and does not need it yet.
+
+Options:
+
+- `done` **Done, the skeleton is written** (default): I carry on with the plan, CI and the next lanes.
+- `stuck` **The screen does not offer Create**: Tell me what it shows and I file it as a Nihil bug and find the supported way.
+
+### Q-002: Which ESP32-S3 board is in the unit
+
+I need the exact board to bring in its real 3-D body and pinout; I will not guess it.
+
+- `interfaces/WIRING.md` says a **mini ESP32-S3 board with only GPIO 1 to 13 broken out** plus 5V / GND / 3V3 and TX / RX.
+- `partitions.csv` and the flown `sdkconfig` say **4 MB flash**.
+- The README's bill of materials still says a DevKitC-1 with 8 MB or more, which does not match the two lines above.
+
+Options:
+
+- `supermini` **ESP32-S3 Super Mini (ESP32-S3FH4R2, 4 MB flash, 2 MB PSRAM)** (default): The generic 18-pin thumbnail board: 5V, GND, 3V3, GPIO 1 to 13, TX, RX. Matches WIRING.md and the 4 MB partition table.
+- `zero` **Waveshare ESP32-S3-Zero**: Castellated mini board, 4 MB flash, more pins than 1 to 13.
+- `devkitc` **Espressif ESP32-S3-DevKitC-1**: The full-size 44-pin board the README names.
+- `other` **Another board**: Tell me the name or a link and I use that.
+
+### Q-003: Which 5 V supply to model
+
+You said the far end of the harness has a buck converter today and that you plan to replace it with a better filtered USB supply. The supply is my first hardware suspect for the cut-outs: the S3, the DAC and the SF30 share one rail, and a rail that dips resets the S3 or corrupts the lidar's serial stream.
+
+For whichever is modelled I need its part number (and for the buck, whether the aircraft bus is 14 V or 28 V); I will ask for that next.
+
+Options:
+
+- `both` **Both: the buck as it flies today, and the USB supply as the fix** (default): The twin replays the same flights on each rail, so the swap is proven on the desk before you touch the aircraft.
+- `buck` **Only the buck that is in the aircraft now**: Models the unit exactly as flown.
+- `usb` **Only the planned USB supply**: Skips the buck; nothing then explains flights already flown on it.
+
+### Q-004: Which PCM5102A board
+
+`interfaces/WIRING.md` describes the purple GY-PCM5102 clone (XSMT muted by default, four solder jumpers on the back). Your bench photo shows a small red board with a cable leaving it, which may be a different one.
+
+Options:
+
+- `gy` **Purple GY-PCM5102 breakout** (default): The one WIRING.md describes: SCK to GND, XSMT jumper to H, 4-pin LOUT / AGND / ROUT / AGND header.
+- `other` **A different PCM5102A board**: Tell me the name or a link and I use that.

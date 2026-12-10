@@ -1,0 +1,82 @@
+# Project structure: where code, data and scratch live
+
+This page says where every kind of file belongs, so the root stays clean and no result is ever lost.
+`README.md` is the human entry point, `README_AGENT.md` the agent entry point, `REQUIREMENTS.md` the definition of
+done, `CODING_RULES.md` the coding rules, `DECISIONS.md` every owner decision (numbered, never edited),
+`QUESTIONS.md` the open questions to the owner, `CITATION.md` the verified source of every model and constant.
+
+## 1. The three storage tiers
+
+| Tier | Path | Tracked | What goes there | Lifetime |
+|---|---|---|---|---|
+| Repository | the trees below | yes | source, generators and their exported JSON / STL / STEP, PCB projects and fab sets, docs, small results (`docs/data/<topic>/<date>/`, each file <= 50 MB, no blob > 100 MB) | forever (git history) |
+| Scratch | `.tmp/` in the main checkout and in every worktree | no | build trees, CI output, render frames, sim run folders, routing work folders, logs: anything a job produces while it runs | until the result is archived; then cheap-to-remake intermediates are deleted BY NAME, never with a sweeping remove |
+| Archive | `V:\archive\LidarAGL`, reached as `.archive/` in the main checkout (a directory junction or symlink, ignored) | no | everything expensive that is not in git: videos (never deleted), sim and twin run outputs, renders, datasets, routing outputs, research PDFs (`research/`), old scratch trees, data from removed worktrees (`worktrees/<name>/`) | forever |
+
+Live coordination files are not scratch and never sit in `.tmp/`: they live in `harness/` (ignored, section 4).
+
+`.gitignore` anchors `/harness/` and `/archive/` to the root, so only those two folders are ignored: a bare name would
+match at any depth. An assembly's `cad/<asm>/harness/` (its wire list, routes and harness guides) is tracked with the
+assembly. Nihil's records in `.nihil/` are tracked, the archive of waves, commits, plans and imports in `.nihil/archive/`
+among them; only `.nihil/inbox/`, `.nihil/build/`, `.nihil/journal/` and the whole-history store
+`.nihil/archive/history/` (derived and large) stay on one machine.
+
+**Disks.** Keep the repository on an NVMe or SSD (builds, the twin, CAD and the engines are I/O bound) and put the
+archive on the biggest disk: a complex project fills hundreds of GB over a few weeks of traces, renders, videos and
+datasets. Link it once per checkout, never copy it:
+
+```
+mklink /J .archive "<archive drive>\archive\<project>"          # Windows (cmd; a junction needs no admin rights)
+ln -s /mnt/big/archive/<project> .archive         # Linux / macOS
+```
+
+Results leave `.tmp/` only through Nihil's archive move: Data > Archive (or Archive this run on a run's tab) for a
+folder and a topic you name, `nihil archive retain` for the runs past the project's hot window. Either copies, checks
+every SHA-256, writes a `MANIFEST.json` (source, sizes, hashes, commit, date) and only then removes the source.
+Data > Archive also shows what `.tmp/` holds and the free space on both disks.
+
+## 2. Repository trees
+
+| Tree | Contents |
+|---|---|
+| `firmware/` | one folder per microcontroller target, a group folder of targets one level down (`nodes/sensor/`), or a source library (`"kind": "library"` in its `nihil.target.json`); `host_tests/` builds and runs the control code on the PC |
+| `sim/` | the project's own simulation files; the engines (the native C digital twin, the circuit simulator, the HilTwin plugin) ship built with Nihil. `twin/<plant>/` (the plant code, its params, the scenario catalogue, the scene), `circuit/` (the project's own devices, chips and firmware hosts: `devices/`, `chips/`, `firmware/`), `rigs/`, `sessions/`, and a host project when the project has one (`unreal/`). The plant, device and firmware code is the project module (`nihil build module`): every host runs the same `hil_twin_api` library |
+| `firmware/core/` | the portable control code (C11, no vendor headers, hardware only through `hal.h`): compiled for the target and, unchanged, into the twin |
+| `cad/` | CadQuery builders, one folder per assembly, each with `parts/` plug-ins and its exports (`<asm>_cad.json`, `parts.json`, `articulation.json`, `stl/`, `step/`) |
+| `pcb/` | one folder per board: its generator script, `kicad/` project, `fab/` set, results JSON; `wires/` (the project's wire list); `DESIGN_STANDARDS.md` (the rule book). The board pipeline ships with Nihil: `nihil gate pcb <board>` runs it |
+| `docs/` | design notes, `bench/` (procedures + `BENCH_REGISTER.md`), `cad_decisions/<date>/<topic>/` (fit and clash PNGs with the decision note), `data/<topic>/<date>/` (tracked results), `datasheets/` |
+| `tools/` | the project's own scripts, when it has any, and the audit's control files (`audit_baseline.json`, `audit_waivers.json` and the like; `.nihil/audit/` is read first). The checks and the CI runner ship with Nihil (`nihil gate ci`), and so does the 3-D view of the CAD (Nihil's CAD lens, `nihil render <assembly> --view cad --out <png>`) |
+| `interfaces/` | the contracts between parts: pin maps, wire list, protocol notes |
+
+Root files: `README.md`, `README_AGENT.md`, `PROJECT_STRUCTURE.md`, `REQUIREMENTS.md`, `CODING_RULES.md`,
+`DECISIONS.md`, `QUESTIONS.md`, `CITATION.md`, `.gitignore`, `.gitattributes`. Anything else at the root is a mistake to be filed into a tree above.
+
+## 3. Rules for results
+
+- A number that goes into a report lives in git: `docs/data/<topic>/<date>/` (CSV / JSON / MD). Its `README.md`
+  states the command line, branch, commit, date and state (CURRENT / SUPERSEDED / STALE). The raw run goes to the
+  archive. A sim or study job ends by writing its digest (one CSV row per run) there; a raw run folder with no
+  digest is unfinished work.
+- Fit and clash decisions come with PNGs in `docs/cad_decisions/<date>/<topic>/`.
+- Every board change regenerates its fab set under `pcb/<board>/fab/` and its results JSON.
+- `*.kicad_prl` (KiCad per-user state) is never committed.
+- Files the twin and the sims read (parameters generated from CAD) are regenerated and committed together with the
+  CAD change that moved them.
+
+## 4. `harness/`: live coordination (ignored)
+
+`harness/swarm/` holds the active plan (`PLAN.md`), the milestone log (`BOARD.md`), `AGENT_RULES.md`, `machine.env`
+(machine limits), the merge and backup scripts (`merge_lock.sh`, `merge_to_dev.sh`, `promote_dev.sh`,
+`wip_backup.sh`) and the resume documents (`resume_<date>/`). The scripts are copies of the ones Nihil ships; a fault
+in one is Nihil's to fix (`nihil_report_bug`), never patched in the copy alone. Machine slots, detached jobs and their
+watch are Nihil's job service (`nihil_run`, `nihil_job`), and the usage tripwire's hook and status line live in
+Nihil's app data unless the project carries its own copy.
+
+Only the root `harness/` is ignored (`/harness/` in `.gitignore`). A `harness/` folder inside an assembly is not live
+coordination: it is the assembly's cabling and it is tracked.
+
+## 5. Worktrees
+
+Agent lanes work in `.claude/worktrees/<name>` on branches `swarm/<name>`. Before a worktree is removed, its
+uncommitted work is committed and pushed on its own branch and its ignored outputs are archived to
+`.archive/worktrees/<name>/`. Check free disk space before creating worktrees: each one is a full checkout.

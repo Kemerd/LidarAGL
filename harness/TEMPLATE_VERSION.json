@@ -1,0 +1,133 @@
+{
+  "files": {
+    ".claude/settings.local.json": {
+      "out": null,
+      "src": "d0b098d8819fcc7fb1916a59447de12da516d7f1c1d3e52204c762ab9508ee4a"
+    },
+    ".gitattributes": {
+      "out": null,
+      "src": "138fde1ae892b8e654b083a25236c6ebf7984eaffc2692d76818484b783b42e4"
+    },
+    ".gitignore": {
+      "out": null,
+      "src": "0c198be9441fb5223a75014abb3bc0a8c24b57712f745c70c7173daeb91da8d0"
+    },
+    ".nihil/boards.json": {
+      "out": "c45b9f71e46d41b7b5750a5a0b081b990b57978244c9a1eba66e6dc24b8be30d",
+      "src": "c45b9f71e46d41b7b5750a5a0b081b990b57978244c9a1eba66e6dc24b8be30d"
+    },
+    ".nihil/fastening.json": {
+      "out": "a9a003abeba9eab1cfddb948c62979e659e5969df4a47be0956763c534728a48",
+      "src": "a9a003abeba9eab1cfddb948c62979e659e5969df4a47be0956763c534728a48"
+    },
+    ".nihil/lanes.json": {
+      "out": "80a60f555bbc80a18c68ba884ff08ac7b13ff67c0ab7cbb6fc0af4f0ee7a5bfd",
+      "src": "80a60f555bbc80a18c68ba884ff08ac7b13ff67c0ab7cbb6fc0af4f0ee7a5bfd"
+    },
+    ".nihil/project.json": {
+      "out": "1917fe52840368efbcbab0050b2daadeaaa8a3e7843b55726150216ceb1e07f5",
+      "src": "1917fe52840368efbcbab0050b2daadeaaa8a3e7843b55726150216ceb1e07f5"
+    },
+    "CITATION.md": {
+      "out": "e2ac9bce04f18f3940332a4d73fa76845a65bd1a677f950320c35caa77bc5db9",
+      "src": "e2ac9bce04f18f3940332a4d73fa76845a65bd1a677f950320c35caa77bc5db9"
+    },
+    "CODING_RULES.md": {
+      "out": "59b2c3b11f9244b2796da41c1f45f2d9644390c791f6913c0fb00c0571226fda",
+      "src": "59b2c3b11f9244b2796da41c1f45f2d9644390c791f6913c0fb00c0571226fda"
+    },
+    "DECISIONS.md": {
+      "out": "bddedf2c5f55da01b30ff757d49a1b8c101e023bfcc3349fbec4760bf5ce34ff",
+      "src": "81375854947f83105ff4726f7dde9afc288c2b3608eac6e7a5f33a5ea58eddff"
+    },
+    "PROJECT_STRUCTURE.md": {
+      "out": "6be899fec382a25b27d8830280e7c3245eebd2dae62166ee2e51c25ee9179d8a",
+      "src": "4bf9c2ed879e785800bd2b3a2c2c628c8b4e4a7c1ab3b962db7c33688b465e36"
+    },
+    "QUESTIONS.md": {
+      "out": null,
+      "src": "113ce6c870fecd8b3be8c96fa1215377414c23a5287c3a44bfa64d1a107f0732"
+    },
+    "README.md": {
+      "out": null,
+      "src": "2a30529461b18ef994d0d4e152412c90e3f7b986aabfd62c792c017d5febd7f5"
+    },
+    "README_AGENT.md": {
+      "out": "c1c9c58daac222bf04b757950787f92f4525cc83720cdd92f3e6cee5e1b62f56",
+      "src": "7a003248fcda29bf6235146b6e0da9618bea992bf09090bc232a40ad74eda012"
+    },
+    "REQUIREMENTS.md": {
+      "out": "3ce400661a252e87547d381b64f76c953725fdd7b6c8d587decf20e23d9bf7cd",
+      "src": "bd36027560552a1b60acd5fecb17ac96151b00ed3dbf963749b28403b714b71b"
+    },
+    "cad/fastening.py": {
+      "out": "9ab3b3e67c4a357b5c54554514479a5dc43794812d0f66cffda8fd5bda9eb84b",
+      "src": "9ab3b3e67c4a357b5c54554514479a5dc43794812d0f66cffda8fd5bda9eb84b"
+    },
+    "cad/filaments/README.md": {
+      "out": "8493d2ccce6d0eb667b3539ef508231f907b21ef3944077b26f40bab90ff29f7",
+      "src": "8493d2ccce6d0eb667b3539ef508231f907b21ef3944077b26f40bab90ff29f7"
+    },
+    "cad/filaments/filament_catalog.json": {
+      "out": "269add3cf164c1f0bf28130a9d4faee5c2eedb5a7e96938318264aece1bda0b5",
+      "src": "269add3cf164c1f0bf28130a9d4faee5c2eedb5a7e96938318264aece1bda0b5"
+    },
+    "cad/make_choice.json": {
+      "out": "18b2d95d22c9b28d5c7f16fbc9f81de8c900433daff6aab25fc410aa14143766",
+      "src": "18b2d95d22c9b28d5c7f16fbc9f81de8c900433daff6aab25fc410aa14143766"
+    },
+    "docs/LESSONS.md": {
+      "out": "792608d303902dab029a5c6784ebf748cac17035b92f08b5e0d61c009ef5f955",
+      "src": "792608d303902dab029a5c6784ebf748cac17035b92f08b5e0d61c009ef5f955"
+    },
+    "docs/bench/BENCH_REGISTER.md": {
+      "out": "2fd151c682791539fa67a8a137ec97a2281096d34f8936038f09a7d5861afd9a",
+      "src": "2fd151c682791539fa67a8a137ec97a2281096d34f8936038f09a7d5861afd9a"
+    },
+    "docs/data/README.md": {
+      "out": "5656cdb547607c8de803b6d9a737870f99ce309a11f5100bea100b3b49209214",
+      "src": "5656cdb547607c8de803b6d9a737870f99ce309a11f5100bea100b3b49209214"
+    },
+    "harness/swarm/AGENT_RULES.md": {
+      "out": "51851dd3e2d973eaae78b019b2eddb15135d2c2a794a26b21cc7d06a111f22ca",
+      "src": "99d29d5974337aa13a3cf49d78b475e975af443fe125c535590a52cb60922007"
+    },
+    "harness/swarm/merge_lock.sh": {
+      "out": "d57f2f6ec6101e0d848c584205465ae3e70d5fa06de2b052db3a563a89649a45",
+      "src": "d57f2f6ec6101e0d848c584205465ae3e70d5fa06de2b052db3a563a89649a45"
+    },
+    "harness/swarm/merge_to_dev.sh": {
+      "out": "20b64a593f4d35ea39fea02dd3c9c330e48bc4fa5f6aeec2d33cbabe036ab973",
+      "src": "20b64a593f4d35ea39fea02dd3c9c330e48bc4fa5f6aeec2d33cbabe036ab973"
+    },
+    "harness/swarm/promote_dev.sh": {
+      "out": "e84fe89167d4c026ab24c5be56fa0950930e126287d6ff46747f3cfb0fc12ff4",
+      "src": "e84fe89167d4c026ab24c5be56fa0950930e126287d6ff46747f3cfb0fc12ff4"
+    },
+    "harness/swarm/wip_backup.sh": {
+      "out": "2c7c861dc03005190cb321c9c31bc5679f60cd5f05be1d9426d25803b8f58c25",
+      "src": "2c7c861dc03005190cb321c9c31bc5679f60cd5f05be1d9426d25803b8f58c25"
+    },
+    "pcb/DESIGN_STANDARDS.md": {
+      "out": "e2aa79658dba120835dfaba19d473de6e98fad6c598bdc9a0a348f6afe221ed2",
+      "src": "e2aa79658dba120835dfaba19d473de6e98fad6c598bdc9a0a348f6afe221ed2"
+    },
+    "pcb/wires/README.md": {
+      "out": "fc7cfb47c566a170d997345e3ed5781faa3457698681ce67411ad4725cf6e1e8",
+      "src": "fc7cfb47c566a170d997345e3ed5781faa3457698681ce67411ad4725cf6e1e8"
+    },
+    "pcb/wires/wire_catalog.json": {
+      "out": "21c15e9e22f49c42ac392ac88dd1549be6397dae8e07776260988009f914844d",
+      "src": "21c15e9e22f49c42ac392ac88dd1549be6397dae8e07776260988009f914844d"
+    }
+  },
+  "options": {
+    "cad_viewer": true,
+    "sim_tiers": "native twin + Unreal",
+    "with_examples": false
+  },
+  "pending_merge": [],
+  "scaffolded": "2026-12-09",
+  "upstream": "Kemerd/claude-hardware-in-the-loop",
+  "version": "1.3.0"
+}

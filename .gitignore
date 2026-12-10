@@ -47,6 +47,8 @@ AUDIT_2026-07-25.md
 # Nihil: the harness checkout, archives and per-machine project state
 /harness/
 /.archive
+
+# Nihil: requests for the agent, module builds, the undo journal and the whole-history store stay on this machine
 .nihil/inbox/
 .nihil/build/
 .nihil/journal/

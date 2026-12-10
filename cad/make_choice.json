@@ -1,0 +1,5 @@
+{
+  "schema": "nihil-make-choice/1",
+  "about": "Who makes each machined part: by \"here\" in the owner's own shop (the build guide's export writes its shop pack: a 1:1 template to print, stick on the cut blank, punch and drill, with the steps), or by \"out\" (its files go in the files for ordering). A part with no entry is sent out. Keyed by the assembly's folder and the CAD part's name in that build. jig: a printed drilling jig is wanted too. Each entry names the decision row that records it (DECISIONS.md); the app writes both.",
+  "assemblies": {}
+}
