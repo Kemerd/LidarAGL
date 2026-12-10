@@ -90,3 +90,4 @@ can point at the decision it builds on or overturns. Started from the onboarding
 | D-065 | 2026-12-09 | Which 5 V supply should the model and the power tests use: the buck converter in the aircraft now, or the filtered USB supply you plan to fit? Only the planned USB supply (source: Q-003) |
 | D-066 | 2026-12-09 | Which PCM5102A DAC board is in the box? Purple GY-PCM5102 breakout (source: Q-004) |
 | D-067 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? just make 1:1 clones of the baords i use.. isnt hard theyre not complex boards at all man (source: Q-051) |
+| D-068 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? idk i thought u did that (source: Q-001) |
