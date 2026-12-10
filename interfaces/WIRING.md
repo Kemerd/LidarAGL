@@ -64,8 +64,8 @@ GND, VIN — and **cap off the other three** (Alarm, Sync, Analog) unused.
 >
 > This one cost real bench hours. The firmware reads the SF30 on **UART1 (GPIO 8 / 9)**.
 > The header pins silk-screened **`TX`/`RX`** on most ESP32-S3 boards are a *different*
-> UART — **UART0 / the USB-console (GPIO 43/44)** — which the firmware does **not** use
-> for the sensor. Wire the SF30 to `TX`/`RX` and GPIO 8 sits floating: you'll get
+> UART — **UART0 (GPIO 43/44)** — which the firmware does **not** use for the
+> sensor. (They are not the USB console: that is USB-Serial-JTAG, on the USB-C socket.) Wire the SF30 to `TX`/`RX` and GPIO 8 sits floating: you'll get
 > `raw UART1 drain: n=0` (zero bytes) plus occasional random "readings" from line noise.
 >
 > - 🟡 **Yellow (sensor TXD)** → the pad printed **`8`** / `IO8`  (the S3's RX)
@@ -117,13 +117,13 @@ GND, VIN — and **cap off the other three** (Alarm, Sync, Analog) unused.
 ### Analog output → GMA 245 (stereo aux)
 
 The PCM5102A's analog output is the 4-pin header silkscreened
-**`LOUT · AGND · ROUT · AGND`**. The two **AGND** pins are the **same net** (the
+**`LROUT · AGND · ROUT · AGND`** (`LROUT` = left out). The two **AGND** pins are the **same net** (the
 DAC's analog ground) — they're doubled up only so each channel has a return pin
 next to it. This AGND is the **audio return**, and it is a *separate net* from the
 digital `GND` / `DGND` on the I2S side of the board.
 
 ```
-PCM5102A LOUT ───────────────────► GMA 245 aux L      (conductor 3)
+PCM5102A LROUT ──────────────────► GMA 245 aux L      (conductor 3)
 PCM5102A ROUT ───────────────────► GMA 245 aux R      (conductor 4)
 PCM5102A AGND ─┐  (both AGND pins,
 PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (conductor 5)
@@ -138,7 +138,7 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
   channels, so mono just duplicates the signal to L and R (safe if wired mono).
 - Land L and R against the GMA's **audio LO** reference (not power ground) — that
   isolation is what replaces the old transformer. **Tie the audio LO to BOTH
-  AGND pins** on the `LOUT/ROUT` header; do **not** jump AGND to the board's
+  AGND pins** on the `LROUT/ROUT` header; do **not** jump AGND to the board's
   digital `GND`/`DGND` — bridging analog return to power ground reintroduces the
   ground loop (the supply-whine path) this isolation exists to avoid.
 
@@ -148,7 +148,7 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
 |---|-----------|-----------|
 | 1 | **+** (5 V) | clean 5 V rail → box |
 | 2 | **−** (GND) | power ground → box |
-| 3 | **L** | DAC LOUT → GMA 245 aux L (line level) |
+| 3 | **L** | DAC LROUT → GMA 245 aux L (line level) |
 | 4 | **R** | DAC ROUT → GMA 245 aux R (line level) |
 | 5 | **LO** | GMA 245 audio-LO ref ← box audio return |
 | 6 | **BTN** | cockpit config button → GPIO 4 |
@@ -174,7 +174,7 @@ PCM5102A AGND ─┴── same net) ─────► GMA 245 audio LO  (condu
 ## 4. GPIO cautions
 
 - **Mini ESP32-S3 board:** only GPIO **1–13** are broken out (plus 5V/GND/3V3 and
-  USB TX/RX). All defaults fit: UART **8/9**, I2S **5/6/7**, config button **4**.
+  the UART0 TX/RX pads). All defaults fit: UART **8/9**, I2S **5/6/7**, config button **4**.
 - Avoid the strapping pins (**0, 3, 45, 46**) and the native-USB pins (**19, 20**) —
   logging uses the USB-Serial-JTAG console.
 - Any other free GPIOs are fine for I2S/UART/button; keep the defaults above
