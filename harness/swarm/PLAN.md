@@ -34,8 +34,9 @@ Cards, in lane order (state: queued / running / reported / done):
 | Card | Lane | What | State |
 |---|---|---|---|
 | FW1 | FW | Move to `firmware/esp32s3_lidaragl`, CMake host tests, target file, flown config record | landed on dev 2026-12-09 (99c1a93) |
-| T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | running |
-| T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | queued (after T1) |
+| T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | landed on dev 2026-12-09 (629c09c): build 0 warnings; ctest 7 pass, 5 red, each a firmware finding (F5 callouts in an unflared 2000 ft/min descent, Q-052; F6 no recorder sector after an in-flight restart; F2 sleep-on build never sleeps, Q-053; F1 UART frame errors never delivered) |
+| T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | running (`swarm/twin`): truth models, the catalogue on seeds 1 to 3 in both build variants, rig, session, CI group |
+| FW2 | FW | Fix at the cause, test first: F6 (the flight recorder opens no flash sector after an in-flight restart until 30 s parked) and F1 (`UART_FRAME_ERR` is never delivered, so the garbage-drain guard is dead code); firmware v1.66 | running (`swarm/fw2`) |
 | H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | landed on dev 2026-12-09 (2a5e525, with D1): 18 mismatches, 25 open items |
 | H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | partial, landed on dev 2026-12-09 (bfe3d78): CITATION 18 rows, bench register 11 OPEN rows, body basis recorded; system declaration stopped (Nihil needs a board in a system, Q-051); no body drawn until B-MECH-01 and B-MECH-02 are measured |
 | D1 | DOC | README and structure docs | landed on dev 2026-12-09 (2a5e525) |
