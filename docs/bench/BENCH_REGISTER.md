@@ -29,7 +29,7 @@ unit cuts out or stays silent. Every one is OPEN: each is a measurement the owne
 been made. In each row the Pass range cell gives the range the design tolerates and then, after "Cut-out:", the reading
 that would explain a cut-out or a silence. Sources are `[REF-nnn]` rows of `CITATION.md` (section letters such as A1 are
 rows of `docs/datasheets/SOURCES.md`). The supply the design models is the planned filtered USB 5 V supply (D-065).
-B-PWR-02 records the buck converter the unit flew on, as history of the flown unit.
+B-PWR-02 records the buck converter the unit flew on, as history of the flown unit. What is known so far, from a product photo the owner showed on 2026-12-09 (a seller's picture of the module type, not a reading of the fitted unit): a bare step-down module, outline 17.5 x 12.3 x 4.3 mm as dimensioned on the photo, with an SO-8 switching regulator whose marking the photo does not resolve, a shielded inductor marked `4R7` (4.7 uH), one small diode, ceramic capacitors only, pads `IN+`, `IN-`, `OUT+`, `OUT-` at the four corners, and no trimmer visible. The regulator's part number, the output voltage setting and the input range are still not recorded: read the marking on the fitted module.
 
 | Id | Parameter (design value) | Used in | Test method | Pass range | State | Group | Owner | Added |
 |---|---|---|---|---|---|---|---|---|
