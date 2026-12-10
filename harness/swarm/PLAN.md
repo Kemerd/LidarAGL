@@ -36,9 +36,9 @@ Cards, in lane order (state: queued / running / reported / done):
 | FW1 | FW | Move to `firmware/esp32s3_lidaragl`, CMake host tests, target file, flown config record | reported 2026-12-09, not landed (waits on Q-050) |
 | T1 | TWIN | Level-3 firmware host (`sim/twin/plant/fwhost/`) with its ctest suite | running |
 | T2 | TWIN | Plant, aircraft and sensor truth, power rail, scenario catalogue and matrix, rig, session, run videos | queued (after T1) |
-| H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | running |
-| H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | queued (after H0) |
-| D1 | DOC | README and structure docs | queued (after FW1 lands) |
+| H0 | HW | Primary sources and mismatches (`docs/datasheets/SOURCES.md`) | reported 2026-12-09 (aa9675c): 18 mismatches, 25 open items |
+| H1 | HW | System declaration, 3-D bodies, cabling gate, bench register, citations | running |
+| D1 | DOC | README and structure docs | running (on `swarm/doc`, based on `swarm/hw`) |
 | CI1 | FW | The project's own share of the first CI run: 11 audit findings (`emulator/sim_glue.c` 2 high, `config.h`, `tools/gen_clips.py`, tests), 19 scripts the portability gate does not pass (`tools/bench_sim/*`, `tools/*.py`, the `.ps1` and `.sh` scripts), each fixed at the cause or named with its reason; never waived by an agent | queued (after FW1 lands) |
 | CI2 | DOC | 18 stale-doc findings (untagged claims, dead paths) in the records and docs; CITATION rows for the project's own sources | queued (after H0) |
 
@@ -52,6 +52,7 @@ Cards, in lane order (state: queued / running / reported / done):
 
 | # | Interface / file | Change | Producer lane | Consumer lanes | State |
 |---|---|---|---|---|---|
+| 1 | `interfaces/WIRING.md` | Two label corrections from H0: the DAC pad is `LROUT` (silk), and the Super Mini's TX/RX pads are UART0 (GPIO43/44), not the USB console | DOC | FW, HW | in work (D1) |
 
 ## 4. Waves
 
