@@ -1,0 +1,504 @@
+{
+ "schema": "hil-board-results/2",
+ "board": "esp32s3_supermini",
+ "rev": "HW747-V0.0.2",
+ "layers": 6,
+ "steps": {
+  "library": {
+   "footprints": 19,
+   "pretty": "esp32s3_supermini_lib.pretty",
+   "polarity_marks": {
+    "items": 3,
+    "footprints": {
+     "LED_0402_1005Metric": 1,
+     "QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm": 1,
+     "SOT-23-5": 1
+    }
+   },
+   "models_3d": {
+    "parts_with_model": 43,
+    "parts_found": 43,
+    "hidden_lines": 0,
+    "missing": [],
+    "without_model": [
+     {
+      "ref": "H1",
+      "footprint": "@SuperMini_Edge9"
+     },
+     {
+      "ref": "H2",
+      "footprint": "@SuperMini_Edge9"
+     },
+     {
+      "ref": "J3",
+      "footprint": "@SuperMini_Back8"
+     },
+     {
+      "ref": "J4",
+      "footprint": "@SuperMini_Back4"
+     },
+     {
+      "ref": "J5",
+      "footprint": "@SuperMini_Back8"
+     },
+     {
+      "ref": "J6",
+      "footprint": "@SuperMini_BatPads"
+     }
+    ]
+   }
+  },
+  "design": {
+   "parts": 49,
+   "nets": 59,
+   "protection": [],
+   "current": [
+    {
+     "netclass": "POWER",
+     "track_mm": 0.15,
+     "current_a": null,
+     "nets": [
+      "VBUS",
+      "3V3",
+      "GND",
+      "BAT",
+      "VDD_3V3"
+     ]
+    },
+    {
+     "netclass": "USB",
+     "track_mm": 0.1,
+     "current_a": null,
+     "nets": [
+      "USB_DP",
+      "USB_DN",
+      "USBD_P",
+      "USBD_N"
+     ]
+    },
+    {
+     "netclass": "RF",
+     "track_mm": 0.15,
+     "current_a": null,
+     "nets": [
+      "LNA_IN",
+      "ANT_FEED"
+     ]
+    }
+   ],
+   "problems": []
+  },
+  "circuit": {
+   "skipped": "no part declares a model (part(..., model=...)): nothing for the simulator to judge"
+  },
+  "schematic": {
+   "symbols": 49,
+   "power_flags": 3,
+   "nets": 59
+  },
+  "erc": {
+   "errors": 0,
+   "warnings": 0,
+   "detail": []
+  },
+  "board": {
+   "footprints": 49,
+   "holes": 0,
+   "stitching_vias": 3,
+   "silk_texts": 2,
+   "polarity_signs": {
+    "signs": 8,
+    "parts": {
+     "PD1": {
+      "footprint": "Diode_SMD:D_SOD-323",
+      "side": "bottom",
+      "kind": "diode",
+      "by": "pin names",
+      "rule": "pins named + / - or A / K, as the circuit engine reads them",
+      "plus_pads": [
+       "2"
+      ],
+      "minus_pads": [
+       "1"
+      ],
+      "size_mm": 0.5,
+      "stroke_mm": 0.15,
+      "+": {
+       "at": [
+        10.97,
+        5.15
+       ],
+       "tier": "out"
+      },
+      "-": {
+       "at": [
+        7.03,
+        5.15
+       ],
+       "tier": "out"
+      }
+     },
+     "PD4": {
+      "footprint": "LED_SMD:LED_0402_1005Metric",
+      "side": "top",
+      "kind": "LED",
+      "by": "pin names",
+      "rule": "pins named + / - or A / K, as the circuit engine reads them",
+      "plus_pads": [
+       "2"
+      ],
+      "minus_pads": [
+       "1"
+      ],
+      "size_mm": 0.5,
+      "stroke_mm": 0.15,
+      "+": {
+       "at": [
+        15.0,
+        3.45
+       ],
+       "tier": "out"
+      },
+      "-": {
+       "at": [
+        15.0,
+        0.65
+       ],
+       "tier": "out"
+      }
+     },
+     "LED1": {
+      "footprint": "LED_SMD:LED_0402_1005Metric",
+      "side": "top",
+      "kind": "LED",
+      "by": "pin names",
+      "rule": "pins named + / - or A / K, as the circuit engine reads them",
+      "plus_pads": [
+       "2"
+      ],
+      "minus_pads": [
+       "1"
+      ],
+      "size_mm": 0.5,
+      "stroke_mm": 0.15,
+      "+": {
+       "at": [
+        3.0,
+        3.45
+       ],
+       "tier": "out"
+      },
+      "-": {
+       "at": [
+        3.0,
+        0.65
+       ],
+       "tier": "out"
+      }
+     },
+     "J6": {
+      "footprint": "@SuperMini_BatPads",
+      "side": "bottom",
+      "kind": "polarised part",
+      "by": "pin names",
+      "rule": "pins named + / - or A / K, as the circuit engine reads them",
+      "plus_pads": [
+       "1"
+      ],
+      "minus_pads": [
+       "2"
+      ],
+      "size_mm": 1.0,
+      "stroke_mm": 0.15,
+      "+": {
+       "at": [
+        11.175,
+        3.72
+       ],
+       "tier": "side"
+      },
+      "-": {
+       "at": [
+        7.25,
+        0.68
+       ],
+       "tier": "side"
+      }
+     }
+    },
+    "left_out": [],
+    "ambiguous": {
+     "LE1": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm has pads 1, 2, 3, 4: KiCad's numbering of a LED names pads 1 and 2 only; name the part's pins + / - or A / K"
+    },
+    "not_polarised": {}
+   },
+   "keepouts": 1
+  },
+  "placement_drc": {
+   "errors": 0,
+   "warnings": 0,
+   "unconnected": 134,
+   "parity": 0,
+   "types": {},
+   "detail": [
+    [
+     "via_dangling",
+     "Via is not connected or connected on only one layer",
+     [
+      "Via [/GND] on F.Cu - B.Cu"
+     ]
+    ],
+    [
+     "via_dangling",
+     "Via is not connected or connected on only one layer",
+     [
+      "Via [/GND] on F.Cu - B.Cu"
+     ]
+    ],
+    [
+     "via_dangling",
+     "Via is not connected or connected on only one layer",
+     [
+      "Via [/GND] on F.Cu - B.Cu"
+     ]
+    ],
+    [
+     "silk_edge_clearance",
+     "Silkscreen clipped by board edge",
+     [
+      "Segment on Edge.Cuts",
+      "Reference field of H2"
+     ]
+    ],
+    [
+     "silk_edge_clearance",
+     "Silkscreen clipped by board edge",
+     [
+      "Segment on Edge.Cuts",
+      "Reference field of H1"
+     ]
+    ],
+    [
+     "silk_edge_clearance",
+     "Silkscreen clipped by board edge",
+     [
+      "Segment on Edge.Cuts",
+      "Reference field of J6"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of UR26",
+      "Reference field of CC12"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of UR26",
+      "Polygon of PU2 on F.Silkscreen"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of UR26",
+      "Reference field of PU2"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of PU2",
+      "Polygon of PU2 on F.Silkscreen"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of L1",
+      "Reference field of UC7"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of U1",
+      "Reference field of PU2"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of UR26",
+      "Reference field of CY1"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of R2",
+      "Reference field of CC13"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of CC12",
+      "Reference field of CC13"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of UR26",
+      "Reference field of CC13"
+     ]
+    ],
+    [
+     "silk_overlap",
+     "Silkscreen clearance",
+     [
+      "Reference field of R2",
+      "Reference field of TP1"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of LED1",
+      "PTH pad SH [/GND] of USB2"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of R1",
+      "PTH pad 8 [/U0RXD] of H1"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of K1",
+      "PTH pad SH [/GND] of USB2"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of PD4",
+      "PTH pad 2 [/GND] of H2"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of PD4",
+      "PTH pad 1 [/VBUS] of H2"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of CC12",
+      "Pad 2 [/GND] of K1 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of USB2",
+      "Pad 2 [/GND] of CY1 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of PU2",
+      "Pad 1 [/U0TXD] of UR26 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of L1",
+      "Pad 1 [/ANT_FEED] of UC7 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of L1",
+      "Pad 2 [/GND] of UC7 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of L1",
+      "PTH pad 2 [/GP6] of H1"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of UC7",
+      "PTH pad 1 [/GP7] of H1"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of UC7",
+      "PTH pad 2 [/GP6] of H1"
+     ]
+    ]
+   ],
+   "parity_detail": [],
+   "expected_before_pours": {
+    "via_dangling": 3
+   },
+   "expected_before_labels": {
+    "warning/silk_edge_clearance": 3,
+    "warning/silk_overlap": 29,
+    "warning/silk_over_copper": 87
+   },
+   "bodies_off_board": {
+    "limit_mm": 1.5,
+    "max_mm": 1.445,
+    "worst": "USB2",
+    "over": []
+   }
+  }
+ },
+ "error": "esp32s3_supermini: negotiated router exit 1, 6 open nets: ['/3V3', '/GP14', '/GP15', '/GP21', '/USBD_N', '/USBD_P']; see L:\\Dev\\LidarAGL\\.claude\\worktrees\\boards\\pcb\\esp32s3_supermini\\.router\\negotiated.log",
+ "seconds": 277.4,
+ "verdict": "red",
+ "kicad": "10.0.6",
+ "generated": "2026-12-09T22:33:50-08:00"
+}

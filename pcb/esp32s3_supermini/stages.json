@@ -1,0 +1,89 @@
+{
+  "review_before": "route",
+  "grid": 0.1,
+  "margin": 0.0,
+  "title": 0.6,
+  "title_stroke": 0.15,
+  "overlap_ok": 1.5,
+  "exceptions": {
+    "LED1": "plain red LED on GPIO48 sits at top-left beside TX pad per HW-747 photo, opposite WS2812 at lower-right",
+    "R1": "series resistor beside LED1 at top-left corner",
+    "PD4": "blue charge LED sits at top-right beside 5V pad per HW-747 photo",
+    "PR6": "charge LED series resistor beside PD4 at top-right corner",
+    "UC1": "3V3 decoupling cap placed beside U1 right supply edge",
+    "UC2": "3V3 decoupling cap placed beside U1 left supply edge",
+    "UC17": "VDD_SPI decoupling cap placed on B.Cu directly behind U1 pin 29"
+  },
+  "stages": [
+    {
+      "name": "USB",
+      "job": "USB-C 16P port, CC pulls, D+/D- 22R, VBUS detect divider and BAT60B battery diode",
+      "parts": ["USB2", "UR1", "UR2", "UR3", "UR4", "PR1", "PR2", "PD1"],
+      "kind": "real",
+      "in": ["VBUS", "BAT"],
+      "out": ["USBD_P", "USBD_N", "GP3"],
+      "title_out": true,
+      "title_edge": "S"
+    },
+    {
+      "name": "LDO",
+      "job": "ME6217C33 3.3 V linear regulator and output bulk capacitance",
+      "parts": ["PU2", "PC3", "PC7"],
+      "kind": "real",
+      "in": ["VBUS"],
+      "out": ["3V3"],
+      "title_out": true,
+      "title_edge": "W"
+    },
+    {
+      "name": "CHG",
+      "job": "TP4054 Li-ion charger, PROG network and charge status indicator",
+      "parts": ["TP1", "PC2", "PR3", "PR4", "PR5", "PR6", "PD4"],
+      "kind": "real",
+      "in": ["VBUS"],
+      "out": ["BAT"],
+      "title_out": true,
+      "title_edge": "E"
+    },
+    {
+      "name": "MCU",
+      "job": "ESP32-S3FH4R2 core, 40 MHz crystal, BOOT/RST buttons, reset RC, UART0 499R and decoupling",
+      "parts": ["U1", "CY1", "CC12", "CC13", "K1", "K2", "R2", "C2", "UR26", "UC1", "UC2", "UC5", "UC12", "UC14", "UC16", "UC17", "L2"],
+      "kind": "real",
+      "in": ["3V3", "USBD_P", "USBD_N"],
+      "out": ["LNA_IN", "U0_TXD", "U0RXD", "GP48"],
+      "box": false,
+      "note": "MCU and its surrounding crystal/buttons/decoupling span the central 18x23.5 mm core; drawing an outer box would double-frame every surrounding sub-stage"
+    },
+    {
+      "name": "RF",
+      "job": "2.4 GHz ceramic chip antenna ANT-C3 and pi-matching network",
+      "parts": ["A1", "L1", "UC6", "UC7"],
+      "kind": "real",
+      "in": ["LNA_IN"],
+      "out": ["ANT_FEED"],
+      "title_out": true,
+      "title_edge": "N"
+    },
+    {
+      "name": "LED",
+      "job": "WS2812 RGB LED and red indicator LED sharing GPIO48",
+      "parts": ["LE1", "WSR1", "R1", "LED1"],
+      "kind": "real",
+      "in": ["GP48"],
+      "out": ["GP48"],
+      "title_out": true,
+      "title_edge": "N"
+    },
+    {
+      "name": "IO",
+      "job": "2x9 edge breakout pads, 20 back GPIO test pads and B+/B- battery pads",
+      "parts": ["H1", "H2", "J3", "J4", "J5", "J6"],
+      "kind": "partial",
+      "in": ["VBUS", "3V3", "BAT"],
+      "out": ["GP1", "GP4", "GP5", "GP6", "GP7", "GP8", "GP9"],
+      "box": false,
+      "note": "Perimeter castellated headers and back-side test pads surround the module; no single enclosing stage box"
+    }
+  ]
+}
