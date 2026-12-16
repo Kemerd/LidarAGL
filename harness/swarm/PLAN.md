@@ -50,7 +50,7 @@ Cards, in lane order (state: queued / running / reported / done):
 | H2a | HW | 1:1 clone of the ESP32-S3 Super Mini (HW-747) as a board in the pipeline, `pcb/esp32s3_supermini/` (D-067) | landed on dev 2026-12-16 (d6fd6a6), red at step 8: 4 open nets (/GP18 /USBD_N /U0TXD /U0RXD), adjacent escape vias at pins 49/50 and 24/25 under the 0.50 mm hole-to-hole rule; hand copper cannot reach them (BR-a841f0cea236); placement RV-009 PASS; red at step 2 too (no part models) |
 | H2b | HW | 1:1 clone of the GY-PCM5102 DAC breakout as a board, `pcb/gy_pcm5102/` (D-067) | landed on dev 2026-12-16 (d6fd6a6): routed 653 tracks / 49 vias, 0 open, final DRC 0/0/0; red only at step 2 (no part models); RV-010 PASS; 32 x 17.0 mm from both photos (the distributor says 14, B-MECH-02) |
 | H2c | HW | Model of the flown buck converter module, `pcb/buck_5v/` | landed on dev 2026-12-16 (d6fd6a6): outline 17.5 x 12.3 mm and the four corner pads only, final DRC 0/0/0, red at step 2; the regulator is unread (the only source naming a chip, MP1584EN, disagrees with the 4R7 inductor; REF-021, REF-022; B-PWR-02); RV-006 PASS |
-| H3 | HW | The system: the cloned boards, the SF30/C, the button and the panel, joined by the harness of `interfaces/WIRING.md`; cabling gate judged | queued (after H2a to H2c) |
+| H3 | HW | The system: the cloned boards, the SF30/C, the button and the panel, joined by the harness of `interfaces/WIRING.md`; cabling gate judged | running 2026-12-16 on `swarm/system` (Claude agent): system on the planned filtered USB 5 V supply (D-065), harness from WIRING.md, cabling gate, build guide |
 
 ### File ownership rules
 
