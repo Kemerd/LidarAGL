@@ -1,0 +1,5 @@
+# =====================================================================================================================
+#  agl.txt - LidarAGL on the twin: light sleep OFF (SLEEP_MODE_ENABLE=0), the flown build and the default since D-070
+# =====================================================================================================================
+include = agl_common.txt
+fw.variant = 0                     # agl_fw_sleep0.dll (sim/twin/agl/plant/plant.cmake)

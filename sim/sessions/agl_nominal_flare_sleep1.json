@@ -1,0 +1,15 @@
+{
+  "schema": "nihil-session/1",
+  "name": "agl_nominal_flare_sleep1",
+  "seed": 1,
+  "rig": {
+    "name": "agl_sleep1",
+    "path": "sim/rigs/agl_sleep1.json"
+  },
+  "twin": {
+    "params": "sim/twin/agl/params/agl_sleep1.txt",
+    "scenario": "sim/twin/agl/scenarios/nominal_flare_sleep1.scn",
+    "role": "plant"
+  },
+  "tick_s": 0.01
+}

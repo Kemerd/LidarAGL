@@ -1,0 +1,81 @@
+{
+  "schema": "nihil-rig/1",
+  "name": "agl_sleep1",
+  "title": "LidarAGL on the firmware host (sleep on)",
+  "about": "As the agl rig with the sleep-on build (SLEEP_MODE_ENABLE=1), the catalogue's second variant.",
+  "plant": "agl",
+  "params": "sim/twin/agl/params/agl_sleep1.txt",
+  "scenarios": "sim/twin/agl/scenarios",
+  "scenario_names": [
+    "nominal_flare_sleep1",
+    "steep_3750_sleep1",
+    "descent_6000_sleep1",
+    "grass_approach_sleep1",
+    "go_around_40_sleep1",
+    "touch_and_go_sleep1",
+    "taxi_3min_sleep1",
+    "lost_150_2s_sleep1",
+    "lost_whole_approach_sleep1",
+    "lost_whole_approach_230_sleep1",
+    "stuck_pattern_sleep1",
+    "unplug_200_sleep1",
+    "garbage_cruise_sleep1",
+    "garbage_approach_sleep1",
+    "garbage_parked_sleep1",
+    "brownout_150_sleep1",
+    "brownout_x3_20s_sleep1",
+    "power_at_100_sleep1",
+    "long_run_sleep1"
+  ],
+  "fidelity": "io",
+  "view": {
+    "scope": [
+      "agl_ft",
+      "fw.tone_dbfs",
+      "fw.tone_hz",
+      "fw.voice",
+      "sensor_dark",
+      "armed"
+    ],
+    "watch": [
+      {
+        "id": "agl_ft",
+        "form": "scope"
+      },
+      {
+        "id": "vs_fpm",
+        "form": "scope"
+      },
+      {
+        "id": "fw.tone_dbfs",
+        "form": "scope"
+      },
+      {
+        "id": "fw.tone_hz",
+        "form": "bar"
+      },
+      {
+        "id": "fw.voice",
+        "form": "scope"
+      },
+      {
+        "id": "armed"
+      },
+      {
+        "id": "sensor_dark"
+      },
+      {
+        "id": "on_ground"
+      },
+      {
+        "id": "box_on"
+      },
+      {
+        "id": "fw.running"
+      },
+      {
+        "id": "fw.boots"
+      }
+    ]
+  }
+}
