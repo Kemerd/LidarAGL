@@ -12,7 +12,9 @@
     "PR6": "charge LED series resistor beside PD4 at top-right corner",
     "UC1": "3V3 decoupling cap placed beside U1 right supply edge",
     "UC2": "3V3 decoupling cap placed beside U1 left supply edge",
-    "UC17": "VDD_SPI decoupling cap placed on B.Cu directly behind U1 pin 29"
+    "UC17": "VDD_SPI decoupling cap placed on B.Cu directly behind U1 pin 29",
+    "UR26": "UART0 TX series resistor sits at the TX pad end of its trace beside H1, so U1's upper-left escape-via ring stays free; moved there from (7.35, 12.00), which sat inside that ring",
+    "CY1": "40 MHz crystal sits top-centre between BOOT and RST as photographed (HW-747 V0.0.2), about 6 mm from XTAL_N / XTAL_P (U1.53 / U1.54) at U1's left corner; the module is built this way"
   },
   "stages": [
     {

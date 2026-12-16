@@ -290,40 +290,16 @@
      "silk_overlap",
      "Silkscreen clearance",
      [
-      "Reference field of UR26",
-      "Reference field of CC12"
+      "Reference field of R2",
+      "Reference field of CC13"
      ]
     ],
     [
      "silk_overlap",
      "Silkscreen clearance",
      [
-      "Reference field of UR26",
-      "Polygon of PU2 on F.Silkscreen"
-     ]
-    ],
-    [
-     "silk_overlap",
-     "Silkscreen clearance",
-     [
-      "Reference field of UR26",
-      "Reference field of PU2"
-     ]
-    ],
-    [
-     "silk_overlap",
-     "Silkscreen clearance",
-     [
-      "Reference field of PU2",
-      "Polygon of PU2 on F.Silkscreen"
-     ]
-    ],
-    [
-     "silk_overlap",
-     "Silkscreen clearance",
-     [
-      "Reference field of L1",
-      "Reference field of UC7"
+      "Reference field of R2",
+      "Reference field of TP1"
      ]
     ],
     [
@@ -338,16 +314,16 @@
      "silk_overlap",
      "Silkscreen clearance",
      [
-      "Reference field of UR26",
-      "Reference field of CY1"
+      "Reference field of L1",
+      "Reference field of UC7"
      ]
     ],
     [
      "silk_overlap",
      "Silkscreen clearance",
      [
-      "Reference field of R2",
-      "Reference field of CC13"
+      "Reference field of PU2",
+      "Polygon of PU2 on F.Silkscreen"
      ]
     ],
     [
@@ -363,39 +339,7 @@
      "Silkscreen clearance",
      [
       "Reference field of UR26",
-      "Reference field of CC13"
-     ]
-    ],
-    [
-     "silk_overlap",
-     "Silkscreen clearance",
-     [
-      "Reference field of R2",
-      "Reference field of TP1"
-     ]
-    ],
-    [
-     "silk_over_copper",
-     "Silkscreen clipped by solder mask",
-     [
-      "Reference field of LED1",
-      "PTH pad SH [/GND] of USB2"
-     ]
-    ],
-    [
-     "silk_over_copper",
-     "Silkscreen clipped by solder mask",
-     [
-      "Reference field of R1",
-      "PTH pad 8 [/U0RXD] of H1"
-     ]
-    ],
-    [
-     "silk_over_copper",
-     "Silkscreen clipped by solder mask",
-     [
-      "Reference field of K1",
-      "PTH pad SH [/GND] of USB2"
+      "Reference field of R1"
      ]
     ],
     [
@@ -418,8 +362,56 @@
      "silk_over_copper",
      "Silkscreen clipped by solder mask",
      [
-      "Reference field of CC12",
-      "Pad 2 [/GND] of K1 on F.Cu"
+      "Reference field of LED1",
+      "PTH pad SH [/GND] of USB2"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of R2",
+      "Pad 2 [/GND] of CC13 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of CC13",
+      "Pad 1 [/RESET] of K2 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of K2",
+      "Pad A1 [/GND] of USB2 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of K2",
+      "Pad B12 [/GND] of USB2 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of K2",
+      "PTH pad SH [/GND] of USB2"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of PR6",
+      "PTH pad SH [/GND] of USB2"
      ]
     ],
     [
@@ -434,8 +426,32 @@
      "silk_over_copper",
      "Silkscreen clipped by solder mask",
      [
+      "Reference field of USB2",
+      "Pad 1 [/XTAL_N] of CY1 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of LE1",
+      "Pad 2 [/GP48] of WSR1 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
+      "Reference field of LE1",
+      "Pad 1 [/3V3] of WSR1 on F.Cu"
+     ]
+    ],
+    [
+     "silk_over_copper",
+     "Silkscreen clipped by solder mask",
+     [
       "Reference field of PU2",
-      "Pad 1 [/U0TXD] of UR26 on F.Cu"
+      "Pad 47 [/GP41] of U1 on F.Cu"
      ]
     ],
     [
@@ -461,22 +477,6 @@
       "Reference field of L1",
       "PTH pad 2 [/GP6] of H1"
      ]
-    ],
-    [
-     "silk_over_copper",
-     "Silkscreen clipped by solder mask",
-     [
-      "Reference field of UC7",
-      "PTH pad 1 [/GP7] of H1"
-     ]
-    ],
-    [
-     "silk_over_copper",
-     "Silkscreen clipped by solder mask",
-     [
-      "Reference field of UC7",
-      "PTH pad 2 [/GP6] of H1"
-     ]
     ]
    ],
    "parity_detail": [],
@@ -485,8 +485,8 @@
    },
    "expected_before_labels": {
     "warning/silk_edge_clearance": 3,
-    "warning/silk_overlap": 29,
-    "warning/silk_over_copper": 87
+    "warning/silk_overlap": 25,
+    "warning/silk_over_copper": 75
    },
    "bodies_off_board": {
     "limit_mm": 1.5,
@@ -496,9 +496,9 @@
    }
   }
  },
- "error": "esp32s3_supermini: negotiated router exit 1, 6 open nets: ['/3V3', '/GP14', '/GP15', '/GP21', '/USBD_N', '/USBD_P']; see L:\\Dev\\LidarAGL\\.claude\\worktrees\\boards\\pcb\\esp32s3_supermini\\.router\\negotiated.log",
- "seconds": 277.4,
+ "error": "esp32s3_supermini: negotiated router exit 1, 4 open nets: ['/GP18', '/U0RXD', '/U0TXD', '/USBD_N']; see L:\\Dev\\LidarAGL\\.claude\\worktrees\\boards\\pcb\\esp32s3_supermini\\.router\\negotiated.log",
+ "seconds": 431.3,
  "verdict": "red",
  "kicad": "10.0.6",
- "generated": "2026-12-09T22:33:50-08:00"
+ "generated": "2026-12-16T15:16:14-08:00"
 }

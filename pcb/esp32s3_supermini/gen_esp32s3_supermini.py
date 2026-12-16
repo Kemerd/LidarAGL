@@ -50,7 +50,8 @@ REV = "HW747-V0.0.2"
 BOARD_W_MM = 18.0
 BOARD_H_MM = 23.5
 
-# ---- 4-layer stackup (F.Cu, In1.Cu GND, In2.Cu 3V3/signal, B.Cu): required for 0.4 mm QFN-56 + 2.4 GHz RF (FAB-03)
+# ---- 6-layer stackup (F.Cu, In1.Cu GND plane, In2.Cu / In3.Cu signal, In4.Cu 3V3 plane, B.Cu): 0.4 mm QFN-56 fan-out
+#      plus 2.4 GHz RF (FAB-03); the real module's layer count is not published (copper is Nihil's, see NOTES.md)
 # ---- Thickness 1.6 mm is the pipeline default; real thickness not measured yet (BENCH B-MECH-01).
 # ---- Design rules: JLCPCB multilayer standard capability (jlcpcb.com/capabilities/pcb-capabilities: 0.09 mm / 3.5 mil
 #      min track/space, 0.15 mm min multilayer via drill / 0.25 mm pad, 0.20 mm multilayer via-to-track, 0.50 mm
@@ -81,13 +82,20 @@ ROUTER_CFG = {
     "via_cost": 48.0,           # scale via cost with 0.025 mm grid (1.2 mm eq.) so fanout spreads before dropping vias
     "plane_layers": ["In1.Cu", "In4.Cu"],   # unbroken GND plane (In1.Cu, EMC-01) and 3V3 power plane (In4.Cu)
     "routing_layers": ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"],
+    # ---- Route order: the six nets of U1's lower-right pin row (pins 19..27) that the 2026-12-10 run left open
+    #      (/USBD_N, /USBD_P, /GP14, /GP15, /GP21 and the /3V3 plane via of U1.20) claim their via sites first;
+    #      the rest of that row and the left-edge GPIOs follow.
     "order": [
-        "^/USBD_.*", "^/GP1[5-8]$", "^/GP21$", "^/GP[0-7]$", "^/U0RXD$", "^/GP45$",
-        "^/XTAL_.*", "^/LNA_IN$", "^/ANT_FEED$",
+        "^/USBD_.*", "^/GP14$", "^/GP15$", "^/GP21$", "^/3V3$", "^/GP1[6-8]$", "^/GP[0-7]$", "^/U0RXD$",
+        "^/GP45$", "^/XTAL_.*", "^/LNA_IN$", "^/ANT_FEED$",
     ],
+    # ---- Only GND waits: by default every plane net joins late, which left U1.20's /3V3 plane via (the one pin of
+    #      the In4.Cu plane inside that crowded pin row) to find every nearby via site already taken.
+    "late_nets": ["^/GND$"],
     "keepouts": [{"around": ["CY1"], "margin": 0.2, "layers": ["F.Cu"]}],
-    "stall_iters": 12,          # kick blocking neighbors in pass 1 before freezing tracks
-    "patience": 50,             # allow stall kicks (1.5 / 3.0 / 6.0 mm) to resolve via-field congestion cleanly
+    # ---- Negotiation length: the router's own defaults (stall kick at 40 rounds, patience 120). A 10-round patience
+    #      was tried on 2026-12-16 and cut the negotiation short (best 15 to 18 conflicts against 6 with the longer
+    #      search); the method's 10-pass stop rule is applied to the router's passes, read from the gate log.
 }
 
 # ---- Stock KiCad footprints (verified installed in KiCad 10 with matching 3-D STEP models)
@@ -506,12 +514,18 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.place("K2", 13.35, 9.28, 0.0, "top")
 
     # ---- ESP32-S3FH4R2 rotated +45 deg CCW (pin 1 dot at 9 o'clock, Espressif logo top-left per photo)
-    b.place("U1", 9.22, 17.65, 45.0, "top")
+    # ---- 2026-12-16: moved from (9.22, 17.65) by (-0.48, -0.28) toward the photo's chip centre (about 9.15, 15.6).
+    # ---- Cause named from the renders of the two red routes: the lower-right pin row (pins 15..28: GP10..GP21,
+    # ---- USB D-/D+ and the U1.20 3V3 pin) had a ring of via sites only ~1 mm deep between its pad ends and the
+    # ---- bottom edge / H2 / UC1 / WSR1, and the upper-left row (GP39..GP42, UART0, XTAL) had back-side parts (PC3,
+    # ---- L2) and UR26 sitting in its via ring. The move deepens the lower-right ring by 0.54 mm; it is as far as the
+    # ---- stock courtyards of TP1, PU2, UR26 and CC12 / CC13 allow. PC3, L2, UC5 and UR26 leave the upper-left ring.
+    b.place("U1", 8.74, 17.37, 45.0, "top")
 
     # ---- 3.3 V LDO ME6217C33 left of U1 (rot=270 matches photo 3-pins-top and clears H1.4 silk), PC7/PC3 directly behind on B.Cu
     b.place("PU2", 4.04, 12.66, 270.0, "top")
     b.place("PC7", 5.50, 11.30, 0.0, "bottom")
-    b.place("PC3", 6.00, 13.50, 0.0, "bottom")
+    b.place("PC3", 5.85, 9.95, 0.0, "bottom")        # 2026-12-16: out of U1's upper-left via ring, still behind PU2's output corner
 
     # ---- TP4054 charger ("LTH7") right of U1 (photo right SOT-23-5), BAT output cap PC2 below it (pad 1 BAT up)
     b.place("TP1", 13.96, 12.66, 90.0, "top")
@@ -528,12 +542,15 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.place("UC6", 4.45, 20.15, 270.0, "top")
 
     # ---- MCU UART0 TX 499R, reset RC (R2, C2 behind U1.4), and decoupling caps near U1 supply corners (clear of back silk)
-    b.place("UR26", 7.35, 12.00, 0.0, "top")
+    b.place("UR26", 3.00, 6.85, 90.0, "top")         # 2026-12-16: out of U1's upper-left via ring, beside H1's TX pad it feeds
     b.place("R2", 11.40, 12.00, 0.0, "top")
-    b.place("C2", 6.50, 18.10, 0.0, "bottom")
+    # ---- 2026-12-16 review RV-004: nothing behind U1's exposed pad (its shadow is the GND via field, and a supply via
+    #      there would short to the EP on F.Cu). Each 0201 now sits radially in the band behind its own pin, between the
+    #      EP edge and the pin row's escape-via ring, GND end inward; the move positions are U1-frame (u, v) offsets.
+    b.place("C2", 5.59, 18.89, 45.0, "bottom")       # behind U1.4 CHIP_PU (u -3.30, v -1.15)
     b.place("UC1", 15.15, 17.65, 90.0, "top")
     b.place("UC2", 3.00, 16.05, 90.0, "top")
-    b.place("UC16", 10.20, 18.30, 0.0, "bottom")
+    b.place("UC16", 10.65, 20.13, 135.0, "bottom")   # 2026-12-16 RV-004: behind U1.20 VDD3P3_RTC (u -0.60, v 3.30)
     b.place("UC17", 11.80, 17.25, 0.0, "bottom")
 
     # ---- Back-side GPIO test-pad columns and B+/B- battery pads (rot=180 on bottom accounts for KiCad Y-mirror so
@@ -550,15 +567,15 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.place("UR2", 8.45, 7.35, 270.0, "bottom")
     b.place("UR3", 9.45, 7.35, 270.0, "bottom")
     b.place("UR1", 10.45, 7.35, 270.0, "bottom")
-    b.place("PR1", 8.15, 8.75, 0.0, "bottom")
-    b.place("PR2", 9.85, 8.75, 0.0, "bottom")
-    b.place("PR4", 11.80, 14.70, 0.0, "bottom")
-    b.place("PR3", 10.95, 16.10, 0.0, "bottom")
-    b.place("PR5", 12.65, 16.10, 0.0, "bottom")
-    b.place("L2", 6.50, 15.60, 0.0, "bottom")
-    b.place("UC12", 6.50, 16.80, 0.0, "bottom")
-    b.place("UC14", 8.50, 16.80, 0.0, "bottom")
-    b.place("UC5", 8.50, 15.20, 0.0, "bottom")
+    b.place("PR1", 8.15, 9.25, 0.0, "bottom")       # 2026-12-16 RV-008: 0.5 mm down, widens the USB via channel under the UR row
+    b.place("PR2", 9.85, 9.25, 0.0, "bottom")       # 2026-12-16 RV-008: 0.5 mm down, widens the USB via channel under the UR row
+    b.place("PR4", 9.50, 11.00, 0.0, "bottom")       # 2026-12-16 RV-004: off U1's upper-right via ring, above its top corner
+    b.place("PR3", 13.27, 9.20, 90.0, "bottom")      # 2026-12-16 review: behind TP1 in the J4-J3 gap, off U1's back
+    b.place("PR5", 13.27, 11.00, 90.0, "bottom")     # 2026-12-16 review: behind TP1 in the J4-J3 gap, off U1's back
+    b.place("L2", 5.17, 16.27, 135.0, "bottom")      # 2026-12-16 RV-004: behind U1.55/56 VDDA side (u -1.75, v -3.30)
+    b.place("UC12", 4.99, 18.29, 45.0, "bottom")     # 2026-12-16 RV-004: behind U1.2/3 VDD3P3 (u -3.30, v -2.00)
+    b.place("UC14", 5.70, 15.74, 135.0, "bottom")    # 2026-12-16 RV-004: beside L2, behind the upper-left row (u -1.00, v -3.30)
+    b.place("UC5", 7.08, 13.73, 135.0, "bottom")     # 2026-12-16 RV-004/RV-007: radial behind U1.46 VDD3P3_CPU (u 1.40, v -3.75)
 
     # =================================================================================================================
     #  Net classes, planes, thermal GND vias, and antenna keepout (EMC-01, EMC-05)
@@ -569,9 +586,9 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.netclass("USB", track=0.10, clearance=0.10, via=0.30, drill=0.15, nets=["USB_DP", "USB_DN", "USBD_P", "USBD_N"])
     b.netclass("RF", track=0.15, clearance=0.10, via=0.30, drill=0.15, nets=["LNA_IN", "ANT_FEED"])
 
-    # ---- Thermal / return-path GND stitching vias inside U1.57 (5.6 x 5.6 mm EP at 9.22, 17.65), positioned in open
+    # ---- Thermal / return-path GND stitching vias inside U1.57 (5.6 x 5.6 mm EP at 8.74, 17.37), positioned in open
     #      pockets between back-side decoupling caps (UC14, UC16, C2, UC17) so EP ties directly to In1.Cu GND plane.
-    b.stitch("GND", [(8.50, 18.40), (9.25, 17.65), (9.85, 16.85)], via=0.35, drill=0.15)
+    b.stitch("GND", [(8.02, 18.12), (8.77, 17.37), (9.37, 16.57)], via=0.35, drill=0.15)   # moved with U1 by (-0.48, -0.28)
 
     # ---- Unbroken GND reference plane on In1.Cu and 3V3 plane on In4.Cu; no copper pours under the 2.4 GHz chip antenna (EMC-05)
     b.pour("GND", ("In1.Cu",), inset=0.35, priority=0, clearance=0.15, min_width=0.12, thermal_gap=0.15, thermal_width=0.20)
