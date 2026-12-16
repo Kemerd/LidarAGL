@@ -1,0 +1,2 @@
+(sym_lib_table (version 7)
+ (lib (name "buck_5v_lib")(type "KiCad")(uri "${KIPRJMOD}/buck_5v.kicad_sym")(options "")(descr "buck_5v symbols")))

@@ -1,0 +1,84 @@
+{
+  "review_before": "route",
+  "grid": 0.1,
+  "margin": 0.0,
+  "title": 0.9,
+  "title_stroke": 0.15,
+  "overlap_ok": 1.5,
+  "exceptions": {
+    "C113": "left output shunt sits at the left end of the row between jack and chip, as photographed, apart from the jack",
+    "C114": "right output shunt sits in the middle of that row as photographed"
+  },
+  "stages": [
+    {
+      "name": "I2S_IN",
+      "job": "6-pad I2S and power row, 4 x 22R series array, SCK-to-GND solder jumper",
+      "parts": ["J102", "RN101", "JP101"],
+      "kind": "real",
+      "in": ["SCK_IN", "BCK_IN", "DIN_IN", "LRCK_IN", "VIN"],
+      "out": ["SCK", "BCK", "DIN", "LRCK"],
+      "box": false,
+      "note": "the pad row spans the whole bottom edge; a box round it would cross the board edge"
+    },
+    {
+      "name": "DAC",
+      "job": "PCM5102A with LDOO and DVDD decoupling and its charge-pump capacitors",
+      "parts": ["U101", "C107", "C108", "C109", "C110", "C111", "C112"],
+      "kind": "real",
+      "in": ["SCK", "BCK", "DIN", "LRCK", "A3V3", "D3V3"],
+      "out": ["OUTL", "OUTR"],
+      "box": false,
+      "note": "its capacitors sit in the rows above and below the chip with the regulators' parts between them, as photographed"
+    },
+    {
+      "name": "REG_A",
+      "job": "analog 3.3 V LDO marked LG33 (VIN to A3V3), its capacitors, power LED and its 1k",
+      "parts": ["U102", "C101", "C102", "C103", "R103", "D101"],
+      "kind": "real",
+      "in": ["VIN"],
+      "out": ["A3V3"],
+      "box": false,
+      "note": "the LED and its 1k sit at the right end of the row under the jack, apart from the left regulator, as photographed"
+    },
+    {
+      "name": "REG_D",
+      "job": "digital 3.3 V LDO marked LG33 (VIN to D3V3) and its capacitors",
+      "parts": ["U103", "C104", "C105", "C106"],
+      "kind": "real",
+      "in": ["VIN"],
+      "out": ["D3V3"],
+      "title_out": true,
+      "title_edge": "W"
+    },
+    {
+      "name": "OUT",
+      "job": "470R + 2.2 nF output filters and the 3.5 mm LINE OUT jack",
+      "parts": ["R101", "R102", "C113", "C114", "J103"],
+      "kind": "real",
+      "in": ["OUTL", "OUTR"],
+      "out": ["LOUT", "ROUT"],
+      "box": false,
+      "note": "the jack's courtyard covers the top third of the board; a box would frame the whole top"
+    },
+    {
+      "name": "CFG",
+      "job": "function jumpers H1L..H4L on the back (FLT, DEMP, XSMT, FMT), open three-pad",
+      "parts": ["JP102", "JP103", "JP104", "JP105"],
+      "kind": "real",
+      "in": ["D3V3"],
+      "out": ["FLT", "DEMP", "XSMT", "FMT"],
+      "title_out": true,
+      "title_edge": "E"
+    },
+    {
+      "name": "HDR",
+      "job": "9-pad left row: LROUT, AGND, ROUT, AGND, A3V3, FMT, XSMT, DEMP, FLT",
+      "parts": ["J101"],
+      "kind": "partial",
+      "in": ["LOUT", "ROUT", "A3V3", "FMT", "XSMT", "DEMP", "FLT"],
+      "out": [],
+      "box": false,
+      "note": "the pad row runs the full left edge"
+    }
+  ]
+}

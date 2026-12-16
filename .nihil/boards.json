@@ -4,9 +4,36 @@
     {
       "name": "esp32s3_supermini",
       "path": "pcb/esp32s3_supermini",
-      "summary": "1:1 model of bought ESP32-S3 Super Mini (HW-747 V0.0.2, ESP32-S3FH4R2) — bought module model, not a board to order",
+      "summary": "1:1 model of bought ESP32-S3 Super Mini (HW-747 V0.0.2), not to order. Placement RV-009 PASS; route red, 4 open nets (adjacent-pin escape vias under hole-to-hole).",
       "worktree": "swarm/boards",
-      "updated": "2026-12-10T05:40:45.058Z"
+      "updated": "2026-12-16T23:27:48.052Z",
+      "results": "pcb/esp32s3_supermini/esp32s3_supermini_results.json",
+      "verdict": "red",
+      "step": 8,
+      "stepBlock": "route",
+      "error": "esp32s3_supermini: negotiated router exit 1, 4 open nets: ['/GP18', '/U0RXD', '/U0TXD', '/USBD_N']"
+    },
+    {
+      "name": "buck_5v",
+      "path": "pcb/buck_5v",
+      "summary": "Model of the bought 5 V buck module (D-067), outline 17.5 x 12.3 mm and four corner pads only; regulator unread (B-PWR-02). Final DRC 0/0/0; red because step 2 has no part models.",
+      "worktree": "swarm/boards",
+      "results": "pcb/buck_5v/buck_5v_results.json",
+      "verdict": "red",
+      "step": 2,
+      "stepBlock": "circuit",
+      "updated": "2026-12-16T22:45:28.155Z"
+    },
+    {
+      "name": "gy_pcm5102",
+      "path": "pcb/gy_pcm5102",
+      "summary": "1:1 model of the bought GY-PCM5102 I2S DAC breakout (D-067), not to order. Routed 653 tracks / 49 vias, 0 open; final DRC 0/0/0; red because step 2 has no part models.",
+      "worktree": "swarm/boards",
+      "results": "pcb/gy_pcm5102/gy_pcm5102_results.json",
+      "verdict": "red",
+      "step": 2,
+      "stepBlock": "circuit",
+      "updated": "2026-12-16T23:10:55.903Z"
     }
   ]
 }

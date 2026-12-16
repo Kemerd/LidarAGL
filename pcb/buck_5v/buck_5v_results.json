@@ -1,0 +1,167 @@
+{
+ "schema": "hil-board-results/2",
+ "board": "buck_5v",
+ "rev": "BUCK-5V",
+ "layers": 2,
+ "steps": {
+  "library": {
+   "footprints": 1,
+   "pretty": "buck_5v_lib.pretty",
+   "polarity_marks": {
+    "items": 0,
+    "footprints": {}
+   },
+   "models_3d": {
+    "parts_with_model": 0,
+    "parts_found": 0,
+    "hidden_lines": 0,
+    "missing": [],
+    "without_model": [
+     {
+      "ref": "J201",
+      "footprint": "@BUCK_5V_CornerPad"
+     },
+     {
+      "ref": "J202",
+      "footprint": "@BUCK_5V_CornerPad"
+     },
+     {
+      "ref": "J203",
+      "footprint": "@BUCK_5V_CornerPad"
+     },
+     {
+      "ref": "J204",
+      "footprint": "@BUCK_5V_CornerPad"
+     }
+    ]
+   }
+  },
+  "design": {
+   "parts": 4,
+   "nets": 0,
+   "protection": [],
+   "current": [],
+   "problems": []
+  },
+  "circuit": {
+   "skipped": "no part declares a model (part(..., model=...)): nothing for the simulator to judge"
+  },
+  "schematic": {
+   "symbols": 4,
+   "power_flags": 0,
+   "nets": 0
+  },
+  "erc": {
+   "errors": 0,
+   "warnings": 0,
+   "detail": []
+  },
+  "board": {
+   "footprints": 4,
+   "holes": 0,
+   "stitching_vias": 0,
+   "silk_texts": 0,
+   "polarity_signs": {
+    "signs": 0,
+    "parts": {},
+    "left_out": [],
+    "ambiguous": {},
+    "not_polarised": {}
+   }
+  },
+  "placement_drc": {
+   "errors": 0,
+   "warnings": 0,
+   "unconnected": 0,
+   "parity": 0,
+   "types": {},
+   "detail": [
+    [
+     "silk_edge_clearance",
+     "Silkscreen clipped by board edge",
+     [
+      "Segment on Edge.Cuts",
+      "Reference field of J204"
+     ]
+    ],
+    [
+     "silk_edge_clearance",
+     "Silkscreen clipped by board edge",
+     [
+      "Segment on Edge.Cuts",
+      "Reference field of J202"
+     ]
+    ]
+   ],
+   "parity_detail": [],
+   "expected_before_labels": {
+    "warning/silk_edge_clearance": 2
+   },
+   "bodies_off_board": {
+    "limit_mm": 1.5,
+    "max_mm": 0.0,
+    "worst": "",
+    "over": []
+   }
+  },
+  "route": {
+   "router": "negotiated",
+   "passes": [
+    {
+     "pass": 1,
+     "jobs": 0,
+     "tracks": 0,
+     "vias": 0,
+     "conflicts": 0,
+     "unrouted": 0,
+     "widened_mm": {}
+    }
+   ],
+   "seconds": 2.4,
+   "route": "buck_5v_route.json",
+   "route_sha256": "8bfa8b094556321972548689d2d424b3fa3a0ba32f27103fb9c93976ca85bcbc"
+  },
+  "cleanup": {
+   "removed_remnants": 0,
+   "pours": 0
+  },
+  "circuit_post_route": {
+   "copper": {
+    "skipped": "no buck_5v_netlist.json: step 2 wrote none"
+   },
+   "skipped": "step 2 did not run (no part declares a model (part(..., model=...)): nothing for the simulator to judge): nothing to rerun"
+  },
+  "labels": {
+   "exit": 0,
+   "summary": "place_labels: buck_5v.kicad_pcb labels 1.0 x 0.7 mm, stroke 0.17 mm; overlaps 0 {'label_label': 0, 'label_pad': 0, 'label_body': 0, 'label_edge': 0, 'total': 0}; no slot []"
+  },
+  "stages": {
+   "exit": 0
+  },
+  "final_drc": {
+   "errors": 0,
+   "warnings": 0,
+   "unconnected": 0,
+   "parity": 0,
+   "types": {},
+   "detail": [],
+   "parity_detail": [],
+   "routed_pct": 100.0
+  },
+  "distributor": {
+   "verified": 0,
+   "mismatch": 0,
+   "failed": 0,
+   "unverified": 0,
+   "warnings": [],
+   "pass": true,
+   "date": "2026-12-16T14:41:25-08:00",
+   "lines": []
+  }
+ },
+ "error": "buck_5v: circuit stress (step 2) did not run, so no fab files are written: no part declares a model (part(..., model=...)): nothing for the simulator to judge",
+ "seconds": 18.3,
+ "verdict": "red",
+ "kicad": "10.0.6",
+ "generated": "2026-12-16T14:41:25-08:00"
+}

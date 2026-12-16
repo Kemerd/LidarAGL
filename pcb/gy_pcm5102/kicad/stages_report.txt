@@ -1,0 +1,9 @@
+stage                    kind    parts cross undcl  boxes
+I2S_IN                   real        3     4     0  
+DAC                      real        7    12     4  
+REG_A                    real        6     1     0  
+REG_D                    real        4     1     0  F 3.35x9.7
+OUT                      real        5     4     0  
+CFG                      real        4     5     0  B 6x9.5
+HDR                      partial     1     7     0  
+stages 7, parts 30, exceptions 2, errors 0, warnings 0
