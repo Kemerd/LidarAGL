@@ -4,11 +4,12 @@
 #  Builds the 13 registered firmware sources from firmware/esp32s3_lidaragl/main
 #  exactly as main/CMakeLists.txt registers them (no UNIT_TEST), against the
 #  shim headers in shim/, plus the deterministic FreeRTOS/peripheral host in
-#  src/. Two variants, because the flown v1.65 image was configured with the
-#  CMake cache variable SLEEP_MODE_ENABLE=0 while a fresh build defaults to 1:
+#  src/. Two variants, one per value of the light-sleep switch that
+#  main/CMakeLists.txt forwards. The flown v1.65 image was configured with
+#  SLEEP_MODE_ENABLE=0, which is also config.h's default since D-070:
 #
-#      lidaragl_fwhost_sleep0   SLEEP_MODE_ENABLE=0 forwarded (the flown image)
-#      lidaragl_fwhost_sleep1   nothing forwarded (config.h default, sleep ON)
+#      lidaragl_fwhost_sleep0   SLEEP_MODE_ENABLE=0 (the flown image, the default)
+#      lidaragl_fwhost_sleep1   SLEEP_MODE_ENABLE=1 (the opt-in sleep-on build)
 #      lidaragl_fwhost          alias of lidaragl_fwhost_sleep0
 #
 #  Compiler: LLVM clang for x86_64-pc-windows-msvc, chosen explicitly below.
@@ -147,9 +148,10 @@ function(fwhost_variant name sleep_define)
     target_include_directories(${name} INTERFACE "${FWH_MAIN_DIR}")
 endfunction()
 
-# main/CMakeLists.txt forwards only SLEEP_MODE_ENABLE=0; for 1 it adds nothing.
+# main/CMakeLists.txt forwards an explicit 0 or 1; both are built here, each
+# with its value stated, so neither variant depends on config.h's default.
 fwhost_variant(lidaragl_fwhost_sleep0 "SLEEP_MODE_ENABLE=0")
-fwhost_variant(lidaragl_fwhost_sleep1 "")
+fwhost_variant(lidaragl_fwhost_sleep1 "SLEEP_MODE_ENABLE=1")
 add_library(lidaragl_fwhost ALIAS lidaragl_fwhost_sleep0)
 
 # -----------------------------------------------------------------------------

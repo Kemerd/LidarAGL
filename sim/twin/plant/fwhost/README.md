@@ -32,14 +32,14 @@ Set `FWT_ECHO=1` to print the chip's console while a case runs, for example
 
 ### Two firmware variants
 
-`main/CMakeLists.txt` forwards `SLEEP_MODE_ENABLE=0` when that CMake variable
-is 0, and adds nothing when it is 1. The flown v1.65 image was built with 0.
-Accordingly:
+`main/CMakeLists.txt` forwards `SLEEP_MODE_ENABLE=0` or `=1` when that CMake
+variable is set to 0 or 1, and nothing when it is unset; `config.h` then
+defaults to 0 (D-070). The flown v1.65 image was built with 0. Accordingly:
 
 | Library | Define | Test driver |
 |---|---|---|
 | `lidaragl_fwhost_sleep0` (alias `lidaragl_fwhost`) | `SLEEP_MODE_ENABLE=0` | `fwt_sleep0` |
-| `lidaragl_fwhost_sleep1` | none (config.h default 1) | `fwt_sleep1` |
+| `lidaragl_fwhost_sleep1` | `SLEEP_MODE_ENABLE=1` | `fwt_sleep1` |
 
 Each case runs once per variant as `T1x_<name>_sleep0` and `T1x_<name>_sleep1`.
 
@@ -57,7 +57,7 @@ Each case runs once per variant as `T1x_<name>_sleep0` and `T1x_<name>_sleep1`.
 |---|---|---|
 | Scheduler (`src/fwh_kernel.c`) | Tasks are Windows fibres. Virtual µs time, 100 Hz tick (CONFIG_FREERTOS_HZ). The highest-priority ready task runs; equal priorities run FIFO; waking a higher-priority task preempts. Timeouts follow `xTaskCheckForTimeOut` on tick boundaries. Supported: queues, overwrite/peek, mutexes (the only semaphores the firmware creates), critical sections, `xTaskCreatePinnedToCore`. | FreeRTOS `tasks.c`, `queue.c` |
 | Tickless idle and light sleep | When every task is blocked and the PM mode is LIGHT_SLEEP (light sleep configured, no PM lock held), the chip sleeps if `xNextTaskUnblockTime - xTickCount >= CONFIG_FREERTOS_IDLE_TIME_BEFORE_SLEEP` (3, sdkconfig:2375). It wakes 100 µs early. Time asleep is counted. A veto report (`fwhost_sleep_vetoes`) charges every awake idle µs to its reason: a PM lock by name, light sleep not configured, or the task whose timeout is nearest. | `pm_impl.c`, `tasks.c` prvIdleTask |
-| UART (`src/fwh_uart.c`) | Each byte arrives at the end of its stop bit (10 bit times, bit = ceil(1e9/baud) ns). 128-byte FIFO. RXFIFO_FULL at 120, RXFIFO_TOUT after 10 idle symbols, RXFIFO_OVF resets the FIFO and posts `UART_FIFO_OVF`. The ISR stashes data and pushes the ring all-or-nothing; when the ring is full the driver posts `UART_BUFFER_FULL` and masks. A full event queue drops silently. A framing error raises status only and posts no event (FRM_ERR is not in `UART_INTR_CONFIG_FLAG`). Also modelled: read timeouts, flush, TX at line rate with TX FIFO back-pressure, TX capture. | `esp_driver_uart/src/uart.c` |
+| UART (`src/fwh_uart.c`) | Each byte arrives at the end of its stop bit (10 bit times, bit = ceil(1e9/baud) ns). 128-byte FIFO. RXFIFO_FULL at 120, RXFIFO_TOUT after 10 idle symbols, RXFIFO_OVF resets the FIFO and posts `UART_FIFO_OVF`. The ISR stashes data and pushes the ring all-or-nothing; when the ring is full the driver posts `UART_BUFFER_FULL` and masks. A full event queue drops silently. A framing error raises FRM_ERR status; the driver posts `UART_FRAME_ERR` only while the firmware has unmasked it with `uart_enable_intr_mask(.., UART_INTR_FRAM_ERR)` (FRM_ERR is not in `UART_INTR_CONFIG_FLAG`). That handler clears the status and posts the event without touching the FIFO, so the flagged byte still reaches the ring. A world injects a framing error by setting `FWHOST_UART_FRAME_ERR` on a byte; `uart_frame_err_events` counts the events posted. Also modelled: read timeouts, flush, TX at line rate with TX FIFO back-pressure, TX capture. | `esp_driver_uart/src/uart.c` |
 | I2S (`src/fwh_i2s.c`) | Standard-mode TX. `dma_desc_num` buffers of `dma_frame_num` frames in a ring, started at enable. The EOF callback clears per `auto_clear`, drops the oldest message when the queue (desc_num−1) is full, and releases the buffer. `i2s_channel_write` blocks on the queue with its timeout. Disable takes the channel and releases the driver PM lock (`i2s_driver`, APB_FREQ_MAX). Counted: buffers, underruns, queue overflows. Every buffer goes to the world as it starts to play. | `esp_driver_i2s/i2s_common.c`, `i2s_std.c` |
 | GPIO | `gpio_config` mask check and pulls. A floating input read is fatal: an unsourced value would otherwise be invented. The world can ground a pin. | `esp_driver_gpio/src/gpio.c` |
 | USB-Serial-JTAG | Driver install/read/uninstall with IDF's checks and messages. The connection monitor reports connected at tick 0, then whatever the world says. Host bytes come in through `fwhost_usj_host_send`. | `usb_serial_jtag.c`, `usb_serial_jtag_connection_monitor.c` |
@@ -136,6 +136,9 @@ that collapses fully is a POWERON.
 | Max range | 100 m (10000 cm); beyond it the lost-signal value 16000 | `sensor_profile.c` max_range_ft 328; `config.h` SF30_LOST_SIGNAL_CM |
 | Mount | range = AGL + 3.0 ft | `config.h` MOUNT_OFFSET_FALLBACK_FT |
 | Descent | 2000 ft/min | card; memory note "Glasair approach physics" |
+| Rates (T1.h) | 1000, 2000, 3500, 4000, 6000 ft/min | card FW2; memory note "Glasair approach physics" (2000 normal, 3500-4000 gear-down idle, tested to 6000) |
+| Flare (T1.h) | round-out from 50 ft at 12 ft/s, flare from 15 ft at 3 ft/s | `host_tests/test_flight.c` test_sortie_glasair_2000fpm |
+| Framing errors (T1.g) | six, 10 s apart from t = 20 s, on a frame's high byte | spacing: the 5 s discard-log throttle in `sf30c.c` |
 | Climb | 1500 ft/min to 400 ft AGL, 10 s level | **open item**: only carries the aircraft above range |
 | Rollout | GROUND_RESET_MS + 15 s on the ground | `config.h` |
 
@@ -151,6 +154,22 @@ L = min(v·CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT) = 6.67 ft at 2000 ft/min.
 
 The time judged is the recorder's FLOG_EV_CALLOUT_DEQUEUED, which is render
 time. Sound leaves the DAC up to one DMA queue later (6·240+128 frames = 98 ms).
+
+On a profile whose rate changes (the T1.h flared cases), v is taken per rung
+from the profile: the early edge uses the fastest sink inside the band above
+the rung that the edge spans (where the rung fires), the late edge the fastest
+sink inside the band below it (where the word starts). On a constant-rate
+descent both equal that rate, so T1.b and T1.d are judged exactly as before.
+
+**Low rungs win (D-069).** A rung's number may be skipped when saying it would
+make a lower rung late, or when it would itself start late. Each due rung is
+therefore accounted for exactly once: spoken (one start, on time, in ladder
+order), skipped (one FLOG_EV_CALLOUT_SKIPPED record), or passed blind (the
+firmware's "range RE-ENTRY" line lists it in its passed mask and did not
+announce it). The 10 ft rung must be spoken. A skip must be recorded while
+the rung was due (the AGL then inside its window) and only when the voice could
+not take the word: still saying an earlier one, or the word would run into the
+next start. At 1000 ft/min with a flare nothing may be skipped.
 
 ## Deviations
 

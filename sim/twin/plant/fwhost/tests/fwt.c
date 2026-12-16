@@ -17,10 +17,6 @@
  *  SF30/C wire model (sources: README.md, "Test world")
  * ========================================================================== */
 
-/** Readings per second at rate code 8, the code the firmware configures
- *  (sf30c.c: "8 == 78 readings/s"; app_main.c SF30_RATE_CODE_ACTIVE). */
-#define FWT_SF30_RATE_HZ      78u
-
 /** Range the SF30/C reports at most: 100 m (sensor_profile.c max_range_ft). */
 #define FWT_SF30_MAX_CM       10000
 
@@ -50,6 +46,24 @@ static int frame_cm(const fwt_world_t *w, uint64_t k)
     return (int)cm;
 }
 
+/** @brief  Whether frame @p k is the first frame at or after an injected
+ *          framing-error time of the scenario. */
+static bool frame_has_frame_err(const fwt_world_t *w, uint64_t k)
+{
+    for (size_t i = 0; i < w->n_frame_err && i < FWT_MAX_FRAME_ERRS; ++i) {
+        double t = w->frame_err_t_s[i];
+        if (!(t >= 0.0)) {
+            continue;                      /* NaN or negative: not a time      */
+        }
+        /* First frame whose start is >= t: ceil(t * rate). */
+        uint64_t k_err = (uint64_t)ceil(t * (double)FWT_SF30_RATE_HZ);
+        if (k_err == k) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** @brief  fwhost_world_t.uart_rx_next: the next SF30 byte at or after @p after_ns. */
 static bool cb_uart_rx_next(void *ctx, int port, uint64_t after_ns, fwhost_uart_byte_t *out)
 {
@@ -75,7 +89,8 @@ static bool cb_uart_rx_next(void *ctx, int port, uint64_t after_ns, fwhost_uart_
             out->baud     = SF30C_BAUD;
             out->value    = (j == 0u) ? (uint8_t)(0x80u | ((unsigned)cm >> 7))
                                       : (uint8_t)((unsigned)cm & 0x7Fu);
-            out->flags    = 0;
+            /* An injected framing error lands on the frame's high byte. */
+            out->flags    = (j == 0u && frame_has_frame_err(w, k)) ? FWHOST_UART_FRAME_ERR : 0u;
             return true;
         }
     }

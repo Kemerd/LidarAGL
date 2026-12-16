@@ -902,7 +902,7 @@ function previewBalance() {
 /**
  * Play one callout at a scheduled time (through the voice-volume node) and dip the
  * background tone's duck gain while it sounds: down to the firmware's duck floor over
- * the attack, recovering over the release. A coarse but faithful stand-in for the
+ * the attack, recovering over the release. A coarse but faithful model of the
  * per-sample sidechain the flight loop (and the firmware preview) run.
  *
  * @param {number} ft        Callout height whose WAV to play.

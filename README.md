@@ -70,8 +70,31 @@ on 2026-12-09, from the repo root:
 | `nihil build firmware esp32s3_lidaragl` | builds `LidarAGL.bin` out of tree |
 | `nihil gate ci` | runs the project gates |
 
-The simulated-flight twin (the whole firmware flown through approaches, lost signal,
-UART garbage and brown-out reboots) and the hardware model are in progress.
+### The flight firmware on the PC
+
+`sim/twin/plant/fwhost/` boots the unmodified flight firmware (every source in
+`firmware/esp32s3_lidaragl/main/`, not one line changed) on Windows, on a
+deterministic kernel with models of the chip's UART, I2S, flash, power management
+and resets taken from the ESP-IDF driver sources. The same run gives the same
+trace every time. A test drives it with sensor bytes, button presses and resets
+and judges what it says and logs.
+
+```
+cd sim/twin/plant/fwhost
+cmake -G Ninja -S . -B build -DCMAKE_MAKE_PROGRAM=<path to ninja.exe>
+cmake --build build
+ctest --test-dir build -V
+```
+
+It builds two variants of the firmware, light sleep off (as flown) and light
+sleep on, and runs every test case against both.
+
+Full details, including what is real and what is modelled, are in
+[sim/twin/plant/fwhost/README.md](sim/twin/plant/fwhost/README.md).
+
+Simulated flights (approaches, lost signal, UART garbage, brown-out reboots, a
+full flight) built on this host, and the hardware model of the boards in the box,
+are in progress.
 
 ---
 

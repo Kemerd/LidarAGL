@@ -45,7 +45,9 @@ typedef enum {
     FWHOST_RESET_PANIC    = 5,  /**< abort()/exception panic (hint ESP_RST_PANIC).     */
 } fwhost_reset_kind_t;
 
-/** Flags of a byte on the UART wire. */
+/** Flags of a byte on the UART wire. A byte with FWHOST_UART_FRAME_ERR is how the
+ *  world injects a framing error: the receiver raises FRM_ERR status for it, and
+ *  the driver posts UART_FRAME_ERR only if the firmware enabled that interrupt. */
 #define FWHOST_UART_FRAME_ERR   0x01u   /**< Stop bit sampled low (framing error).    */
 
 /** One byte the world puts on a UART RX wire. */
@@ -116,6 +118,10 @@ typedef struct {
     uint64_t i2s_queue_overflows;       /**< EOF with a full message queue (oldest dropped). */
     uint64_t light_sleeps;              /**< Light-sleep entries.                         */
     uint64_t time_asleep_us;            /**< Total time in light sleep.                   */
+    uint64_t uart_frame_err_events;     /**< UART_FRAME_ERR events the driver posted. The
+                                             driver posts one only while the firmware has
+                                             UART_INTR_FRAM_ERR enabled (uart_enable_intr_mask);
+                                             uart_driver_install alone leaves it masked.    */
 } fwhost_counters_t;
 
 /** Most distinct reasons the light-sleep veto report keeps. */

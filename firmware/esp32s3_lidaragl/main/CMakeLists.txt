@@ -106,28 +106,37 @@ endif()
 
 # -----------------------------------------------------------------------------
 #  SLEEP_MODE_ENABLE — light-sleep master switch (see the matching section of
-#  config.h). Take light-sleep out of the picture entirely with:
+#  config.h). Light sleep is OFF unless asked for (D-070):
 #
-#      idf.py -DSLEEP_MODE_ENABLE=0 build
+#      idf.py build                          light sleep off (config.h default)
+#      idf.py -DSLEEP_MODE_ENABLE=1 build    light sleep allowed in GROUND/CRUISE
+#      idf.py -DSLEEP_MODE_ENABLE=0 build    light sleep off, stated explicitly
 #
 #  IMPORTANT: `idf.py -D<x>` sets a CMake *cache variable*, which is a different
 #  namespace from a C preprocessor define — it does NOT reach the compiler on its
 #  own. Without this forwarding block config.h's `#ifndef SLEEP_MODE_ENABLE`
-#  fallback silently wins and the image ships with sleep ENABLED, exactly
-#  contradicting the requested build. That is a genuinely dangerous failure mode
-#  for a flight test whose whole purpose is to remove sleep as a variable, so we
-#  forward it explicitly and announce the result on every configure.
+#  fallback silently wins and the image ships with config.h's default, whatever
+#  was requested. So BOTH explicit values are forwarded, and the result is
+#  announced on every configure. The variable is sticky in the build folder's
+#  cache like DEMO_MODE: the message line is how a stale value shows itself.
 #
-#  Only 0 disables: the variable is compared against 0 rather than tested for
-#  truthiness so an empty/absent cache entry keeps the safe default (enabled),
-#  and the value is passed through verbatim to keep config.h the single source
-#  of truth for what the macro means.
+#  Only an explicit 0 or 1 is accepted; an empty/absent cache entry keeps
+#  config.h's default (off). Anything else (ON, TRUE, 2, a typo) stops the
+#  configure rather than guess which image was meant.
 # -----------------------------------------------------------------------------
 if(NOT CMAKE_SCRIPT_MODE_FILE)
-    if(DEFINED SLEEP_MODE_ENABLE AND SLEEP_MODE_ENABLE EQUAL 0)
-        target_compile_definitions(${COMPONENT_LIB} PRIVATE SLEEP_MODE_ENABLE=0)
-        message(STATUS "LidarAGL: light-sleep DISABLED (SLEEP_MODE_ENABLE=0)")
+    if(DEFINED SLEEP_MODE_ENABLE AND NOT "${SLEEP_MODE_ENABLE}" STREQUAL "")
+        if("${SLEEP_MODE_ENABLE}" STREQUAL "1")
+            target_compile_definitions(${COMPONENT_LIB} PRIVATE SLEEP_MODE_ENABLE=1)
+            message(STATUS "LidarAGL: light-sleep ENABLED (SLEEP_MODE_ENABLE=1)")
+        elseif("${SLEEP_MODE_ENABLE}" STREQUAL "0")
+            target_compile_definitions(${COMPONENT_LIB} PRIVATE SLEEP_MODE_ENABLE=0)
+            message(STATUS "LidarAGL: light-sleep DISABLED (SLEEP_MODE_ENABLE=0)")
+        else()
+            message(FATAL_ERROR "LidarAGL: SLEEP_MODE_ENABLE must be 0 or 1, "
+                                "got '${SLEEP_MODE_ENABLE}'")
+        endif()
     else()
-        message(STATUS "LidarAGL: light-sleep enabled (default)")
+        message(STATUS "LidarAGL: light-sleep disabled (config.h default, D-070)")
     endif()
 endif()

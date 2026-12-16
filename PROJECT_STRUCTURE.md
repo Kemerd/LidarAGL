@@ -41,6 +41,7 @@ Data > Archive also shows what `.tmp/` holds and the free space on both disks.
 |---|---|
 | `firmware/` | one folder per microcontroller target: `esp32s3_lidaragl/` (ESP-IDF, ESP32-S3) holds `main/` (the flight code), `host_tests/` (builds and runs the pure modules on the PC), `assets/` (`clips/` the embedded PCM voice clips, `original_audio/` the source WAVs), `partitions.csv`, `sdkconfig.defaults` and `nihil.target.json` |
 | `emulator/` | the web emulator: the firmware's pure logic modules compiled to WebAssembly (`build_wasm.ps1`, `sim_glue.c`, `sim.js`, `index.html`, `run_emulator.bat`) |
+| `sim/` | the project's simulations: `twin/plant/fwhost/` runs the unmodified flight firmware on the PC (a deterministic kernel and models of the chip's peripherals, with its own CMake build and ctest suite); simulated flights and their scenarios go under `twin/` |
 | `cad/` | CadQuery builders, one folder per assembly, each with `parts/` plug-ins and its exports (`<asm>_cad.json`, `parts.json`, `articulation.json`, `stl/`, `step/`) |
 | `pcb/` | one folder per board: its generator script, `kicad/` project, `fab/` set, results JSON; `wires/` (the project's wire list); `DESIGN_STANDARDS.md` (the rule book). The board pipeline ships with Nihil: `nihil gate pcb <board>` runs it |
 | `docs/` | design notes (`LidarAGL_SPEC.md`, `LESSONS.md`), `bench/` (procedures + `BENCH_REGISTER.md`), `data/<topic>/<date>/` (tracked results), `datasheets/` |

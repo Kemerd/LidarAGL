@@ -162,6 +162,10 @@ typedef enum {
     FLOG_EV_LOG_DROPPED       = 8,  /**< a = bytes the RAM ring had to drop.     */
     FLOG_EV_CLIP_MISSING      = 9,  /**< a = id of a clip with no audio data.    */
     FLOG_EV_CALLOUT_STALE     = 10, /**< a = stale id skipped, b = newer id kept.*/
+    FLOG_EV_CALLOUT_SKIPPED   = 11, /**< a = id whose number the voice plan
+                                         skipped when it came due, b = id of the
+                                         lower rung kept on time (== a when the
+                                         word itself would have started late). */
 } flog_event_code_t;
 
 /** A discrete event with two free integer arguments. 9 bytes. */

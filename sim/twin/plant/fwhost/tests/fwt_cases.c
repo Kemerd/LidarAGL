@@ -4,7 +4,8 @@
  *          only through its own telemetry (flight recorder decoded with the
  *          firmware's codec, the console, and the I2S output it produced).
  *
- * @details Usage: fwt_<variant> <case>, case one of T1a T1b T1c T1d T1e T1f.
+ * @details Usage: fwt_<variant> <case>, case one of T1a T1b T1c T1d T1e T1f
+ *          T1g, or T1h<fpm>[f] (the ladder at <fpm> ft/min, 'f' with a flare).
  *          Exit status 0 when every check passed, 1 otherwise. Each run prints
  *          its virtual and wall seconds.
  */
@@ -140,6 +141,72 @@ static double ev_abs_s(const fwt_world_t *w, const fwt_ev_t *e)
     return (b == UINT64_MAX) ? -1.0 : (double)b / 1e6 + (double)e->t_ms / 1000.0;
 }
 
+/** @brief  Seconds of audio in callout clip @p id (its samples at SAMPLE_RATE). */
+static double clip_s(int id)
+{
+    if (id < 0 || id >= (int)CO_COUNT) {
+        return 0.0;
+    }
+    const clip_t *c = callout_clip((callout_id_t)id);
+    return (c != NULL && c->pcm != NULL) ? (double)(c->len_bytes / 2u) / SAMPLE_RATE : 0.0;
+}
+
+static void rung_window(double v, double *early, double *late);
+
+/**
+ * @brief  Fastest sink rate (ft/s) of the profile over [t0_s, t1_s) on any
+ *         segment that passes through altitudes [lo_ft, hi_ft]; 0 if none.
+ */
+static double profile_sink_env(const fwt_world_t *w, double t0_s, double t1_s, double lo_ft,
+                               double hi_ft)
+{
+    double v = 0.0;
+    for (size_t i = 0; i + 1u < w->n_prof; ++i) {
+        const fwt_point_t *a = &w->prof[i], *b = &w->prof[i + 1u];
+        double dt = b->t_s - a->t_s;
+        if (!(dt > 0.0) || b->t_s <= t0_s || a->t_s >= t1_s) {
+            continue;
+        }
+        double top = fmax(a->agl_ft, b->agl_ft), bot = fmin(a->agl_ft, b->agl_ft);
+        if (top < lo_ft || bot > hi_ft) {
+            continue;
+        }
+        double sink = (a->agl_ft - b->agl_ft) / dt;
+        if (sink > v) v = sink;
+    }
+    return v;
+}
+
+/**
+ * @brief  The sink rate a rung's window is sized with, from the profile: start
+ *         at the descent's fastest rate and settle on the fastest rate inside
+ *         the band the window itself spans (above the rung for the early edge,
+ *         where the rung fires; below it for the late edge, where the word
+ *         starts). On a constant-rate descent this is that rate.
+ */
+static double rung_rate(const fwt_world_t *w, double t0_s, double t1_s, double rung, bool above)
+{
+    double v = profile_sink_env(w, t0_s, t1_s, -1e9, 1e9);
+    for (int it = 0; it < 16 && v > 0.0; ++it) {
+        double early, late;
+        rung_window(v, &early, &late);
+        double vn = above ? profile_sink_env(w, t0_s, t1_s, rung, rung + early)
+                          : profile_sink_env(w, t0_s, t1_s, rung - late, rung);
+        if (!(vn < v)) break;
+        v = vn;
+    }
+    return v;
+}
+
+/** @brief  Window of one rung at sink rate @p v (README "Callout tolerance"). */
+static void rung_window(double v, double *early, double *late)
+{
+    double lead   = fmin(v * CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT);
+    double t_late = (2.0 * POLL_MS_ARMED + LOGIC_TICK_MS + I2S_BUF_MS) / 1000.0;
+    *early = lead + v / 78.0 + 0.0328 + v * 0.001;
+    *late  = v * t_late + v * 0.001;
+}
+
 /**
  * @brief  Judge descent callouts in [t0_s, t1_s) of boot @p boot_id against the
  *         rungs strictly below @p below_ft, at sink rate @p v_fps.
@@ -151,23 +218,70 @@ static double ev_abs_s(const fwt_world_t *w, const fwt_ev_t *e)
  *          POLL_MS_ARMED (sample age + poll) + the 20 ms logic tick + one I2S
  *          buffer (the audio loop's longest blocking write). Both widened by
  *          the recorder's 1 ms timestamp resolution.
+ *
+ *          @p v_fps <= 0 takes v per rung from the profile instead
+ *          (rung_rate): the early edge with the rate while the rung fires
+ *          above it, the late edge with the rate below it. On a constant-rate
+ *          descent both are exactly v_fps.
+ *
+ *          Low rungs win (D-069): a rung's number may be SKIPPED when saying it
+ *          would make a lower rung late, or when it would itself start late.
+ *          So each due rung is accounted for exactly once: spoken, skipped (a
+ *          FLOG_EV_CALLOUT_SKIPPED record), or passed blind (the firmware's
+ *          "range RE-ENTRY" line lists it as passed and did not announce it,
+ *          EGPWS "bypassed thresholds"). The lowest rung (10 ft) must be
+ *          spoken. A skip must happen when the rung came due (inside its
+ *          window) and only when the voice could not take it: still busy with
+ *          an earlier word, or the word would run into the next one.
  */
 static void judge_rungs(const fwt_world_t *w, const fwt_flog_t *f, uint32_t boot_id,
                         double t0_s, double t1_s, double below_ft, double v_fps,
                         const char *label)
 {
     const sensor_profile_t *p = &SF30C_PROFILE;
-    double lead   = fmin(v_fps * CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT);
     double t_late = (2.0 * POLL_MS_ARMED + LOGIC_TICK_MS + I2S_BUF_MS) / 1000.0;
-    double early  = lead + v_fps / 78.0 + 0.0328 + v_fps * 0.001;
-    double late   = v_fps * t_late + v_fps * 0.001;
-    printf("%s: lead L=%.2f ft, window per rung [r-%.2f, r+%.2f] ft (T_late=%.0f ms)\n",
-           label, lead, late, early, t_late * 1000.0);
+    if (v_fps > 0.0) {
+        double early, late;
+        rung_window(v_fps, &early, &late);
+        printf("%s: lead L=%.2f ft, window per rung [r-%.2f, r+%.2f] ft (T_late=%.0f ms)\n",
+               label, fmin(v_fps * CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT), late, early,
+               t_late * 1000.0);
+    } else {
+        printf("%s: window per rung from the profile's sink rate at that rung "
+               "(T_late=%.0f ms)\n", label, t_late * 1000.0);
+    }
 
     /* Started altitude callouts of this boot, in recorder (= time) order. */
     int    seq_id[64];
     double seq_t[64];
     size_t n_seq = 0;
+    /* Rungs whose number the voice plan skipped (D-069). */
+    int    skip_id[64];
+    double skip_t[64];
+    size_t n_skip = 0;
+    /*  Rungs the firmware reports passed blind and unannounced: its
+     *  "range RE-ENTRY -> ... (late rung: L, passed mask 0xM)" line.        */
+    uint32_t blind_mask = 0u;
+    for (size_t i = 0; i < w->n_lines; ++i) {
+        double tl = (double)w->lines[i].t_us / 1e6;
+        if (tl < t0_s || tl >= t1_s) {
+            continue;
+        }
+        const char *ln = fwt_line_text(w, i);
+        const char *re = strstr(ln, "range RE-ENTRY");
+        const char *lr = (re != NULL) ? strstr(re, "late rung: ") : NULL;
+        const char *pm = (re != NULL) ? strstr(re, "passed mask 0x") : NULL;
+        int late_rung = -1;
+        unsigned mask = 0u;
+        if (lr != NULL && pm != NULL && sscanf(lr, "late rung: %d", &late_rung) == 1 &&
+            sscanf(pm, "passed mask 0x%x", &mask) == 1) {
+            if (late_rung >= 0 && late_rung < 32) {
+                mask &= ~(1u << late_rung);      /* that one was announced */
+            }
+            blind_mask |= (uint32_t)mask;
+            printf("  log t=%8.3f s  %s\n", tl, re);
+        }
+    }
     for (size_t i = 0; i < f->n_ev; ++i) {
         const fwt_ev_t *e = &f->ev[i];
         double t = ev_abs_s(w, e);
@@ -190,6 +304,14 @@ static void judge_rungs(const fwt_world_t *w, const fwt_flog_t *f, uint32_t boot
                    id_to_ft(e->a), fwt_agl_at(w, t));
         } else if (e->code == FLOG_EV_ALERT_START) {
             printf("  rec t=%8.3f s  ALERT_START  agl=%.1f ft\n", t, fwt_agl_at(w, t));
+        } else if (e->code == FLOG_EV_CALLOUT_SKIPPED) {
+            printf("  rec t=%8.3f s  SKIPPED id=%d (%.0f ft) for id=%d (%.0f ft)  agl=%.1f ft\n",
+                   t, e->a, id_to_ft(e->a), e->b, id_to_ft(e->b), fwt_agl_at(w, t));
+            if (n_skip < 64u) {
+                skip_id[n_skip] = e->a;
+                skip_t[n_skip]  = t;
+                n_skip++;
+            }
         }
     }
 
@@ -208,9 +330,64 @@ static void judge_rungs(const fwt_world_t *w, const fwt_flog_t *f, uint32_t boot
                 hits++;
             }
         }
+        size_t skips = 0, sat = 0;
+        for (size_t k = 0; k < n_skip; ++k) {
+            if (skip_id[k] == id) {
+                if (skips == 0u) sat = k;
+                skips++;
+            }
+        }
+
+        size_t blind = ((blind_mask & (1u << r)) != 0u) ? 1u : 0u;
+
+        /* This rung's window: the run's rate, or the profile's around it. */
+        double early = 0.0, late = 0.0;
+        if (v_fps > 0.0) {
+            rung_window(v_fps, &early, &late);
+        } else {
+            double e_tmp, l_tmp;
+            rung_window(rung_rate(w, t0_s, t1_s, rung, true), &early, &l_tmp);
+            rung_window(rung_rate(w, t0_s, t1_s, rung, false), &e_tmp, &late);
+        }
+
         char what[96];
-        snprintf(what, sizeof what, "%s rung %.0f ft spoken once", label, rung);
-        fwt_check(hits == 1u, what, "%zu start(s)", hits);
+        bool lowest = (r + 1u == p->n_callouts);
+        if (lowest) {
+            snprintf(what, sizeof what, "%s rung %.0f ft spoken once", label, rung);
+            fwt_check(hits == 1u && skips == 0u && blind == 0u, what,
+                      "%zu start(s), %zu skip(s), %zu passed blind", hits, skips, blind);
+        } else {
+            snprintf(what, sizeof what, "%s rung %.0f ft spoken, skipped or passed blind, once",
+                     label, rung);
+            fwt_check(hits + skips + blind == 1u, what, "%zu start(s), %zu skip(s), %zu passed blind",
+                      hits, skips, blind);
+        }
+        if (skips == 1u && hits == 0u) {
+            /*  Skipped when it came due: the AGL at the decision inside the
+             *  rung's window, like a start would be.                          */
+            double ts  = skip_t[sat];
+            double ats = fwt_agl_at(w, ts);
+            snprintf(what, sizeof what, "%s rung %.0f ft skipped when due", label, rung);
+            fwt_check(ats >= rung - late && ats <= rung + early, what,
+                      "skipped at t=%.3f s, AGL %.2f ft, window [%.2f, %.2f]", ts, ats,
+                      rung - late, rung + early);
+            /*  ...and only when the voice could not take it: still saying an
+             *  earlier word, or this word would run into the next one.        */
+            double free_t = ts, next_t = 1e300;
+            for (size_t k = 0; k < n_seq; ++k) {
+                double end = seq_t[k] + clip_s(seq_id[k]);
+                if (seq_t[k] <= ts && end > free_t) free_t = end;
+                if (seq_t[k] > ts && seq_t[k] < next_t) next_t = seq_t[k];
+            }
+            bool busy     = free_t > ts;
+            bool overruns = ts + clip_s(id) > next_t;
+            snprintf(what, sizeof what, "%s rung %.0f ft skipped only for want of voice", label,
+                     rung);
+            fwt_check(busy || overruns, what,
+                      "skipped at t=%.3f s; voice busy until %.3f s; said at once it would "
+                      "end %.3f s, next word starts %.3f s", ts, free_t, ts + clip_s(id),
+                      next_t < 1e299 ? next_t : -1.0);
+        }
         if (hits == 0u) {
             continue;
         }
@@ -420,6 +597,71 @@ static void case_parked(void)
 }
 
 /* ==========================================================================
+ *  T1.g  framing errors on the sensor wire while parked
+ * ========================================================================== */
+
+/*  The firmware's only defence against bytes the receiver itself flagged as
+ *  corrupt is uart_errors_pending() in sf30c.c: it throws the whole drain away
+ *  on UART_FRAME_ERR / PARITY_ERR / FIFO_OVF / BUFFER_FULL. The driver posts
+ *  UART_FRAME_ERR only while UART_INTR_FRAM_ERR is unmasked, and
+ *  uart_driver_install's UART_INTR_CONFIG_FLAG leaves it masked (uart.c 6.0.3
+ *  lines 83-94). Each injection is spaced past the discard log's ~5 s
+ *  throttle so every one must produce its own line.                          */
+#define FE_FIRST_S    20.0     /* well after boot settles                      */
+#define FE_SPACING_S  10.0     /* > the 5 s discard-log throttle in sf30c.c     */
+#define FE_COUNT      6u
+
+static void case_frame_error(void)
+{
+    fwt_world_t w;
+    fwhost_world_t hw;
+    double t_end = FE_FIRST_S + FE_SPACING_S * (double)FE_COUNT;
+    fwt_world_init(&w, t_end + 5.0);
+    fwt_profile_add(&w, 0.0, 0.0);
+    for (unsigned i = 0; i < FE_COUNT; ++i) {
+        w.frame_err_t_s[w.n_frame_err++] = FE_FIRST_S + FE_SPACING_S * (double)i;
+    }
+    fwhost_t *h = host_up(&w, &hw);
+    run_to(h, t_end);
+
+    fwhost_counters_t c;
+    fwhost_get_counters(h, &c);
+    fwt_print_counters(&c);
+    judge_health(&c, 1u);
+
+    /* The bytes reached a configured receiver with their error flag. */
+    fwt_check(c.uart_rx_frame_errors == FE_COUNT, "framing errors on the wire",
+              "%llu received (injected %u)", (unsigned long long)c.uart_rx_frame_errors,
+              FE_COUNT);
+    /* The driver told the firmware about each one. */
+    fwt_check(c.uart_frame_err_events == FE_COUNT, "UART_FRAME_ERR posted per framing error",
+              "%llu event(s) for %u framing error(s)", (unsigned long long)c.uart_frame_err_events,
+              FE_COUNT);
+
+    /*  Each flagged byte must cost its drain: the discard line inside one
+     *  GROUND poll period plus the two frame times it takes the flagged byte
+     *  and its partner to arrive and be timed out of the FIFO.              */
+    const double win_s = (double)POLL_MS_GROUND / 1000.0 + 2.0 / (double)FWT_SF30_RATE_HZ;
+    unsigned discarded = 0;
+    for (unsigned i = 0; i < FE_COUNT; ++i) {
+        double t0 = w.frame_err_t_s[i];
+        size_t n = fwt_count_lines(&w, "UART errors flagged; discarding drain",
+                                   (uint64_t)llround(t0 * 1e6),
+                                   (uint64_t)llround((t0 + win_s) * 1e6));
+        if (n > 0u) discarded++;
+    }
+    fwt_check(discarded == FE_COUNT, "drain discarded after each framing error",
+              "%u of %u within %.3f s", discarded, FE_COUNT, win_s);
+
+    /* Nothing spoken, nothing sounded: the unit is parked. */
+    int peak = fwt_peak_abs(&w, 0, fwhost_now_us(h));
+    fwt_check(peak <= 1, "unit quiet (I2S peak <= 1 LSB)", "peak %d LSB", peak);
+    finish(h, "T1g_frame_error");
+    fwhost_destroy(h);
+    fwt_world_free(&w);
+}
+
+/* ==========================================================================
  *  T1.b  approach from above range at 2000 ft/min
  * ========================================================================== */
 
@@ -467,6 +709,85 @@ static void case_approach(void)
 {
     uint64_t hash = approach_run(true, "T1b_approach");
     printf("trace hash %016llx\n", (unsigned long long)hash);
+}
+
+/* ==========================================================================
+ *  T1.h  the callout ladder at 1000-6000 ft/min, with and without a flare
+ * ========================================================================== */
+
+/*  D-069 "low rungs win" across the Glasair III's envelope (memory note
+ *  "Glasair approach physics": 2000 ft/min normal, 3500-4000 gear-down idle,
+ *  everything tested to 6000). The flare is the host sortie suite's Glasair
+ *  shape (host_tests/test_flight.c, test_sortie_glasair_2000fpm): round-out
+ *  from 50 ft at 12 ft/s, flare from 15 ft at 3 ft/s.                        */
+#define RATE_ROUNDOUT_FT   50.0
+#define RATE_ROUNDOUT_FPS  12.0
+#define RATE_FLARE_FT      15.0
+#define RATE_FLARE_FPS      3.0
+
+static void case_rate(int fpm, bool flare)
+{
+    char name[64];
+    snprintf(name, sizeof name, "T1h_rate_%dfpm%s", fpm, flare ? "_flare" : "");
+    double v = (double)fpm / 60.0;
+
+    /* Parked, climb above range, level, then the descent under test. */
+    fwt_world_t w;
+    fwhost_world_t hw;
+    double t = 0.0;
+    fwt_world_init(&w, 140.0);
+    fwt_profile_add(&w, t, 0.0);
+    t += APP_PARK_S;
+    fwt_profile_add(&w, t, 0.0);
+    t += APP_TOP_FT / (APP_CLIMB_FPM / 60.0);
+    fwt_profile_add(&w, t, APP_TOP_FT);
+    t += APP_LEVEL_S;
+    fwt_profile_add(&w, t, APP_TOP_FT);
+    double t_desc = t;
+    if (flare) {
+        t += (APP_TOP_FT - RATE_ROUNDOUT_FT) / v;
+        fwt_profile_add(&w, t, RATE_ROUNDOUT_FT);
+        t += (RATE_ROUNDOUT_FT - RATE_FLARE_FT) / RATE_ROUNDOUT_FPS;
+        fwt_profile_add(&w, t, RATE_FLARE_FT);
+        t += RATE_FLARE_FT / RATE_FLARE_FPS;
+    } else {
+        t += APP_TOP_FT / v;
+    }
+    fwt_profile_add(&w, t, 0.0);
+    t += APP_ROLL_S;
+    fwt_profile_add(&w, t, 0.0);
+    double t_end = t;
+
+    fwhost_t *h = host_up(&w, &hw);
+    run_to(h, t_end);
+
+    fwhost_counters_t c;
+    fwhost_get_counters(h, &c);
+    fwt_print_counters(&c);
+    judge_health(&c, 1u);
+    fwt_flog_t f;
+    int dec_rc = fwt_flog_decode(h, &f);
+    fwt_check(dec_rc == 0 && f.n_bad == 0u, "flight recorder decodes",
+              "%zu events, %zu decisions, %zu bad", f.n_ev, f.n_dec, f.n_bad);
+
+    /*  Every rung is due (range comes back at 100 m). Constant rate: the
+     *  window at that rate; flared: the profile's rate around each rung.   */
+    judge_rungs(&w, &f, 1u, t_desc, t_end, 1e9, flare ? 0.0 : v, name);
+
+    /*  At a slow approach with a flare the voice has time for every word:
+     *  low rungs win must cost nothing there.                              */
+    if (fpm <= 1000 && flare) {
+        size_t n_skip = 0;
+        for (size_t i = 0; i < f.n_ev; ++i) {
+            if (f.ev[i].code == FLOG_EV_CALLOUT_SKIPPED) n_skip++;
+        }
+        fwt_check(n_skip == 0u, "every rung 300..10 spoken (none skipped)", "%zu skipped",
+                  n_skip);
+    }
+    fwt_flog_free(&f);
+    finish(h, name);
+    fwhost_destroy(h);
+    fwt_world_free(&w);
 }
 
 /* ==========================================================================
@@ -902,7 +1223,7 @@ int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
     if (argc < 2) {
-        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f\n", argv[0]);
+        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f|T1g|T1h<fpm>[f]\n", argv[0]);
         return 2;
     }
     s_wall0 = fwt_wall_s();
@@ -913,6 +1234,18 @@ int main(int argc, char **argv)
     else if (strcmp(argv[1], "T1d") == 0) case_restart_in_flight();
     else if (strcmp(argv[1], "T1e") == 0) case_reset_kinds();
     else if (strcmp(argv[1], "T1f") == 0) case_determinism();
+    else if (strcmp(argv[1], "T1g") == 0) case_frame_error();
+    else if (strncmp(argv[1], "T1h", 3) == 0) {
+        /* T1h<fpm>[f]: the ladder at <fpm> ft/min, 'f' with a flare. */
+        char *end = NULL;
+        long fpm = strtol(argv[1] + 3, &end, 10);
+        if (end == argv[1] + 3 || fpm < 100 || fpm > 10000 ||
+            !(end[0] == '\0' || (end[0] == 'f' && end[1] == '\0'))) {
+            fprintf(stderr, "bad rate case %s (T1h<fpm>[f])\n", argv[1]);
+            return 2;
+        }
+        case_rate((int)fpm, end[0] == 'f');
+    }
     else {
         fprintf(stderr, "unknown case %s\n", argv[1]);
         return 2;

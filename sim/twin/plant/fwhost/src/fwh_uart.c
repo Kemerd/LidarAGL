@@ -15,8 +15,13 @@
  *          RXFIFO_TOUT after 10 idle symbol times with data in the FIFO,
  *          RXFIFO_OVF when a byte arrives at a full FIFO (the ISR resets the
  *          FIFO and posts UART_FIFO_OVF). The frame-error interrupt is NOT in
- *          the driver's mask, so a framing error stores the byte and posts no
- *          event. FULL/TOUT drain the FIFO into a stash and push it into the
+ *          the driver's mask, so a framing error stores the byte and raises
+ *          only its status; the driver posts UART_FRAME_ERR (uart.c 6.0.3 line
+ *          1439, 6.0.1 line 1446) only once the firmware has unmasked
+ *          UART_INTR_FRAM_ERR with uart_enable_intr_mask(). Its ISR branch
+ *          clears the status and posts the event; it never touches the FIFO, so
+ *          the bad byte stays there and reaches the ring with the next
+ *          FULL/TOUT drain, like any other byte. FULL/TOUT drain the FIFO into a stash and push it into the
  *          byte ring all-or-nothing; on failure the driver sets
  *          rx_buffer_full_flg, masks FULL/TOUT and posts UART_BUFFER_FULL. A
  *          full event queue drops the event silently (ESP_EARLY_LOGV).
@@ -27,6 +32,7 @@
 #include "fwh_internal.h"
 #include "esp_log.h"
 #include "driver/uart.h"
+#include "hal/uart_ll.h"
 
 /* ==========================================================================
  *  Model state
@@ -60,6 +66,9 @@ typedef struct {
     bool               ena_full;        /**< RXFIFO_FULL unmasked            */
     bool               ena_tout;        /**< RXFIFO_TOUT unmasked            */
     bool               ena_ovf;         /**< RXFIFO_OVF unmasked             */
+    bool               ena_frm;         /**< FRAM_ERR unmasked (firmware's   */
+                                        /**< uart_enable_intr_mask only)     */
+    bool               frm_raw;         /**< FRM_ERR status pending          */
     bool               tout_raw;        /**< TOUT status pending             */
     bool               ovf_raw;         /**< OVF status pending              */
     uint64_t           tout_due_us;     /**< when TOUT status will assert    */
@@ -177,6 +186,14 @@ static void isr_ovf(uart_model_t *u)
     post_event(u, UART_FIFO_OVF, 0, false);
 }
 
+/** @brief  FRAM_ERR: clear the status, post UART_FRAME_ERR (the FIFO is untouched). */
+static void isr_frm(uart_model_t *u)
+{
+    u->frm_raw = false;
+    fwh_counters()->uart_frame_err_events++;
+    post_event(u, UART_FRAME_ERR, 0, false);
+}
+
 /** @brief  RXFIFO_FULL / RXFIFO_TOUT handler. */
 static void isr_rx(uart_model_t *u)
 {
@@ -223,6 +240,12 @@ static void check_irqs(uart_model_t *u)
     if (full || tout) {
         isr_rx(u);
     }
+    /* uart_rx_intr_handler_default tests FULL/TOUT before FRAM_ERR in its
+     * if/else chain, one branch per loop pass: when both are pending the drain
+     * is pushed first, then the frame-error event follows it.                  */
+    if (u->frm_raw && u->ena_frm) {
+        isr_frm(u);
+    }
 }
 
 /** @brief  A byte finished arriving on port @p port at its stop bit. */
@@ -251,8 +274,9 @@ static void deliver_byte(int port)
     }
     fwh_counters()->uart_rx_bytes++;
     if ((b.flags & FWHOST_UART_FRAME_ERR) != 0u) {
-        /* FRM_ERR raw status only: masked by the driver, no event. */
+        /* FRM_ERR raw status. It becomes an event only if unmasked (check_irqs). */
         fwh_counters()->uart_rx_frame_errors++;
+        u->frm_raw = true;
     }
     if (u->fifo_len >= UART_FIFO_LEN) {
         fwh_counters()->uart_bytes_lost++;   /* the arriving byte is lost */
@@ -405,9 +429,11 @@ esp_err_t uart_driver_install(uart_port_t uart_num, int rx_buffer_size, int tx_b
     u->ena_full    = true;
     u->ena_tout    = true;
     u->ena_ovf     = true;
+    u->ena_frm     = false;             /* not in UART_INTR_CONFIG_FLAG      */
     u->fifo_len    = 0;
     u->tout_raw    = false;
     u->ovf_raw     = false;
+    u->frm_raw     = false;
     u->tout_due_us = FWH_NEVER;
     return ESP_OK;
 }
@@ -453,6 +479,46 @@ esp_err_t uart_param_config(uart_port_t uart_num, const uart_config_t *uart_conf
     u->fifo_len    = 0;
     u->tout_raw    = false;
     u->tout_due_us = FWH_NEVER;
+    return ESP_OK;
+}
+
+esp_err_t uart_enable_intr_mask(uart_port_t uart_num, uint32_t enable_mask)
+{
+    /* uart.c 6.0.3 lines 472-485: the port check, then p_uart_obj[uart_num]->
+     * rx_int_usr_mask |= mask with NO driver check, so a call before
+     * uart_driver_install dereferences NULL on the chip.                      */
+    if (!port_ok(uart_num)) {
+        ESP_LOGE(UART_TAG, "%s(%d): uart_num error", __func__, __LINE__);
+        return ESP_FAIL;
+    }
+    uart_model_t *u = &U[uart_num];
+    if (!u->installed) {
+        fwh_fatal("uart_enable_intr_mask(UART%d) before uart_driver_install: "
+                  "uart.c dereferences a NULL p_uart_obj", (int)uart_num);
+    }
+    /* Only the interrupts the model raises (or that the driver already has on
+     * and the wire never produces) may be enabled; anything else would be an
+     * interrupt the host cannot honour.                                       */
+    const uint32_t modelled = (uint32_t)UART_INTR_RXFIFO_FULL | (uint32_t)UART_INTR_RXFIFO_TOUT |
+                              (uint32_t)UART_INTR_RXFIFO_OVF | (uint32_t)UART_INTR_FRAM_ERR |
+                              (uint32_t)UART_INTR_PARITY_ERR | (uint32_t)UART_INTR_BRK_DET;
+    if ((enable_mask & ~modelled) != 0u) {
+        fwh_fatal("uart_enable_intr_mask(UART%d, 0x%05x): bits 0x%05x are not modelled",
+                  (int)uart_num, (unsigned)enable_mask, (unsigned)(enable_mask & ~modelled));
+    }
+    /* uart_hal_clr_intsts_mask(enable_mask): stale status is cleared first. */
+    if ((enable_mask & (uint32_t)UART_INTR_RXFIFO_TOUT) != 0u) u->tout_raw = false;
+    if ((enable_mask & (uint32_t)UART_INTR_RXFIFO_OVF) != 0u)  u->ovf_raw  = false;
+    if ((enable_mask & (uint32_t)UART_INTR_FRAM_ERR) != 0u)    u->frm_raw  = false;
+    /* uart_hal_ena_intr_mask(enable_mask). */
+    if ((enable_mask & (uint32_t)UART_INTR_RXFIFO_FULL) != 0u) u->ena_full = true;
+    if ((enable_mask & (uint32_t)UART_INTR_RXFIFO_TOUT) != 0u) u->ena_tout = true;
+    if ((enable_mask & (uint32_t)UART_INTR_RXFIFO_OVF) != 0u)  u->ena_ovf  = true;
+    if ((enable_mask & (uint32_t)UART_INTR_FRAM_ERR) != 0u)    u->ena_frm  = true;
+    /* FULL may already be met by the FIFO level: run what is now raised. */
+    bool prev = fwh_isr_enter();
+    check_irqs(u);
+    fwh_isr_exit(prev);
     return ESP_OK;
 }
 

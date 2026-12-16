@@ -33,6 +33,13 @@ void sm_init(sm_ctx_t *c, sm_state_t initial)
     c->lead_rate_fps = 0.0f;  /* no callout lead until the caller supplies it   */
     c->prev_lead_ft  = 0.0f;
 
+    /*  Voice plan (D-069): unknown clip lengths and an idle voice. With every
+     *  length at 0 the skip-ahead never acts; the caller fills them in.      */
+    memset(c->voice_number_s, 0, sizeof c->voice_number_s);
+    memset(c->voice_tail_s,   0, sizeof c->voice_tail_s);
+    c->voice_busy_s    = 0.0f;
+    c->voice_pending_s = 0.0f;
+
     /* Fresh arming-persistence dwells: nothing is part-way to arming. The
      * observation counters clear alongside their timers so the first in-band
      * decision after a (re)init always opens a window rather than closing one. */
@@ -79,6 +86,194 @@ static float callout_lead_ft(const sm_ctx_t *c)
     }
     float lead = -rate * CALLOUT_LEAD_S;
     return (lead > CALLOUT_LEAD_MAX_FT) ? CALLOUT_LEAD_MAX_FT : lead;
+}
+
+/* ---------------------------------------------------------------------------
+ *  How far below a rung its word may still be heard and count as on time
+ *  (CALLOUT_LATE_TOL_*). The late-rung window and the voice plan share it.
+ * ------------------------------------------------------------------------- */
+static float late_tol_ft(float rung_ft)
+{
+    return (rung_ft >= CALLOUT_LATE_TOL_SPLIT_FT) ? CALLOUT_LATE_TOL_HI_FT
+                                                  : CALLOUT_LATE_TOL_LO_FT;
+}
+
+/*  A voice time from the caller, made safe: anything not a positive finite
+ *  number of seconds is "nothing to say".                                    */
+static float voice_s(float s)
+{
+    return (isfinite(s) && s > 0.0f) ? s : 0.0f;
+}
+
+/* ===========================================================================
+ *  VOICE PLAN — "low rungs win" (D-069)
+ *
+ *  The rung that has just come due is plan step 0; the armed, voiced rungs
+ *  below it follow in ladder order. Times are seconds from now:
+ *
+ *      due[k]   when rung k comes due: (x - rung) / sink, with x the lead-
+ *               compensated altitude the crossing test uses, so "due" is the
+ *               moment sm_step() itself would fire it.
+ *      tol[k]   how late its word may start: CALLOUT_LATE_TOL_* / sink.
+ *      say[k]   seconds of its number.
+ *      tail[k]  seconds of a paired call that plays whether or not the
+ *               number does ("check gear").
+ *
+ *  Each rung is decided by one rule, the same one sm_step() applies when that
+ *  rung really comes due:
+ *
+ *    - the LOWEST rung of the plan is always spoken (nothing below it to
+ *      protect: it is the one the rule exists for);
+ *    - any other rung is spoken only if its own word starts within tol, AND
+ *      the lowest rung still starts within its tol when every rung between is
+ *      decided by this same rule.
+ *
+ *  The look-ahead assumes the current sink rate holds. A flare only slows
+ *  the descent, which moves every later rung later and so only adds margin.
+ *  The recursion visits each rung at most twice per level (spoken or not):
+ *  at most 2^n steps for n plan rungs, 256 for the SF30/C's 8-rung ladder,
+ *  and it runs only on the tick a rung comes due.
+ * ------------------------------------------------------------------------- */
+typedef struct {
+    float due[SM_MAX_CALLOUTS];
+    float tol[SM_MAX_CALLOUTS];
+    float say[SM_MAX_CALLOUTS];
+    float tail[SM_MAX_CALLOUTS];
+    int   idx[SM_MAX_CALLOUTS];     /* profile callout index of each step     */
+    int   n;
+} voice_plan_t;
+
+static bool plan_lowest_on_time(const voice_plan_t *pl, int k, float free_s);
+
+/*  Whether plan step @p k is spoken when the voice is free from @p free_s. */
+static bool plan_speaks(const voice_plan_t *pl, int k, float free_s)
+{
+    if (k >= pl->n - 1) {
+        return true;                             /* the lowest always speaks */
+    }
+    float start = (free_s > pl->due[k]) ? free_s : pl->due[k];
+    if (start - pl->due[k] > pl->tol[k]) {
+        return false;                            /* its own word would be late */
+    }
+    return plan_lowest_on_time(pl, k + 1, start + pl->tail[k] + pl->say[k]);
+}
+
+/*  Whether the lowest plan step starts on time when steps k.. are decided by
+ *  the rule and the voice is free from @p free_s.                           */
+static bool plan_lowest_on_time(const voice_plan_t *pl, int k, float free_s)
+{
+    float start = (free_s > pl->due[k]) ? free_s : pl->due[k];
+    if (k >= pl->n - 1) {
+        return start - pl->due[k] <= pl->tol[k];
+    }
+    if (plan_speaks(pl, k, free_s)) {
+        return true;        /* plan_speaks already proved the rest on time    */
+    }
+    return plan_lowest_on_time(pl, k + 1, start + pl->tail[k]);
+}
+
+/* ---------------------------------------------------------------------------
+ *  Decide whether the number of rung @p fired, due now, is spoken.
+ *
+ *  @param x_ft     Lead-compensated altitude the crossing test used this tick.
+ *  @param crossed  Every rung crossed this tick; their tails all play.
+ *  @param[out] protect  When skipped: the rung the skip protects (the lowest
+ *                  of the plan), or @p fired itself when its own word would
+ *                  have started late.
+ *  @return true to speak the number, false to skip it.
+ *
+ *  Never skips without a real descent to plan on: the tracker reports 0 while
+ *  it coasts (rf_rate_fps), and inside TREND_DEADBAND_FPS the "due" times are
+ *  meaningless, so both speak every rung exactly as before. A rung with no
+ *  voice time, or with nothing voiced below it, is always spoken.
+ * ------------------------------------------------------------------------- */
+static bool voice_plan_speak(const sm_ctx_t *c, const sensor_profile_t *p, int fired,
+                             uint32_t crossed, float x_ft, int *protect)
+{
+    *protect = -1;
+    size_t n = p->n_callouts;
+    if (n > SM_MAX_CALLOUTS) {
+        n = SM_MAX_CALLOUTS;
+    }
+    if (fired < 0 || (size_t)fired >= n) {
+        return true;
+    }
+    float rate = c->lead_rate_fps;
+    if (!isfinite(rate) || !(rate < -TREND_DEADBAND_FPS) || !isfinite(x_ft)) {
+        return true;                     /* coasting, level or climbing       */
+    }
+    float sink = -rate;
+    float say0 = voice_s(c->voice_number_s[fired]);
+    if (!(say0 > 0.0f)) {
+        return true;                     /* nothing voiced: nothing to skip   */
+    }
+
+    /* Step 0: the rung due now, with the tails of everything crossed with it. */
+    voice_plan_t pl;
+    pl.n = 0;
+    float tail0 = 0.0f;
+    for (size_t i = 0; i < n; ++i) {
+        if ((crossed & (1u << i)) != 0u) {
+            tail0 += voice_s(c->voice_tail_s[i]);
+        }
+    }
+    pl.due[0]  = 0.0f;
+    pl.tol[0]  = late_tol_ft(p->callouts[fired]) / sink;
+    pl.say[0]  = say0;
+    pl.tail[0] = tail0;
+    pl.idx[0]  = fired;
+    pl.n       = 1;
+
+    /* The armed, voiced rungs still below it, in ladder (descending) order. */
+    for (size_t j = (size_t)fired + 1u; j < n; ++j) {
+        bool armed = (c->armed_mask & (1u << j)) != 0u;
+        float say  = voice_s(c->voice_number_s[j]);
+        if (!armed || !(say > 0.0f)) {
+            continue;
+        }
+        float due = (x_ft - p->callouts[j]) / sink;
+        pl.due[pl.n]  = (due > 0.0f) ? due : 0.0f;   /* already due: now      */
+        pl.tol[pl.n]  = late_tol_ft(p->callouts[j]) / sink;
+        pl.say[pl.n]  = say;
+        pl.tail[pl.n] = voice_s(c->voice_tail_s[j]);
+        pl.idx[pl.n]  = (int)j;
+        pl.n++;
+    }
+    if (pl.n < 2) {
+        return true;                     /* the lowest voiced rung: speak     */
+    }
+
+    float busy = voice_s(c->voice_busy_s);
+    if (busy > pl.tol[0]) {
+        *protect = fired;                /* its own word would start late     */
+        return false;
+    }
+    if (plan_speaks(&pl, 0, busy)) {
+        return true;
+    }
+    *protect = pl.idx[pl.n - 1];         /* skipped so the lowest is on time  */
+    return false;
+}
+
+/*  Voice time committed when rung @p spoken's number (or -1: none) and the
+ *  tails of every rung in @p crossed are queued.                             */
+static float voice_cost_s(const sm_ctx_t *c, const sensor_profile_t *p, int spoken,
+                          uint32_t crossed)
+{
+    size_t n = p->n_callouts;
+    if (n > SM_MAX_CALLOUTS) {
+        n = SM_MAX_CALLOUTS;
+    }
+    float cost = 0.0f;
+    for (size_t i = 0; i < n; ++i) {
+        if ((crossed & (1u << i)) != 0u) {
+            cost += voice_s(c->voice_tail_s[i]);
+        }
+    }
+    if (spoken >= 0 && (size_t)spoken < n) {
+        cost += voice_s(c->voice_number_s[spoken]);
+    }
+    return cost;
 }
 
 int sm_reanchor(sm_ctx_t *c, float agl_ft, const sensor_profile_t *p,
@@ -129,11 +324,15 @@ int sm_reanchor(sm_ctx_t *c, float agl_ft, const sensor_profile_t *p,
              *  through the audio latency, the same lead sm_step() applies.   */
             float h    = p->callouts[lowest];
             float late = h - (agl_ft - callout_lead_ft(c));
-            float tol  = (h >= CALLOUT_LATE_TOL_SPLIT_FT) ? CALLOUT_LATE_TOL_HI_FT
-                                                          : CALLOUT_LATE_TOL_LO_FT;
-            if (late <= tol) {
+            if (late <= late_tol_ft(h)) {
                 speak = lowest;
             }
+
+            /*  The voice time this queues (the late number, if any, and the
+             *  gear tail of any passed rung) keeps the voice busy for the
+             *  rungs below. It is folded in by the next sm_step(), after that
+             *  step has advanced the voice clock to this tick.            */
+            c->voice_pending_s += voice_cost_s(c, p, speak, passed);
         }
     }
 
@@ -398,6 +597,19 @@ void sm_step(sm_ctx_t *c, float agl_ft, float dt_s,
 
     int      fired        = -1;
     uint32_t crossed_mask = 0u;   /* every rung crossed downward this tick */
+    int      skipped      = -1;   /* rung whose number the voice plan skipped */
+    int      skipped_for  = -1;   /* ...and the rung that skip protects       */
+
+    /* --- Voice clock (D-069) ----------------------------------------------
+     *  The voice has spoken for dt_s more seconds since the last step; then
+     *  whatever sm_reanchor() committed earlier in this tick is added.       */
+    {
+        float busy = voice_s(c->voice_busy_s);
+        float dt   = (isfinite(dt_s) && dt_s > 0.0f) ? dt_s : 0.0f;
+        busy = (busy > dt) ? busy - dt : 0.0f;
+        c->voice_busy_s    = busy + voice_s(c->voice_pending_s);
+        c->voice_pending_s = 0.0f;
+    }
 
     /* --- Callout lead for this step (see CALLOUT_LEAD_S) ------------------
      *  Computed every step, armed or not, so the anchor carried into the next
@@ -527,6 +739,20 @@ void sm_step(sm_ctx_t *c, float agl_ft, float dt_s,
             fired        = fire_descent_callout(c, prev_agl - c->prev_lead_ft,
                                                 agl_ft - lead, p);
             crossed_mask = mask_before & ~c->armed_mask;
+
+            /*  Low rungs win (D-069): the rung is due NOW, so decide NOW
+             *  whether saying its number would make a lower rung late. A
+             *  skipped rung stays spent and stays in crossed_mask, so a
+             *  paired "check gear" still plays; only the number is dropped. */
+            if (fired >= 0) {
+                int protect = -1;
+                if (!voice_plan_speak(c, p, fired, crossed_mask, agl_ft - lead, &protect)) {
+                    skipped     = fired;
+                    skipped_for = protect;
+                    fired       = -1;
+                }
+                c->voice_busy_s += voice_cost_s(c, p, fired, crossed_mask);
+            }
         }
     }
 
@@ -629,6 +855,8 @@ void sm_step(sm_ctx_t *c, float agl_ft, float dt_s,
     out->tone_agl            = agl_ft;
     out->tone_active         = tone_active;
     out->fired_positive_rate = posrate_fire;
+    out->skipped_callout     = skipped;
+    out->skipped_for         = skipped_for;
     /*  Hand the smoothed vertical rate to the audio engine so the vario blip can
      *  chop the tone by descent rate (see audio.c blip gate).                     */
     out->vert_fps            = c->trend_fps;
