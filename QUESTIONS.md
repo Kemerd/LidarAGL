@@ -76,6 +76,11 @@ and a row goes into `DECISIONS.md`.
 | Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout | D-066 | 2026-12-09 |
 | Q-051 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? | just make 1:1 clones of the baords i use.. isnt hard theyre not complex boards at all man | D-067 | 2026-12-09 |
 | Q-001 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? | idk i thought u did that | D-068 | 2026-12-09 |
+| Q-052 | 2026-12-09 | When the aircraft sinks faster than the voice can keep up below 50 ft, which callouts should win? | Low rungs win: skip ahead so "ten" is on time | D-069 | 2026-12-16 |
+| Q-053 | 2026-12-09 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? | Sleep off for now, because I thought it was causing issues | D-070 | 2026-12-16 |
+| Q-054 | 2026-12-16 | The placeholder audit flags 11 lines in the project's own code, and none of them is unfinished work: will you waive them? | Uhhh idk fix them or whatever ? | D-071 | 2026-12-16 |
+| Q-055 | 2026-12-16 | `gen_clips.py --placeholder-tones` writes beeps over the real callout clips the firmware embeds: keep that mode, fence it off, or remove it? | Yes we keep beeps and i think we duck them when spoken or something? or idk, if theyre placeholder them dont write into firmware or something idk | D-072 | 2026-12-16 |
+| Q-056 | 2026-12-16 | Which numbers should the simulated Glasair III fly the pattern with? | POH Pattern & Approach V-Speeds  • Final Approach Speed. 95–100 mph (83–87 knots). • Maximum Gear Operating / Extended Speed (\(V_{LO}\) / \(V_{LE}\)). 140 mph (122 knots). • Maximum Flap Extension Speed (\(V_{FE}\)). 120 mph (104 knots). • Best Rate of Climb (\(V_{Y}\)). 130 mph (113 knots). • Best Angle of Climb (\(V_{X}\)). 100 mph (87 knots).  Reference Stall Speeds  • Stall Speed, Flaps Down (\(V_{SO}\)) — Gross. 78 mph (68 knots). • Stall Speed, Flaps Down (\(V_{SO}\)) — Solo. 70 mph (61 knots). • Stall Speed, Clean (\(V_{S}\)) — Solo. 74 mph (64 knots).  Operational Notes from the POH & Owners its like gear up on takeoff, after positive rate, then you fly at pattern alt at like 110 lets say, 100 before base then u keep pattern altitude until u turn final and 90 on base like 84 on final or something and sink rate whatever u need for dat | D-073 | 2026-12-16 |
 
 ## Question details
 
@@ -167,3 +172,93 @@ Options:
 - `cad` **CAD-only harness**: Build the housing as a Nihil assembly and route the wires in 3-D. Needs the housing's CAD and caliper numbers for both boards first; the cabling gate still does not read it.
 
 Refs: `interfaces/WIRING.md`, `docs/bench/BENCH_REGISTER.md`, `docs/datasheets/SOURCES.md`
+
+### Q-052: Callouts in a fast, unflared descent
+
+The real v1.65 firmware, run on the new PC host through a 2000 ft/min descent held all the way to the ground (no flare):
+- 300, 200, 100, 50 and 40 are spoken on time.
+- "Thirty" is decided on time (aircraft at 36 ft) and then dropped: the voice was still busy, and the newest rung wins.
+- "Ten" starts at 3 ft above the ground. On time would have been between 5.5 and 17 ft.
+
+Why: at that sink rate a 10 ft rung passes every 0.3 s, and each spoken clip lasts 0.43 to 0.55 s.
+
+This is a test with no flare. In a normal landing the sink rate near 10 ft is far lower, and nothing here shows the flown unit mis-speaking in a real flare. I have no recorded approach to check that against yet.
+
+Options:
+
+- `flare` **Keep the logic, test a real flared approach** (default): audio.c stays as flown. The twin gets an approach with a flare as its pass or fail case; the no-flare descent stays as a recorded stress case that shows this behaviour.
+- `lowwins` **Low rungs win: skip ahead so "ten" is on time**: Change the callout logic: a rung is skipped when speaking it would make a lower one late. At 2000 ft/min you would hear fewer numbers, each on time. A flight-behaviour change to test hard before a flash.
+- `short` **Shorter clips below 50 ft**: Re-cut the 40 to 10 clips to about 0.25 s so every rung fits. Needs new audio and your ear on how they sound.
+
+Refs: `sim/twin/plant/fwhost/README.md`, `firmware/esp32s3_lidaragl/main/audio.c`
+
+### Q-053: Light sleep: what the default build does
+
+Two facts from this port:
+- The firmware on the aircraft was built with `SLEEP_MODE_ENABLE=0`. A fresh build defaults to 1, so today a new build is not the build that flew.
+- With sleep on, the host counted 0 light-sleep entries in 120 s parked. While audio is suspended its task still wakes every 20 ms (2 ticks), and the chip needs 3 idle ticks before it sleeps. So the sleep-on build draws about what the sleep-off build does, with the audio channel suspended.
+
+Light-sleep wake edges are also what put garbage on the sensor's UART in the v1.59 investigation, and the box runs from aircraft power.
+
+Options:
+
+- `off` **Default to sleep off, as flown** (default): A fresh build equals the flown configuration. The sleep code stays in the source behind the switch, untouched.
+- `fix` **Fix it so light sleep really happens, keep it on**: The suspended audio task waits on a wake-up instead of polling. Then sleep on wake edges is real again and has to be proven clean on the UART before a flight.
+- `remove` **Sleep off, and take the sleep code out**: Less code in the flight image and one fewer build variant. A larger change to a flown source file.
+
+Refs: `firmware/esp32s3_lidaragl/main/config.h`, `docs/data/flown_config/2026-12-09/README.md`
+
+### Q-054: The 11 audit findings in your own code
+
+Each line was checked by Basalt and then by me against the code around it:
+- `emulator/sim_glue.c:300`, `:307` (flagged high, "fake success"): two getters that hand the web emulator's menu its two tone-start options, 200 ft and 100 ft. Returning a constant is their whole job.
+- `config.h:227` "fake": says a stuck byte pattern cannot *fake* physical reachability.
+- `test_flight.c:768`, `test_range_filter.c:524`, `:1234` "assumed": history of rejected approaches, or says the opposite ("rather than assumed away").
+- `emulator/sim.js:905` "stand-in": a working approximation of the duck envelope, described as one.
+- `tools/bench_sim/test_codec.py` "eyeballed", `tools/qc/qc_sim.py` "guessed" ("rather than sleeping a guessed interval"), `tools/gen_clips.py:272` "fake" ("refuse rather than ship fake speech").
+- `tools/gen_clips.py:188` "placeholder": a real, labelled bench mode, see the next question.
+
+A 12th finding, `emulator/package/sim.js`, is a git-ignored packaged copy: that is Nihil counting ignored output (BR-27b7cdcf2c39), not yours to waive.
+
+Options:
+
+- `waive` **Waive all 11, with the reasons above** (default): You sign them in Nihil; the audit suite goes green on the project's own share.
+- `reword` **Reword the comments instead**: Change the words so the scanner stops matching. It hides the scanner's view rather than answering it, and touches flown source comments.
+- `leave` **Leave them red for now**: The CI stays red on this suite.
+
+Refs: `emulator/sim_glue.c`, `firmware/esp32s3_lidaragl/main/config.h`, `tools/gen_clips.py`
+
+### Q-055: The beep mode in gen_clips.py
+
+The mode is deliberate and loudly labelled ("PLACEHOLDER BEEPS, not spoken numbers ... bench testing only"). But it writes into `firmware/esp32s3_lidaragl/assets/clips/`, the same folder the firmware build embeds. One bench run, then a build and a flash, and the aircraft says beeps instead of numbers.
+
+The spoken clips today come from the WAVs in `assets/original_audio/`, so nobody needs the beep mode to build.
+
+Options:
+
+- `fence` **Fence it: beeps go to their own folder** (default): The mode writes to a bench-only folder the firmware build never reads. Nothing is lost.
+- `remove` **Remove the mode**: No beep clips at all; the tool only makes real speech or refuses.
+- `keep` **Keep it as it is**: The warning stays the only guard.
+
+Refs: `tools/gen_clips.py`
+
+### Q-056: Glasair III numbers for the full-sortie sim
+
+I found no Glasair III POH online: no published rotation, approach or pattern speeds. For the AGL callouts, what matters is the **vertical** profile (sink rate, pattern height, flare, go-around height). Ground speed only changes how far the lidar sweeps over the ground between samples.
+
+Default profile:
+- **Takeoff:** rotate at 65 KIAS (an owners' forum post), climb at 2000 fpm (cited figures range from 2140 fpm at gross to 2990 fpm solo).
+- **Pattern:** 1000 ft AGL, which is well above the SF30/C's ~328 ft ceiling, so the sensor goes blind on every circuit, as in your flights.
+- **Final:** 2000 fpm (your own number). A second run at 3750 fpm models gear-down idle.
+- **Flare:** starts at 20 ft.
+- **Go-around:** at 100 ft.
+- **Touch-and-go:** about 5 s of ground roll.
+
+The sortie: boot on the ramp, taxi, takeoff, pattern, full-stop landing and taxi back, a touch-and-go, a go-around, then a final landing and taxi back. It is flown on the unmodified firmware, both v1.65 as flown (sleep off) and v1.66, and the result is the audio the box would have put in your headset.
+
+Options:
+
+- `cited` **Fly these numbers** (default): Your 2000 fpm and 3500-4000 fpm, the cited climb and stall figures, 1000 ft pattern, go-around at 100 ft
+- `poh` **I'll give my POH numbers**: Reply with pattern altitude, approach speed and sink rate, rotation speed, flare and go-around heights; the sim waits for them
+
+Refs: T3

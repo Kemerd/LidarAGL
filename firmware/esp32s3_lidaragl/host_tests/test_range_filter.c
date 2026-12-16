@@ -521,7 +521,7 @@ static void test_out_of_range_climb_then_descent(void)
     /*  One poll of the real chain: build a drain, finalize, subtract the ground
      *  reference, step the machine. dt is the cadence the state the machine is
      *  ACTUALLY in would have requested, so the CRUISE slow-poll penalty is
-     *  part of the simulation rather than assumed away.                        */
+     *  part of the simulation rather than left out.                            */
     float dt = 0.10f;
     #define FLY_POLL(shape)                                                   \
         do {                                                                  \
@@ -1231,7 +1231,7 @@ static void test_out_of_range_erroneous_no_phantom(void)
  *  the ground?"), not an inference from ALTITUDE ("the number is big, so the
  *  sensor probably can't see"). The inference was wrong both ways: it relaxed
  *  while the sensor still tracked fine below its ceiling, and said nothing about
- *  a sensor blind at low altitude. It also assumed a clean cutoff that the
+ *  a sensor blind at low altitude. It also expected a clean cutoff that the
  *  hardware does not have — 328 ft is a best-case rating, so returns degrade
  *  into a ragged mix of good and erroneous values well before it.
  * ========================================================================= */

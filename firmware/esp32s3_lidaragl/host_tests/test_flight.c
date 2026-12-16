@@ -765,7 +765,7 @@ static void test_sortie_lens_reflections(void)
 /* ===========================================================================
  *  SORTIE 10 — a real Glasair III approach: ~2000 fpm, darker surface.
  *
- *  The earlier sorties assumed a 451 fpm, 3-degree ILS at 85 kt. The Glasair
+ *  The earlier sorties flew a 451 fpm, 3-degree ILS at 85 kt. The Glasair
  *  III routinely comes down at ~2000 fpm (33 ft/s) — steep enough that the
  *  panel's TAWS calls "SINK RATE" on normal approaches. At that rate the
  *  aircraft covers ~17 ft per 500 ms CRUISE poll, so every rule sized in

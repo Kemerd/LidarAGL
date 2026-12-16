@@ -1099,6 +1099,248 @@ static void test_vertical_rate(const sensor_profile_t *p)
     }
 }
 
+/* ===========================================================================
+ *  LOW RUNGS WIN (D-069): the voice plan, with the real clip lengths.
+ *
+ *  The clips are the build's own: assets/clips/<name>.pcm, 16-bit mono at
+ *  SAMPLE_RATE, read from beside this file. Each rung's voice time is what
+ *  app_main hands the machine: samples plus one AUDIO_FRAME_LEN render block.
+ *  The flight below steps sm_step() every DT at a constant sink, feeds the
+ *  tracker rate the lead uses, and plays the words through a model voice that
+ *  says one word at a time, in order, for exactly those durations.
+ * ========================================================================= */
+
+/*  Clip file of a ladder height (callouts.c names), or NULL. */
+static const char *clip_file_for_ft(float ft)
+{
+    static const struct { float ft; const char *name; } MAP[] = {
+        {  10.0f, "ten" },          {  20.0f, "twenty" },      {  30.0f, "thirty" },
+        {  40.0f, "forty" },        {  50.0f, "fifty" },       { 100.0f, "one_hundred" },
+        { 200.0f, "two_hundred" },  { 300.0f, "three_hundred" },
+        { 400.0f, "four_hundred" }, { 500.0f, "five_hundred" }, { 600.0f, "six_hundred" },
+    };
+    for (size_t i = 0; i < sizeof MAP / sizeof MAP[0]; ++i) {
+        if (fabsf(MAP[i].ft - ft) < 0.5f) {
+            return MAP[i].name;
+        }
+    }
+    return NULL;
+}
+
+/*  Voice seconds of assets/clips/<name>.pcm (samples + one render block), or
+ *  -1 when the file cannot be read: a missing clip fails the test, it is
+ *  never replaced by an invented length.                                    */
+static float clip_voice_seconds(const char *name)
+{
+    if (name == NULL) {
+        return -1.0f;
+    }
+    /* This file's folder, from __FILE__ (absolute under CMake, relative to the
+     * Makefile's working folder otherwise).                                 */
+    char path[1024];
+    const char *me = __FILE__;
+    const char *slash = NULL;
+    for (const char *q = me; *q != '\0'; ++q) {
+        if (*q == '/' || *q == '\\') slash = q;
+    }
+    int dir_len = (slash != NULL) ? (int)(slash - me) : 0;
+    int n = snprintf(path, sizeof path, "%.*s%s../assets/clips/%s.pcm", dir_len, me,
+                     (slash != NULL) ? "/" : "", name);
+    if (n <= 0 || (size_t)n >= sizeof path) {
+        return -1.0f;
+    }
+    FILE *f = fopen(path, "rb");
+    if (f == NULL) {
+        printf("  (cannot open %s)\n", path);
+        return -1.0f;
+    }
+    long bytes = -1;
+    if (fseek(f, 0, SEEK_END) == 0) {
+        bytes = ftell(f);
+    }
+    fclose(f);
+    if (bytes < 2) {
+        return -1.0f;
+    }
+    return ((float)(bytes / 2) + (float)AUDIO_FRAME_LEN) / (float)SAMPLE_RATE;
+}
+
+/*  Fill @p c's voice plan like app_main's build_voice_plan(): every rung
+ *  voiced (uncapped), "check gear" after the rung at @p gear_ft (0 = off).
+ *  Returns false when a clip is missing.                                   */
+static bool load_voice_plan(sm_ctx_t *c, const sensor_profile_t *p, float gear_ft)
+{
+    for (size_t i = 0; i < p->n_callouts && i < SM_MAX_CALLOUTS; ++i) {
+        float s = clip_voice_seconds(clip_file_for_ft(p->callouts[i]));
+        if (s <= 0.0f) {
+            return false;
+        }
+        c->voice_number_s[i] = s;
+        c->voice_tail_s[i]   = 0.0f;
+        if (gear_ft > 0.0f && fabsf(p->callouts[i] - gear_ft) < 0.5f) {
+            float g = clip_voice_seconds("check_gear");
+            if (g <= 0.0f) {
+                return false;
+            }
+            c->voice_tail_s[i] = g;
+        }
+    }
+    return true;
+}
+
+/*  What one descent through the ladder said. */
+typedef struct {
+    bool  spoken[SM_MAX_CALLOUTS];   /* number queued                          */
+    bool  skipped[SM_MAX_CALLOUTS];  /* number skipped by the plan             */
+    bool  crossed[SM_MAX_CALLOUTS];  /* rung crossed (spoken or skipped)       */
+    float late_ft[SM_MAX_CALLOUTS];  /* sink x (word start - moment it fired)  */
+    int   n_spoken, n_skipped;
+} voice_run_t;
+
+/*  Descend from above the top rung to the ground at @p fpm, with the voice
+ *  plan loaded (or not) and the tracker rate supplied (or coasting: 0).     */
+static bool fly_voice(const sensor_profile_t *p, float fpm, bool plan, float gear_ft,
+                      bool coasting, voice_run_t *r)
+{
+    memset(r, 0, sizeof *r);
+    sm_ctx_t c;
+    sm_init(&c, ST_ARMED);
+    if (plan && !load_voice_plan(&c, p, gear_ft)) {
+        return false;
+    }
+    float v    = fpm / 60.0f;
+    float agl  = p->callouts[0] + 60.0f;
+    float t    = 0.0f;
+    float free_t = 0.0f;                     /* model voice: free from here    */
+    sm_out_t out;
+    for (int i = 0; i < 4; ++i) {            /* seed the anchor, no rate yet   */
+        c.lead_rate_fps = 0.0f;
+        sm_step(&c, agl, DT, p, &out);
+    }
+    while (agl >= 0.0f) {
+        c.lead_rate_fps = coasting ? 0.0f : -v;
+        sm_step(&c, agl, DT, p, &out);
+        size_t n = p->n_callouts;
+        float  tail = 0.0f;
+        for (size_t i = 0; i < n; ++i) {
+            if ((out.crossed_mask & (1u << i)) != 0u) {
+                r->crossed[i] = true;
+                tail += c.voice_tail_s[i];
+            }
+        }
+        if (out.fired_callout >= 0) {
+            int   k     = out.fired_callout;
+            float start = (free_t > t) ? free_t : t;
+            r->spoken[k]  = true;
+            r->late_ft[k] = v * (start - t);
+            r->n_spoken++;
+            free_t = start + c.voice_number_s[k] + tail;
+        } else if (out.skipped_callout >= 0) {
+            r->skipped[out.skipped_callout] = true;
+            r->n_skipped++;
+            float start = (free_t > t) ? free_t : t;
+            free_t = start + tail;           /* "check gear" still plays       */
+        }
+        agl -= v * DT;
+        t   += DT;
+    }
+    return true;
+}
+
+static void test_low_rungs_win(const sensor_profile_t *p)
+{
+    char msg[160];
+    size_t n = p->n_callouts;
+    int lowest = (int)n - 1;
+
+    /* The plan's default is inert: no clip lengths, nothing ever skipped. */
+    {
+        voice_run_t r;
+        fly_voice(p, 6000.0f, false, 0.0f, false, &r);
+        snprintf(msg, sizeof msg, "[%s] no voice plan: 6000 fpm speaks all %u rungs, skips 0",
+                 p->name, (unsigned)n);
+        ASSERT_TRUE(r.n_spoken == (int)n && r.n_skipped == 0, msg);
+    }
+
+    /* Every tested rate: each spoken word starts within its late tolerance,
+     * "ten" is always spoken and on time, and every rung is accounted for. */
+    const float RATES[] = { 1000.0f, 2000.0f, 3500.0f, 4000.0f, 6000.0f };
+    for (size_t k = 0; k < sizeof RATES / sizeof RATES[0]; ++k) {
+        voice_run_t r;
+        bool ok = fly_voice(p, RATES[k], true, 0.0f, false, &r);
+        snprintf(msg, sizeof msg, "[%s] %.0f fpm: real clip lengths loaded", p->name,
+                 (double)RATES[k]);
+        ASSERT_TRUE(ok, msg);
+        if (!ok) {
+            continue;
+        }
+        bool all_on_time = true, all_once = true;
+        for (size_t i = 0; i < n; ++i) {
+            float tol = (p->callouts[i] >= CALLOUT_LATE_TOL_SPLIT_FT) ? CALLOUT_LATE_TOL_HI_FT
+                                                                      : CALLOUT_LATE_TOL_LO_FT;
+            if (r.spoken[i] && r.late_ft[i] > tol + 1e-3f) {
+                all_on_time = false;
+                printf("  %.0f ft started %.2f ft late (tol %.0f)\n", (double)p->callouts[i],
+                       (double)r.late_ft[i], (double)tol);
+            }
+            if (r.spoken[i] == r.skipped[i] || !r.crossed[i]) {
+                all_once = false;
+            }
+        }
+        snprintf(msg, sizeof msg, "[%s] %.0f fpm: every spoken rung starts within its late "
+                 "tolerance", p->name, (double)RATES[k]);
+        ASSERT_TRUE(all_on_time, msg);
+        snprintf(msg, sizeof msg, "[%s] %.0f fpm: every rung crossed, spoken or skipped once",
+                 p->name, (double)RATES[k]);
+        ASSERT_TRUE(all_once, msg);
+        snprintf(msg, sizeof msg, "[%s] %.0f fpm: ten spoken (%d spoken, %d skipped)", p->name,
+                 (double)RATES[k], r.n_spoken, r.n_skipped);
+        ASSERT_TRUE(r.spoken[lowest] && !r.skipped[lowest], msg);
+        if (RATES[k] <= 1000.0f) {
+            snprintf(msg, sizeof msg, "[%s] 1000 fpm: nothing skipped", p->name);
+            ASSERT_TRUE(r.n_skipped == 0, msg);
+        }
+    }
+
+    /* 2000 fpm on the SF30/C ladder: "fifty, thirty, ten" below 100 ft. Each
+     * low word (0.43-0.56 s) outlasts the 0.3 s between rungs, so every second
+     * one gives way to the next.                                              */
+    if (p == &SF30C_PROFILE) {
+        voice_run_t r;
+        if (fly_voice(p, 2000.0f, true, 0.0f, false, &r)) {
+            bool pattern = r.spoken[0] && r.spoken[1] && r.spoken[2] &&   /* 300 200 100 */
+                           r.spoken[3] && r.skipped[4] && r.spoken[5] &&  /* 50 -40 30   */
+                           r.skipped[6] && r.spoken[7];                   /* -20 10      */
+            snprintf(msg, sizeof msg, "[%s] 2000 fpm: 300 200 100 50 30 10 (40, 20 skipped)",
+                     p->name);
+            ASSERT_TRUE(pattern, msg);
+        }
+    }
+
+    /* A coasting tracker reports rate 0: no skip decision is made on it. */
+    {
+        voice_run_t r;
+        if (fly_voice(p, 6000.0f, true, 0.0f, true, &r)) {
+            snprintf(msg, sizeof msg, "[%s] coasting (rate 0): nothing skipped at 6000 fpm",
+                     p->name);
+            ASSERT_TRUE(r.n_skipped == 0 && r.n_spoken == (int)n, msg);
+        }
+    }
+
+    /* Gear check at 100 ft at 6000 fpm: "check gear" always plays, so the
+     * number gives way and the reminder alone still leaves "ten" on time.   */
+    if (p == &SF30C_PROFILE) {
+        voice_run_t r;
+        if (fly_voice(p, 6000.0f, true, 100.0f, false, &r)) {
+            int i100 = rung_index(p, 100.0f);
+            snprintf(msg, sizeof msg, "[%s] gear check at 100, 6000 fpm: number skipped, "
+                     "ten on time (%.2f ft late)", p->name, (double)r.late_ft[lowest]);
+            ASSERT_TRUE(i100 >= 0 && r.skipped[i100] && r.spoken[lowest] &&
+                        r.late_ft[lowest] <= CALLOUT_LATE_TOL_LO_FT, msg);
+        }
+    }
+}
+
 int main(void)
 {
     const sensor_profile_t *profiles[2] = { &SF30C_PROFILE, &SF30D_PROFILE };
@@ -1126,6 +1368,7 @@ int main(void)
         test_crossed_mask_reports_all(p);
         test_positive_rate(p);
         test_vertical_rate(p);
+        test_low_rungs_win(p);
     }
     printf("-- profile-specific high callouts --\n");
     test_high_callouts_profile_specific();
