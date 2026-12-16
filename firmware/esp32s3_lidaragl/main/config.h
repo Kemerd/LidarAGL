@@ -224,7 +224,7 @@
  *      BREAK (the consumer re-anchors silently instead of walking the ladder
  *      across the gap). A self-consistent stuck byte pattern satisfies every
  *      consistency test for free; physical reachability is the one thing it
- *      cannot fake (a 110 ft teleport on final once spoke "one hundred" at
+ *      cannot imitate (a 110 ft teleport on final once spoke "one hundred" at
  *      186 ft). A fixed cap, not a time-grown allowance: an allowance that
  *      grows with waiting lets patience substitute for evidence (v1.63 let a
  *      continuous jump grow to 60 ft; UPWARD jumps were unrestricted — both

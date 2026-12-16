@@ -11,7 +11,8 @@ Real speech is synthesized with an OFFLINE TTS engine (pyttsx3 -> Windows SAPI5
 by default). This script will NOT silently fabricate fake speech: if no TTS
 engine is available it refuses, unless you explicitly pass --placeholder-tones,
 which writes clearly-labelled distinct BEEP patterns (NOT speech) for bench
-testing only, with a loud warning.
+testing only, with a loud warning. The bench beeps go to .tmp/bench_beeps/
+and never into the firmware's clip folder.
 
 Usage (run it yourself; the firmware build just embeds whatever .pcm exist):
     python tools/gen_clips.py                 # real TTS speech
@@ -61,6 +62,9 @@ CLIPS = {
 HERE     = os.path.dirname(os.path.abspath(__file__))
 ROOT     = os.path.dirname(HERE)
 CLIP_DIR = os.path.join(ROOT, "firmware", "esp32s3_lidaragl", "assets", "clips")
+# Bench beeps never go where the firmware build embeds clips from: a bench run
+# followed by a build would otherwise put beeps on the aircraft.
+BEEP_DIR = os.path.join(ROOT, ".tmp", "bench_beeps")
 
 
 def ensure_clip_dir():
@@ -68,9 +72,10 @@ def ensure_clip_dir():
     os.makedirs(CLIP_DIR, exist_ok=True)
 
 
-def write_pcm(stem, samples):
+def write_pcm(stem, samples, out_dir=CLIP_DIR):
     """Write a list of signed-16-bit samples as headerless raw little-endian PCM."""
-    path = os.path.join(CLIP_DIR, stem + ".pcm")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, stem + ".pcm")
     # Clamp + pack to s16le.
     data = bytearray()
     for s in samples:
@@ -186,7 +191,7 @@ def gen_tts(voice_index):
     return True
 
 
-# --- Chirp + placeholder tones ----------------------------------------------
+# --- Chirp + bench beep tones -----------------------------------------------
 
 def sine(freq, dur_s, gain=1.0):
     """Generate a gain-shaped sine with short raised-cosine fades (click-free)."""
@@ -203,15 +208,17 @@ def sine(freq, dur_s, gain=1.0):
     return out
 
 
-def write_chirp():
+# Output folder from the caller: CLIP_DIR for real runs, BEEP_DIR for bench.
+def write_chirp(out_dir=CLIP_DIR):
     """Calibration-error chirp: a distinctive falling two-tone 'uh-oh' pattern."""
     samples = []
     samples += sine(880, 0.18, 0.8)    # high
     samples += [0] * int(0.04 * SAMPLE_RATE)
     samples += sine(440, 0.28, 0.8)    # low (falling = 'problem')
-    write_pcm("calibration_error", samples)   # matches the firmware clip symbol
+    write_pcm("calibration_error", samples, out_dir)   # matches the firmware clip symbol
 
 
+# Every bench beep lands in BEEP_DIR, never in the firmware clip folder.
 def gen_placeholders():
     """Distinct beep patterns per number -- NOT speech. Bench testing only."""
     print("=" * 70)
@@ -240,9 +247,10 @@ def gen_placeholders():
         for _ in range(count):
             samples += sine(freq, 0.08, 0.7)
             samples += [0] * int(0.05 * SAMPLE_RATE)
-        write_pcm(stem, samples)
+        write_pcm(stem, samples, BEEP_DIR)
 
-    write_chirp()
+    write_chirp(BEEP_DIR)
+    print(f"  bench beeps written to {BEEP_DIR} (the firmware clip folder was not touched)")
 
 
 def main():
@@ -252,7 +260,9 @@ def main():
     ap.add_argument("--list-voices", action="store_true",
                     help="list available TTS voices and exit")
     ap.add_argument("--placeholder-tones", action="store_true",
-                    help="write distinct BEEPS instead of speech (bench only)")
+                    help="write distinct BEEPS instead of speech, to "
+                         ".tmp/bench_beeps/ and never into the firmware's "
+                         "clip folder (bench only)")
     args = ap.parse_args()
 
     if args.list_voices:
@@ -270,7 +280,7 @@ def main():
         print("Done -- real speech clips generated.")
         return 0
 
-    # No TTS engine: refuse rather than ship fake speech.
+    # No TTS engine: refuse rather than ship beeps in place of speech.
     print("=" * 70, file=sys.stderr)
     print("ERROR: no offline TTS engine found (pyttsx3 not installed).",
           file=sys.stderr)

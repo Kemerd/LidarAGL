@@ -98,6 +98,22 @@
             "at": "2026-12-16T21:26:11.933Z"
           },
           "started": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "FW.3",
+          "title": "Lane FW card FW2: firmware v1.66",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:abda7aa03a9cbf8a4",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:29:31.533Z"
+          },
+          "started": "2026-12-16T21:29:31.533Z"
         }
       ],
       "step": "FW2 running: recorder and UART frame-error fixes, test first (swarm/fw2)",
@@ -158,6 +174,22 @@
             "at": "2026-12-16T21:26:11.933Z"
           },
           "finished": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "TWIN.3",
+          "title": "Lane TWIN card T2: flight scenarios",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a7dd74adc713d4285",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:29:55.655Z"
+          },
+          "started": "2026-12-16T21:29:55.655Z"
         }
       ],
       "started": "2026-12-10T04:58:05.724Z",
@@ -221,6 +253,22 @@
             "at": "2026-12-16T21:26:11.933Z"
           },
           "finished": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "HW.3",
+          "title": "Lane HW cards H2a-c: board clones",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a50d63920ab24af37",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:30:08.764Z"
+          },
+          "started": "2026-12-16T21:30:08.764Z"
         }
       ],
       "started": "2026-12-10T04:58:07.002Z",
@@ -477,9 +525,48 @@
           "started": "2026-12-16T21:26:11.933Z"
         }
       ]
+    },
+    {
+      "id": "identify-5v-mini-buck-module",
+      "title": "Identify 5V mini buck module",
+      "status": "done",
+      "agent": "general-purpose",
+      "ownerKind": "agent",
+      "started": "2026-12-16T21:34:21.182Z",
+      "updated": "2026-12-16T21:34:21.182Z",
+      "wave": "lead-a-lvpbxl",
+      "origin": {
+        "by": "mirror",
+        "agent": "a-lvpbxl",
+        "name": "Claude Fable skip",
+        "program": "claude",
+        "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+        "key": "sub:a3235699fcb6c46e3",
+        "parent": "lead-a-lvpbxl",
+        "at": "2026-12-16T21:34:21.182Z"
+      },
+      "cards": [
+        {
+          "id": "identify-5v-mini-buck-module.1",
+          "title": "Identify 5V mini buck module",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a3235699fcb6c46e3",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:34:21.182Z"
+          },
+          "started": "2026-12-16T21:34:21.182Z",
+          "finished": "2026-12-16T21:41:31.097Z"
+        }
+      ]
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-16T21:26:11.933Z",
+  "updated": "2026-12-16T21:41:31.097Z",
   "currentWave": "lead-a-lvpbxl"
 }
