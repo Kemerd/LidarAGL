@@ -82,7 +82,7 @@ def main():
     expect(a == codec.lwnx_crc16(b"\xAA\x55\x01\x2C"), "CRC determinism")
     expect(a != b, "CRC should change on a 1-byte difference")
 
-    # Show one example distance frame so it can be eyeballed against the firmware.
+    # Show one example distance frame so it can be checked by eye against the firmware.
     ex = codec.build_distance_frame(500)
     print("example distance frame (500 cm):", ex.hex(" "))
     print("ALL CHECKS PASSED")

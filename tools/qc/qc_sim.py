@@ -188,7 +188,7 @@ def main():
         ok = attach(u)
         # The boot banner is not complete when the sim-mode line appears: the
         # ground-ref and power-management lines land ~1 s later. Poll for the LAST
-        # of them rather than sleeping a guessed interval, so this never races.
+        # of them rather than sleeping a fixed interval, so this never races.
         deadline = time.time() + 8.0
         while time.time() < deadline:
             if any("power management" in s for _, s in u.snapshot()):
