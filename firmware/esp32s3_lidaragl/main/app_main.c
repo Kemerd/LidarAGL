@@ -1266,8 +1266,8 @@ static void logic_task(void *arg)
         bool sensor_dark   = !s.tracking;
         bool sleep_allowed = sensor_dark || (out.state == ST_GROUND);
 
-        /* Compile-time master switch (config.h). Build -DSLEEP_MODE_ENABLE=0 to
-         * take light-sleep out of the picture entirely.                          */
+        /* Compile-time master switch (config.h): off by default (D-070); build
+         * with -DSLEEP_MODE_ENABLE=1 to allow light sleep in GROUND/CRUISE.      */
 #if !SLEEP_MODE_ENABLE
         sleep_allowed = false;
 #endif

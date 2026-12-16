@@ -1028,28 +1028,33 @@
  *  I2S channel down via audio_suspend(), and relaxes the poll to 500 ms — so
  *  every millisecond of latency in noticing a descent is paid back on final.
  *
- *  It is left ENABLED. Sleep was the prime suspect for the silent approach that
- *  motivated this switch, but it turned out to be the accomplice rather than the
- *  culprit: the real defect was that ST_CRUISE became a ONE-WAY DOOR. Climbing
- *  out of the sensor's range froze the published value; a frozen value has zero
- *  trend; and leaving CRUISE requires a descending trend — so the box could
- *  ENTER the sleep state but never leave it, for the rest of the flight. With
- *  the ceiling handling in range_filter.c (see RANGE_CEILING_NEAR_FT) the
- *  descent is visible again and CRUISE exits normally, which is what makes the
- *  power saving safe to keep.
+ *  It is OFF by default (D-070, 2026-12-16). The flown v1.65 image was built
+ *  with it off (its build folder's CMake cache held SLEEP_MODE_ENABLE=0), and
+ *  the sleep-on build has a known fault: on the PC host it never actually
+ *  enters light sleep while parked, because a task unblocks more often than
+ *  configEXPECTED_IDLE_TIME_BEFORE_SLEEP allows. So the default is the
+ *  configuration that has flown; sleep stays a deliberate opt-in until that
+ *  fault is understood and fixed.
  *
- *  The switch stays because it is the one knob that removes sleep from the
- *  variables entirely if a future flight is still unexplained. Build with
- *  -DSLEEP_MODE_ENABLE=0 and esp_pm_configure() runs with light_sleep_enable =
- *  false (DFS still scales the CPU frequency, which is free) while the logic
- *  task never requests an audio suspend, so the I2S channel stays up for the
- *  whole flight.
+ *  History: sleep was the prime suspect for the silent approach that motivated
+ *  this switch, but it turned out to be the accomplice rather than the culprit:
+ *  the real defect was that ST_CRUISE became a ONE-WAY DOOR. Climbing out of
+ *  the sensor's range froze the published value; a frozen value has zero trend;
+ *  and leaving CRUISE required a descending trend — so the box could ENTER the
+ *  sleep state but never leave it. The ceiling handling in range_filter.c (see
+ *  RANGE_CEILING_NEAR_FT) fixed that independently of this switch.
+ *
+ *  With 0, esp_pm_configure() runs with light_sleep_enable = false (DFS still
+ *  scales the CPU frequency, which is free) and the logic task never requests
+ *  an audio suspend, so the I2S channel stays up for the whole flight. Build
+ *  with -DSLEEP_MODE_ENABLE=1 (main/CMakeLists.txt forwards it) to allow
+ *  light sleep in GROUND/CRUISE.
  *
  *  Independently of this switch, the logic task now also refuses to enter a
  *  sleep state on data it knows is STALE — a held value is precisely when we
  *  are least entitled to assume nothing is happening below us.                 */
 #ifndef SLEEP_MODE_ENABLE
-#define SLEEP_MODE_ENABLE 1           /* 1 = allow light-sleep in GROUND/CRUISE */
+#define SLEEP_MODE_ENABLE 0           /* 1 = allow light-sleep in GROUND/CRUISE */
 #endif
 
 #endif /* !UNIT_TEST */

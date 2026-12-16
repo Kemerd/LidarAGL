@@ -32,14 +32,14 @@ Set `FWT_ECHO=1` to print the chip's console while a case runs, for example
 
 ### Two firmware variants
 
-`main/CMakeLists.txt` forwards `SLEEP_MODE_ENABLE=0` when that CMake variable
-is 0, and adds nothing when it is 1. The flown v1.65 image was built with 0.
-Accordingly:
+`main/CMakeLists.txt` forwards `SLEEP_MODE_ENABLE=0` or `=1` when that CMake
+variable is set to 0 or 1, and nothing when it is unset; `config.h` then
+defaults to 0 (D-070). The flown v1.65 image was built with 0. Accordingly:
 
 | Library | Define | Test driver |
 |---|---|---|
 | `lidaragl_fwhost_sleep0` (alias `lidaragl_fwhost`) | `SLEEP_MODE_ENABLE=0` | `fwt_sleep0` |
-| `lidaragl_fwhost_sleep1` | none (config.h default 1) | `fwt_sleep1` |
+| `lidaragl_fwhost_sleep1` | `SLEEP_MODE_ENABLE=1` | `fwt_sleep1` |
 
 Each case runs once per variant as `T1x_<name>_sleep0` and `T1x_<name>_sleep1`.
 
