@@ -56,6 +56,13 @@ typedef struct {
     int                 reason;   /**< esp_reset_reason() of the boot it starts */
 } fwt_reset_t;
 
+/** Readings per second at rate code 8, the code the firmware configures
+ *  (sf30c.c: "8 == 78 readings/s"; app_main.c SF30_RATE_CODE_ACTIVE). */
+#define FWT_SF30_RATE_HZ      78u
+
+/** Framing-error injections a scenario can place on the SF30 wire. */
+#define FWT_MAX_FRAME_ERRS 64u
+
 /** The whole test world: scenario inputs and captured outputs. */
 typedef struct {
     /* -- scenario -- */
@@ -65,6 +72,12 @@ typedef struct {
     size_t      n_prof;
     bool        usj_host;                 /**< a USB host is attached            */
     bool        echo;                     /**< print console lines to stdout     */
+    /** Framing errors on the wire: the first byte (a frame's high byte) of
+     *  the SF30 frame starting at or after each time arrives with its stop bit
+     *  sampled low (FWHOST_UART_FRAME_ERR). The value is the frame's own byte;
+     *  the injection models the receiver's error flag, not a changed reading. */
+    double      frame_err_t_s[FWT_MAX_FRAME_ERRS];
+    size_t      n_frame_err;
 
     /* -- captured console -- */
     fwt_line_t *lines;

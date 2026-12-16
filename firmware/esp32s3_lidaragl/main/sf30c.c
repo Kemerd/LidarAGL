@@ -18,6 +18,7 @@
 #include <math.h>
 
 #include "driver/uart.h"
+#include "hal/uart_ll.h"  /* UART_INTR_FRAM_ERR (uart_intr_t)                   */
 #include "driver/gpio.h"
 #include "driver/usb_serial_jtag.h"
 #include "esp_log.h"
@@ -123,6 +124,26 @@ void sf30c_init(void)
     ESP_ERROR_CHECK(uart_set_pin(SF30C_UART_NUM,
                                  PIN_SF30C_TX, PIN_SF30C_RX,
                                  UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+
+    /*  Unmask the framing-error interrupt. uart_driver_install() enables only
+     *  UART_INTR_CONFIG_FLAG (RX full/timeout, overflow, break, parity, TX
+     *  break), which does NOT include UART_INTR_FRAM_ERR, so without this the
+     *  driver never posts UART_FRAME_ERR and uart_errors_pending() can never
+     *  see the most common corruption on this wire: a stop bit sampled low.
+     *
+     *  What it costs and what it does not change:
+     *   - At most one interrupt per bad byte; the handler only clears the
+     *     status and posts the event (no FIFO read), so even a line that is
+     *     all errors adds at most the byte rate (46 kbyte/s at 460800 baud) of
+     *     very short interrupts.
+     *   - The flagged byte is NOT removed: it stays in the FIFO and reaches the
+     *     ring buffer with the next drain like any other byte. The read path
+     *     discards that whole drain because the event says so.
+     *   - Events go through the same 64-deep queue; when it is full the driver
+     *     drops the event silently, which the tracker's innovation gate backs.
+     *  Placed after the line settings are final: enabling clears any status
+     *  raised while the port was still at its reset baud.                     */
+    ESP_ERROR_CHECK(uart_enable_intr_mask(SF30C_UART_NUM, UART_INTR_FRAM_ERR));
 
     lwnx_parser_reset(&s_parser);
 

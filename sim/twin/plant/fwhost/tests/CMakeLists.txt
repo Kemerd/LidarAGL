@@ -10,7 +10,8 @@ set(FWT_CASES
     "T1c:dead_sensor"
     "T1d:restart_in_flight"
     "T1e:reset_kinds"
-    "T1f:determinism")
+    "T1f:determinism"
+    "T1g:frame_error")
 
 foreach(variant sleep0 sleep1)
     # SLEEP_MODE_ENABLE value the variant's firmware was compiled with.

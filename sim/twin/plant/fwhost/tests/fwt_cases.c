@@ -420,6 +420,71 @@ static void case_parked(void)
 }
 
 /* ==========================================================================
+ *  T1.g  framing errors on the sensor wire while parked
+ * ========================================================================== */
+
+/*  The firmware's only defence against bytes the receiver itself flagged as
+ *  corrupt is uart_errors_pending() in sf30c.c: it throws the whole drain away
+ *  on UART_FRAME_ERR / PARITY_ERR / FIFO_OVF / BUFFER_FULL. The driver posts
+ *  UART_FRAME_ERR only while UART_INTR_FRAM_ERR is unmasked, and
+ *  uart_driver_install's UART_INTR_CONFIG_FLAG leaves it masked (uart.c 6.0.3
+ *  lines 83-94). Each injection is spaced past the discard log's ~5 s
+ *  throttle so every one must produce its own line.                          */
+#define FE_FIRST_S    20.0     /* well after boot settles                      */
+#define FE_SPACING_S  10.0     /* > the 5 s discard-log throttle in sf30c.c     */
+#define FE_COUNT      6u
+
+static void case_frame_error(void)
+{
+    fwt_world_t w;
+    fwhost_world_t hw;
+    double t_end = FE_FIRST_S + FE_SPACING_S * (double)FE_COUNT;
+    fwt_world_init(&w, t_end + 5.0);
+    fwt_profile_add(&w, 0.0, 0.0);
+    for (unsigned i = 0; i < FE_COUNT; ++i) {
+        w.frame_err_t_s[w.n_frame_err++] = FE_FIRST_S + FE_SPACING_S * (double)i;
+    }
+    fwhost_t *h = host_up(&w, &hw);
+    run_to(h, t_end);
+
+    fwhost_counters_t c;
+    fwhost_get_counters(h, &c);
+    fwt_print_counters(&c);
+    judge_health(&c, 1u);
+
+    /* The bytes reached a configured receiver with their error flag. */
+    fwt_check(c.uart_rx_frame_errors == FE_COUNT, "framing errors on the wire",
+              "%llu received (injected %u)", (unsigned long long)c.uart_rx_frame_errors,
+              FE_COUNT);
+    /* The driver told the firmware about each one. */
+    fwt_check(c.uart_frame_err_events == FE_COUNT, "UART_FRAME_ERR posted per framing error",
+              "%llu event(s) for %u framing error(s)", (unsigned long long)c.uart_frame_err_events,
+              FE_COUNT);
+
+    /*  Each flagged byte must cost its drain: the discard line inside one
+     *  GROUND poll period plus the two frame times it takes the flagged byte
+     *  and its partner to arrive and be timed out of the FIFO.              */
+    const double win_s = (double)POLL_MS_GROUND / 1000.0 + 2.0 / (double)FWT_SF30_RATE_HZ;
+    unsigned discarded = 0;
+    for (unsigned i = 0; i < FE_COUNT; ++i) {
+        double t0 = w.frame_err_t_s[i];
+        size_t n = fwt_count_lines(&w, "UART errors flagged; discarding drain",
+                                   (uint64_t)llround(t0 * 1e6),
+                                   (uint64_t)llround((t0 + win_s) * 1e6));
+        if (n > 0u) discarded++;
+    }
+    fwt_check(discarded == FE_COUNT, "drain discarded after each framing error",
+              "%u of %u within %.3f s", discarded, FE_COUNT, win_s);
+
+    /* Nothing spoken, nothing sounded: the unit is parked. */
+    int peak = fwt_peak_abs(&w, 0, fwhost_now_us(h));
+    fwt_check(peak <= 1, "unit quiet (I2S peak <= 1 LSB)", "peak %d LSB", peak);
+    finish(h, "T1g_frame_error");
+    fwhost_destroy(h);
+    fwt_world_free(&w);
+}
+
+/* ==========================================================================
  *  T1.b  approach from above range at 2000 ft/min
  * ========================================================================== */
 
@@ -902,7 +967,7 @@ int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
     if (argc < 2) {
-        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f\n", argv[0]);
+        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f|T1g\n", argv[0]);
         return 2;
     }
     s_wall0 = fwt_wall_s();
@@ -913,6 +978,7 @@ int main(int argc, char **argv)
     else if (strcmp(argv[1], "T1d") == 0) case_restart_in_flight();
     else if (strcmp(argv[1], "T1e") == 0) case_reset_kinds();
     else if (strcmp(argv[1], "T1f") == 0) case_determinism();
+    else if (strcmp(argv[1], "T1g") == 0) case_frame_error();
     else {
         fprintf(stderr, "unknown case %s\n", argv[1]);
         return 2;
