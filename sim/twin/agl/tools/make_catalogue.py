@@ -86,11 +86,12 @@ def common_lines():
         ("wdt_trips", "==", 0, req, "v1.61 task watchdog: no task may starve"),
         ("panics", "==", 0, req, "no panic reset"),
         ("log_overflow", "==", 0, "derived", "the verdict saw every word and crossing"),
+        ("frame_errors_unseen", "==", 0, req, "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"),
     ]
 
 
 def ladder_lines(owed_min, touchdowns, tone=True):
-    lines = [("rungs_owed", ">=", owed_min, "derived", "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"),
+    lines = [("rungs_owed", ">=", owed_min, "derived", "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"),
              ("touchdowns", "==", touchdowns, "derived", "the phase program's landings")]
     if tone:
         lines.append(("tone_band_blocks", ">=", 1, "derived", "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"))
@@ -104,16 +105,16 @@ def scenarios():
     S = []
     tc = t_climb_end()
 
-    def add(sid, family, title, desc, run_s, env, lines, injects=(), tier="regression", tags=()):
+    def add(sid, family, title, desc, run_s, env, lines, injects=(), tier="regression", tags=(), sleeps=True):
         S.append(dict(id=sid, family=family, title=title, description=desc, run_s=run_s, env=env,
-                      lines=lines, injects=list(injects), tier=tier, tags=list(tags)))
+                      lines=lines, injects=list(injects), tier=tier, tags=list(tags), sleeps=sleeps))
 
     # ---- approaches -----------------------------------------------------------------------------------------------
     add("nominal_flare", "approach", "Nominal flared approach at 2000 ft/min",
         f"Take-off, climb at {CLIMB_FPM} ft/min to {PATTERN_FT} ft (above the sensor's 328 ft reach), level, then the "
         f"normal Glasair III final at 2000 ft/min ({SRC_2000}) with a constant-deceleration round-out and flare, "
         "roll-out and 40 s parked (past GROUND_RESET_MS). Every rung from 200 down is owed and must be on time.",
-        190, program(*takeoff(), *land(2000)), common_lines() + ladder_lines(7, 1), tier="smoke",
+        190, {**program(*takeoff(), *land(2000)), "recorder.wav": 1}, common_lines() + ladder_lines(7, 1), tier="smoke",
         tags=["approach", "flare"])
     add("steep_3750", "approach", "Steep approach at 3750 ft/min, then the round-out",
         f"As nominal_flare but gear down at idle: {SRC_3750}. Low rungs arrive close together; D-069 applies.",
@@ -125,7 +126,7 @@ def scenarios():
     add("grass_approach", "approach", "Approach over grass: returns only from ~250 ft",
         f"Climb-out over concrete (reach 328 ft), approach over grass ({SRC_GRASS}): the reach drops to 250 ft while "
         "level at the pattern. The sensor re-acquires the ground on final at ~247 ft; 300 is not reachable.",
-        190, program(*takeoff(), *land(2000)), common_lines() + ladder_lines(7, 1),
+        190, program(*takeoff(), *land(2000)), common_lines() + ladder_lines(6, 1),
         injects=[(tc + 15.0, "reach", 250)], tags=["approach", "surface"])
     add("go_around_40", "approach", "Go-around from 40 ft, second approach to a landing",
         "Final at 2000 ft/min, go-around at 40 ft (a climb at 1500 ft/min back to the pattern), level, a second final "
@@ -162,7 +163,7 @@ def scenarios():
         "no-return cases) and comes back at ~83 ft. Above the tone band the alert is due after LOST_SIGNAL_MUTE_MS; "
         "the rungs crossed blind are excused, the late-rung window may announce 100; the low rungs are owed.",
         190, {**program(*takeoff(), *land(2000)), "fault.blind_at_ft": 150, "fault.blind_for_s": 2.0},
-        common_lines() + ladder_lines(5, 1) + [("alerts_expected", ">=", 1, "derived", "a 2 s outage above the tone band needs the chirp")],
+        common_lines() + ladder_lines(5, 1) + [("alerts_mistimed", "==", 0, "requirement", "app_main.c sensor alert: a chirp for this outage starts between LOST_SIGNAL_MUTE_MS and LOST_SIGNAL_MUTE_MS + 2 x POLL_MS_CRUISE + tick + I2S queue after it began (a 2.0 s outage is shorter than that worst case, so the chirp may or may not come)")],
         tags=["sensor", "lost-signal"])
     add("lost_whole_approach", "sensor", "Lost signal through the whole approach (lost value 16000)",
         "The surface returns nothing from the top of the descent to after the landing: the box must stay silent (no "
@@ -184,7 +185,7 @@ def scenarios():
     add("unplug_200", "sensor", "Sensor unplugged at 200 ft on final",
         "The connector opens at 200 ft (no power, no data) and stays open. Above the tone band the alert is due; no "
         "number may follow; the tone stays silent.",
-        190, {**program(*takeoff(), *land(2000)), "fault.unplug_at_ft": 200},
+        190, {**program(*takeoff(), *land(2000)), "fault.unplug_at_ft": 200, "recorder.wav": 1},
         common_lines() + [("touchdowns", "==", 1, "derived", "one landing"),
                           ("alerts_expected", ">=", 1, "derived", "an outage at 200 ft needs the chirp")],
         tags=["sensor", "harness"])
@@ -215,7 +216,7 @@ def scenarios():
         "The planned USB 5 V supply (D-065) dips and the box resets (brown-out) at 150 ft on a 2000 ft/min final. It "
         "must come back armed (LidarAGL_SPEC 5, app_main.c airborne seeding) and call every rung it crosses once "
         "running with the sensor re-acquired; the recorder must hold both boots.",
-        190, {**program(*takeoff(), *land(2000)), "fault.brownout_at_ft": 150},
+        190, {**program(*takeoff(), *land(2000)), "fault.brownout_at_ft": 150, "recorder.dump": 1},
         common_lines() + [("touchdowns", "==", 1, "derived", "one landing"),
                           ("resets_injected", "==", 1, "derived", "one brown-out"),
                           ("boots", "==", 2, "derived", "power-up and the brown-out")],
@@ -233,10 +234,10 @@ def scenarios():
         "The box and the sensor get power at 100 ft on a 2000 ft/min final (the aircraft starts at 400 ft already "
         "descending). The box must boot armed (airborne at boot) and call what it crosses once running.",
         60, {**program((DESCEND, 2000, 0, 0), (ROLL, 20.0, 0, 0), (HOLD, 25.0, 0, 0)), "ac.h0_ft": 400,
-             "ac.v0_fpm": -2000, "box.power_at_ft": 100},
+             "ac.v0_fpm": -2000, "box.power_at_ft": 100, "recorder.dump": 1},
         common_lines() + [("touchdowns", "==", 1, "derived", "one landing"),
                           ("boots", "==", 1, "derived", "one power-up")],
-        tags=["power", "in-flight-power"])
+        tags=["power", "in-flight-power"], sleeps=False)
 
     # ---- the long run -------------------------------------------------------------------------------------------------
     add("long_run", "sortie", "Taxi, take-off, 20 min above range, approach, landing, taxi back, 30 s parked",
@@ -284,6 +285,11 @@ def main():
                 "environment": {"plant": s["env"]},
                 "thresholds": [threshold(*ln) for ln in s["lines"]],
             }
+            if variant and s["sleeps"]:
+                sc["thresholds"].append(threshold(
+                    "light_sleeps", ">=", 1, "requirement",
+                    "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy "
+                    "(sleep while the sensor is dark or the state is GROUND). This flight has both"))
             if s["injects"]:
                 sc["environment"]["injects"] = [
                     {"t": t, "event": ev, "value": v} for (t, ev, v) in s["injects"]]

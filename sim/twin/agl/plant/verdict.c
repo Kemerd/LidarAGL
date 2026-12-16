@@ -13,9 +13,12 @@
  *   time when the word starts no more than that far below the rung.
  *
  * D-069 (low rungs win): a rung that would make a lower rung late is skipped; every spoken rung is on time; "ten" is
- * always on time. An owed rung that is not heard is a miss UNLESS the voice could not have started it on time (it was
- * still busy past the rung's latest start), or starting it as soon as the voice was free would have run past the
- * next lower rung's latest start.
+ * always on time. An owed rung that is not heard is a miss UNLESS the voice could not have started it on time (a word
+ * already playing when its window opened held the voice past the rung's latest start), or starting it as soon as the
+ * voice was free would have run past the next lower rung's latest start. A callout never interrupts another, so only
+ * a word that began BEFORE the window holds the voice; a higher rung begun inside the window is the one D-069 says to
+ * skip, and excuses nothing. Deadlines are the earlier of the true one and the one a constant sink from the window's
+ * opening predicts: the box decides then, and cannot see a round-out coming.
  */
 #include "plant.h"
 
@@ -47,7 +50,8 @@ const tw_plant_item agl_metric_items[] = {
     { "alerts_missed", "1", "count", "of those, no chirp inside its window" },
     { "alert_delay_max_s", "s", "max", "longest outage-to-chirp time of an expected alert (-1 none heard)" },
     { "alerts_false", "1", "count", "chirps with no outage of at least LOST_SIGNAL_MUTE_MS before them" },
-    { "tone_band_blocks", "1", "count", "10 ms word-free blocks in which the tone is due (armed descent, 2 x FLARE_FADE_FT to TONE_START_FT, clean data)" },
+    { "alerts_mistimed", "1", "count", "chirps during or just after an injected outage that start outside its window" },
+    { "tone_band_blocks", "1", "count", "10 ms word-free blocks in which the tone is due (armed descent, 2 x FLARE_FADE_FT to TONE_START_FT, clean data, box running for RF_BREAK_S)" },
     { "tone_band_silent", "1", "count", "of those, blocks with the tone below audible" },
     { "tone_parked_audible", "1", "count", "blocks with a tone after FLARE_FADE_OUT_MS on the ground" },
     { "tone_blind_audible", "1", "count", "blocks with a tone after LOST_SIGNAL_MUTE_MS without returns" },
@@ -63,7 +67,9 @@ const tw_plant_item agl_metric_items[] = {
     { "detector_mismatch", "1", "count", "heard vs recorded rung sequence differences (-1: recorder incomplete)" },
     { "wdt_trips", "1", "count", "task-watchdog timeouts" },
     { "panics", "1", "count", "panic resets" },
-    { "frame_errors_delivered", "1", "count", "bytes received with a framing error" },
+    { "frame_errors_received", "1", "count", "bytes the UART received with a framing error" },
+    { "frame_err_events", "1", "count", "UART_FRAME_ERR events the driver posted to the firmware" },
+    { "frame_errors_unseen", "1", "count", "framing errors on the line while the firmware got no UART_FRAME_ERR at all" },
     { "light_sleeps", "1", "count", "light-sleep entries" },
     { "time_asleep_s", "s", "final", "time in light sleep" },
     { "uart_unrouted", "1", "count", "line bytes the driver did not take (filler of a silent line included)" },
@@ -318,8 +324,11 @@ void agl_verdict(tw_plant *pl)
         agl_cross_t *cr = &pl->cross[c_best];
         cr->matched = 1;
         cr->heard_idx = w;
+        /* The owner's late-rung window (config.h CALLOUT_LATE_TOL_*) covers a rung the box could not see as it was
+         * crossed: the sensor was not giving clean returns, or the box was (re)starting. The tolerance is the box's
+         * decision; the word is then heard up to T_late later, as for every other window. */
         int ok = h_on[w] >= win_lo(pl, R, sink) ||
-                 (!cr->live && h_on[w] >= R - late_tol(pl, R));
+                 ((!cr->live || !cr->ready) && h_on[w] >= R - late_tol(pl, R) - sink * pl->t_late_s - sink * 0.001);
         if (ok) {
             cls[w] = W_RUNG_ON_TIME;
             on_time++;
@@ -362,10 +371,10 @@ void agl_verdict(tw_plant *pl)
                 }
             }
             /* The next lower rung this descent owes, if any: starting this word must not make that one late. */
-            double t_last_lower = -1.0;
+            int c_low = -1;
             for (int c2 = c + 1; c2 < pl->n_cross; ++c2) {
                 if (pl->cross[c2].rung > cr->rung && pl->cross[c2].owed) {
-                    t_last_lower = pl->cross[c2].t + pl->t_late_s + 0.001;
+                    c_low = c2;
                     break;
                 }
                 if (pl->cross[c2].rung <= cr->rung) {
@@ -374,9 +383,32 @@ void agl_verdict(tw_plant *pl)
             }
             int tpl = agl_judge_tpl_of(j, k->rung_clip[cr->rung]);
             double dur = tpl >= 0 ? (double)j->tpl[tpl].len / fs : 0.0;
-            /* Excused when no start in [free_at, t_last] keeps the next lower rung on time. The earliest start is
-             * the best one for the lower rung, so one test decides it. */
-            int excused = free_at > t_last || (t_last_lower >= 0.0 && free_at + dur > t_last_lower);
+            /*
+             * The box decides when this rung's window opens, and it cannot know how the descent will change after
+             * that (a round-out slows it, a push-over speeds it). So a deadline counts as the EARLIER of the true one
+             * and the one a constant sink from that moment predicts: a skip is excused when either says it was needed.
+             */
+            double v0 = -agl_v_at(pl, t_first);
+            if (v0 < 0.05) v0 = 0.05;
+            double h0 = agl_h_at(pl, t_first);
+            double t_last_pred = t_first + fmax(0.0, h0 - R) / v0 + pl->t_late_s + 0.001;
+            double t_last_eff = fmin(t_last, t_last_pred);
+            double t_last_lower = -1.0;
+            if (c_low >= 0) {
+                double Rl = k->rungs_ft[pl->cross[c_low].rung];
+                double tl_true = pl->cross[c_low].t + pl->t_late_s + 0.001;
+                double tl_pred = t_first + fmax(0.0, h0 - Rl) / v0 + pl->t_late_s + 0.001;
+                t_last_lower = fmin(tl_true, tl_pred);
+            }
+            /* Excused when the word could not start on time, or, started as early as the voice allowed, it would make
+             * the next lower rung late. The earliest start is the best one for the lower rung, so one test decides. */
+            int excused = free_at > t_last_eff || (t_last_lower >= 0.0 && free_at + dur > t_last_lower);
+            /* The figures that decided it go into the record, so a miss can be checked by hand. */
+            cr->ex_t_first = t_first;
+            cr->ex_free_at = free_at;
+            cr->ex_t_last  = t_last_eff;
+            cr->ex_t_low   = t_last_lower;
+            cr->ex_dur     = dur;
             if (excused) {
                 skipped++;
                 cr->outcome = AGL_OUT_SKIPPED;
@@ -418,6 +450,20 @@ void agl_verdict(tw_plant *pl)
             a_miss++;
         }
     }
+    /* A chirp that belongs to an injected outage (it starts while it lasts or within the slack after it) must start
+     * inside that outage's window, whether or not the outage was long enough to require it. */
+    int a_mistimed = 0;
+    for (int w = 0; w < j->n_heard; ++w) {
+        if (cls[w] != W_ALERT) continue;
+        double t_o = (double)j->heard[w].s_start / fs;
+        for (int d = 0; d < pl->n_dark; ++d) {
+            const agl_dark_t *dk = &pl->dark[d];
+            double t1 = dk->t1 >= 0.0 ? dk->t1 : pl->t;
+            if (!dk->injected_start || t_o < dk->t0 || t_o > t1 + pl->alert_slack_s) continue;
+            if (t_o < dk->t0 + mute - frame || t_o > dk->t0 + mute + pl->alert_slack_s) a_mistimed++;
+            break;
+        }
+    }
     for (int w = 0; w < j->n_heard; ++w) {
         if (cls[w] != W_ALERT) continue;
         double t_o = (double)j->heard[w].s_start / fs;
@@ -443,6 +489,18 @@ void agl_verdict(tw_plant *pl)
         }
     }
     int band_blocks = 0, band_silent = 0, parked_aud = 0, blind_aud = 0, pitch_out = 0;
+    /* The first blocks of every kind of tone failure, with their truth, for the run summary (a count says that it
+     * failed; these say where). */
+    enum { TONE_EV_MAX = 96 };
+    struct { double t, h, db, hz; const char *kind; } tev[TONE_EV_MAX];
+    int n_tev = 0, n_tev_kind[3] = { 0, 0, 0 };
+#define TONE_EV(kind_i, kind_s)                                                                   \
+    do {                                                                                          \
+        if (n_tev < TONE_EV_MAX && n_tev_kind[kind_i] < TONE_EV_MAX / 3) {                        \
+            tev[n_tev].t = t_b; tev[n_tev].h = s->h; tev[n_tev].db = j->blk_db[b];                \
+            tev[n_tev].hz = j->blk_hz[b]; tev[n_tev].kind = (kind_s); n_tev++; n_tev_kind[kind_i]++; \
+        }                                                                                         \
+    } while (0)
     double f_lo = k->f_at_tone_start * (1.0 - pl->pitch_tol), f_hi = k->f_at_ground * (1.0 + pl->pitch_tol);
     for (int64_t b = 0; word_blk && b < nb; ++b) {
         if (j->blk_voice[b] || word_blk[b]) {
@@ -453,17 +511,24 @@ void agl_verdict(tw_plant *pl)
         /* Due from TONE_START_FT down (after one T_late below it) to twice FLARE_FADE_FT, where the flare fade
          * may begin; the level there is TONE_FLOOR_DB or more, far over the audible line. */
         double t_b = (double)b * pl->dt;
-        if (s->box_ready && s->armed && s->v < 0.0f && s->live && s->dark_s == 0.0f &&
+        if (s->acq_ready && s->armed && s->v < 0.0f && s->live && s->dark_s == 0.0f &&
             s->h >= 2.0 * k->flare_fade_ft && s->h <= k->tone_start_ft &&
             agl_h_at(pl, t_b - pl->t_late_s) <= k->tone_start_ft) {
             band_blocks++;
-            if (!audible) band_silent++;
+            if (!audible) { band_silent++; TONE_EV(0, "band_silent"); }
         }
-        if (audible && s->ground_s >= k->flare_fade_out_ms / 1000.0 + pl->t_late_s) parked_aud++;
-        if (audible && s->dark_s >= mute + pl->t_late_s) blind_aud++;
-        if (audible && (j->blk_hz[b] <= 0.0f || j->blk_hz[b] < f_lo || j->blk_hz[b] > f_hi)) pitch_out++;
+        if (audible && s->ground_s >= k->flare_fade_out_ms / 1000.0 + pl->t_late_s) { parked_aud++; TONE_EV(1, "parked_audible"); }
+        if (audible && s->dark_s >= mute + pl->t_late_s) { blind_aud++; TONE_EV(1, "blind_audible"); }
+        /* The pitch looks back 30 ms: it is judged only when all of that window was audible tone. */
+        int window_audible = b >= 2 && j->blk_db[b - 1] >= j->tone_audible_dbfs && j->blk_db[b - 2] >= j->tone_audible_dbfs &&
+                             !j->blk_voice[b - 1] && !j->blk_voice[b - 2];
+        if (audible && window_audible && (j->blk_hz[b] <= 0.0f || j->blk_hz[b] < f_lo || j->blk_hz[b] > f_hi)) {
+            pitch_out++;
+            TONE_EV(2, "pitch_out");
+        }
     }
     free(word_blk);
+#undef TONE_EV
 
     /* ---- boots and the recorder --------------------------------------------------------------------------------- */
     double ready_max = 0.0, first_after = -1.0;
@@ -517,6 +582,7 @@ void agl_verdict(tw_plant *pl)
     SETM(pl, "alerts_missed", a_miss);
     SETM(pl, "alert_delay_max_s", a_delay);
     SETM(pl, "alerts_false", a_false);
+    SETM(pl, "alerts_mistimed", a_mistimed);
     SETM(pl, "tone_band_blocks", band_blocks);
     SETM(pl, "tone_band_silent", band_silent);
     SETM(pl, "tone_parked_audible", parked_aud);
@@ -533,7 +599,11 @@ void agl_verdict(tw_plant *pl)
     SETM(pl, "detector_mismatch", mismatch);
     SETM(pl, "wdt_trips", cnt.wdt_trips);
     SETM(pl, "panics", cnt.panics);
-    SETM(pl, "frame_errors_delivered", (double)cnt.uart_rx_frame_errors);
+    SETM(pl, "frame_errors_received", (double)cnt.uart_rx_frame_errors);
+    SETM(pl, "frame_err_events", (double)cnt.uart_frame_err_events);
+    /* The receiver's status bit coalesces errors that arrive before the interrupt runs, so events are never more than
+     * errors; what matters is that a line with framing errors is not invisible to the read path. */
+    SETM(pl, "frame_errors_unseen", cnt.uart_frame_err_events == 0 ? (double)cnt.uart_rx_frame_errors : 0.0);
     SETM(pl, "light_sleeps", (double)cnt.light_sleeps);
     SETM(pl, "time_asleep_s", (double)cnt.time_asleep_us / 1e6);
     SETM(pl, "uart_unrouted", (double)cnt.uart_rx_bytes_unrouted);
@@ -577,16 +647,23 @@ void agl_verdict(tw_plant *pl)
     for (int c = 0; c < pl->n_cross; ++c) {
         const agl_cross_t *cr = &pl->cross[c];
         fprintf(f, "%s\n    {\"rung_ft\": %.0f, \"t_s\": %.4f, \"sink_fpm\": %.0f, \"owed\": %d, \"live\": %d, "
-                   "\"outcome\": \"%s\", \"word_t_s\": %.4f, \"word_true_agl_ft\": %.2f}",
+                   "\"outcome\": \"%s\", \"word_t_s\": %.4f, \"word_true_agl_ft\": %.2f",
                 c ? "," : "", k->rungs_ft[cr->rung], cr->t, cr->sink_fps * 60.0, cr->owed, cr->live, out_name(cr->outcome),
                 cr->heard_idx >= 0 ? (double)j->heard[cr->heard_idx].s_start / fs : -1.0,
                 cr->heard_idx >= 0 ? h_on[cr->heard_idx] : -1.0);
+        if (cr->outcome == AGL_OUT_MISSED || cr->outcome == AGL_OUT_SKIPPED) {
+            fprintf(f, ", \"earliest_start_s\": %.4f, \"voice_free_s\": %.4f, \"deadline_s\": %.4f, "
+                       "\"lower_deadline_s\": %.4f, \"clip_s\": %.4f",
+                    cr->ex_t_first, cr->ex_free_at, cr->ex_t_last, cr->ex_t_low, cr->ex_dur);
+        }
+        fputc('}', f);
     }
     fprintf(f, "\n  ],\n  \"boots\": [");
     for (int b = 0; b < pl->n_boots; ++b) {
-        fprintf(f, "%s\n    {\"t_s\": %.4f, \"kind\": %d, \"reason\": %d, \"running_s\": %.4f, \"true_agl_ft\": %.2f}",
-                b ? "," : "", pl->boots[b].t, pl->boots[b].kind, pl->boots[b].reason, pl->boots[b].t_running,
-                pl->boots[b].h_at_boot);
+        fprintf(f, "%s\n    {\"t_s\": %.4f, \"kind\": %d, \"reason\": %d, \"true_agl_ft\": %.2f, \"running_s\": %.4f, "
+                   "\"true_agl_at_running_ft\": %.2f}",
+                b ? "," : "", pl->boots[b].t, pl->boots[b].kind, pl->boots[b].reason, pl->boots[b].h_at_reset,
+                pl->boots[b].t_running, pl->boots[b].h_at_boot);
     }
     fprintf(f, "\n  ],\n  \"outages\": [");
     for (int d = 0; d < pl->n_dark; ++d) {
@@ -595,14 +672,37 @@ void agl_verdict(tw_plant *pl)
                 d ? "," : "", pl->dark[d].t0, pl->dark[d].t1, pl->dark[d].injected, pl->dark[d].injected_start, pl->dark[d].h0, pl->dark[d].tone_due,
                 pl->dark[d].ready);
     }
+    fprintf(f, "\n  ],\n  \"tone_failures\": [");
+    for (int e = 0; e < n_tev; ++e) {
+        fprintf(f, "%s\n    {\"t_s\": %.2f, \"kind\": \"%s\", \"true_agl_ft\": %.2f, \"dbfs\": %.1f, \"hz\": %.1f}",
+                e ? "," : "", tev[e].t, tev[e].kind, tev[e].h, tev[e].db, tev[e].hz);
+    }
     fprintf(f, "\n  ],\n  \"recorder\": {\"boot_ids\": %d, \"started_rungs\": %d, \"alert_starts\": %d},\n", fl.n_boot_ids,
             fl.n_started, fl.alerts);
     fprintf(f, "  \"host\": {\"boots\": %u, \"uart_rx_bytes\": %llu, \"frame_errors\": %llu, \"fifo_overflows\": %llu, "
-               "\"bytes_lost\": %llu, \"unrouted\": %llu, \"light_sleeps\": %llu, \"i2s_underruns\": %llu},\n",
+               "\"bytes_lost\": %llu, \"frame_err_events\": %llu, \"unrouted\": %llu, \"light_sleeps\": %llu, \"i2s_underruns\": %llu},\n",
             cnt.boots, (unsigned long long)cnt.uart_rx_bytes, (unsigned long long)cnt.uart_rx_frame_errors,
             (unsigned long long)cnt.uart_fifo_overflows, (unsigned long long)cnt.uart_bytes_lost,
+            (unsigned long long)cnt.uart_frame_err_events,
             (unsigned long long)cnt.uart_rx_bytes_unrouted, (unsigned long long)cnt.light_sleeps,
             (unsigned long long)cnt.i2s_underruns);
+    /* Why the idle CPU stayed awake: the host charges every awake idle microsecond to a PM lock, a disabled light
+     * sleep, or the task whose timeout came too soon. This is what explains a sleep-on build that never sleeps. */
+    fprintf(f, "  \"sleep_vetoes\": [");
+    if (pl->fw->sleep_vetoes != NULL && pl->host != NULL) {
+        fwhost_sleep_veto_t vt[FWHOST_MAX_SLEEP_VETOES];
+        size_t nv = pl->fw->sleep_vetoes(pl->host, vt, FWHOST_MAX_SLEEP_VETOES);
+        for (size_t i = 0; i < nv && i < FWHOST_MAX_SLEEP_VETOES; ++i) {
+            vt[i].reason[sizeof vt[i].reason - 1] = '\0';
+            fprintf(f, "%s{\"reason\": \"", i ? ", " : "");
+            for (const char *q = vt[i].reason; *q; ++q) {
+                if (*q == '"' || *q == '\\') fputc('\\', f);
+                fputc(*q, f);
+            }
+            fprintf(f, "\", \"idle_s\": %.3f}", (double)vt[i].idle_us / 1e6);
+        }
+    }
+    fprintf(f, "],\n");
     fprintf(f, "  \"wire\": {\"frames\": %llu, \"returns\": %llu, \"erroneous\": %llu, \"lost\": %llu, \"silent\": %llu, "
                "\"garbage_pairs\": %llu, \"corrupted\": %llu, \"dropped\": %llu, \"sleep_corrupted\": %llu}\n}\n",
             (unsigned long long)pl->wire.frames, (unsigned long long)pl->wire.frames_return,
@@ -611,4 +711,20 @@ void agl_verdict(tw_plant *pl)
             (unsigned long long)pl->wire.corrupted, (unsigned long long)pl->wire.dropped,
             (unsigned long long)pl->wire.sleep_corrupted);
     fclose(f);
+
+    /* ---- the recorder image itself, for tools/flightlog/flightlog.py decode (asked by recorder.dump) -------------- */
+    if (pl->dump_flog && pl->host != NULL) {
+        size_t n = pl->fw->flightlog_size(pl->host);
+        uint8_t *img = n ? (uint8_t *)malloc(n) : NULL;
+        if (img != NULL) {
+            n = pl->fw->flightlog_export(pl->host, img, n);
+            snprintf(path, sizeof path, "%.*s.flightlog.bin", (int)(L > 4 ? L - 4 : L), pl->trace_path);
+            FILE *fb = fopen(path, "wb");
+            if (fb != NULL) {
+                fwrite(img, 1, n, fb);
+                fclose(fb);
+            }
+            free(img);
+        }
+    }
 }

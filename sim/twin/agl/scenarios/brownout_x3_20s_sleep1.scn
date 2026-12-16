@@ -21,9 +21,11 @@
 # wdt_trips == 0: requirement, v1.61 task watchdog: no task may starve
 # panics == 0: requirement, no panic reset
 # log_overflow == 0: derived, the verdict saw every word and crossing
+# frame_errors_unseen == 0: requirement, sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)
 # touchdowns == 1: derived, one landing
 # resets_injected == 3: derived, three brown-outs
 # boots == 4: derived, power-up and three brown-outs
+# light_sleeps >= 1: requirement, config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both
 name = brownout_x3_20s_sleep1
 duration_s = 200
 at 0 set ac.p0.kind 4
@@ -72,6 +74,8 @@ accept detector_mismatch <= 0
 accept wdt_trips == 0
 accept panics == 0
 accept log_overflow == 0
+accept frame_errors_unseen == 0
 accept touchdowns == 1
 accept resets_injected == 3
 accept boots == 4
+accept light_sleeps >= 1

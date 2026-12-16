@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 /** @brief Layout version of agl_fw_api_t; the plant refuses any other. */
-#define AGL_FW_API_VERSION 1u
+#define AGL_FW_API_VERSION 2u
 
 /** @brief Most callout rungs a profile can carry (the SF30/C has 8). */
 #define AGL_FW_MAX_RUNGS 16
@@ -146,6 +146,8 @@ typedef struct {
     bool      (*flog_hdr_valid)(const uint8_t *hdr16);
     /** The firmware's configuration. */
     const agl_fw_consts_t *consts;
+    /** fwhost_sleep_vetoes(): awake idle time charged to the reason light sleep did not happen. */
+    size_t    (*sleep_vetoes)(const fwhost_t *h, fwhost_sleep_veto_t *out, size_t cap);
 } agl_fw_api_t;
 
 /** @brief The one symbol each firmware library exports. */

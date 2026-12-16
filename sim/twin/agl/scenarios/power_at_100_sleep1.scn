@@ -21,6 +21,7 @@
 # wdt_trips == 0: requirement, v1.61 task watchdog: no task may starve
 # panics == 0: requirement, no panic reset
 # log_overflow == 0: derived, the verdict saw every word and crossing
+# frame_errors_unseen == 0: requirement, sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)
 # touchdowns == 1: derived, one landing
 # boots == 1: derived, one power-up
 name = power_at_100_sleep1
@@ -40,6 +41,7 @@ at 0 set ac.p2.c 0
 at 0 set ac.h0_ft 400
 at 0 set ac.v0_fpm -2000
 at 0 set box.power_at_ft 100
+at 0 set recorder.dump 1
 accept rungs_late == 0
 accept rungs_phantom == 0
 accept callouts_on_ground == 0
@@ -59,5 +61,6 @@ accept detector_mismatch <= 0
 accept wdt_trips == 0
 accept panics == 0
 accept log_overflow == 0
+accept frame_errors_unseen == 0
 accept touchdowns == 1
 accept boots == 1

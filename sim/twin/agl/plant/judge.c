@@ -152,6 +152,15 @@ static double pitch_of(const agl_judge_t *j)
     if (best < 0 || r[best] < 0.5) {
         return 0.0;
     }
+    /* A periodic signal correlates as well at two or three periods as at one, and the tone carries a 2nd harmonic,
+     * so the plain maximum can land an octave low. The fundamental is the SHORTEST lag that is a local peak within
+     * 10 % of the best correlation. */
+    for (int tau = tmin + 1; tau < best; ++tau) {
+        if (r[tau] >= 0.9 * r[best] && r[tau] >= r[tau - 1] && r[tau] >= r[tau + 1]) {
+            best = tau;
+            break;
+        }
+    }
     /* Parabolic peak refinement between the neighbouring lags. */
     double tau = (double)best;
     if (best > tmin && best < tmax) {
@@ -242,6 +251,10 @@ static double search_tpl(const agl_judge_t *j, const agl_tpl_t *t, int64_t cand,
     }
     int64_t a0 = cand - (int64_t)lround(j->lag_back_s * j->fs);
     int64_t a1 = cand + (int64_t)lround(j->lag_ahead_s * j->fs);
+    /* Two words never overlap: this clip cannot start before the last word heard ended. */
+    if (a0 < j->last_end + L0) {
+        a0 = j->last_end + L0;
+    }
     if (a0 < j->n_end - AGL_J_RING + 1) {
         a0 = j->n_end - AGL_J_RING + 1;
     }
@@ -337,8 +350,6 @@ static void identify(agl_judge_t *j, int64_t n_avail)
         h.s_start = j->cand;
         h.s_end = j->cand + AGL_J_BLOCK;
         h.ncc = (top[0] >= 0) ? pre[top[0]] : -1.0;
-        j->p = j->cand + 1;
-        j->quiet_len = 0;
     } else {
         const agl_tpl_t *t = &j->tpl[win];
         h.tpl = win;
@@ -367,10 +378,61 @@ static void identify(agl_judge_t *j, int64_t n_avail)
         if (end > n_avail) {
             end = n_avail;
         }
+        /* A clip cut short must still be the clip over what did play: at least one block of it, matching as well as
+         * a whole word must. A fragment that only resembles a clip's opening is a sound no clip explains. */
+        if (h.truncated) {
+            double dot = 0.0, ee = 0.0, cc = 0.0;
+            for (int64_t n = S[win] + t->lead; n < end; ++n) {
+                double x = vs(j, n), c = t->c[n - S[win]];
+                dot += x * c;
+                ee += x * x;
+                cc += c * c;
+            }
+            double part = (ee > 0.0 && cc > 0.0) ? dot / sqrt(ee * cc) : -1.0;
+            if (end - (S[win] + t->lead) < AGL_J_BLOCK || part < j->ncc_min) {
+                h.tpl = -1;
+                h.id = -99;
+                h.s_start = j->cand;
+                h.ncc_full = part;
+                if (end < j->cand + AGL_J_BLOCK) {
+                    end = j->cand + AGL_J_BLOCK;
+                }
+            } else {
+                h.ncc_full = part;
+            }
+        }
         h.s_end = end;
-        j->p = end;
-        /* Clips play back to back: a rise right at the end is a new word. */
+        if (h.tpl >= 0) {
+            /* The scan resumes after the word, and never at or before the rise it just explained: a clip cut at its
+             * first window can end before the rise (its start may lie lag_back earlier), and going back would find
+             * the same rise again, forever. */
+            j->p = (end > j->cand) ? end : j->cand + 1;
+            if (end > j->last_end) {
+                j->last_end = end;
+            }
+            /* Clips play back to back: a rise right at the end of a whole clip is a new word. A clip cut short gives
+             * no such allowance: what follows the cut is the rest of the same sound until the stream falls quiet. */
+            j->quiet_len = h.truncated ? 0 : (int64_t)lround(j->quiet_s * j->fs);
+        }
+    }
+    if (h.tpl < 0) {
+        /* ---- a sound no clip explains ----------------------------------------------------------------------------
+         * A clip can begin inside it with no silence between (the alert pre-empts whatever plays, and a resumed
+         * channel replays old buffers straight into the next clip), so the search goes on one block later without
+         * waiting for quiet. The pieces of one continuous unexplained sound are one sound, recorded once. */
+        j->p = j->cand + AGL_J_BLOCK;
         j->quiet_len = (int64_t)lround(j->quiet_s * j->fs);
+        j->quiet_run = 0;
+        if (j->in_unknown && j->n_heard > 0 && j->heard[j->n_heard - 1].tpl < 0) {
+            if (h.s_end > j->heard[j->n_heard - 1].s_end) {
+                j->heard[j->n_heard - 1].s_end = h.s_end;
+            }
+            j->mode = 0;
+            return;
+        }
+        j->in_unknown = 1;
+    } else {
+        j->in_unknown = 0;
     }
     if (j->n_heard < AGL_J_MAX_HEARD) {
         j->heard[j->n_heard++] = h;
@@ -393,6 +455,7 @@ static void det_run(agl_judge_t *j, int flushing)
             while (j->p < n_avail) {
                 double x = fabs(vs(j, j->p));
                 if (x > j->voice_thr) {
+                    j->quiet_run = 0;
                     if (j->quiet_len >= quiet_need) {
                         j->cand = j->p;
                         j->mode = 1;
@@ -403,6 +466,11 @@ static void det_run(agl_judge_t *j, int flushing)
                     j->quiet_len = 0;
                 } else {
                     j->quiet_len++;
+                    /* quiet_len may have been granted (to look for a clip at once); only a real run of silence
+                     * ends an unexplained sound, so the next one is counted as new. */
+                    if (++j->quiet_run >= quiet_need) {
+                        j->in_unknown = 0;
+                    }
                 }
                 j->p++;
             }

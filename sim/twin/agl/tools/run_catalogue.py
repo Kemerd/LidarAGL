@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -65,17 +66,37 @@ def read_matrix(path):
     return rows
 
 
+def scn_duration(s_path):
+    """The scenario's simulated length, s (its duration_s line), or 0 when it has none."""
+    try:
+        with open(s_path, encoding="utf-8") as f:
+            for line in f:
+                m = re.match(r"^\s*duration_s\s*=\s*([0-9.]+)", line)
+                if m:
+                    return float(m.group(1))
+    except OSError:
+        pass
+    return 0.0
+
+
 def run_one(params, scn, seed, out_dir):
     """One runner process; returns the parsed result (never raises)."""
     p_path = os.path.join(AGL, "params", params)
     s_path = os.path.join(AGL, "scenarios", scn)
     cmd = [RUNNER, p_path, s_path, "--seed", str(seed), "--out", out_dir]
     flags = BELOW_NORMAL if os.name == "nt" else 0
+    # Wall limit: the runner flies these flights some 40 times faster than real time, so one second of wall time per
+    # simulated second plus two minutes is far past any healthy run. A run that is still going then has stopped
+    # advancing simulated time (a hang): it is ended and reported red as such, never waited on forever.
+    limit_s = 120.0 + scn_duration(s_path)
     t0 = _dt.datetime.now()
     try:
         cp = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                            creationflags=flags, timeout=4 * 3600)
+                            creationflags=flags, timeout=limit_s)
         out, code = cp.stdout + cp.stderr, cp.returncode
+    except subprocess.TimeoutExpired as e:
+        part = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        out, code = part + f"\nHANG: no verdict after {limit_s:.0f} s of wall time (simulated time stopped advancing)", -2
     except Exception as e:  # a runner that cannot start is a failed run with its reason
         out, code = f"runner did not start: {e}", -1
     wall = (_dt.datetime.now() - t0).total_seconds()
@@ -95,6 +116,9 @@ def run_one(params, scn, seed, out_dir):
             res["hash"] = h.group("h")
             res["steps"] = int(h.group("n"))
     if res["verdict"] == "NO VERDICT":
+        if code == -2:
+            res["verdict"] = "HANG"
+            res["failing"].append(f"hang_wall_s={limit_s:.0f}")
         res["log_tail"] = "\n".join(out.splitlines()[-8:])
     # The plant's own summary of the run: every word, crossing, boot and outage with its true height.
     summ = os.path.join(out_dir, f"{name}_s{seed}.agl.json")
@@ -122,7 +146,21 @@ def main():
     ap.add_argument("--only", default="", help="run only scenarios whose name matches this regular expression")
     ap.add_argument("--seeds", type=int, default=0, help="seeds per row (default: the MATRIX's)")
     ap.add_argument("--jobs", type=int, default=0, help="runs side by side (default: cores - 2, at least 1)")
+    ap.add_argument("--build", action="store_true", help="build the project module first (nihil build module)")
     a = ap.parse_args()
+
+    # ---- the CI builds the plant first, so a suite run always judges the firmware as it is in the tree
+    if a.build:
+        nihil = shutil.which("nihil")
+        if nihil is None:
+            print("[agl] unavailable: nihil is not on PATH, so the module cannot be built here")
+            print("[hil] agl_catalogue: 0/0 checks passed, 0 failed")
+            return 2
+        b = subprocess.run([nihil, "--project", ROOT, "build", "module", "--cc", "clang"], cwd=ROOT)
+        if b.returncode != 0:
+            print(f"[agl] the module build failed (exit {b.returncode}); nothing was run")
+            print("[hil] agl_catalogue: 0/1 checks passed, 1 failed")
+            return 1
 
     if not os.path.isfile(RUNNER):
         print(f"[agl] unavailable: the plant runner is not built ({RUNNER}); run: nihil build module")

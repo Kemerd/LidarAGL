@@ -21,6 +21,7 @@
 # wdt_trips == 0: requirement, v1.61 task watchdog: no task may starve
 # panics == 0: requirement, no panic reset
 # log_overflow == 0: derived, the verdict saw every word and crossing
+# frame_errors_unseen == 0: requirement, sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)
 # touchdowns == 1: derived, one landing
 # alerts_expected >= 1: derived, an outage at 200 ft needs the chirp
 name = unplug_200
@@ -50,6 +51,7 @@ at 0 set ac.p5.a 40
 at 0 set ac.p5.b 0
 at 0 set ac.p5.c 0
 at 0 set fault.unplug_at_ft 200
+at 0 set recorder.wav 1
 accept rungs_late == 0
 accept rungs_phantom == 0
 accept callouts_on_ground == 0
@@ -69,5 +71,6 @@ accept detector_mismatch <= 0
 accept wdt_trips == 0
 accept panics == 0
 accept log_overflow == 0
+accept frame_errors_unseen == 0
 accept touchdowns == 1
 accept alerts_expected >= 1

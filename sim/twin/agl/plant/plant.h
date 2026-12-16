@@ -54,6 +54,12 @@ typedef struct {
     double sink_fps;   /**< sink rate there, ft/s                                 */
     int    owed;       /**< the box had to speak it (armed, ready, sensor live)   */
     int    live;       /**< the sensor gave clean returns for the acquisition time */
+    int    ready;      /**< the box had been running for the acquisition time      */
+    double ex_t_first; /**< unheard and owed: earliest on-time start, s              */
+    double ex_free_at; /**< ... earliest the voice was free for it, s                */
+    double ex_t_last;  /**< ... its own deadline (earlier of true and predicted), s  */
+    double ex_t_low;   /**< ... the next lower owed rung's deadline, s (-1 none)     */
+    double ex_dur;     /**< ... its clip's length, s                                 */
     int    matched;    /**< a heard word was matched to it                        */
     int    heard_idx;  /**< that word                                             */
     int    outcome;    /**< verdict.c AGL_OUT_*                                   */
@@ -66,6 +72,7 @@ typedef struct {
     int    reason;     /**< esp_reset_reason_t of the boot that follows           */
     double t_running;  /**< "running" line of that boot, s (-1 none yet)          */
     double h_at_boot;  /**< true wheel height at the "running" line, ft           */
+    double h_at_reset; /**< true wheel height at the reset itself, ft              */
 } agl_boot_t;
 
 /** @brief A run of frames without a real return on the line. */
@@ -84,6 +91,7 @@ typedef struct {
     float   ground_s;      /**< time on the ground so far, s (0 in the air)       */
     float   dark_s;        /**< time without a return so far, s (0 with returns)  */
     uint8_t box_ready;     /**< the box is past its "running" line                */
+    uint8_t acq_ready;     /**< ... and has been for the acquisition time (RF_BREAK_S) */
     uint8_t armed;         /**< the ladder is armed by the truth                  */
     uint8_t live;          /**< clean returns for the acquisition time            */
 } agl_step_t;
@@ -115,6 +123,10 @@ typedef struct tw_plant {
     int                  n_boots;
     int                  resets_injected;
     int                  sensor_restarts; /**< brownout.sensor_restart: the sensor restarts with the box */
+    int                  dump_flog;       /**< recorder.dump: write the recorder image at the end           */
+    int                  want_wav;        /**< recorder.wav: write what the pilot hears to <stem>.wav       */
+    FILE                *wav;             /**< that file while it is being written                          */
+    int64_t              wav_n;           /**< stereo frames written to it                                  */
     FILE                *console;    /**< console log beside the trace, or NULL      */
 
     /* ---- the world -------------------------------------------------------------- */

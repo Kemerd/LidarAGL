@@ -172,6 +172,7 @@ __declspec(dllexport) const agl_fw_api_t *agl_fw_get_api(void)
         s_api.flog_decode      = flog_decode_record;
         s_api.flog_hdr_valid   = fw_hdr_valid;
         s_api.consts           = &s_consts;
+        s_api.sleep_vetoes     = fwhost_sleep_vetoes;
         s_ready                = 1;
     }
     return &s_api;

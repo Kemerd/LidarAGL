@@ -21,9 +21,11 @@
 # wdt_trips == 0: requirement, v1.61 task watchdog: no task may starve
 # panics == 0: requirement, no panic reset
 # log_overflow == 0: derived, the verdict saw every word and crossing
-# rungs_owed >= 7: derived, the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)
+# frame_errors_unseen == 0: requirement, sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)
+# rungs_owed >= 7: derived, the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)
 # touchdowns == 1: derived, the phase program's landings
 # tone_band_blocks >= 1: derived, the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs
+# light_sleeps >= 1: requirement, config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both
 name = steep_3750_sleep1
 duration_s = 180
 at 0 set ac.p0.kind 4
@@ -69,6 +71,8 @@ accept detector_mismatch <= 0
 accept wdt_trips == 0
 accept panics == 0
 accept log_overflow == 0
+accept frame_errors_unseen == 0
 accept rungs_owed >= 7
 accept touchdowns == 1
 accept tone_band_blocks >= 1
+accept light_sleeps >= 1

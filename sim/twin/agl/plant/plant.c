@@ -67,6 +67,8 @@ static const tw_plant_item k_settable[] = {
     { "sensor.lost_cm", "cm", "env", "the value the sensor sends once it reports lost signal (B-LID-02)" },
     { "sensor.pre_mode", "code", "env", "readings before the lost value: 1 erroneous distances, 0 the last good one" },
     { "box.power_at_ft", "ft", "env", "> 0: the box (and sensor) get power when the aircraft descends through this" },
+    { "recorder.dump", "1", "env", "1: write the flight recorder image beside the trace at the end (<stem>.flightlog.bin)" },
+    { "recorder.wav", "1", "env", "1: write the box's audio output as heard (16-bit stereo, silence where nothing played) to <stem>.wav" },
     { "fault.blind", "1", "fault", "1: the surface returns nothing (lost signal)" },
     { "fault.blind_at_ft", "ft", "fault", "> 0: go blind when descending through this" },
     { "fault.blind_for_s", "s", "fault", "how long a height-triggered blindness lasts (0: for good)" },
@@ -222,6 +224,7 @@ static void on_ac_step(void *ctx, const agl_ac_t *ac, double h_prev)
                 c->t         = t - ac->step_s + frac * ac->step_s;
                 c->sink_fps  = -ac->v;
                 c->live      = live;
+                c->ready     = ready;
                 c->owed      = pl->armed && pl->rung_armed[r] && live && ready;
                 c->heard_idx = -1;
             } else {
@@ -357,6 +360,60 @@ static bool cb_sleep_rx_filter(void *ctx, int port, fwhost_uart_byte_t *byte)
     return agl_wire_sleep_filter(w, byte) != 0;
 }
 
+/* ---- the audio recording ------------------------------------------------------------------------------------------
+ * A plain RIFF/WAVE file, 16-bit stereo at the firmware's sample rate, written as the buffers play. Its sizes are
+ * filled in when the plant is destroyed; a run that dies leaves a file whose header says 0 bytes, never a wrong size.
+ */
+static void wav_u32(FILE *f, uint32_t v) { uint8_t b[4] = { (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24) }; fwrite(b, 1, 4, f); }
+static void wav_u16(FILE *f, uint16_t v) { uint8_t b[2] = { (uint8_t)v, (uint8_t)(v >> 8) }; fwrite(b, 1, 2, f); }
+
+/** @brief Open <stem>.wav and write its header (sizes 0 until the end). */
+static void wav_open(tw_plant *pl)
+{
+    if (pl->wav != NULL || !pl->want_wav || !pl->trace_path[0]) {
+        return;
+    }
+    char path[1100];
+    size_t L = strlen(pl->trace_path);
+    snprintf(path, sizeof path, "%.*s.wav", (int)(L > 4 ? L - 4 : L), pl->trace_path);
+    pl->wav = fopen(path, "wb");
+    if (pl->wav == NULL) {
+        return;
+    }
+    uint32_t rate = (uint32_t)pl->judge.fs;
+    fwrite("RIFF", 1, 4, pl->wav); wav_u32(pl->wav, 0); fwrite("WAVE", 1, 4, pl->wav);
+    fwrite("fmt ", 1, 4, pl->wav); wav_u32(pl->wav, 16); wav_u16(pl->wav, 1); wav_u16(pl->wav, 2);
+    wav_u32(pl->wav, rate); wav_u32(pl->wav, rate * 4u); wav_u16(pl->wav, 4); wav_u16(pl->wav, 16);
+    fwrite("data", 1, 4, pl->wav); wav_u32(pl->wav, 0);
+    pl->wav_n = 0;
+}
+
+/** @brief Silence up to stereo frame @p n (exclusive): time no buffer covered. */
+static void wav_silence_to(tw_plant *pl, int64_t n)
+{
+    static const int16_t zero[2 * 256] = { 0 };
+    while (pl->wav != NULL && pl->wav_n < n) {
+        int64_t k = n - pl->wav_n;
+        if (k > 256) k = 256;
+        fwrite(zero, sizeof(int16_t) * 2u, (size_t)k, pl->wav);
+        pl->wav_n += k;
+    }
+}
+
+/** @brief Patch the RIFF and data sizes and close the file. */
+static void wav_close(tw_plant *pl)
+{
+    if (pl->wav == NULL) {
+        return;
+    }
+    uint64_t bytes = (uint64_t)pl->wav_n * 4u;
+    if (bytes > 0xFFFFFFF0ull - 36u) bytes = 0xFFFFFFF0ull - 36u;   /* a RIFF size is 32-bit */
+    fseek(pl->wav, 4, SEEK_SET);  wav_u32(pl->wav, (uint32_t)(36u + bytes));
+    fseek(pl->wav, 40, SEEK_SET); wav_u32(pl->wav, (uint32_t)bytes);
+    fclose(pl->wav);
+    pl->wav = NULL;
+}
+
 static void cb_i2s_out(void *ctx, uint64_t t_us, const int16_t *lr, size_t frames, uint32_t sample_rate)
 {
     tw_plant *pl = (tw_plant *)ctx;
@@ -366,6 +423,17 @@ static void cb_i2s_out(void *ctx, uint64_t t_us, const int16_t *lr, size_t frame
     double t = pl->fw_t0 + (double)t_us / 1e6;
     int64_t s0 = (int64_t)llround(t * pl->judge.fs);
     agl_judge_audio(&pl->judge, s0, lr, frames);
+    /* The recording takes the same samples at the same places: silence before, overlap skipped. */
+    if (pl->want_wav) {
+        wav_open(pl);
+        wav_silence_to(pl, s0);
+        int64_t skip = pl->wav_n - s0;
+        if (pl->wav != NULL && skip < (int64_t)frames) {
+            if (skip < 0) skip = 0;
+            fwrite(lr + 2 * skip, sizeof(int16_t) * 2u, frames - (size_t)skip, pl->wav);
+            pl->wav_n = s0 + (int64_t)frames;
+        }
+    }
 }
 
 static void cb_log_line(void *ctx, uint64_t t_us, const char *line)
@@ -377,6 +445,8 @@ static void cb_log_line(void *ctx, uint64_t t_us, const char *line)
     double t = pl->fw_t0 + (double)t_us / 1e6;
     if (pl->console) {
         fprintf(pl->console, "%10.4f  %s\n", t, line);
+        /* Flushed per line: a run that never returns (a firmware or host hang) must still leave its last words. */
+        fflush(pl->console);
     }
     /* The boot's last line (app_main.c: ESP_LOGI(TAG, "running")): the flight tasks are up. */
     if (strstr(line, "app: running") != NULL && pl->n_boots > 0 && !pl->box_ready) {
@@ -414,6 +484,7 @@ static void cb_on_reset(void *ctx, uint64_t t_us, fwhost_reset_kind_t kind, int 
         b->reason = reason;
         b->t_running = -1.0;
         b->h_at_boot = agl_h_at(pl, t);
+        b->h_at_reset = b->h_at_boot;
     } else {
         pl->n_overflow++;
     }
@@ -718,6 +789,7 @@ void tw_plant_destroy(tw_plant *pl)
         pl->host = NULL;
     }
     tw_trace_close(&pl->trace);
+    wav_close(pl);
     if (pl->console) {
         fclose(pl->console);
         pl->console = NULL;
@@ -806,6 +878,8 @@ static void log_step(tw_plant *pl)
     s->dark_s    = (pl->dark_since >= 0.0 && pl->box_on) ? (float)(t - pl->dark_since) : 0.0f;
     if (s->dark_s < 0.0f) s->dark_s = 0.0f;
     s->box_ready = (uint8_t)(pl->box_on && pl->box_ready);
+    s->acq_ready = (uint8_t)(s->box_ready && pl->n_boots > 0 &&
+                             (t - pl->boots[pl->n_boots - 1].t_running) >= pl->t_acq_s);
     s->armed     = (uint8_t)pl->armed;
     s->live      = (uint8_t)sensor_live(pl, t);
 }
@@ -850,6 +924,10 @@ int tw_plant_step(tw_plant *pl)
      * its play start). Time before t1 that no buffer covers is time the channel was not playing: disabled by the
      * firmware, or the box unpowered. The DAC is silent then, and the listener hears silence, not the last buffer. */
     agl_judge_advance_to(&pl->judge, (int64_t)llround(t1 * pl->judge.fs));
+    if (pl->want_wav) {
+        wav_open(pl);
+        wav_silence_to(pl, (int64_t)llround(t1 * pl->judge.fs));
+    }
     pl->steps++;
     pl->t = (double)pl->steps * pl->dt;
 
@@ -963,6 +1041,8 @@ int tw_plant_set_scalar(tw_plant *pl, const char *name, double value)
     if (strcmp(name, "sensor.lost_cm") == 0 && value >= 0.0 && value <= 16383.0) { w->lost_cm = (int)value; return 0; }
     if (strcmp(name, "sensor.pre_mode") == 0 && (value == 0.0 || value == 1.0)) { w->pre_mode = (int)value; return 0; }
     if (strcmp(name, "box.power_at_ft") == 0 && value >= 0.0 && pl->steps == 0) { pl->power_at_ft = value; return 0; }
+    if (strcmp(name, "recorder.dump") == 0 && (value == 0.0 || value == 1.0)) { pl->dump_flog = (int)value; return 0; }
+    if (strcmp(name, "recorder.wav") == 0 && (value == 0.0 || value == 1.0) && pl->steps == 0) { pl->want_wav = (int)value; return 0; }
     if (strcmp(name, "fault.blind") == 0) { w->blind = value != 0.0; tw_plant_emit(&pl->sink, pl->t, "inject", name, value); return 0; }
     if (strcmp(name, "fault.blind_at_ft") == 0 && value >= 0.0) { pl->blind_at_ft = value; return 0; }
     if (strcmp(name, "fault.blind_for_s") == 0 && value >= 0.0) { pl->blind_for_s = value; return 0; }

@@ -94,6 +94,9 @@ typedef struct {
     int64_t  p;             /**< scan cursor                                  */
     int64_t  quiet_len;     /**< silent samples before the cursor             */
     int64_t  cand;          /**< the rise being identified                    */
+    int64_t  last_end;      /**< end of the last word heard (no new word starts before it) */
+    int      in_unknown;    /**< the last sound heard is unexplained and still sounding */
+    int64_t  quiet_run;     /**< silent samples in a row at the cursor (what ends an unexplained sound) */
     agl_heard_t heard[AGL_J_MAX_HEARD];
     int      n_heard;
     int      heard_overflow;

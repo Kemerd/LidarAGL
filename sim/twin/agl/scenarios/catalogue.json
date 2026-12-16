@@ -79,7 +79,8 @@
           "ac.p5.kind": 1,
           "ac.p5.a": 40.0,
           "ac.p5.b": 0,
-          "ac.p5.c": 0
+          "ac.p5.c": 0,
+          "recorder.wav": 1
         }
       },
       "thresholds": [
@@ -217,11 +218,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -277,7 +285,8 @@
           "ac.p5.kind": 1,
           "ac.p5.a": 40.0,
           "ac.p5.b": 0,
-          "ac.p5.c": 0
+          "ac.p5.c": 0,
+          "recorder.wav": 1
         }
       },
       "thresholds": [
@@ -415,11 +424,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -434,6 +450,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -613,11 +636,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -811,11 +841,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -830,6 +867,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -1009,11 +1053,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 5,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -1207,11 +1258,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 5,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -1226,6 +1284,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -1412,11 +1477,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
-          "limit": 7,
+          "limit": 6,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -1617,11 +1689,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
-          "limit": 7,
+          "limit": 6,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -1636,6 +1715,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -1827,11 +1913,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 10,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -2037,11 +2130,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 10,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -2056,6 +2156,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -2251,11 +2358,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 14,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -2465,11 +2579,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 14,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -2484,6 +2605,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -2789,11 +2917,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -3120,11 +3255,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -3146,6 +3288,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the bursts put garbage on the line"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -3327,11 +3476,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 5,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -3348,11 +3504,11 @@
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
         },
         {
-          "metric": "alerts_expected",
-          "op": ">=",
-          "limit": 1,
-          "kind": "derived",
-          "source": "a 2 s outage above the tone band needs the chirp"
+          "metric": "alerts_mistimed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp for this outage starts between LOST_SIGNAL_MUTE_MS and LOST_SIGNAL_MUTE_MS + 2 x POLL_MS_CRUISE + tick + I2S queue after it began (a 2.0 s outage is shorter than that worst case, so the chirp may or may not come)"
         }
       ]
     },
@@ -3534,11 +3690,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 5,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -3555,11 +3718,18 @@
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
         },
         {
-          "metric": "alerts_expected",
+          "metric": "alerts_mistimed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp for this outage starts between LOST_SIGNAL_MUTE_MS and LOST_SIGNAL_MUTE_MS + 2 x POLL_MS_CRUISE + tick + I2S queue after it began (a 2.0 s outage is shorter than that worst case, so the chirp may or may not come)"
+        },
+        {
+          "metric": "light_sleeps",
           "op": ">=",
           "limit": 1,
-          "kind": "derived",
-          "source": "a 2 s outage above the tone band needs the chirp"
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -3749,6 +3919,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -3947,11 +4124,25 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "touchdowns",
           "op": "==",
           "limit": 1,
           "kind": "derived",
           "source": "one landing"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -4142,6 +4333,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -4341,11 +4539,25 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "touchdowns",
           "op": "==",
           "limit": 1,
           "kind": "derived",
           "source": "one landing"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -4541,11 +4753,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -4755,11 +4974,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -4774,6 +5000,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -4816,7 +5049,8 @@
           "ac.p5.a": 40.0,
           "ac.p5.b": 0,
           "ac.p5.c": 0,
-          "fault.unplug_at_ft": 200
+          "fault.unplug_at_ft": 200,
+          "recorder.wav": 1
         }
       },
       "thresholds": [
@@ -4952,6 +5186,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -5008,7 +5249,8 @@
           "ac.p5.a": 40.0,
           "ac.p5.b": 0,
           "ac.p5.c": 0,
-          "fault.unplug_at_ft": 200
+          "fault.unplug_at_ft": 200,
+          "recorder.wav": 1
         }
       },
       "thresholds": [
@@ -5146,6 +5388,13 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "touchdowns",
           "op": "==",
           "limit": 1,
@@ -5158,6 +5407,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "an outage at 200 ft needs the chirp"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -5353,11 +5609,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -5574,11 +5837,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -5600,6 +5870,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "garbage was on the line"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -5789,6 +6066,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -5994,6 +6278,13 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "touchdowns",
           "op": "==",
           "limit": 1,
@@ -6006,6 +6297,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "garbage was on the line"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -6176,6 +6474,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "garbage_pairs",
@@ -6362,6 +6667,13 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "garbage_pairs",
           "op": ">=",
           "limit": 1,
@@ -6374,6 +6686,13 @@
           "limit": 0,
           "kind": "requirement",
           "source": "LidarAGL_SPEC 6.3: no callout before the ladder is armed"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -6416,7 +6735,8 @@
           "ac.p5.a": 40.0,
           "ac.p5.b": 0,
           "ac.p5.c": 0,
-          "fault.brownout_at_ft": 150
+          "fault.brownout_at_ft": 150,
+          "recorder.dump": 1
         }
       },
       "thresholds": [
@@ -6552,6 +6872,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -6615,7 +6942,8 @@
           "ac.p5.a": 40.0,
           "ac.p5.b": 0,
           "ac.p5.c": 0,
-          "fault.brownout_at_ft": 150
+          "fault.brownout_at_ft": 150,
+          "recorder.dump": 1
         }
       },
       "thresholds": [
@@ -6753,6 +7081,13 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "touchdowns",
           "op": "==",
           "limit": 1,
@@ -6772,6 +7107,13 @@
           "limit": 2,
           "kind": "derived",
           "source": "power-up and the brown-out"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -6952,6 +7294,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -7155,6 +7504,13 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "touchdowns",
           "op": "==",
           "limit": 1,
@@ -7174,6 +7530,13 @@
           "limit": 4,
           "kind": "derived",
           "source": "power-up and three brown-outs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     },
@@ -7206,7 +7569,8 @@
           "ac.p2.c": 0,
           "ac.h0_ft": 400,
           "ac.v0_fpm": -2000,
-          "box.power_at_ft": 100
+          "box.power_at_ft": 100,
+          "recorder.dump": 1
         }
       },
       "thresholds": [
@@ -7342,6 +7706,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -7388,7 +7759,8 @@
           "ac.p2.c": 0,
           "ac.h0_ft": 400,
           "ac.v0_fpm": -2000,
-          "box.power_at_ft": 100
+          "box.power_at_ft": 100,
+          "recorder.dump": 1
         }
       },
       "thresholds": [
@@ -7524,6 +7896,13 @@
           "limit": 0,
           "kind": "derived",
           "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
         },
         {
           "metric": "touchdowns",
@@ -7724,11 +8103,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -7929,11 +8315,18 @@
           "source": "the verdict saw every word and crossing"
         },
         {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
           "metric": "rungs_owed",
           "op": ">=",
           "limit": 7,
           "kind": "derived",
-          "source": "the approach reaches the ladder: rungs at or below 200 ft are crossed with the sensor clean (300 sits in the reach's edge)"
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
         },
         {
           "metric": "touchdowns",
@@ -7948,6 +8341,13 @@
           "limit": 1,
           "kind": "derived",
           "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "light_sleeps",
+          "op": ">=",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "config.h SLEEP_MODE_ENABLE: 1 = allow light-sleep in GROUND/CRUISE; app_main.c sleep policy (sleep while the sensor is dark or the state is GROUND). This flight has both"
         }
       ]
     }

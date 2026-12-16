@@ -1,0 +1,17 @@
+{
+  "schema": "nihil-extension/1",
+  "id": "agl-catalogue",
+  "title": "LidarAGL twin: the scenario catalogue",
+  "kind": "tests",
+  "description": "Builds the project module, then flies every row of sim/twin/agl/scenarios/MATRIX.txt on its seeds (19 scenarios, sleep off and sleep on, seeds 1-3) through the agl plant's runner, the unmodified firmware on the virtual-time host. One check per run; the runner's verdict is the check. Results in .nihil/build/scenario-runs/agl/<stamp>/results.md.",
+  "tests": {
+    "command": ["python", "-I", "sim/twin/agl/tools/run_catalogue.py", "--build"],
+    "summary_regex": "^\\[hil\\] agl_catalogue: (?<passed>\\d+)/(?<total>\\d+) checks passed, (?<failed>\\d+) failed",
+    "unavailable_regex": "^\\[agl\\] unavailable:",
+    "timeout_min": 90,
+    "silent_min": 30,
+    "slot": { "kind": "sim" },
+    "group": "twin_agl",
+    "tags": ["twin", "firmware", "scenarios"]
+  }
+}

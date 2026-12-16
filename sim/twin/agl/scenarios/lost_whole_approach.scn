@@ -21,6 +21,7 @@
 # wdt_trips == 0: requirement, v1.61 task watchdog: no task may starve
 # panics == 0: requirement, no panic reset
 # log_overflow == 0: derived, the verdict saw every word and crossing
+# frame_errors_unseen == 0: requirement, sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)
 # touchdowns == 1: derived, one landing
 name = lost_whole_approach
 duration_s = 190
@@ -69,4 +70,5 @@ accept detector_mismatch <= 0
 accept wdt_trips == 0
 accept panics == 0
 accept log_overflow == 0
+accept frame_errors_unseen == 0
 accept touchdowns == 1
