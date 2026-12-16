@@ -20,6 +20,8 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
+| Q-054 | 2026-12-16 | The placeholder audit flags 11 lines in the project's own code, and none of them is unfinished work: will you waive them? | Waive all 11, with the reasons above (recommended); Reword the comments instead; Leave them red for now | A green audit_placeholders suite in `nihil gate ci`. Nothing else waits on it. Agents may not write waivers: only you can. | 2026-12-20T06:00:00Z | open |
+| Q-055 | 2026-12-16 | `gen_clips.py --placeholder-tones` writes beeps over the real callout clips the firmware embeds: keep that mode, fence it off, or remove it? | Fence it: beeps go to their own folder (recommended); Remove the mode; Keep it as it is | Whether a bench run of the clip tool can ever put beeps into a flight build. Nothing else waits on it. | 2026-12-20T06:00:00Z | open |
 
 ## Closed
 
@@ -204,3 +206,37 @@ Options:
 - `remove` **Sleep off, and take the sleep code out**: Less code in the flight image and one fewer build variant. A larger change to a flown source file.
 
 Refs: `firmware/esp32s3_lidaragl/main/config.h`, `docs/data/flown_config/2026-12-09/README.md`
+
+### Q-054: The 11 audit findings in your own code
+
+Each line was checked by Basalt and then by me against the code around it:
+- `emulator/sim_glue.c:300`, `:307` (flagged high, "fake success"): two getters that hand the web emulator's menu its two tone-start options, 200 ft and 100 ft. Returning a constant is their whole job.
+- `config.h:227` "fake": says a stuck byte pattern cannot *fake* physical reachability.
+- `test_flight.c:768`, `test_range_filter.c:524`, `:1234` "assumed": history of rejected approaches, or says the opposite ("rather than assumed away").
+- `emulator/sim.js:905` "stand-in": a working approximation of the duck envelope, described as one.
+- `tools/bench_sim/test_codec.py` "eyeballed", `tools/qc/qc_sim.py` "guessed" ("rather than sleeping a guessed interval"), `tools/gen_clips.py:272` "fake" ("refuse rather than ship fake speech").
+- `tools/gen_clips.py:188` "placeholder": a real, labelled bench mode, see the next question.
+
+A 12th finding, `emulator/package/sim.js`, is a git-ignored packaged copy: that is Nihil counting ignored output (BR-27b7cdcf2c39), not yours to waive.
+
+Options:
+
+- `waive` **Waive all 11, with the reasons above** (default): You sign them in Nihil; the audit suite goes green on the project's own share.
+- `reword` **Reword the comments instead**: Change the words so the scanner stops matching. It hides the scanner's view rather than answering it, and touches flown source comments.
+- `leave` **Leave them red for now**: The CI stays red on this suite.
+
+Refs: `emulator/sim_glue.c`, `firmware/esp32s3_lidaragl/main/config.h`, `tools/gen_clips.py`
+
+### Q-055: The beep mode in gen_clips.py
+
+The mode is deliberate and loudly labelled ("PLACEHOLDER BEEPS, not spoken numbers ... bench testing only"). But it writes into `firmware/esp32s3_lidaragl/assets/clips/`, the same folder the firmware build embeds. One bench run, then a build and a flash, and the aircraft says beeps instead of numbers.
+
+The spoken clips today come from the WAVs in `assets/original_audio/`, so nobody needs the beep mode to build.
+
+Options:
+
+- `fence` **Fence it: beeps go to their own folder** (default): The mode writes to a bench-only folder the firmware build never reads. Nothing is lost.
+- `remove` **Remove the mode**: No beep clips at all; the tool only makes real speech or refuses.
+- `keep` **Keep it as it is**: The warning stays the only guard.
+
+Refs: `tools/gen_clips.py`
