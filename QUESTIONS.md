@@ -20,8 +20,6 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
-| Q-054 | 2026-12-16 | The placeholder audit flags 11 lines in the project's own code, and none of them is unfinished work: will you waive them? | Waive all 11, with the reasons above (recommended); Reword the comments instead; Leave them red for now | A green audit_placeholders suite in `nihil gate ci`. Nothing else waits on it. Agents may not write waivers: only you can. | 2026-12-20T06:00:00Z | open |
-| Q-055 | 2026-12-16 | `gen_clips.py --placeholder-tones` writes beeps over the real callout clips the firmware embeds: keep that mode, fence it off, or remove it? | Fence it: beeps go to their own folder (recommended); Remove the mode; Keep it as it is | Whether a bench run of the clip tool can ever put beeps into a flight build. Nothing else waits on it. | 2026-12-20T06:00:00Z | open |
 
 ## Closed
 
@@ -80,6 +78,8 @@ and a row goes into `DECISIONS.md`.
 | Q-001 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? | idk i thought u did that | D-068 | 2026-12-09 |
 | Q-052 | 2026-12-09 | When the aircraft sinks faster than the voice can keep up below 50 ft, which callouts should win? | Low rungs win: skip ahead so "ten" is on time | D-069 | 2026-12-16 |
 | Q-053 | 2026-12-09 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? | Sleep off for now, because I thought it was causing issues | D-070 | 2026-12-16 |
+| Q-054 | 2026-12-16 | The placeholder audit flags 11 lines in the project's own code, and none of them is unfinished work: will you waive them? | Uhhh idk fix them or whatever ? | D-071 | 2026-12-16 |
+| Q-055 | 2026-12-16 | `gen_clips.py --placeholder-tones` writes beeps over the real callout clips the firmware embeds: keep that mode, fence it off, or remove it? | Yes we keep beeps and i think we duck them when spoken or something? or idk, if theyre placeholder them dont write into firmware or something idk | D-072 | 2026-12-16 |
 
 ## Question details
 
