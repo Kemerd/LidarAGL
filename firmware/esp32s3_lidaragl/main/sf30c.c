@@ -126,8 +126,8 @@ void sf30c_init(void)
                                  UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
 
     /*  Unmask the framing-error interrupt. uart_driver_install() enables only
-     *  UART_INTR_CONFIG_FLAG (RX full/timeout, overflow, break, parity, TX
-     *  break), which does NOT include UART_INTR_FRAM_ERR, so without this the
+     *  UART_INTR_CONFIG_FLAG (RX full/timeout, overflow, break detect, parity,
+     *  wakeup), which does NOT include UART_INTR_FRAM_ERR, so without this the
      *  driver never posts UART_FRAME_ERR and uart_errors_pending() can never
      *  see the most common corruption on this wire: a stop bit sampled low.
      *
