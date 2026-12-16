@@ -148,7 +148,7 @@ let api = {};            // cwrap'd sim_* functions
 let targetAgl  = 0;      // where the user wants the aircraft (raw -> sm_step)
 let displayAgl = 0;      // eased copy, for smooth drawing
 let lastTs     = 0;      // previous rAF timestamp (ms)
-// The AGL the machine last stepped at — the emulator's stand-in for the
+// The AGL the machine last stepped at — the emulator's model of the
 // tracker's sink rate: (targetAgl - prevStepAgl) / dt is the rate the callout
 // lead (sm_ctx_t.lead_rate_fps) plans with. NaN until the first step, which
 // the C guard turns into 0 (no lead).
@@ -532,6 +532,11 @@ function applyVoiceVolume(db) {
 function initMachine(state) {
   api.init(state);
   api.setToneStart(toneStartFt);
+  // A restart is a new track: no previous height, so no rate (and no callout
+  // lead) until the next frame measures one. Without this, the jump from the
+  // old height to a new start reads as a huge sink rate for one frame.
+  prevStepAgl = NaN;
+  api.setLeadRate(NaN);
 }
 
 /**
@@ -1402,6 +1407,7 @@ function startApproach() {
   displayAgl = startFt;                   // snap the glyph; the run glides from here
   initMachine(0 /* ST_GROUND */);         // clean restart (re-applies tone start)...
   api.step(startFt, 0.001);               // ...then seat the machine at altitude
+  prevStepAgl = startFt;                  // the rate measures from the seat height
   lastFiredFt = null;
   flareFade   = 1;                        // re-arm the flare fade for the descent
 
