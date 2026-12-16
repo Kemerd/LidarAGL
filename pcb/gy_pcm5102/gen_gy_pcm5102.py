@@ -157,14 +157,35 @@ def _declare_custom_footprints(b: bp.Board) -> dict[str, str]:
     return {"left": fp_left, "bottom": fp_bottom, "jack": fp_jack}
 
 
-def build(out_dir: str | None = None) -> bp.Board:
+# ---- The bottom pad row's nets a system may join to its own nets (a harness conductor carries ONE net, so a pad wired
+#      to another board's pad must carry that board's net name; SYSTEM.md section 1). Nothing else of the board joins.
+JOINABLE_NETS = ("SCK_IN", "BCK_IN", "DIN_IN", "LRCK_IN", "VIN")
+
+
+def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.Board:
     """
     Construct and return the GY-PCM5102 Board declaration. No system-wide declarations (environment, stress,
     harnesses, scenarios), so it can be added to a multi-board System with System.add().
+
+    join  {pad-row net: system net}: how a system wires the bottom pad row (J102) into its own nets, e.g.
+          {"BCK_IN": "GP5", "VIN": "3V3"} for interfaces/WIRING.md section 2. Only JOINABLE_NETS may be joined; the
+          whole net is renamed on every part it touches. None or {} (the standalone board) changes nothing.
     """
     target_dir = HERE if out_dir is None else str(out_dir)
     if not target_dir.strip():
         raise ValueError("build: out_dir must be a non-empty path string")
+
+    # ---- the join table, checked before anything is declared: a typo must stop the run, not leave a pad unjoined
+    join = dict(join or {})
+    for src_net, dst_net in join.items():
+        if src_net not in JOINABLE_NETS:
+            raise ValueError(f"build: join key {src_net!r} is not a pad-row net of J102 ({', '.join(JOINABLE_NETS)})")
+        if not isinstance(dst_net, str) or not dst_net.strip():
+            raise ValueError(f"build: join[{src_net!r}] must name a net, got {dst_net!r}")
+
+    def joined(net: str) -> str:
+        """The net a pad-row net is declared on: the system's name when joined, else the board's own."""
+        return join.get(net, net)
 
     b = bp.Board(
         BOARD,
@@ -188,11 +209,11 @@ def build(out_dir: str | None = None) -> bp.Board:
     j102_pins = [("1", "SCK", "passive"), ("2", "BCK", "passive"), ("3", "DIN", "passive"),
                  ("4", "LRCK", "passive"), ("5", "GND", "passive"), ("6", "VIN", "passive")]
     b.part("J102", "I2S_PWR_6P", "PCB-PADS-6", fps["bottom"], j102_pins,
-           {"1": "SCK_IN", "2": "BCK_IN", "3": "DIN_IN", "4": "LRCK_IN", "5": "GND", "6": "VIN"},
+           {"1": joined("SCK_IN"), "2": joined("BCK_IN"), "3": joined("DIN_IN"), "4": joined("LRCK_IN"), "5": "GND", "6": joined("VIN")},
            height_mm=0.1, in_bom=False, note="Bottom pad row SCK, BCK, DIN, LCK, GND, VIN [REF-015] image-12/-14")
     rn_pins = [(str(n), str(n), "passive") for n in range(1, 9)]
     b.part("RN101", "4x22R", "ARRAY-4x0402-22R", FP_RN4, rn_pins,
-           {"1": "SCK_IN", "8": "SCK", "2": "BCK_IN", "7": "BCK", "3": "DIN_IN", "6": "DIN", "4": "LRCK_IN", "5": "LRCK"},
+           {"1": joined("SCK_IN"), "8": "SCK", "2": joined("BCK_IN"), "7": "BCK", "3": joined("DIN_IN"), "6": "DIN", "4": joined("LRCK_IN"), "5": "LRCK"},
            height_mm=0.35, note="Four 22R series resistors, array marked 220 in photo [REF-015] image-14")
     b.part("JP101", "SCK-GND (open)", "SOLDER-JUMPER-2", FP_JP2, PINS_2, {"1": "SCK", "2": "GND"},
            height_mm=0.05, in_bom=False,
@@ -217,9 +238,9 @@ def build(out_dir: str | None = None) -> bp.Board:
     #  Stage REG_A: analog 3.3 V regulator 'LG33' (VIN -> A3V3), its caps, the power LED and its 1k [REF-015]
     # =================================================================================================================
     b.part("U102", "LG33 (A3V3)", "LG33-SOT23-5", FP_SOT23_5, _ldo_pins(),
-           {"1": "VIN", "2": "GND", "3": "VIN", "5": "A3V3"}, height_mm=1.45,
+           {"1": joined("VIN"), "2": "GND", "3": joined("VIN"), "5": "A3V3"}, height_mm=1.45,
            note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open")
-    b.part("C101", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "VIN", "2": "GND"}, height_mm=0.5, note="A-LDO input '0.1' [REF-015]")
+    b.part("C101", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="A-LDO input '0.1' [REF-015]")
     b.part("C102", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=1.25, note="A-LDO output '10' [REF-015]; the larger cap above the left LG33")
     b.part("C103", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=0.5, note="A-LDO output '0.1' [REF-015]")
     b.part("R103", "1k", "0402-1K", FP_R0402, PINS_2, {"1": "A3V3", "2": "LED_A"}, height_mm=0.35, note="LED resistor '1K' [REF-015], marked 102 in photo")
@@ -229,9 +250,9 @@ def build(out_dir: str | None = None) -> bp.Board:
     #  Stage REG_D: digital 3.3 V regulator 'LG33' (VIN -> D3V3) and its caps [REF-015]
     # =================================================================================================================
     b.part("U103", "LG33 (D3V3)", "LG33-SOT23-5", FP_SOT23_5, _ldo_pins(),
-           {"1": "VIN", "2": "GND", "3": "VIN", "5": "D3V3"}, height_mm=1.45,
+           {"1": joined("VIN"), "2": "GND", "3": joined("VIN"), "5": "D3V3"}, height_mm=1.45,
            note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open")
-    b.part("C104", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "VIN", "2": "GND"}, height_mm=0.5, note="D-LDO input '0.1' [REF-015]")
+    b.part("C104", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="D-LDO input '0.1' [REF-015]")
     b.part("C105", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=1.25, note="D-LDO output '10' [REF-015]; the larger cap above the right LG33")
     b.part("C106", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="D-LDO output '0.1' [REF-015]")
 
@@ -332,8 +353,11 @@ def build(out_dir: str | None = None) -> bp.Board:
     # ---- I2S net class: the stock 4 x 0402 convex array has 0.15 mm between its own pads, under the 0.20 mm default
     #      net-class clearance; 0.15 mm is the board's DRC floor (JLC_RULES clearance, above JLCPCB's published 0.127 mm
     #      minimum), so these eight nets take it. No rule of the board is lowered.
+    #      A pad-row net a system joins takes its system name here too; one joined to GND (the SCK strap of
+    #      interfaces/WIRING.md) is ground, not an I2S line, and leaves the class.
+    i2s_nets = [joined(x) for x in ("SCK_IN", "BCK_IN", "DIN_IN", "LRCK_IN")] + ["SCK", "BCK", "DIN", "LRCK"]
     b.netclass("I2S", track=0.15, clearance=0.15, via=0.6, drill=0.3,
-               nets=["SCK_IN", "BCK_IN", "DIN_IN", "LRCK_IN", "SCK", "BCK", "DIN", "LRCK"])
+               nets=[x for x in i2s_nets if x != "GND"])
 
     return b
 
