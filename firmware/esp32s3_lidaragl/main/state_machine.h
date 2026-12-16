@@ -115,6 +115,29 @@ typedef struct {
      *  which is exactly the historical behaviour.                              */
     float      lead_rate_fps;
     float      prev_lead_ft;   /**< The lead applied on the previous step.     */
+
+    /*  "Low rungs win" (D-069). The low rungs are 10 ft apart, 0.3 s at a
+     *  2000 fpm approach, while each word takes ~0.5 s to say, so speaking
+     *  every one makes the next ones late and "ten" latest of all. When a rung
+     *  is due, sm_step() looks ahead along the lower rungs at the tracker's
+     *  current sink rate and SKIPS the rung's number when saying it would make
+     *  the lowest rung late (or when it would itself start late). The caller
+     *  describes how long the voice is busy for each rung; all zero (the
+     *  sm_init default) means "unknown", and then nothing is ever skipped,
+     *  which is exactly the historical behaviour.                              */
+    float      voice_number_s[SM_MAX_CALLOUTS]; /**< Seconds the voice spends on
+                                                     rung i's number; 0 = rung
+                                                     not voiced (capped, tone-
+                                                     only mode) or unknown.     */
+    float      voice_tail_s[SM_MAX_CALLOUTS];   /**< Seconds of the paired call
+                                                     that ALWAYS follows rung i's
+                                                     crossing, number skipped or
+                                                     not ("check gear").        */
+    float      voice_busy_s;    /**< Seconds the voice is still committed to the
+                                     calls this machine let through.            */
+    float      voice_pending_s; /**< Voice time sm_reanchor() committed this tick,
+                                     folded into voice_busy_s by the next
+                                     sm_step() AFTER it advances the clock.     */
 } sm_ctx_t;
 
 /** Result of one sm_step() evaluation. */
@@ -139,6 +162,13 @@ typedef struct {
                                         /**< climb fires the "positive rate" call.*/
     float          vert_fps;       /**< Smoothed vertical rate handed to the   */
                                    /**< audio engine for the vario blip (+up). */
+    int            skipped_callout; /**< Rung whose NUMBER was skipped this tick
+                                         so a lower rung stays on time (D-069),
+                                         or -1. It is still in crossed_mask, so
+                                         its paired "check gear" still plays.   */
+    int            skipped_for;     /**< The lower rung index that skip protects,
+                                         or the skipped rung itself when it was
+                                         skipped for starting late; -1 if none. */
 } sm_out_t;
 
 /**

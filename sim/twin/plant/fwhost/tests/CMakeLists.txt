@@ -11,7 +11,17 @@ set(FWT_CASES
     "T1d:restart_in_flight"
     "T1e:reset_kinds"
     "T1f:determinism"
-    "T1g:frame_error")
+    "T1g:frame_error"
+    "T1h1000:rate_1000fpm"
+    "T1h1000f:rate_1000fpm_flare"
+    "T1h2000:rate_2000fpm"
+    "T1h2000f:rate_2000fpm_flare"
+    "T1h3500:rate_3500fpm"
+    "T1h3500f:rate_3500fpm_flare"
+    "T1h4000:rate_4000fpm"
+    "T1h4000f:rate_4000fpm_flare"
+    "T1h6000:rate_6000fpm"
+    "T1h6000f:rate_6000fpm_flare")
 
 foreach(variant sleep0 sleep1)
     # SLEEP_MODE_ENABLE value the variant's firmware was compiled with.

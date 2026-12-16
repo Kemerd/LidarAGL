@@ -83,6 +83,14 @@ static float s_gear_check_ft = 0.0f;
  *  (via the sm context) and the audio engine's fade-in schedule so both agree.     */
 static float s_tone_start_ft = TONE_START_FT;
 
+/*  Voice time per ladder rung (seconds), for the state machine's "low rungs
+ *  win" plan (D-069; see sm_ctx_t.voice_number_s). Built once at boot by
+ *  build_voice_plan() from the real clip lengths and the pilot's settings, and
+ *  copied into the context after every sm_init(). All zero (a tone-only mode,
+ *  or before boot sets them) leaves the plan inert.                            */
+static float s_voice_number_s[SM_MAX_CALLOUTS];
+static float s_voice_tail_s[SM_MAX_CALLOUTS];
+
 /*  "Positive rate" climb callout enable flag. Disabled by default; the state
  *  machine always evaluates the detector, but we only speak it when enabled.      */
 static bool  s_posrate_enabled = false;
@@ -777,11 +785,19 @@ static void run_config_menu(void)
  *          (see the light-sleep block in logic_task): while the channel is
  *          suspended the audio task discards the callout queue.
  *
+ *          A rung the voice plan SKIPPED (D-069: saying it would have made
+ *          a lower rung late) arrives as @p skipped with fired == -1. Its
+ *          number is not queued, but it is in @p crossed, so a paired "check
+ *          gear" still plays; the skip is logged and recorded in the black box.
+ *
  * @param fired    Profile callout index to speak, or -1 for none.
  * @param crossed  Every rung passed this tick (bit i = profile callout i).
+ * @param skipped  Profile index whose number the voice plan skipped, or -1.
+ * @param skipped_for  The rung that skip protects (sm_out_t.skipped_for), or -1.
  * @param state    State-machine state, for the log line only.
  */
-static void speak_descent_callout(int fired, uint32_t crossed, sm_state_t state)
+static void speak_descent_callout(int fired, uint32_t crossed, int skipped,
+                                  int skipped_for, sm_state_t state)
 {
     if (g_profile == NULL) {
         return;                          /* defensive: set once at boot         */
@@ -803,6 +819,25 @@ static void speak_descent_callout(int fired, uint32_t crossed, sm_state_t state)
         }
     }
 
+    /*  Low rungs win: the number was dropped so a lower one is on time.
+     *  Recorded as (skipped clip, protected clip); the protected id equals the
+     *  skipped one when the word itself would have started late.            */
+    bool was_skipped = (fired < 0 && skipped >= 0 && (size_t)skipped < n);
+    if (was_skipped) {
+        float        ft  = g_profile->callouts[skipped];
+        callout_id_t cid = callout_id_for_ft(ft);
+        bool         pr  = (skipped_for >= 0 && (size_t)skipped_for < n);
+        callout_id_t pid = pr ? callout_id_for_ft(g_profile->callouts[skipped_for]) : CO_COUNT;
+        flightlog_event(FLOG_EV_CALLOUT_SKIPPED, (int32_t)cid, (int32_t)pid);
+        if (pr && skipped_for != skipped) {
+            ESP_LOGI(TAG, "callout %.0f ft skipped: %.0f ft would be late (state=%d)",
+                     (double)ft, (double)g_profile->callouts[skipped_for], state);
+        } else {
+            ESP_LOGI(TAG, "callout %.0f ft skipped: voice busy, it would start late "
+                          "(state=%d)", (double)ft, state);
+        }
+    }
+
     if (fired >= 0 && (size_t)fired < n) {
         float ft = g_profile->callouts[fired];
         if (ft <= s_start_alt_ft || is_gear_check) {
@@ -820,12 +855,74 @@ static void speak_descent_callout(int fired, uint32_t crossed, sm_state_t state)
                      ft, s_start_alt_ft);
         }
     } else if (is_gear_check) {
-        /*  The gear-check rung was passed while the laser was blind and its
-         *  number was too late to announce: still remind the pilot.         */
+        /*  The gear-check rung's number was not announced — passed while the
+         *  laser was blind and too late, or skipped so a lower rung is on
+         *  time — but the reminder is a checklist prompt: it still plays.    */
         audio_request_callout(CO_CHECK_GEAR);
-        ESP_LOGI(TAG, "check gear (%.0f ft rung passed blind; number skipped, "
-                      "state=%d)", s_gear_check_ft, state);
+        ESP_LOGI(TAG, "check gear (%.0f ft rung %s; number skipped, state=%d)",
+                 s_gear_check_ft, was_skipped ? "due with a lower rung close behind"
+                                              : "passed blind", state);
     }
+}
+
+/* ---------------------------------------------------------------------------
+ *  Seconds the voice is busy for one queued clip: its samples at SAMPLE_RATE
+ *  plus one render block, because the audio task starts the next queued clip
+ *  only on the block after the previous one ends. A missing clip is 0.
+ * ------------------------------------------------------------------------- */
+static float clip_voice_s(callout_id_t id)
+{
+    if (id == CO_COUNT) {
+        return 0.0f;
+    }
+    const clip_t *cl = callout_clip(id);
+    if (cl == NULL || cl->pcm == NULL || cl->len_bytes < 2u) {
+        return 0.0f;
+    }
+    return ((float)(cl->len_bytes / 2u) + (float)AUDIO_FRAME_LEN) / (float)SAMPLE_RATE;
+}
+
+/* ---------------------------------------------------------------------------
+ *  Build the per-rung voice times the state machine plans with (D-069), from
+ *  the same rules speak_descent_callout() applies: a rung's number is voiced
+ *  when it is at/below the start-altitude cap or is the gear-check rung, and
+ *  the gear-check rung always adds "check gear". Nothing is voiced when the
+ *  audio mode has callouts off. Call once the profile, the cap and the
+ *  gear-check altitude are final.
+ * ------------------------------------------------------------------------- */
+static void build_voice_plan(bool callouts_enabled)
+{
+    memset(s_voice_number_s, 0, sizeof s_voice_number_s);
+    memset(s_voice_tail_s,   0, sizeof s_voice_tail_s);
+    if (g_profile == NULL || !callouts_enabled) {
+        return;
+    }
+    size_t n = g_profile->n_callouts;
+    if (n > SM_MAX_CALLOUTS) {
+        n = SM_MAX_CALLOUTS;
+    }
+    for (size_t i = 0; i < n; ++i) {
+        float ft   = g_profile->callouts[i];
+        bool  gear = (s_gear_check_ft > 0.0f) && fabsf(ft - s_gear_check_ft) < 0.5f;
+        if (ft <= s_start_alt_ft || gear) {
+            s_voice_number_s[i] = clip_voice_s(callout_id_for_ft(ft));
+        }
+        if (gear) {
+            s_voice_tail_s[i] = clip_voice_s(CO_CHECK_GEAR);
+        }
+        ESP_LOGI(TAG, "voice plan: %.0f ft number %.3f s, tail %.3f s",
+                 (double)ft, (double)s_voice_number_s[i], (double)s_voice_tail_s[i]);
+    }
+}
+
+/*  Hand the boot-built voice times to a freshly initialised context. */
+static void apply_voice_plan(sm_ctx_t *sm)
+{
+    if (sm == NULL) {
+        return;
+    }
+    memcpy(sm->voice_number_s, s_voice_number_s, sizeof sm->voice_number_s);
+    memcpy(sm->voice_tail_s,   s_voice_tail_s,   sizeof sm->voice_tail_s);
 }
 
 /* ---------------------------------------------------------------------------
@@ -845,6 +942,7 @@ static void logic_task(void *arg)
      * seeds the default). Boot resolves s_tone_start_ft before this task is created,
      * so it is final by the time we read it here.                                  */
     sm.tone_start_ft = s_tone_start_ft;
+    apply_voice_plan(&sm);   /* clip lengths for "low rungs win" (D-069)    */
 
     int64_t last_us = esp_timer_get_time();
     bool sleep_allowed_prev = false;
@@ -1033,6 +1131,7 @@ static void logic_task(void *arg)
                         if (sm.armed) {
                             sm_init(&sm, ST_GROUND);
                             sm.tone_start_ft = s_tone_start_ft; /* pilot override */
+                            apply_voice_plan(&sm);              /* D-069 clip times */
                             ESP_LOGI(TAG, "demo: parked %us -> disarmed + ground "
                                           "re-anchored at %.2f ft (hoist to re-arm)",
                                      (unsigned)(GROUND_RESET_MS / 1000u),
@@ -1198,8 +1297,9 @@ static void logic_task(void *arg)
          * unaffected). With the cap at the profile top this never suppresses.
          * The late-rung window's number (if any) is the HIGHER of the two and
          * goes first; sm_step() then speaks any genuine crossing below it.    */
-        speak_descent_callout(late_fired, late_crossed, out.state);
-        speak_descent_callout(out.fired_callout, out.crossed_mask, out.state);
+        speak_descent_callout(late_fired, late_crossed, -1, -1, out.state);
+        speak_descent_callout(out.fired_callout, out.crossed_mask,
+                              out.skipped_callout, out.skipped_for, out.state);
 
         /* "Positive rate" climb callout: the state machine confirms a sustained
          * post-liftoff climb (see sm_step); we only voice it when the pilot has
@@ -1574,6 +1674,8 @@ void app_main(void)
      * positive-rate is disabled, and both vario blips are disabled, so an un-config-
      * ured box behaves exactly as before until the pilot turns them on in the menu. */
     s_gear_check_ft     = config_load_gear_check_alt();
+    /* Voice times for the ladder now the cap and the gear rung are final. */
+    build_voice_plan(audio_cfg.callouts_enabled);
     s_posrate_enabled   = config_load_positive_rate();
     s_sinkrate_enabled  = config_load_sink_rate();
     s_climbrate_enabled = config_load_climb_rate();

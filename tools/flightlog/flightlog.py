@@ -94,6 +94,7 @@ EVENTS = {
     1: "BOOT", 2: "CALLOUT_DEQUEUED", 3: "CALLOUT_DISCARDED(suspended)",
     4: "CLIP_END", 5: "AUDIO_SUSPEND", 6: "AUDIO_RESUME", 7: "ALERT_START",
     8: "LOG_DROPPED", 9: "CLIP_MISSING", 10: "CALLOUT_STALE_SKIPPED",
+    11: "CALLOUT_SKIPPED_LOW_RUNGS_WIN",
 }
 RESET_REASONS = [
     "UNKNOWN", "POWERON", "EXT", "SW", "PANIC", "INT_WDT", "TASK_WDT", "WDT",
@@ -344,6 +345,11 @@ def decode(bin_path, sessions_wanted):
                 elif code == 10:
                     tl.write(f"{fmt_t(t)}  ! skipped stale '{callout_name(a)}' -> "
                              f"'{callout_name(b)}' (descending faster than words)\n")
+                elif code == 11:
+                    why = ("it would have started late" if a == b else
+                           f"'{callout_name(b)}' kept on time")
+                    tl.write(f"{fmt_t(t)}  ! skipped '{callout_name(a)}' when due: {why} "
+                             f"(low rungs win)\n")
                 elif code == 8:
                     drops += a
                     tl.write(f"{fmt_t(t)}  ! recorder dropped {a} bytes (RAM ring full)\n")
