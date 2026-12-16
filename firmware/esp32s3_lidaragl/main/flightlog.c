@@ -283,7 +283,19 @@ static void runway_extend_one(void)
 
 /*  Close the current sector and open the next one with a fresh header.
  *  @p may_erase says whether an erase is acceptable right now; without a
- *  runway sector and without permission the call fails and the caller waits. */
+ *  runway sector and without permission the call fails and the caller waits.
+ *
+ *  A sector that already reads blank needs no erase at all, so it may be
+ *  opened at ANY time, sounding or not. That is what carries the recorder
+ *  through a restart: s_runway is RAM and starts at 0 on every boot, but the
+ *  runway the previous session pre-erased is still blank on flash, sitting
+ *  right after its newest sector, which is exactly where flightlog_init()
+ *  resumes. Gating the open on may_erase alone made an in-flight restart
+ *  write nothing durable until the 30 s parked disarm let the tone rest,
+ *  breaking the FLOG_FLUSH_MS promise for the rest of the flight. Checking
+ *  costs one read of the sector (stopping at the first non-erased byte) and
+ *  never an erase, so nothing that stalls the flash cache for an erase runs
+ *  while audio sounds.                                                       */
 static bool sector_open_next(bool may_erase)
 {
     stage_flush();
@@ -291,6 +303,9 @@ static bool sector_open_next(bool may_erase)
     uint32_t next = next_sector_index();
     if (s_runway > 0u) {
         s_runway--;                          /* pre-erased: free to use       */
+    } else if (sector_is_blank(next)) {
+        /* Already erased (a runway left by an earlier session, or a never-
+         * used sector): open it now, no erase needed, audio or not.         */
     } else if (!may_erase || !sector_prepare(next)) {
         return false;                        /* wait for a quieter moment     */
     }

@@ -24,6 +24,12 @@
  *            through an approach without erasing at all. If that runway ever
  *            runs dry while audio is live, the writer simply waits (the RAM
  *            ring absorbs it) rather than erase under a callout.
+ *          - The runway count lives in RAM, but the runway itself is on flash.
+ *            A sector that already reads blank (what an earlier session pre-
+ *            erased, or a never-used sector) needs no erase, so it is opened
+ *            at any time, sounding or not. A restart in flight therefore keeps
+ *            recording from its first writer pass on the previous session's
+ *            leftover runway instead of waiting for the parked disarm.
  *          - Page WRITES are batched to FLOG_STAGE_BYTES (a few ms of freeze),
  *            well inside the I2S DMA's ~90 ms of buffered audio.
  *          - The recorder is optional. A missing partition, a failed flash
