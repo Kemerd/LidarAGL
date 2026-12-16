@@ -80,6 +80,7 @@ and a row goes into `DECISIONS.md`.
 | Q-053 | 2026-12-09 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? | Sleep off for now, because I thought it was causing issues | D-070 | 2026-12-16 |
 | Q-054 | 2026-12-16 | The placeholder audit flags 11 lines in the project's own code, and none of them is unfinished work: will you waive them? | Uhhh idk fix them or whatever ? | D-071 | 2026-12-16 |
 | Q-055 | 2026-12-16 | `gen_clips.py --placeholder-tones` writes beeps over the real callout clips the firmware embeds: keep that mode, fence it off, or remove it? | Yes we keep beeps and i think we duck them when spoken or something? or idk, if theyre placeholder them dont write into firmware or something idk | D-072 | 2026-12-16 |
+| Q-056 | 2026-12-16 | Which numbers should the simulated Glasair III fly the pattern with? | POH Pattern & Approach V-Speeds  • Final Approach Speed. 95–100 mph (83–87 knots). • Maximum Gear Operating / Extended Speed (\(V_{LO}\) / \(V_{LE}\)). 140 mph (122 knots). • Maximum Flap Extension Speed (\(V_{FE}\)). 120 mph (104 knots). • Best Rate of Climb (\(V_{Y}\)). 130 mph (113 knots). • Best Angle of Climb (\(V_{X}\)). 100 mph (87 knots).  Reference Stall Speeds  • Stall Speed, Flaps Down (\(V_{SO}\)) — Gross. 78 mph (68 knots). • Stall Speed, Flaps Down (\(V_{SO}\)) — Solo. 70 mph (61 knots). • Stall Speed, Clean (\(V_{S}\)) — Solo. 74 mph (64 knots).  Operational Notes from the POH & Owners its like gear up on takeoff, after positive rate, then you fly at pattern alt at like 110 lets say, 100 before base then u keep pattern altitude until u turn final and 90 on base like 84 on final or something and sink rate whatever u need for dat | D-073 | 2026-12-16 |
 
 ## Question details
 
@@ -240,3 +241,24 @@ Options:
 - `keep` **Keep it as it is**: The warning stays the only guard.
 
 Refs: `tools/gen_clips.py`
+
+### Q-056: Glasair III numbers for the full-sortie sim
+
+I found no Glasair III POH online: no published rotation, approach or pattern speeds. For the AGL callouts, what matters is the **vertical** profile (sink rate, pattern height, flare, go-around height). Ground speed only changes how far the lidar sweeps over the ground between samples.
+
+Default profile:
+- **Takeoff:** rotate at 65 KIAS (an owners' forum post), climb at 2000 fpm (cited figures range from 2140 fpm at gross to 2990 fpm solo).
+- **Pattern:** 1000 ft AGL, which is well above the SF30/C's ~328 ft ceiling, so the sensor goes blind on every circuit, as in your flights.
+- **Final:** 2000 fpm (your own number). A second run at 3750 fpm models gear-down idle.
+- **Flare:** starts at 20 ft.
+- **Go-around:** at 100 ft.
+- **Touch-and-go:** about 5 s of ground roll.
+
+The sortie: boot on the ramp, taxi, takeoff, pattern, full-stop landing and taxi back, a touch-and-go, a go-around, then a final landing and taxi back. It is flown on the unmodified firmware, both v1.65 as flown (sleep off) and v1.66, and the result is the audio the box would have put in your headset.
+
+Options:
+
+- `cited` **Fly these numbers** (default): Your 2000 fpm and 3500-4000 fpm, the cited climb and stall figures, 1000 ft pattern, go-around at 100 ft
+- `poh` **I'll give my POH numbers**: Reply with pattern altitude, approach speed and sink rate, rotation speed, flare and go-around heights; the sim waits for them
+
+Refs: T3
