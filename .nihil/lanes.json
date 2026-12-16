@@ -30,13 +30,19 @@
       "title": "integration",
       "done": "every lane on dev; dev CI green with 0 regressions vs main; promoted",
       "starts": "skeptic green or red-with-note"
+    },
+    {
+      "id": "lead-a-lvpbxl",
+      "title": "Claude Fable skip's plan",
+      "status": "running",
+      "started": "2026-12-16T21:26:11.933Z"
     }
   ],
   "lanes": [
     {
       "id": "FW",
       "title": "The v1.65 firmware in Nihil's layout, byte-identical, built and host-tested through Nihil",
-      "status": "running",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/firmware",
       "worktree": ".claude/worktrees/firmware",
@@ -60,6 +66,38 @@
               "text": "flight sources: 31 files, 0 differ against `main`; `nihil firmware test esp32s3_lidaragl`: 8 of 8 suites, 0 failed; `nihil build firmware esp32s3_lidaragl`: a `LidarAGL.bin`, 0 compiler warnings; flown `sdkconfig` kept with its diff table"
             }
           ]
+        },
+        {
+          "id": "FW.1",
+          "title": "Lane FW: firmware layout port",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a7419681d867b7167",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "FW.2",
+          "title": "Lane FW card FW2: recorder and UART fixes",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:abeba0ae88d6ad963",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "started": "2026-12-16T21:26:11.933Z"
         }
       ],
       "step": "FW2 running: recorder and UART frame-error fixes, test first (swarm/fw2)",
@@ -70,7 +108,7 @@
     {
       "id": "TWIN",
       "title": "The whole unmodified application (`app_main.c`, `audio.c`, `sf30c.c` included) running on a lockstep host, then flown through simulated flights",
-      "status": "running",
+      "status": "queued",
       "model": "opus",
       "branch": "swarm/twin",
       "worktree": ".claude/worktrees/twin",
@@ -88,6 +126,38 @@
             }
           ],
           "report": ".nihil/reports/TWIN.md"
+        },
+        {
+          "id": "TWIN.1",
+          "title": "Lane TWIN card T2: flight scenarios",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:af1c37b51cf889fcb",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "started": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "TWIN.2",
+          "title": "Lane TWIN card T1: firmware host",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:af5e918302c6e92a8",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
         }
       ],
       "started": "2026-12-10T04:58:05.724Z",
@@ -119,6 +189,38 @@
               "text": "H0: every fact with its primary source in `docs/datasheets/SOURCES.md`, mismatches listed. H1: system declared, each body with its source note, `nihil gate cabling` findings 0 or named, bench rows for XSMT, the 5 V rail and each soldered lead"
             }
           ]
+        },
+        {
+          "id": "HW.1",
+          "title": "Lane HW card H0: primary sources",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a84a69fadddd6bfb5",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "HW.2",
+          "title": "Lane HW card H1: system model",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:af675038ab6b78e5a",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
         }
       ],
       "started": "2026-12-10T04:58:07.002Z",
@@ -147,14 +249,237 @@
               "text": "README names the fitted board and its 4 MB flash, one UART baud that matches `config.h`, the Nihil commands that build, test and fly it; 0 broken links"
             }
           ]
+        },
+        {
+          "id": "DOC.1",
+          "title": "Lane DOC card CI2: stale docs",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a4400554e18bd5a77",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
+        },
+        {
+          "id": "DOC.2",
+          "title": "Lane DOC card D1: README",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a9b9e7ead21a5314c",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
         }
       ],
       "started": "2026-12-10T05:05:10.642Z",
       "step": "CI2 queued (D1 landed, 2a5e525)",
       "note": "swarm/doc 1a1de30 (after ff05db6). README: a \"Running it in Nihil\" section with the four verified commands, the fitted board and 4 MB flash, 460800 baud matching config.h, the #S1: return-mode disagreement stated, LROUT, UART0 TX/RX, the GMA 245 MUSIC input, the SF30C_ASCII protocol paragraph. WIRING: MUSIC naming, LROUT, UART0, edge pads against back test pads. PROJECT_STRUCTURE matches the tree. 45 links and paths checked, 0 broken. Landing waits on Q-050.",
       "updated": "2026-12-10T05:10:30.771Z"
+    },
+    {
+      "id": "board-clone-gy-pcm5102-dac",
+      "title": "Board clone: GY-PCM5102 DAC",
+      "status": "running",
+      "agent": "general-purpose",
+      "ownerKind": "agent",
+      "started": "2026-12-16T21:26:11.933Z",
+      "updated": "2026-12-16T21:26:11.933Z",
+      "wave": "lead-a-lvpbxl",
+      "origin": {
+        "by": "mirror",
+        "agent": "a-lvpbxl",
+        "name": "Claude Fable skip",
+        "program": "claude",
+        "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+        "key": "sub:a1acad32a11b74604",
+        "parent": "lead-a-lvpbxl",
+        "at": "2026-12-16T21:26:11.933Z"
+      },
+      "cards": [
+        {
+          "id": "board-clone-gy-pcm5102-dac.1",
+          "title": "Board clone: GY-PCM5102 DAC",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a1acad32a11b74604",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "started": "2026-12-16T21:26:11.933Z"
+        }
+      ]
+    },
+    {
+      "id": "section-e-board-sources",
+      "title": "Section E board sources",
+      "status": "done",
+      "agent": "fork",
+      "ownerKind": "agent",
+      "started": "2026-12-16T21:26:11.933Z",
+      "updated": "2026-12-16T21:26:11.933Z",
+      "wave": "lead-a-lvpbxl",
+      "origin": {
+        "by": "mirror",
+        "agent": "a-lvpbxl",
+        "name": "Claude Fable skip",
+        "program": "claude",
+        "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+        "key": "sub:a575797763715f221",
+        "parent": "lead-a-lvpbxl",
+        "at": "2026-12-16T21:26:11.933Z"
+      },
+      "cards": [
+        {
+          "id": "section-e-board-sources.1",
+          "title": "Section E board sources",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a575797763715f221",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
+        }
+      ]
+    },
+    {
+      "id": "section-c-espressif-sources",
+      "title": "Section C Espressif sources",
+      "status": "done",
+      "agent": "fork",
+      "ownerKind": "agent",
+      "started": "2026-12-16T21:26:11.933Z",
+      "updated": "2026-12-16T21:26:11.933Z",
+      "wave": "lead-a-lvpbxl",
+      "origin": {
+        "by": "mirror",
+        "agent": "a-lvpbxl",
+        "name": "Claude Fable skip",
+        "program": "claude",
+        "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+        "key": "sub:a72c3b75c7ed20ba6",
+        "parent": "lead-a-lvpbxl",
+        "at": "2026-12-16T21:26:11.933Z"
+      },
+      "cards": [
+        {
+          "id": "section-c-espressif-sources.1",
+          "title": "Section C Espressif sources",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a72c3b75c7ed20ba6",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
+        }
+      ]
+    },
+    {
+      "id": "search-nihil-library-for-boards",
+      "title": "Search Nihil library for boards",
+      "status": "done",
+      "agent": "general-purpose",
+      "ownerKind": "agent",
+      "started": "2026-12-16T21:26:11.933Z",
+      "updated": "2026-12-16T21:26:11.933Z",
+      "wave": "lead-a-lvpbxl",
+      "origin": {
+        "by": "mirror",
+        "agent": "a-lvpbxl",
+        "name": "Claude Fable skip",
+        "program": "claude",
+        "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+        "key": "sub:a758f5fe794af6663",
+        "parent": "lead-a-lvpbxl",
+        "at": "2026-12-16T21:26:11.933Z"
+      },
+      "cards": [
+        {
+          "id": "search-nihil-library-for-boards.1",
+          "title": "Search Nihil library for boards",
+          "status": "done",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a758f5fe794af6663",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "finished": "2026-12-16T21:26:11.933Z"
+        }
+      ]
+    },
+    {
+      "id": "board-clone-esp32-s3-super-mini",
+      "title": "Board clone: ESP32-S3 Super Mini",
+      "status": "running",
+      "agent": "general-purpose",
+      "ownerKind": "agent",
+      "started": "2026-12-16T21:26:11.933Z",
+      "updated": "2026-12-16T21:26:11.933Z",
+      "wave": "lead-a-lvpbxl",
+      "origin": {
+        "by": "mirror",
+        "agent": "a-lvpbxl",
+        "name": "Claude Fable skip",
+        "program": "claude",
+        "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+        "key": "sub:a78776e3209c18ec7",
+        "parent": "lead-a-lvpbxl",
+        "at": "2026-12-16T21:26:11.933Z"
+      },
+      "cards": [
+        {
+          "id": "board-clone-esp32-s3-super-mini.1",
+          "title": "Board clone: ESP32-S3 Super Mini",
+          "status": "running",
+          "origin": {
+            "by": "mirror",
+            "agent": "a-lvpbxl",
+            "name": "Claude Fable skip",
+            "program": "claude",
+            "session": "fe44ef24-ef9e-43d1-a9fb-6d8ed2f06cfd",
+            "key": "sub:a78776e3209c18ec7",
+            "parent": "lead-a-lvpbxl",
+            "at": "2026-12-16T21:26:11.933Z"
+          },
+          "started": "2026-12-16T21:26:11.933Z"
+        }
+      ]
     }
   ],
   "mode": "swarm",
-  "updated": "2026-12-10T06:27:12.342Z"
+  "updated": "2026-12-16T21:26:11.933Z",
+  "currentWave": "lead-a-lvpbxl"
 }

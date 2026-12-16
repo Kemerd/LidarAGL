@@ -20,8 +20,6 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
-| Q-052 | 2026-12-09 | When the aircraft sinks faster than the voice can keep up below 50 ft, which callouts should win? | Keep the logic, test a real flared approach (recommended); Low rungs win: skip ahead so "ten" is on time; Shorter clips below 50 ft | The pass line of the twin's approach tests (T1b, T1d), and whether the callout logic in audio.c changes before the next flash. The recorder and UART fixes do not wait on it. | 2026-12-12T06:00:00Z | open |
-| Q-053 | 2026-12-09 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? | Default to sleep off, as flown (recommended); Fix it so light sleep really happens, keep it on; Sleep off, and take the sleep code out | The default of SLEEP_MODE_ENABLE in config.h, and whether the twin's parked test (T1a) is judged on a build that sleeps. | 2026-12-12T06:00:00Z | open |
 
 ## Closed
 
@@ -78,6 +76,8 @@ and a row goes into `DECISIONS.md`.
 | Q-004 | 2026-12-09 | Which PCM5102A DAC board is in the box? | Purple GY-PCM5102 breakout | D-066 | 2026-12-09 |
 | Q-051 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? | just make 1:1 clones of the baords i use.. isnt hard theyre not complex boards at all man | D-067 | 2026-12-09 |
 | Q-001 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? | idk i thought u did that | D-068 | 2026-12-09 |
+| Q-052 | 2026-12-09 | When the aircraft sinks faster than the voice can keep up below 50 ft, which callouts should win? | Low rungs win: skip ahead so "ten" is on time | D-069 | 2026-12-16 |
+| Q-053 | 2026-12-09 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? | Sleep off for now, because I thought it was causing issues | D-070 | 2026-12-16 |
 
 ## Question details
 

@@ -91,3 +91,5 @@ can point at the decision it builds on or overturns. Started from the onboarding
 | D-066 | 2026-12-09 | Which PCM5102A DAC board is in the box? Purple GY-PCM5102 breakout (source: Q-004) |
 | D-067 | 2026-12-09 | Nihil can only declare a system that contains at least one board, and this box has none: how do you want the hardware model made? just make 1:1 clones of the baords i use.. isnt hard theyre not complex boards at all man (source: Q-051) |
 | D-068 | 2026-12-09 | Have you pressed Create on Nihil's Interview screen so it writes the project skeleton into L:/Dev/LidarAGL? idk i thought u did that (source: Q-001) |
+| D-069 | 2026-12-16 | When the aircraft sinks faster than the voice can keep up below 50 ft, which callouts should win? Low rungs win: skip ahead so "ten" is on time (source: Q-052) |
+| D-070 | 2026-12-16 | The flown v1.65 was built with light sleep off, and the sleep-on build never actually sleeps: which should the default build be? Sleep off for now, because I thought it was causing issues (source: Q-053) |
