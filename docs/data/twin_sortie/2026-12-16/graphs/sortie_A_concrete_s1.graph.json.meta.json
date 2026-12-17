@@ -1,0 +1,22 @@
+{
+  "schema": "nihil-media/1",
+  "links": [
+    {
+      "kind": "run",
+      "id": "sortie_A_concrete_s1"
+    },
+    {
+      "kind": "scenario",
+      "id": "sortie_A_concrete"
+    },
+    {
+      "kind": "seed",
+      "id": "1"
+    },
+    {
+      "kind": "card",
+      "id": "T3"
+    }
+  ],
+  "caption": "T3 sortie: true AGL, firmware AGL, every word heard, skip and missing rung"
+}

@@ -286,6 +286,51 @@
       "mass_basis": "sheet",
       "src": ["REF-161", "REF-157"],
       "notes": "As letronic-7801800 at AWG 20: core diameter 2.60 mm, max. conductor resistance 36.70 ohm/km, article 7802000 + colour (REF-161). mass_g_per_m: the sheet's total weight column, 11,00 kg/km (REF-161)."
+    },
+    {
+      "id": "alpha-6342-core",
+      "type": "wire",
+      "family": "UL2464",
+      "manufacturer": "Alpha Wire",
+      "pn": "6342 (core)",
+      "conductor": {
+        "material": "tinned Cu",
+        "stranding": "7x30",
+        "strands": 7
+      },
+      "awg": 22,
+      "insulation": "PVC",
+      "t_max_c": 80,
+      "v_rated": 300,
+      "od_mm": 1.3,
+      "src": [
+        "REF-023"
+      ],
+      "notes": "One insulated core of Alpha Wire 6342 (REF-023 p1): 22 AWG, stranding 7x30, TC (tinned copper); insulation SR-PVC (semi-rigid PVC), nominal thickness 0.010 in (0.25 mm), nominal insulation diameter 0.050 in (1.3 mm); 300 V and 80 degC are the cable's UL AWM 2464 ratings (UL Voltage Rating, UL Temperature). The sheet prints no strand diameter, no conductor resistance and no weight, so none is recorded."
+    },
+    {
+      "id": "alpha-6342",
+      "type": "cable",
+      "family": "UL2464",
+      "manufacturer": "Alpha Wire",
+      "pn": "6342",
+      "core": "alpha-6342-core",
+      "cores": 6,
+      "shield": {
+        "material": "aluminum/polyester",
+        "coverage": 1.0,
+        "drain": "24 AWG (7x32) TC",
+        "dcr_ohm_per_km": 190
+      },
+      "jacket": {
+        "material": "PVC",
+        "thickness_mm": 0.81,
+        "od_mm": 6.12
+      },
+      "src": [
+        "REF-023"
+      ],
+      "notes": "Alpha Wire 6342, 6 conductors 22 AWG (7/30) TC, SR-PVC insulation, overall aluminum/polyester shield, slate PVC jacket, UL AWM/STYLE 2464 80C, 300 V (REF-023 p1). Core colour code Black, White, Red, Green, Brown, Blue. Jacket nominal thickness 0.032 in (0.81 mm), nominal overall diameter 0.241 in (6.12 mm); stationary minimum bend radius 2.4 in (61 mm) (p2); nominal outer shield DCR 58 ohm/1000 ft (190 ohm/km). Conflict in the sheet: the product description names only the aluminum/polyester shield (100 %, drain 24 AWG 7x32 TC), while the Outer Shield table also lists a tinned-copper braid at 65 %. The shield here is the description's; the braid row is not taken. Check the reel's print before it is fitted."
     }
   ]
 }

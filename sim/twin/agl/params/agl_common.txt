@@ -20,6 +20,9 @@ ac.accel_fps2 = 16 24 32           # NO SOURCE: vertical acceleration limit (rou
                                    #   0.5 g to 1 g; 1 g is the firmware's own flight rig (host_tests/test_flight.c:60)
 ac.td_fpm = 60 180 300             # NO SOURCE: touchdown sink of a flared landing; 180 ft/min is the firmware rig's
                                    #   3 ft/s flare (host_tests/test_flight.c:790)
+ac.climb_fpm = 1000 1500 2000      # NO SOURCE: climb rate at Vy (docs/aircraft/GLASAIR_III_PROFILE.md gives the speed,
+                                   #   not the rate); 1500 is the firmware rig's climb-out (host_tests/test_flight.c:787).
+                                   #   Used by CLIMB phases written with rate 0 (the T3 sortie)
 
 # ---- the SF30/C and its line -----------------------------------------------------------------------------------------
 sensor.rate_hz = 78                # [REF-001] p27 Table 6, rate code 8 (app_main.c SF30_RATE_CODE_ACTIVE)

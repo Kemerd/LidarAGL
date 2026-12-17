@@ -144,6 +144,8 @@ static void fill_consts(void)
 
     /* The build switch this library was compiled with. */
     k->sleep_mode_enable = (int)SLEEP_MODE_ENABLE;
+    /* The version the image announces at boot, so a run can say which firmware it flew. */
+    k->fw_version = FIRMWARE_VERSION;
 }
 
 /**

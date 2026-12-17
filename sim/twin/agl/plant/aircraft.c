@@ -117,7 +117,9 @@ static double phase_target(agl_ac_t *ac)
     double a = ac->accel_fps2;
     switch (p->kind) {
     case AGL_PH_CLIMB: {
-        double rate = fabs(p->a) * FPM_TO_FPS;
+        /* A rate of 0 asks for the aircraft's own climb rate (a seeded parameter: the POH gives the speed, Vy, not
+         * the rate it climbs at). */
+        double rate = (p->a != 0.0) ? fabs(p->a) * FPM_TO_FPS : ac->climb_fps;
         /* Begin the level-off where the acceleration limit just stops the
          * climb at the level. */
         if (!ac->on_ground && ac->v > 0.0 && ac->h + ac->v * ac->v / (2.0 * a) >= p->b) {

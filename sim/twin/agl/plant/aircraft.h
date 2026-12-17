@@ -13,6 +13,7 @@
  *            kind            a                 b                c
  *            1 HOLD          seconds           -                -
  *            2 CLIMB         rate, ft/min      level at, ft     -
+ *                            (rate 0: the params' climb rate, ac.climb_fpm)
  *            3 DESCEND       rate, ft/min      down to, ft      flare from, ft
  *            4 ROLL          seconds           -                -
  *
@@ -68,6 +69,7 @@ typedef struct agl_ac_s {
     double accel_fps2;   /**< vertical acceleration limit, ft/s^2            */
     double td_fps;       /**< touchdown sink of a flared landing, ft/s       */
     double step_s;       /**< integration step, s                            */
+    double climb_fps;    /**< climb rate of a CLIMB phase whose rate is 0, ft/s (params) */
 
     /* ---- the program -------------------------------------------------------- */
     agl_phase_t ph[AGL_AC_MAX_PHASES];

@@ -1,0 +1,211 @@
+{
+ "format": "nihil-graph/1",
+ "title": "T3 sortie v1.66, case B, concrete, seed 3",
+ "caption": "True wheel height and the firmware's own AGL (flight recorder DECISION records); events: every word heard (true height at its start), every logged skip, every rung not spoken.",
+ "data": {
+  "run": {
+   "path": "sortie_B_concrete_s3.csv"
+  }
+ },
+ "x": {
+  "field": "t_s",
+  "title": "Time",
+  "unit": "s"
+ },
+ "panels": [
+  {
+   "title": "Height above ground",
+   "y": {
+    "unit": "ft"
+   },
+   "series": [
+    {
+     "data": "run",
+     "y": "true_agl_ft",
+     "title": "True AGL"
+    },
+    {
+     "data": "run",
+     "y": "fw_agl_ft",
+     "title": "Firmware AGL"
+    }
+   ],
+   "annotations": [
+    {
+     "kind": "event",
+     "x": 1.83,
+     "label": "sensor-failure alert heard at 0 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 2.88,
+     "label": "sensor-failure alert heard at 0 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 3.92,
+     "label": "\"please reset on ground\" heard at 0 ft (other)"
+    },
+    {
+     "kind": "event",
+     "x": 81.29,
+     "label": "sensor-failure alert heard at 359 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 224.74,
+     "label": "\"two hundred\" heard at 205 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 226.33,
+     "label": "\"one hundred\" heard at 105 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 227.29,
+     "label": "\"forty\" heard at 45 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 227.81,
+     "label": "\"ten\" heard at 13 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 399.32,
+     "label": "sensor-failure alert heard at 358 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 542.77,
+     "label": "\"two hundred\" heard at 206 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 544.38,
+     "label": "\"one hundred\" heard at 105 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 545.34,
+     "label": "\"forty\" heard at 45 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 545.86,
+     "label": "\"ten\" heard at 13 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 562.4,
+     "label": "sensor-failure alert heard at 359 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 705.84,
+     "label": "\"two hundred\" heard at 205 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 707.45,
+     "label": "\"one hundred\" heard at 105 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 708.48,
+     "label": "\"fifty\" heard at 55 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 708.99,
+     "label": "\"forty\" heard at 43 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 720.1,
+     "label": "sensor-failure alert heard at 376 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 861.6,
+     "label": "\"three hundred\" heard at 295 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 863.04,
+     "label": "\"two hundred\" heard at 205 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 864.65,
+     "label": "\"one hundred\" heard at 105 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 865.61,
+     "label": "\"forty\" heard at 45 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 866.13,
+     "label": "\"ten\" heard at 13 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 227.22,
+     "label": "50 skipped: skipped at 227.05 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 227.54,
+     "label": "30 skipped: skipped at 227.37 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 227.7,
+     "label": "20 skipped: skipped at 227.53 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 545.27,
+     "label": "50 skipped: skipped at 545.09 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 545.59,
+     "label": "30 skipped: skipped at 545.41 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 545.75,
+     "label": "20 skipped: skipped at 545.57 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 865.52,
+     "label": "50 skipped: skipped at 865.35 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 865.84,
+     "label": "30 skipped: skipped at 865.67 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 866.0,
+     "label": "20 skipped: skipped at 865.83 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    }
+   ]
+  }
+ ]
+}

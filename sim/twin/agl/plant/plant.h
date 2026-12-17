@@ -114,6 +114,7 @@ typedef struct tw_plant {
     const agl_fw_consts_t *k;
     fwhost_t            *host;
     int                  variant;    /**< 0 sleep off, 1 sleep on                   */
+    int                  image;      /**< 0 this tree's firmware, 1 tag pre-nihil (v1.65 as flown) */
     int                  box_on;     /**< the box has power                         */
     double               fw_t0;      /**< plant time of the box's power-on, s       */
     double               prior_boot_s;/**< a ramp boot before the run, for NVS     */
