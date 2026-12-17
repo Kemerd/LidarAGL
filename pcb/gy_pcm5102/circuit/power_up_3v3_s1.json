@@ -45,7 +45,7 @@
       "op": ">=",
       "pass": true,
       "probe": "D3V3",
-      "value": 3.176062732149938,
+      "value": 3.1760627321499384,
       "window": [
         0.005,
         0.02
@@ -62,7 +62,7 @@
       "op": "<=",
       "pass": true,
       "probe": "D3V3",
-      "value": 3.176062732149939,
+      "value": 3.176078177390817,
       "window": [
         0.0,
         0.02
@@ -79,7 +79,7 @@
       "op": ">=",
       "pass": true,
       "probe": "A3V3",
-      "value": 3.177199163271469,
+      "value": 3.1771462925991485,
       "window": [
         0.005,
         0.02
@@ -96,7 +96,7 @@
       "op": "<=",
       "pass": true,
       "probe": "A3V3",
-      "value": 3.17719916327147,
+      "value": 3.1771550905683155,
       "window": [
         0.0,
         0.02
@@ -111,9 +111,10 @@
       "line": 25,
       "metric": "max",
       "op": "<=",
-      "pass": true,
+      "pass": false,
       "probe": "U102.i_out",
-      "value": 0.03080926750153035,
+      "value": 0.5,
+      "why": "0.5 fails <= 0.35",
       "window": [
         0.0,
         0.02
@@ -128,9 +129,10 @@
       "line": 26,
       "metric": "max",
       "op": "<=",
-      "pass": true,
+      "pass": false,
       "probe": "U103.i_out",
-      "value": 0.04330997807197479,
+      "value": 0.5,
+      "why": "0.5 fails <= 0.35",
       "window": [
         0.0,
         0.02
@@ -147,7 +149,7 @@
       "op": "<=",
       "pass": true,
       "probe": "U102",
-      "value": 0.0037823259415430805,
+      "value": 0.006649105831694186,
       "window": [
         0.0,
         0.02
@@ -164,7 +166,7 @@
       "op": "<=",
       "pass": true,
       "probe": "U103",
-      "value": 0.0052874301928357076,
+      "value": 0.010917510543388166,
       "window": [
         0.0,
         0.02
@@ -175,37 +177,58 @@
     "no copper network in this run (copper fidelity 0 or no copper section): trace heat is not modelled, only the pours' conduction is in the grid"
   ],
   "heat": {
-    "bench_j": 0.0018598524198484667,
+    "bench_j": 0.0018556297038342397,
     "boards": [
       {
         "board": "board",
-        "coupled_j": 0.002794941945116879,
-        "deposited_j": 0.0027949419451168685,
-        "in_j": 0.0027949419451168685,
-        "out_j": 3.628785162335608e-07,
-        "stored_j": 0.0027945790666001596,
-        "t_max_c": 40.01848741908555
+        "coupled_j": 0.002955695892891277,
+        "deposited_j": 0.0029556958928912687,
+        "in_j": 0.0029556958928912687,
+        "out_j": 4.0579473074057254e-07,
+        "stored_j": 0.0029552900981598003,
+        "t_max_c": 40.01842879302623
       }
     ],
     "by_kind": {
+      "C": {
+        "dissipated_j": 0.0,
+        "n": 14,
+        "to_grid_j": 0.0,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      },
       "R": {
-        "dissipated_j": 1.706259029881022e-21,
-        "n": 1,
-        "to_grid_j": 1.706259029881022e-21,
+        "dissipated_j": 6.419962533060173e-06,
+        "n": 3,
+        "to_grid_j": 6.419962533060173e-06,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      },
+      "connector": {
+        "dissipated_j": 0.0,
+        "n": 2,
+        "to_grid_j": 0.0,
         "to_nothing_j": 0.0,
         "to_own_node_j": 0.0
       },
       "dc_source": {
-        "dissipated_j": 0.00447339923750422,
+        "dissipated_j": 0.004457091409050371,
         "n": 3,
-        "to_grid_j": 0.002613546817655753,
-        "to_nothing_j": 0.0018598524198484667,
+        "to_grid_j": 0.002601461705216131,
+        "to_nothing_j": 0.0018556297038342397,
         "to_own_node_j": 0.0
       },
       "ldo": {
-        "dissipated_j": 0.00018139512746112596,
+        "dissipated_j": 0.00031919031239849445,
         "n": 2,
-        "to_grid_j": 0.00018139512746112596,
+        "to_grid_j": 0.00031919031239849445,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      },
+      "led": {
+        "dissipated_j": 2.8623912743591466e-05,
+        "n": 1,
+        "to_grid_j": 2.8623912743591466e-05,
         "to_nothing_j": 0.0,
         "to_own_node_j": 0.0
       }
@@ -220,16 +243,16 @@
   },
   "metrics": {
     "duration_s": 0.02,
-    "steps": 431,
+    "steps": 489,
     "tick_overruns": 0
   },
   "name": "power_up_3v3",
-  "pass": true,
+  "pass": false,
   "schema": "hil-circuit-result/1",
   "seed": 1,
   "solver": {
     "ringing_rate_abstol": true,
     "vetted_growth": true
   },
-  "trace_fnv1a64": "64e6dc520355f688"
+  "trace_fnv1a64": "ab6a1b0cf3fe8d5d"
 }

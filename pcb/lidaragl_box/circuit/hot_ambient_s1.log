@@ -1,0 +1,27 @@
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\lidaragl_box_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\scenarios\hot_ambient.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\scenarios
+[circuit] note: scenario statement 'copper = 2' asks for copper fidelity 2 but the netlist has no copper section; ignored
+[circuit] PU2: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] U102: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] U103: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] hot_ambient: copper = 2 ignored: the netlist has no copper section (NETLIST_SCHEMA.md section 7)
+[circuit] hot_ambient netlist fnv1a64=41732aaba4e4436f tick_s=0.001
+[circuit] progress hot_ambient seed 1: t=33.9081 of 300 wall=15 steps=678302
+[circuit] progress hot_ambient seed 1: t=59.4313 of 300 wall=30 steps=1188766
+[circuit] progress hot_ambient seed 1: t=78.7138 of 300 wall=45 steps=1574416
+[circuit] progress hot_ambient seed 1: t=109.409 of 300 wall=60 steps=2188318
+[circuit] progress hot_ambient seed 1: t=138.585 of 300 wall=75 steps=2771839
+[circuit] progress hot_ambient seed 1: t=164.001 of 300 wall=90 steps=3280167
+[circuit] progress hot_ambient seed 1: t=193.472 of 300 wall=105 steps=3869578
+[circuit] progress hot_ambient seed 1: t=209.632 of 300 wall=120 steps=4192776
+[circuit] progress hot_ambient seed 1: t=222.346 of 300 wall=135 steps=4447060
+[circuit] progress hot_ambient seed 1: t=233.481 of 300 wall=150 steps=4669753
+[circuit] progress hot_ambient seed 1: t=243.506 of 300 wall=165 steps=4870258
+[circuit] progress hot_ambient seed 1: t=249.704 of 300 wall=180 steps=4994213
+[circuit] progress hot_ambient seed 1: t=258.303 of 300 wall=195 steps=5166200
+[circuit] progress hot_ambient seed 1: t=265.618 of 300 wall=210 steps=5312498
+[circuit] progress hot_ambient seed 1: t=273.002 of 300 wall=225 steps=5460171
+[circuit] progress hot_ambient seed 1: t=283.81 of 300 wall=240 steps=5676342
+[circuit] hot_ambient seed 1: PASS min(VBUS)=5 min(3V3)=3.26968 max(3V3)=3.26973 min(D3V3)=3.14553 min(A3V3)=3.1466 max(PU2.i_out)=0.181289 max(U102.i_out)=0.154495 max(U103.i_out)=0.254005
+[circuit] hot_ambient seed 1 trace fnv1a64=75aaffa12de39538 steps=6000139
+
+### exit 0

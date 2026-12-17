@@ -93,17 +93,27 @@ DAC_JOIN = {
 #  Lead facts nobody has recorded. Each stays None until BENCH B-HAR-02 is measured (the flown unit) or the owner picks
 #  the planned harness's wire from pcb/wires/wire_catalog.json (an entry added from its sheet first). Never a guess.
 # =====================================================================================================================
-LEAD_LENGTH_M = {           # each lead's length, end to end, m: BENCH B-HAR-02
-    "SF30_LEAD": None,
-    "I2S_LINK": None,
-    "DAC_POWER": None,
-    "COCKPIT_POWER": None,
-    "COCKPIT_AUDIO": None,
-    "COCKPIT_BUTTON": None,
+# ---- D-085: the owner's estimates, replaced when BENCH B-HAR-02 measures the flown unit. The owner: every wire in the
+#      box "is less than a few inch maybe 1 inch", and the cockpit run to the audio panel and power "is like maybe
+#      5-10 ft" (the 6-conductor cockpit cable: power, audio and button). The box sits by the SF30, so the SF30 lead
+#      is a short one too. Each takes the long end of the owner's
+#      range (the worst case for drop, pickup and coupling): 1 in in the box, a few inches (3 in) to the SF30, 10 ft
+#      to the cockpit.
+INCH_M = 0.0254
+LEAD_LENGTH_M = {           # each lead's length, end to end, m (D-085 owner estimates; BENCH B-HAR-02 replaces them)
+    "SF30_LEAD": 3 * INCH_M,
+    "I2S_LINK": 1 * INCH_M,
+    "DAC_POWER": 1 * INCH_M,
+    "COCKPIT_POWER": 10 * 12 * INCH_M,
+    "COCKPIT_AUDIO": 10 * 12 * INCH_M,
+    "COCKPIT_BUTTON": 10 * 12 * INCH_M,
 }
-WIRE_SF30 = None            # LightWare's own cable cores (LW 000_135, REF-001 p21): gauge unpublished, BENCH B-HAR-02
-WIRE_IN_BOX = None          # the hook-up wire of I2S_LINK and DAC_POWER: unread, BENCH B-HAR-02
-SHIELD_TYPE_SF30 = None     # braid / foil / braid+foil / spiral: unread, BENCH B-HAR-02
+# ---- the wires, D-085 ("u just make up"): LightWare's cable gauge is unpublished (LW 000_135, REF-001 p21), so the
+#      catalog's finest hook-up wire stands in for both the SF30 cores and the in-box wire: the thinnest copper is the
+#      worst case for drop. BENCH B-HAR-02 reads the real gauges.
+WIRE_SF30 = "remington-ul1061-26"
+WIRE_IN_BOX = "remington-ul1061-26"
+SHIELD_TYPE_SF30 = "foil"   # D-085 estimate; the coverage is not assumed. BENCH B-HAR-02 reads the real one
 # ---- the cockpit cable, D-078 (UL 2464 shielded, AWG 22 cores): Alpha Wire 6342, 6 x 22 AWG 7x30 tinned copper,
 #      SR-PVC, overall aluminium/polyester foil 100 % with a 24 AWG drain, PVC jacket 6.12 mm, AWM 2464 80 degC 300 V
 #      [REF-023 p1]. The sheet's shield table also lists a 65 % braid its description does not name: the catalog takes
@@ -113,7 +123,9 @@ SHIELD_TYPE_COCKPIT = "foil"            # [REF-023 p1] "Overall Aluminum/Polyest
 SHIELD_COVERAGE_COCKPIT = 1.0           # [REF-023 p1] Outer Shield table, 100%
 COCKPIT_JACKET = {"material": "PVC", "od_mm": 6.12, "t_max_c": 80.0}   # [REF-023 p1] Outer Jacket; UL Temperature 80 C
 COCKPIT_SPEC = "UL AWM 2464"            # [REF-023 p1] AWM Compliance
-SHIELD_BONDING_SF30 = None  # "must be earthed" [REF-001 p21 section 7.5]; where the flown unit earths it: B-HAR-02
+# ---- "must be earthed" [REF-001 p21 section 7.5]: bonded at the box end (the lead's load end), as the project's
+#      cabling policy ends a shield at its load (D-085 estimate; BENCH B-HAR-02 reads where the flown unit earths it)
+SHIELD_BONDING_SF30 = "load"
 
 # =====================================================================================================================
 #  System-wide facts the system netlist needs (SYSTEM.md sections 1 and 5)
@@ -123,11 +135,14 @@ SHIELD_BONDING_SF30 = None  # "must be earthed" [REF-001 p21 section 7.5]; where
 #      D-080 nor section 0 states a nominal ambient, and environment() needs one: it stays open, never a midpoint.
 AMBIENT_MIN_C = 0.0
 AMBIENT_MAX_C = 40.0
-AMBIENT_NOMINAL_C = None    # not stated by D-080 or DESIGN_STANDARDS section 0: the owner's figure
+# ---- no nominal is stated by D-080 or section 0; the boards already run at the window's top (40 degC) for want of one,
+#      and the system takes the same, the hottest decided ambient, never a midpoint
+AMBIENT_NOMINAL_C = 40.0
 ENCLOSURE = "sealed"
-# ---- where the DAC sits in the S3's frame, {"mount_mm": [x, y], "rot_deg": r, "z_mm": z}: the housing's layout, which
-#      waits on both boards' dimensions (BENCH B-MECH-01, B-MECH-02) and has no drawing yet
-DAC_MOUNT = None
+TRACE_RISE_C = 10.0         # conductor rise budget above the board that CUR-01 sizes copper at (D-084)
+# ---- where the DAC sits in the S3's frame, {"mount_mm": [x, y], "rot_deg": r, "z_mm": z}. D-085: the DAC beside the S3, joined by 1 in leads; 30 mm along the S3's x axis clears the Super Mini's own
+#      outline with a 1 in lead's slack. The housing layout (BENCH B-MECH-01, B-MECH-02) replaces it.
+DAC_MOUNT = {"mount_mm": [30.0, 0.0], "rot_deg": 0.0}
 
 # =====================================================================================================================
 #  Off-board endpoints: pins as their makers number them, nets as WIRING section 2 lands them
@@ -242,8 +257,13 @@ def build(out_dir: str | None = None) -> bp.System:
     # =================================================================================================================
     #  Off-board endpoints (no footprint, no body: the bodies wait on their dimensions)
     # =================================================================================================================
+    # ---- the SF30/C's pin windows for STRESS-01. [REF-001] prints no absolute-maximum table; p32 section 13 says not
+    #      to exceed "the maximum rated voltages specified in the technical specifications", which are p8 section 3
+    #      Table 2: VIN 4.5..5.5 V, and the serial UART "3.3 V TTL, 5 V tolerant" (also p21 section 7.5 note), so RXD
+    #      takes 0..5.0 V. No negative input is rated, so each floor is 0 V, the strictest reading.
     sysm.part("LID1", "SF30/C", "SF30/C", "", LID1_PINS, LID1_NETS, code="", in_bom=False,
-              note="LightWare SF30/C microLiDAR on its own 7-core cable LW 000_135 [REF-001 p21 section 7.5]")
+              note="LightWare SF30/C microLiDAR on its own 7-core cable LW 000_135 [REF-001 p21 section 7.5]",
+              abs_max_v={"VIN": {"min": 0.0, "max": 5.5}, "RXD": {"min": 0.0, "max": 5.0}})
     sysm.part("AP1", "GMA 245", "GMA 245", "", AP1_PINS, AP1_NETS, code="", in_bom=False,
               note="Garmin GMA 245 stereo MUSIC input [REF-010 p67 Table 4-11]; which input: BENCH B-AUD-01")
     sysm.part("SW1", "CONFIG", "", "", SW1_PINS, SW1_NETS, code="", in_bom=False,
@@ -254,7 +274,32 @@ def build(out_dir: str | None = None) -> bp.System:
     # ---- the ambient window and the enclosure, once for the system; the DAC placed in the S3's frame for the 3-D view
     sysm.environment(AMBIENT_MIN_C, AMBIENT_MAX_C, AMBIENT_NOMINAL_C, ENCLOSURE,
                      src="D-080: pcb/DESIGN_STANDARDS.md section 0, operating ambient 0..40 degC, sealed; nominal: "
-                         "the owner's figure")
+                         "the window's top, none being stated; trace rise 10 degC (D-084)",
+                     trace_rise_c=TRACE_RISE_C)
+    # ---- the system's circuit world. The member boards' own supply and loads (each generator's declare_circuit_world)
+    #      are declared only when a board runs alone, so the system declares the whole box's here, once: the planned
+    #      USB 5 V supply at the panel end of the cockpit cable, and every load the boxes' parts put on it.
+    sysm.external_source("RAIL_5V", "dc_source", net="VBUS", gnd="GND", v=5.0, plugged=0,
+                         src="D-065: the planned filtered USB 5 V supply (PS1, no part number chosen); window and "
+                             "impedance not recorded, so the nominal 5.0 V and an ideal source; the 10 ft cockpit "
+                             "cable (D-085) carries it to the box")
+    sysm.external_source("LOAD_U1", "dc_source", net="3V3", gnd="GND", v=0.0, r_src=3.3 / 0.1079,
+                         src="[REF-019] ESP32-S3 datasheet v2.2 Table 5-9: Modem-sleep 240 MHz, dual core 128-bit, "
+                             "all peripheral clocks on, 107.9 mA typ at 3.3 V (largest row; PSRAM variants may draw "
+                             "more)")
+    sysm.external_source("LOAD_DVDD", "dc_source", net="D3V3", gnd="GND", v=0.0, r_src=3.3 / 0.045, heats="U101",
+                         src="[REF-005] SLAS859C p9-10 (3.3 V, 48 kHz, -1 dBFS): DVDD 13 mA max + AVDD/CPVDD 32 mA "
+                             "max (CPVDD is on D3V3) = 45 mA at 3.3 V; heat 148.5 mW = the p10 maximum dissipation")
+    sysm.external_source("LOAD_AVDD", "dc_source", net="A3V3", gnd="GND", v=0.0, r_src=3.3 / 0.032,
+                         src="[REF-005] SLAS859C p10 (3.3 V, 48 kHz, -1 dBFS): AVDD/CPVDD 32 mA max, the most AVDD "
+                             "alone can draw; heats nothing (LOAD_DVDD carries the chip's heat)")
+    # ---- the SF30/C on the 5 V rail: its sheet gives a supply current only as "under 250 mA at start-up"
+    #      ([REF-001] p8 section 3 Table 2), so the load is that bound held for the whole run, the worst case
+    sysm.external_source("LOAD_SF30", "dc_source", net="VBUS", gnd="GND", v=0.0, r_src=5.0 / 0.250,
+                         src="[REF-001] SF30/C product guide rev 10.3 p8 section 3 Table 2: under 250 mA at start-up, "
+                             "at 5 V; held for the whole run as the worst case")
+    sysm.scenario_dir(os.path.join(HERE, "scenarios"))
+
     sysm.sim_scene(boards={"esp32s3_supermini": {"mount_mm": [0.0, 0.0], "rot_deg": 0.0},
                            "gy_pcm5102": DAC_MOUNT})
 

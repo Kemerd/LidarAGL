@@ -1,0 +1,24 @@
+# hot_ambient: the box running for 300 s at the top of the decided ambient window, 40 C (D-080), every load on, so
+# STRESS-08 judges the regulators' and the DAC's junctions on the boards' thermal grids.
+# Grammar: engine/circuit/scenarios/GRAMMAR.md.
+name = hot_ambient
+duration_s = 300
+start = uic
+copper = 2
+fidelity averaged behavioral
+trace 0.5 VBUS 3V3 D3V3 A3V3
+
+at 0 set ambient_c 40
+at 0.001 set RAIL_5V.plugged 1
+
+# SF30/C supply window 4.5..5.5 V ([REF-001] p8 Table 2)
+accept min(VBUS) >= 4.5 after 0.002
+# 3V3 3.0..3.6 V ([REF-019] Table 5-2); DAC rails ([REF-005] section 8.3)
+accept min(3V3) >= 3.0 after 0.002
+accept max(3V3) <= 3.6
+accept min(D3V3) >= 3.1 after 0.005
+accept min(A3V3) >= 3.0 after 0.005
+# D-046 70 % current derating of the three regulators (as power_up)
+accept max(PU2.i_out) <= 0.56 after 0.002
+accept max(U102.i_out) <= 0.35
+accept max(U103.i_out) <= 0.35

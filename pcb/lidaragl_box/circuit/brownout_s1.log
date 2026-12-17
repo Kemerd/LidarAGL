@@ -1,0 +1,9 @@
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\lidaragl_box_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\scenarios\brownout.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\lidaragl_box\scenarios
+[circuit] PU2: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] U102: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] U103: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] brownout netlist fnv1a64=41732aaba4e4436f tick_s=0.001
+[circuit] brownout seed 1: PASS min(3V3)=3.26968 min(3V3)=3.26971 max(3V3)=3.26973 max(D3V3)=3.14556 max(A3V3)=3.14664 min(RESET)=3.2348
+[circuit] brownout seed 1 trace fnv1a64=7de481f91087ef0d steps=1746
+
+### exit 0

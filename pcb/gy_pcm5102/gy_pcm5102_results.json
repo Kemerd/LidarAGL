@@ -81,28 +81,28 @@
   },
   "circuit": {
    "scenarios": 5,
-   "passed": 5,
+   "passed": 2,
    "sweeps": 0,
    "rules": {
     "STRESS-01": "pass",
-    "STRESS-02": "not_evaluated",
-    "STRESS-03": "not_evaluated",
+    "STRESS-02": "pass",
+    "STRESS-03": "fail",
     "STRESS-04": "pass",
-    "STRESS-05": "not_evaluated",
+    "STRESS-05": "pass",
     "STRESS-06": "not_evaluated",
     "STRESS-07": "not_evaluated",
     "STRESS-08": "pass"
    },
-   "seconds": 20.3,
+   "seconds": 44.6,
    "report": "gy_pcm5102_circuit_report.json",
-   "first_failure": "STRESS-02: not evaluated by any scenario of MATRIX.txt: declare its inputs (sim/circuit/STRESS_RULES.md) and add a scenario that exercises it",
+   "first_failure": "STRESS-03: C109 v_cap_derated 3.17606 against limit 2 in scenario power_up_3v3 at t=0.00205079 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]]",
    "netlist": "gy_pcm5102_netlist.json",
-   "netlist_sha256": "673e54ab7b00517354a415284c2966774f1719e68e540c48db93d0e4c7dd82e6"
+   "netlist_sha256": "c651a3eb2a6927aeb7bf2b24ff24a7f36a97b9c9acbc5f2f2168bd3934e46b1f"
   }
  },
- "error": "gy_pcm5102: STRESS-02: not evaluated by any scenario of MATRIX.txt: declare its inputs (sim/circuit/STRESS_RULES.md) and add a scenario that exercises it",
- "seconds": 20.4,
+ "error": "gy_pcm5102: STRESS-03: C109 v_cap_derated 3.17606 against limit 2 in scenario power_up_3v3 at t=0.00205079 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]]",
+ "seconds": 44.7,
  "verdict": "red",
  "kicad": "10.0.6",
- "generated": "2026-12-17T02:13:08-08:00"
+ "generated": "2026-12-17T11:01:08-08:00"
 }

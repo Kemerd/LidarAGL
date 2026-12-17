@@ -1,8 +1,8 @@
-### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\gy_pcm5102_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\scenarios\brownout.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\scenarios
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\gy_pcm5102\gy_pcm5102_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\gy_pcm5102\scenarios\brownout.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\gy_pcm5102\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\gy_pcm5102\scenarios
 [circuit] U102: model key 'psrr_pole_hz' absent: the set point is immediate
 [circuit] U103: model key 'psrr_pole_hz' absent: the set point is immediate
-[circuit] brownout netlist fnv1a64=50591b473bad978c tick_s=0.001
-[circuit] brownout seed 1: PASS min(D3V3)=3.17606 min(A3V3)=3.1772 min(D3V3)=3.17606 min(A3V3)=3.1772 max(D3V3)=3.17606 max(A3V3)=3.1772
-[circuit] brownout seed 1 trace fnv1a64=b63f8bdfadfccda3 steps=577
+[circuit] brownout netlist fnv1a64=d519e387be6dcea8 tick_s=0.001
+[circuit] brownout seed 1: PASS min(D3V3)=3.17606 min(A3V3)=3.17715 min(D3V3)=3.17606 min(A3V3)=3.17715 max(D3V3)=3.17608 max(A3V3)=3.17716
+[circuit] brownout seed 1 trace fnv1a64=8fbf90112518bcfa steps=726
 
 ### exit 0

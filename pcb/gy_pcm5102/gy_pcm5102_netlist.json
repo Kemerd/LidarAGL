@@ -11,7 +11,8 @@
    "nominal": 40
   },
   "enclosure": "sealed",
-  "src": "D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal decided, so the window's top (40 C) is taken"
+  "src": "D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal decided, so the window's top (40 C) is taken; trace rise 10 degC (D-084)",
+  "trace_rise_c": 10
  },
  "board_geometry": {
   "outline_mm": [
@@ -231,6 +232,11 @@
      "net": "VIN"
     }
    ],
+   "model": {
+    "kind": "connector",
+    "i_rated_a": 2.0,
+    "src": "[REF-030] Amphenol BergStik 2.54 mm pin headers p2 Electrical Performance: 3 A continuous, 2 A DC max per contact fully energized (the weaker used); D-086 assumption: weakest catalog rating, unmarked part; r_contact absent (not printed)"
+   },
    "place": {
     "x": 8.61,
     "y_up": -30.66,
@@ -445,49 +451,81 @@
      "num": "10",
      "name": "DEMP",
      "etype": "input",
-     "net": "DEMP"
+     "net": "DEMP",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "11",
      "name": "FLT",
      "etype": "input",
-     "net": "FLT"
+     "net": "FLT",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "12",
      "name": "SCK",
      "etype": "input",
-     "net": "SCK"
+     "net": "SCK",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "13",
      "name": "BCK",
      "etype": "input",
-     "net": "BCK"
+     "net": "BCK",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "14",
      "name": "DIN",
      "etype": "input",
-     "net": "DIN"
+     "net": "DIN",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "15",
      "name": "LRCK",
      "etype": "input",
-     "net": "LRCK"
+     "net": "LRCK",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "16",
      "name": "FMT",
      "etype": "input",
-     "net": "FMT"
+     "net": "FMT",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "17",
      "name": "XSMT",
      "etype": "input",
-     "net": "XSMT"
+     "net": "XSMT",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.9
+     }
     },
     {
      "num": "18",
@@ -576,6 +614,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-05,
+    "v_rated": 4.0,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '10' (units per [REF-005] Fig. 33); v_rated 4 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 10 uF from 4 V; [REF-028] Yageo CC X7R V.29 p4 Table 2 offers no 0402 10 uF; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 10.84,
     "y_up": -25.31,
@@ -633,6 +678,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '0.1' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 12.1,
     "y_up": -25.31,
@@ -690,6 +742,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-05,
+    "v_rated": 4.0,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '10' (units per [REF-005] Fig. 33); v_rated 4 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 10 uF from 4 V; [REF-028] Yageo CC X7R V.29 p4 Table 2 offers no 0402 10 uF; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 15.02,
     "y_up": -25.31,
@@ -747,6 +806,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '0.1' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 13.49,
     "y_up": -25.31,
@@ -804,6 +870,13 @@
      "net": "CAPM"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 2.2e-06,
+    "v_rated": 4.0,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '2.2' (units per [REF-005] Fig. 33); v_rated 4 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 2.2 uF from 4 V; [REF-028] Yageo CC X7R V.29 p4 Table 2: from 6.3 V; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 13.07,
     "y_up": -12.21,
@@ -861,6 +934,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 2.2e-06,
+    "v_rated": 4.0,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '2.2' (units per [REF-005] Fig. 33); v_rated 4 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 2.2 uF from 4 V; [REF-028] Yageo CC X7R V.29 p4 Table 2: from 6.3 V; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 11.54,
     "y_up": -12.21,
@@ -1023,6 +1103,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '0.1' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 4.29,
     "y_up": -23.08,
@@ -1080,6 +1167,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-05,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '10' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p6 Table 6: 0805 10 uF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 begins at 6.3 V; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 4.29,
     "y_up": -15,
@@ -1137,6 +1231,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '0.1' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 4.29,
     "y_up": -16.67,
@@ -1197,7 +1298,8 @@
    "model": {
     "kind": "R",
     "r": 1000.0,
-    "src": "[REF-015] Makerguides GY-PCM5102 schematic image-14 value '1K' (photo marking 102); tolerance, power rating and tempco unread (no part number)"
+    "p_rated_w": 0.0625,
+    "src": "[REF-015] value '1K'; p_rated_w 1/16 W: [REF-026] Yageo RC_L V.14 p5 Table 2 RC0402 1/16 W (the lower of 1/16 and 1/8 W) at 70 C; D-086 assumption: weakest catalog rating, unmarked part; tol and tempco absent (no part number)"
    },
    "place": {
     "x": 14.75,
@@ -1256,6 +1358,16 @@
      "net": "LED_A"
     }
    ],
+   "model": {
+    "kind": "led",
+    "vf_v": 3.3,
+    "if_a": 0.02,
+    "n": 2.174,
+    "rs": 26.13,
+    "i_max_a": 0.02,
+    "color": "green",
+    "src": "[REF-029] Kingbright APHHS1005ZGC V.11B p2: VF 3.3 V typ at 20 mA, IF 25 mA DC at 25 C; p3 derating curve 20 mA at 40 C (D-040 ambient top, used as i_max_a); n 2.174 and rs 26.13 ohm fitted to the p3 forward curve (2.80 V / 4.2 mA, 3.00 V / 10 mA) and the p2 row; the lowest DC current of the eight APHHS1005 (0402) sheets read; D-086 assumption: weakest catalog rating, unmarked part (colour unread)"
+   },
    "place": {
     "x": 16.2,
     "y_up": -12.21,
@@ -1418,6 +1530,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '0.1' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 15.2,
     "y_up": -23.08,
@@ -1475,6 +1594,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-05,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '10' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p6 Table 6: 0805 10 uF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 begins at 6.3 V; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 15.2,
     "y_up": -15,
@@ -1532,6 +1658,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 6.3,
+    "dielectric": "X5R",
+    "src": "[REF-015] value '0.1' (units per [REF-005] Fig. 33); v_rated 6.3 V X5R: [REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 15.2,
     "y_up": -16.67,
@@ -1589,6 +1722,12 @@
      "net": "LOUT"
     }
    ],
+   "model": {
+    "kind": "R",
+    "r": 470.0,
+    "p_rated_w": 0.0625,
+    "src": "[REF-015] value '470'; p_rated_w 1/16 W: [REF-026] Yageo RC_L V.14 p5 Table 2 RC0402 1/16 W (the lower of 1/16 and 1/8 W) at 70 C; D-086 assumption: weakest catalog rating, unmarked part; tol and tempco absent (no part number)"
+   },
    "place": {
     "x": 6.38,
     "y_up": -12.21,
@@ -1646,6 +1785,12 @@
      "net": "ROUT"
     }
    ],
+   "model": {
+    "kind": "R",
+    "r": 470.0,
+    "p_rated_w": 0.0625,
+    "src": "[REF-015] value '470'; p_rated_w 1/16 W: [REF-026] Yageo RC_L V.14 p5 Table 2 RC0402 1/16 W (the lower of 1/16 and 1/8 W) at 70 C; D-086 assumption: weakest catalog rating, unmarked part; tol and tempco absent (no part number)"
+   },
    "place": {
     "x": 7.92,
     "y_up": -12.21,
@@ -1703,6 +1848,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 2.2e-09,
+    "v_rated": 6.3,
+    "dielectric": "X7R",
+    "src": "[REF-015] value '2.2' (units per [REF-005] Fig. 33); v_rated 6.3 V X7R: [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 2.2 nF from 6.3 V; [REF-027] Yageo CC X5R V.32 p4 Table 2 offers no 0402 2.2 nF; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 4.99,
     "y_up": -12.21,
@@ -1760,6 +1912,13 @@
      "net": "GND"
     }
    ],
+   "model": {
+    "kind": "C",
+    "c": 2.2e-09,
+    "v_rated": 6.3,
+    "dielectric": "X7R",
+    "src": "[REF-015] value '2.2' (units per [REF-005] Fig. 33); v_rated 6.3 V X7R: [REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 2.2 nF from 6.3 V; [REF-027] Yageo CC X5R V.32 p4 Table 2 offers no 0402 2.2 nF; D-086 assumption: weakest catalog rating, unmarked part; tol, esr and dc_bias absent (no part number)"
+   },
    "place": {
     "x": 9.17,
     "y_up": -12.21,
@@ -2071,6 +2230,11 @@
      "net": "FLT"
     }
    ],
+   "model": {
+    "kind": "connector",
+    "i_rated_a": 2.0,
+    "src": "[REF-030] Amphenol BergStik 2.54 mm pin headers p2 Electrical Performance: 3 A continuous, 2 A DC max per contact fully energized (the weaker used); D-086 assumption: weakest catalog rating, unmarked part; r_contact absent (not printed)"
+   },
    "place": {
     "x": 1.37,
     "y_up": -13.9,
@@ -2095,7 +2259,8 @@
    "gnd": "GND",
    "v": 3.3,
    "plugged": 0,
-   "src": "interfaces/WIRING.md section 3 DAC pin table (VIN -> 3V3); [REF-015] Operating Conditions '3.3V to 5V' (5.0 V set by the scenarios); ideal: the feed's impedance is the System's"
+   "cc_advertise_a": 0.8,
+   "src": "interfaces/WIRING.md section 3 DAC pin table (VIN -> 3V3); [REF-015] Operating Conditions '3.3V to 5V' (5.0 V set by the scenarios); ideal: the feed's impedance is the System's; cc_advertise_a 0.8 A: the feeding ME6217C33's IOUTMAX 800 mA ([REF-011] schematic, [REF-013] p4)"
   },
   {
    "name": "LOAD_DVDD",

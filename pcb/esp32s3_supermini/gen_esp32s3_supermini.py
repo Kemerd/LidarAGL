@@ -127,6 +127,28 @@ FP_L0201 = "Inductor_SMD:L_0201_0603Metric"
 PINS_2 = [("1", "1", "passive"), ("2", "2", "passive")]
 PINS_DIODE = [("1", "K", "passive"), ("2", "A", "passive")]        # KiCad convention: 1=cathode, 2=anode (LOOK-03)
 
+# ---- D-086 contact ratings (the owner, "idk look online"): [REF-011] prints no connector part, so each takes the
+#      WEAKEST rating a major maker's catalog gives for its kind (worst case). No pairs: a contact's far side is the
+#      harness (NETLIST_SCHEMA section 9) or the scenario's source, so a contact current is judged where a conductor lands.
+_D086 = "D-086 assumption: weakest catalog rating, unmarked part"
+# ---- USB2, a 16-pin USB 2.0 Type-C receptacle: GCT USB4105 [REF-031] p2 section 4.1 rates VBUS 5.00 A collectively
+#      (A4, A9, B4, B9), GND 6.25 A collectively, VCONN 1.25 A and "0.25A for all other pins, per pin" (the USB Type-C
+#      specification R2.0 [REF-032] section 3.7.8.4 p122 tests every compliant receptacle at the same figures). The model
+#      takes one rating for every contact, so the part's weakest contact rating, 0.25 A, is used.
+_USBC_16P = {
+    "kind": "connector", "i_rated_a": 0.25,
+    "src": "[REF-031] GCT USB4105 Rev A3 p2 section 4.1: 0.25 A per pin for all but VBUS (5.00 A collectively), GND "
+           "(6.25 A collectively) and VCONN (1.25 A); the weakest contact rating used for every contact; " + _D086 +
+           "; r_contact absent (only the 40 mOhm LLCR maximum is printed)",
+}
+# ---- H1 / H2 take 2.54 mm pin headers (the module is sold with them loose): Amphenol BergStik 2.54 mm [REF-030] p2
+#      Electrical Performance, 3 A continuous, 2 A DC max per contact for a fully energized connector; the weaker is used.
+_HEADER_2P54 = {
+    "kind": "connector", "i_rated_a": 2.0,
+    "src": "[REF-030] Amphenol BergStik 2.54 mm pin headers p2 Electrical Performance: 3 A continuous, 2 A DC max per "
+           "contact fully energized (the weaker used); " + _D086 + "; r_contact absent (not printed)",
+}
+
 
 # =====================================================================================================================
 #  Circuit models (card H4). Every number cites its source; a value the sources do not print is absent, never filled.
@@ -162,7 +184,7 @@ def _res(r_ohm: float, tol: float, printed: str, sheet: str) -> dict:
 #         (v_in_max = 6.5, the upper end of the operating range); CE "high" 1.5 V min (CE is tied to VIN and not mapped).
 #      p2 Absolute Maximum Ratings: VIN 7.0 V; VOUT and VCE Vss - 0.3 .. VIN + 0.3 V (7.3 V with VIN at its maximum);
 #         power dissipation given for SOT-89-5 only (1000 mW): no SOT-23-5 dissipation, no thetaJA, no junction maximum,
-#         so PU2 has NO thermal block (STRESS-08 reports it, NOTES.md).
+#         so V02 alone gives PU2 no thermal block; V05 [REF-025] does (below).
 #      No PSRR corner is printed (65 dB at 1 kHz only), so psrr_pole_hz is absent.
 _ME6217C33_MODEL = {
     "kind": "ldo", "v_out": 3.3, "tol": 0.01, "dist": "uniform",
@@ -171,7 +193,14 @@ _ME6217C33_MODEL = {
            "current-limit row), VDIF 180 mV max at 300 mA (3.0-5.5 V parts), load regulation 50 mV max over 1..300 mA "
            "(r_out 0.167 ohm derived), ISS1 130 uA max, VIN 2.0..6.5 V; psrr_pole_hz absent (not printed)",
 }
-_ME6217_ABS_MAX = {"VIN": {"min": -0.3, "max": 7.0}, "CE": {"min": -0.3, "max": 7.3}, "VOUT": {"min": -0.3, "max": 7.3}}
+# ---- Microne's later revision, ME6217 V05 [REF-025] p4 Absolute Maximum Ratings, prints VIN 6.5 V (V02: 7.0 V) and
+#      the SOT-23-5 thermal data V02 lacks: thetaJA 210 C/W, junction -40..150 C, PD 0.6 W. The stricter VIN of the two
+#      revisions is the limit (the fitted part's revision is unread), and the thermal block comes from V05.
+_ME6217_ABS_MAX = {"VIN": {"min": -0.3, "max": 6.5}, "CE": {"min": -0.3, "max": 6.8}, "VOUT": {"min": -0.3, "max": 6.8}}
+_ME6217_THERMAL = {
+    "tj_max_c": 150.0, "rth_ja_k_per_w": 210.0, "margin_c": 20.0,
+    "src": "[REF-025] ME6217 V05 p4: SOT-23-5 thetaJA 210 C/W, junction -40..150 C; margin_c 20 K per D-046",
+}
 # VIN min -0.3 V: the sheet states VIN's maximum only; -0.3 V is its own VOUT / VCE floor (Vss - 0.3 V), the bound the
 # engine also applies to an LDO input with none declared (regulators.cpp).
 
@@ -370,13 +399,16 @@ def build(out_dir: str | None = None) -> bp.Board:
     # =================================================================================================================
     #  Stage 1: USB-C receptacle, CC pull-downs, USB 22R series resistors, VBUS detect divider, BAT60B diode [REF-011]
     # =================================================================================================================
+    # ---- Every contact is passive: a receptacle passes its conductors through and has no voltage window of its own
+    #      (STRESS-01 asks one of every power_in / bidirectional pin on a modelled net, and the `connector` model below
+    #      puts these nets in the circuit); the electrical roles are the chip's and the host's.
     usbc_pins = [
-        ("A1", "GND", "power_in"), ("A4", "VBUS", "passive"), ("A5", "CC1", "passive"),
-        ("A6", "DP1", "bidirectional"), ("A7", "DN1", "bidirectional"), ("A8", "SBU1", "passive"),
-        ("A9", "VBUS", "passive"), ("A12", "GND", "power_in"),
-        ("B1", "GND", "power_in"), ("B4", "VBUS", "passive"), ("B5", "CC2", "passive"),
-        ("B6", "DP2", "bidirectional"), ("B7", "DN2", "bidirectional"), ("B8", "SBU2", "passive"),
-        ("B9", "VBUS", "passive"), ("B12", "GND", "power_in"),
+        ("A1", "GND", "passive"), ("A4", "VBUS", "passive"), ("A5", "CC1", "passive"),
+        ("A6", "DP1", "passive"), ("A7", "DN1", "passive"), ("A8", "SBU1", "passive"),
+        ("A9", "VBUS", "passive"), ("A12", "GND", "passive"),
+        ("B1", "GND", "passive"), ("B4", "VBUS", "passive"), ("B5", "CC2", "passive"),
+        ("B6", "DP2", "passive"), ("B7", "DN2", "passive"), ("B8", "SBU2", "passive"),
+        ("B9", "VBUS", "passive"), ("B12", "GND", "passive"),
         ("SH", "SHIELD", "passive"),
     ]
     b.part(
@@ -389,6 +421,7 @@ def build(out_dir: str | None = None) -> bp.Board:
             "A7": "USB_DN", "B7": "USB_DN",
         },
         height_mm=3.2, note="16-pin USB-C receptacle; VBUS wired directly to 5V pad with no diode [REF-011] B-PWR-03",
+        model=dict(_USBC_16P),
     )
     b.part("UR1", "5.1k", "0201-5.1K-5%", FP_R0201, PINS_2, {"1": "CC1", "2": "GND"}, height_mm=0.25, note="USB-C CC1 pull-down [REF-011] sch-2")
     b.part("UR4", "5.1k", "0201-5.1K-5%", FP_R0201, PINS_2, {"1": "CC2", "2": "GND"}, height_mm=0.25, note="USB-C CC2 pull-down [REF-011] sch-2")
@@ -412,7 +445,7 @@ def build(out_dir: str | None = None) -> bp.Board:
         "PU2", "ME6217C33M5G", "ME6217C33M5G", FP_SOT23_5, me6217_pins,
         {"1": "VBUS", "2": "GND", "3": "VBUS", "5": "3V3"},
         height_mm=1.2, note="3.3 V 800 mA LDO [REF-011] sch-3 [REF-013]",
-        abs_max_v=_ME6217_ABS_MAX, model=dict(_ME6217C33_MODEL),
+        abs_max_v=_ME6217_ABS_MAX, model=dict(_ME6217C33_MODEL), thermal=dict(_ME6217_THERMAL),
     )
     b.part("PC7", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "VBUS", "2": "GND"}, height_mm=0.35, note="LDO input cap [REF-011] sch-3",
            model=_cap(1e-6, 10.0, 0.20, "SMD 0201 1uF 10V 20%", "sch-3"))
@@ -430,6 +463,10 @@ def build(out_dir: str | None = None) -> bp.Board:
         "TP1", "TP4054", "TP4054", FP_SOT23_5, tp4054_pins,
         {"1": "CHRG_N", "2": "GND", "3": "BAT", "4": "VBUS", "5": "CHRG_PROG"},
         height_mm=1.2, note="Single-cell Li-ion charger, top mark LTH7 in photo [REF-011] sch-5",
+        # supply-pin windows for STRESS-01: NanJing Top Power's own TP4054 sheet [REF-024] p2 Absolute Maximum Ratings,
+        # VCC -0.3..10 V and BAT -0.3..7 V. The LTH7 mark's maker is unread, and TP4054 second sources print other
+        # limits (one shows VCC 9 V): the original maker's sheet is the basis until the bench reads the part.
+        abs_max_v={"VCC": {"min": -0.3, "max": 10.0}, "BAT": {"min": -0.3, "max": 7.0}},
     )
     b.part("PC2", "10uF", "0402-10uF-16V", FP_C0402, PINS_2, {"1": "BAT", "2": "GND"}, height_mm=0.55, note="Charger BAT output cap [REF-011] sch-5",
            model=_cap(10e-6, 16.0, 0.10, "SMD 0402 10UF 16V 10%", "sch-5"))
@@ -463,7 +500,12 @@ def build(out_dir: str | None = None) -> bp.Board:
         height_mm=0.85, note="QFN-56 7x7 mm EP 5.6x5.6 mm, 4 MB flash + 2 MB PSRAM [REF-019] Fig 7-2",
         # supply-pin windows: [REF-019] Table 5-1 "Input power pins" -0.3..3.6 V (STRESS-01 judges them: the pins sit on
         # the modelled 3V3 / VDD_3V3 nets even though the chip itself has no circuit model)
-        abs_max_v={p: {"min": -0.3, "max": 3.6} for p in ("VDD3P3", "VDD3P3_RTC", "VDD3P3_CPU", "VDDA")},
+        # Every input / bidirectional pin (CHIP_PU, the GPIOs the edge pads bring into the circuit, UART0): Table 5-1
+        # rates no I/O pin, so each window is the widest the sheet prints for an input, Table 5-4 VIL min -0.3 V .. VIH
+        # max VDD + 0.3 V (VIL_nRST / VIH_nRST for CHIP_PU), at VDD 3.3 V (every domain here is on 3V3) = 3.6 V
+        abs_max_v={**{p: {"min": -0.3, "max": 3.6} for p in ("VDD3P3", "VDD3P3_RTC", "VDD3P3_CPU", "VDDA")},
+                   **{name: {"min": -0.3, "max": 3.6} for _num, name, kind in _esp32s3_pins()
+                      if kind in ("input", "bidirectional")}},
     )
 
     xtal_pins = [("1", "X1", "passive"), ("2", "GND1", "passive"), ("3", "X2", "passive"), ("4", "GND2", "passive")]
@@ -514,7 +556,15 @@ def build(out_dir: str | None = None) -> bp.Board:
     #  Stage 6: WS2812 RGB LED and red indicator LED sharing GPIO48 [REF-011] sch-6
     # =================================================================================================================
     ws_pins = [("1", "GND", "power_in"), ("2", "DO", "output"), ("3", "VDD", "power_in"), ("4", "DI", "input")]
-    b.part("LE1", "WS2812", "WS2812-0807", FP_WS2812, ws_pins, {"1": "GND", "3": "3V3", "4": "GP48"}, height_mm=0.8, note="Addressable RGB LED on GPIO48 [REF-011] sch-6")
+    # ---- LE1 VDD window (D-086: [REF-011] names "WS2812" in a 2.0 x 2.0 mm package, variant unread). Worldsemi's three
+    #      2020 WS2812 sheets [REF-033] (WS2812B-2020 V1.5, WS2812C-2020, WS2812-2020 V1.0) all print, under "Absolute
+    #      Maximum Ratings", power supply voltage VDD +3.7~+5.3 V: the maximum 5.3 V is the window's top. The 3.7 V is the
+    #      supply range's floor, not a damage limit (a powered-off part at 0 V is not over-stressed, and V1.3 of the
+    #      WS2812B-2020 sheet adds "power reverse connection will not be damaged"), so the window's bottom is the sheets'
+    #      own floor for the part's other input, VI -0.3 V (VSS - 0.3 V). That 3V3 (3.28 V) runs the part below its
+    #      3.7 V supply floor is a finding (NOTES.md "D-086 ratings"), which this window cannot judge.
+    b.part("LE1", "WS2812", "WS2812-0807", FP_WS2812, ws_pins, {"1": "GND", "3": "3V3", "4": "GP48"}, height_mm=0.8, note="Addressable RGB LED on GPIO48 [REF-011] sch-6",
+           abs_max_v={"VDD": {"min": -0.3, "max": 5.3}})
     b.part("WSR1", "10k (NC)", "0201-10K-DNP", FP_R0201, PINS_2, {"1": "3V3", "2": "GP48"}, height_mm=0.1, in_bom=False, note="DNP GPIO48 pull-up [REF-011] sch-6")
     b.part("R1", "1k", "0201-1K-5%", FP_R0201, PINS_2, {"1": "GP48", "2": "LED1_A"}, height_mm=0.25, note="Red LED current limiter [REF-011] sch-6")
     b.part("LED1", "Red LED", "0402-LED-RED", FP_LED0402, PINS_DIODE, {"1": "GND", "2": "LED1_A"}, height_mm=0.5, note="Plain red LED on GPIO48 [REF-011] sch-6")
@@ -531,6 +581,7 @@ def build(out_dir: str | None = None) -> bp.Board:
         "H1", "EDGE_L_9P", "PCB-EDGE-9P", fps["edge9"], h1_pins,
         {"1": "GP7", "2": "GP6", "3": "GP5", "4": "GP4", "5": "GP3", "6": "GP2", "7": "GP1", "8": "U0RXD", "9": "U0_TXD"},
         height_mm=0.1, in_bom=False, note="Left edge 2.54 mm pads TX, RX, 1..7 [REF-011] sch-7 [REF-014]",
+        model=dict(_HEADER_2P54),
     )
 
     h2_pins = [
@@ -542,6 +593,7 @@ def build(out_dir: str | None = None) -> bp.Board:
         "H2", "EDGE_R_9P", "PCB-EDGE-9P", fps["edge9"], h2_pins,
         {"1": "VBUS", "2": "GND", "3": "3V3", "4": "GP13", "5": "GP12", "6": "GP11", "7": "GP10", "8": "GP9", "9": "GP8"},
         height_mm=0.1, in_bom=False, note="Right edge 2.54 mm pads 5V, GND, 3V3, 13..8 [REF-011] sch-7 [REF-014]",
+        model=dict(_HEADER_2P54),
     )
 
     # ---- Back GPIO pad columns matching the photo silkscreen order (top to bottom) [REF-011] [REF-014]
@@ -676,9 +728,18 @@ def build(out_dir: str | None = None) -> bp.Board:
     # =================================================================================================================
     #  Net classes, planes, thermal GND vias, and antenna keepout (EMC-01, EMC-05)
     # =================================================================================================================
-    # ---- POWER track 0.15 mm enters 0.40 mm QFN-56 pads cleanly while exceeding IPC-2152 10 degC capacity (>0.5 A on 1 oz Cu);
-    #      In1.Cu (GND) and In4.Cu (3V3) are dedicated inner planes (EMC-01).
-    b.netclass("POWER", track=0.15, clearance=0.10, via=0.30, drill=0.15, nets=["VBUS", "3V3", "GND", "BAT", "VDD_3V3"])
+    # ---- POWER track 0.15 mm enters 0.40 mm QFN-56 pads cleanly; In1.Cu (GND) and In4.Cu (3V3) are dedicated inner
+    #      planes (EMC-01). Design current (CUR-01, the most any one net carries continuously) is VBUS's, every
+    #      continuous load summed from its sheet: the ESP32-S3 107.9 mA ([REF-019] Table 5-9, the largest row), the
+    #      PCM5102A board fed from this 3V3 in the box 45 mA (DVDD 13 + AVDD/CPVDD 32 mA max, [REF-005] p9-10) and the
+    #      TP4054 charging at 110 mA (PR3 10 kohm [REF-011] sch-5; IBAT 90/100/110 mA at RPROG 10k, [REF-024] p3):
+    #      0.263 A. 3V3 carries the first two, BAT the third, GND returns them all. The LDO's 0.8 A IOUTMAX is a fault
+    #      limit, not a continuous load.
+    #      At D-084's 10 degC rise, 1.25 x 0.263 A needs about 0.33 mm on an inner 0.5 oz layer (k = 0.024) but well under
+    #      0.15 mm on outer copper (k = 0.048), and the track cannot widen into the 0.4 mm QFN pitch. So POWER tracks stay
+    #      on F.Cu / B.Cu; the GND and 3V3 planes on In1.Cu / In4.Cu still carry the bulk current inside.
+    b.netclass("POWER", track=0.15, clearance=0.10, via=0.30, drill=0.15, nets=["VBUS", "3V3", "GND", "BAT", "VDD_3V3"],
+               current_a=0.1079 + 0.045 + 0.110, layers=("F.Cu", "B.Cu"))
     b.netclass("USB", track=0.10, clearance=0.10, via=0.30, drill=0.15, nets=["USB_DP", "USB_DN", "USBD_P", "USBD_N"])
     b.netclass("RF", track=0.15, clearance=0.10, via=0.30, drill=0.15, nets=["LNA_IN", "ANT_FEED"])
 
@@ -726,18 +787,28 @@ def declare_circuit_world(b: bp.Board) -> None:
     # ---- Ambient: D-040 / D-080 (pcb/DESIGN_STANDARDS.md section 0: 0..40 degC operating, the box sealed). No nominal
     #      ambient is decided (the System, pcb/lidaragl_box, lists AMBIENT_NOMINAL_C as the owner's figure), so the
     #      nominal is the window's top: every scenario then runs at the hottest decided ambient, never at an invented one.
+    # ---- trace_rise_c: the conductor rise budget CUR-01 sizes copper at (D-084: 10 degC above the board).
     b.environment(0.0, 40.0, 40.0, "sealed",
                   src="D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal "
-                      "decided, so the window's top (40 C) is taken")
+                      "decided, so the window's top (40 C) is taken; trace rise 10 degC (D-084)",
+                  trace_rise_c=10.0)
 
     # ---- The 5 V supply on the 5V pad, which [REF-011] wires straight to USB VBUS (no diode, BENCH B-PWR-03): D-001,
     #      one regulated 5 V rail feeds the S3 board over the harness. Its window and source impedance are not recorded
     #      (D-001: the converter's part number is not recorded), so the source is the nominal 5.0 V, ideal; the harness
     #      is the System's (pcb/lidaragl_box). A USB host on the same net is the same node (VBUS); no USB source model is
     #      declared because the box runs from the harness rail.
-    b.external_source("RAIL_5V", "dc_source", net="VBUS", gnd="GND", v=5.0, plugged=0,
+    # ---- cc_advertise_a (D-086): the rail's converter has no recorded rating (D-001), so the source is held to the
+    #      least a source of the kind the module is built for must supply. Its USB-C port is a USB 2.0 sink with 5.1k Rd
+    #      pull-downs and no CC sensing ([REF-011] sch-2), and its 5V pad is that VBUS: a USB Type-C source then owes it
+    #      Default USB Power, "500 mA for USB 2.0 ports" ([REF-032] section 4.6.2.1 p218). D-001 also plans a USB 5 V
+    #      supply to replace the converter.
+    b.external_source("RAIL_5V", "dc_source", net="VBUS", gnd="GND", v=5.0, plugged=0, cc_advertise_a=0.5,
                       src="D-001 (DECISIONS.md): one regulated 5 V rail feeds the ESP32-S3 board; window and impedance "
-                          "not recorded, so the nominal 5.0 V and an ideal source")
+                          "not recorded, so the nominal 5.0 V and an ideal source; cc_advertise_a 0.5 A: USB Type-C "
+                          "R2.0 [REF-032] section 4.6.2.1 Default USB Power for a USB 2.0 port, the module being a USB 2.0 "
+                          "Rd-only sink ([REF-011] sch-2); D-086 assumption: weakest rating of the source kind, converter "
+                          "unrecorded")
 
     # ---- The ESP32-S3 as its supply load: a 0 V source behind r_src on 3V3 (NETLIST_SCHEMA section 4). [REF-019]
     #      Table 5-9 (3.3 V supply, 25 C), Modem-sleep (Wi-Fi clock-gated: D-002 keeps the radios off) at 240 MHz (the

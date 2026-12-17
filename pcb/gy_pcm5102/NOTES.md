@@ -96,11 +96,21 @@ it touches a modelled net):
 
 | Part | Missing source |
 |---|---|
-| C101..C114 (all capacitors) | voltage rating, dielectric and part number: `[REF-015]` and `[REF-005]` Fig. 33 print values only, and the `C` kind requires `v_rated` |
-| D101 (power LED) | maker, part and colour unread: no forward-voltage row |
-| J101, J102 (pad rows) | no current rating (bare plated pads, no part) |
 | JP101..JP105 (solder jumpers, open) | no part; their state on the fitted unit is **BENCH B-DAC-01** |
-| RN101, R101, R102, J103 | on the I2S and output nets, which no modelled part drives (U101 has no model), so not simulated |
+| RN101 (4 x 22R array) | the engine's `R` kind has two terminals and no array kind exists; on the I2S nets, which no modelled part drives |
+| J103 (3.5 mm jack) | which leg is which is unread, so no leg carries a net and no contact current exists to rate |
+
+**D-086 ratings (2026-12-17).** Nobody publishes a BOM for this module, so the owner's rule D-086 gives every other
+passive, the LED and the pad rows a rating: a published rating for the exact part wins, otherwise the weakest a major
+maker's catalog offers for the value and (photo-estimated) package, each labelled "D-086 assumption: weakest catalog
+rating, unmarked part" in its `src`. Capacitors (values `[REF-015]`): the lowest voltage the Yageo CC X5R / X7R tables
+sell — 0402 100 nF 6.3 V X5R (C101, C103, C104, C106, C108, C110), 0402 10 µF 4 V X5R (C107, C109), 0402 2.2 µF 4 V X5R
+(C111, C112), 0805 10 µF 6.3 V X5R (C102, C105) `[REF-027]`, 0402 2.2 nF 6.3 V X7R (C113, C114) `[REF-028]`. Resistors
+R101–R103: Yageo RC0402 1/16 W `[REF-026]`. D101: Kingbright APHHS1005ZGC, the lowest DC current of the eight 0402
+APHHS1005 sheets read, 20 mA at 40 °C on its derating curve, VF 3.3 V at 20 mA, n and rs fitted to its curve `[REF-029]`.
+J101 / J102: 2.54 mm header contact, Amphenol BergStik 2 A per contact fully energized `[REF-030]`. VIN_SRC: the feeding
+3V3 pad's regulator, ME6217C33 IOUTMAX 0.8 A (`[REF-011]`, `[REF-013]` p4, published). A capacitor that fails DER-01 at
+these ratings is a finding about the module (its ratings are unknown), never a reason to raise the number.
 
 What the gate cannot show: the regulators' start-up time and PSRR corner (not printed in `[REF-018]`); the capacitors'
 DC-bias loss and their voltage derating (no ratings known); the DAC's own behaviour (no device kind: only its supply
