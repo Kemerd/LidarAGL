@@ -278,9 +278,27 @@ bool sf30c_read_latest_ft(float *range_ft_out, bool *valid)
         dt_s = SENSOR_MAX_DT_S;
     }
 
+    uint8_t rx[256];
+    /* Non-blocking drain of whatever is buffered. In bench sim mode the bytes
+     * come from the USB-Serial-JTAG (the simulated sensor) instead of UART1.
+     *
+     * The bytes are read BEFORE the error sweep below, never after it. The
+     * driver posts a framing/parity event from the error interrupt the moment
+     * the bad byte arrives, while the byte itself reaches the ring buffer only
+     * later (RXFIFO_FULL / RXFIFO_TOUT). So once a byte has been read, the
+     * event that condemns it is already queued, and a sweep made after the
+     * read sees it. Swept first, a bad byte arriving between the sweep and the
+     * read was parsed as data, and its event then threw away the NEXT, clean
+     * drain instead.                                                           */
+    int n = s_sim_mode
+            ? usb_serial_jtag_read_bytes(rx, sizeof rx, 0)
+            : uart_read_bytes(SF30C_UART_NUM, rx, sizeof rx, 0);
+
     /* Hardware flagged corrupt bytes since the last poll (real sensor only):
-     * flush everything, resync the pair decoder, and hold last-good — parsing
-     * a drain the UART itself called garbage is how phantom callouts happen.    */
+     * drop the drain just read, flush what is still buffered (the sweep has
+     * consumed its events, so it must not be parsed later either), resync the
+     * pair decoder, and hold last-good — parsing a drain the UART itself
+     * called garbage is how phantom callouts happen.                           */
     if (!s_sim_mode && uart_errors_pending()) {
         static int64_t s_err_log_us = 0;
         if (now_us - s_err_log_us >= 5 * 1000 * 1000) {   /* throttle ~5 s */
@@ -295,13 +313,6 @@ bool sf30c_read_latest_ft(float *range_ft_out, bool *valid)
         flightlog_raw_finalize(true);      /* black box: drain discarded here   */
         return have;
     }
-
-    uint8_t rx[256];
-    /* Non-blocking drain of whatever is buffered. In bench sim mode the bytes
-     * come from the USB-Serial-JTAG (the simulated sensor) instead of UART1.    */
-    int n = s_sim_mode
-            ? usb_serial_jtag_read_bytes(rx, sizeof rx, 0)
-            : uart_read_bytes(SF30C_UART_NUM, rx, sizeof rx, 0);
 
     /* Bench diagnostic: dump the raw wire bytes (up to 16, ~1 Hz) so we can see
      * exactly what the real sensor is sending — distinguishes "sensor reports
