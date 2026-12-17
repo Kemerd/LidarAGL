@@ -23,3 +23,4 @@ are gzipped or digested (one row per run). Videos are listed with their archive 
 | Folder | What it is | State |
 |---|---|---|
 | `twin_catalogue/2026-12-16/` | firmware v1.66 flown through the T2 scenario catalogue (19 scenarios x 3 seeds x sleep off/on): verdicts, trace hashes, findings | CURRENT |
+| `twin_sortie/2026-12-16/` | one Glasair III sortie (GLASAIR_III_PROFILE.md) flown by v1.65 as flown and by v1.66: per-approach rung tables, firmware-AGL graphs, approach audio, causes from the firmware's own log and recorder | CURRENT |

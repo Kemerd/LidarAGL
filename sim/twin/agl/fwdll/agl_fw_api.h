@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 /** @brief Layout version of agl_fw_api_t; the plant refuses any other. */
-#define AGL_FW_API_VERSION 2u
+#define AGL_FW_API_VERSION 3u
 
 /** @brief Most callout rungs a profile can carry (the SF30/C has 8). */
 #define AGL_FW_MAX_RUNGS 16
@@ -106,6 +106,7 @@ typedef struct {
 
     /* ---- build switch (config.h, set per library) --------------------------- */
     int      sleep_mode_enable;         /**< SLEEP_MODE_ENABLE of this build   */
+    const char *fw_version;             /**< FIRMWARE_VERSION (config.h)       */
 } agl_fw_consts_t;
 
 /** @brief One clip as 16 kHz mono signed 16-bit samples. */

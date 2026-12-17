@@ -1,0 +1,10 @@
+# >>> nihil-scenarios: generated from the catalogue, rewritten on every generate
+agl.txt        sortie_A_concrete.scn         3
+agl_v165.txt   sortie_A_concrete_v165.scn    3
+agl.txt        sortie_A_grass.scn            3
+agl_v165.txt   sortie_A_grass_v165.scn       3
+agl.txt        sortie_B_concrete.scn         3
+agl_v165.txt   sortie_B_concrete_v165.scn    3
+agl.txt        sortie_B_grass.scn            3
+agl_v165.txt   sortie_B_grass_v165.scn       3
+# <<< nihil-scenarios

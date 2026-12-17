@@ -625,8 +625,9 @@ void agl_verdict(tw_plant *pl)
     if (f == NULL) {
         return;
     }
-    fprintf(f, "{\n  \"schema\": \"lidaragl-twin-run/1\",\n  \"variant\": %d,\n  \"seed\": %llu,\n  \"t_end_s\": %.3f,\n",
-            pl->variant, (unsigned long long)pl->seed, pl->t);
+    fprintf(f, "{\n  \"schema\": \"lidaragl-twin-run/1\",\n  \"variant\": %d,\n  \"image\": %d,\n  \"fw_version\": \"%s\",\n"
+               "  \"seed\": %llu,\n  \"t_end_s\": %.3f,\n",
+            pl->variant, pl->image, k->fw_version ? k->fw_version : "?", (unsigned long long)pl->seed, pl->t);
     fprintf(f, "  \"windows\": {\"t_late_s\": %.4f, \"t_acq_s\": %.3f, \"alert_slack_s\": %.4f, \"lead_s\": %.3f, "
                "\"lead_max_ft\": %.1f},\n",
             pl->t_late_s, pl->t_acq_s, pl->alert_slack_s, k->callout_lead_s, k->callout_lead_max_ft);
