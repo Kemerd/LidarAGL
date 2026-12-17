@@ -1,0 +1,25 @@
+build,case,surface,seed,stem,fw_version,alerts_in_air,alert_heights_ft,alerts_on_ground,other_words,decide_to_dac_min_s,decide_to_dac_max_s,decide_to_dac_n
+v1.67,A,concrete,1,sortie_A_concrete_s1,v1.67,0,,0,,0.084,0.096,18
+v1.67,A,concrete,2,sortie_A_concrete_s2,v1.67,0,,0,,0.088,0.096,20
+v1.67,A,concrete,3,sortie_A_concrete_s3,v1.67,0,,1,,0.0833,0.0953,16
+v1.65,A,concrete,1,sortie_A_concrete_v165_s1,v1.65,4,354 355 355 354,0,,0.084,0.096,15
+v1.65,A,concrete,2,sortie_A_concrete_v165_s2,v1.65,4,372 373 373 348,0,,0.088,0.096,15
+v1.65,A,concrete,3,sortie_A_concrete_v165_s3,v1.65,4,359 358 375 375,2,please reset on ground@3.9s/0ft,0.0831,0.0951,11
+v1.67,A,grass,1,sortie_A_grass_s1,v1.67,0,,0,,0.084,0.096,14
+v1.67,A,grass,2,sortie_A_grass_s2,v1.67,0,,0,,0.084,0.096,15
+v1.67,A,grass,3,sortie_A_grass_s3,v1.67,0,,1,,0.0833,0.0913,15
+v1.65,A,grass,1,sortie_A_grass_v165_s1,v1.65,4,273 274 274 273,0,,0.084,0.096,11
+v1.65,A,grass,2,sortie_A_grass_v165_s2,v1.65,4,284 283 286 287,0,,0.084,0.096,11
+v1.65,A,grass,3,sortie_A_grass_v165_s3,v1.65,4,281 302 282 284,2,please reset on ground@3.9s/0ft,0.0831,0.0951,11
+v1.67,B,concrete,1,sortie_B_concrete_s1,v1.67,0,,0,,0.084,0.096,12
+v1.67,B,concrete,2,sortie_B_concrete_s2,v1.67,0,,0,,0.084,0.092,10
+v1.67,B,concrete,3,sortie_B_concrete_s3,v1.67,0,,1,,0.0833,0.0953,10
+v1.65,B,concrete,1,sortie_B_concrete_v165_s1,v1.65,4,354 354 354 354,0,,0.084,0.096,12
+v1.65,B,concrete,2,sortie_B_concrete_v165_s2,v1.65,4,372 372 372 372,0,,0.084,0.092,8
+v1.65,B,concrete,3,sortie_B_concrete_v165_s3,v1.65,4,359 358 359 376,2,please reset on ground@3.9s/0ft,0.0831,0.0951,10
+v1.67,B,grass,1,sortie_B_grass_s1,v1.67,0,,0,,0.084,0.092,8
+v1.67,B,grass,2,sortie_B_grass_s2,v1.67,0,,0,,0.084,0.096,10
+v1.67,B,grass,3,sortie_B_grass_s3,v1.67,0,,1,,0.0833,0.0913,7
+v1.65,B,grass,1,sortie_B_grass_v165_s1,v1.65,4,273 273 273 274,0,,0.084,0.092,8
+v1.65,B,grass,2,sortie_B_grass_v165_s2,v1.65,4,284 284 283 284,0,,0.088,0.096,8
+v1.65,B,grass,3,sortie_B_grass_v165_s3,v1.65,4,281 304 279 283,2,please reset on ground@3.9s/0ft,0.0831,0.0911,6

@@ -12,7 +12,7 @@ going down below 120 kt, base 90 kt) are level holds at the pattern altitude, an
 Numbers the profile does not give are this simulation's choices and are named below (SIM_*); the climb rate at Vy is
 a seeded parameter of the plant (ac.climb_fpm in params/agl_common.txt), not a number here.
 
-Two firmware images (v1.66 from this tree, agl.txt; v1.65 as flown, agl_v165.txt), two final sink cases (A normal,
+Two firmware images (this tree's, agl.txt, its version read from config.h; v1.65 as flown, agl_v165.txt), two final sink cases (A normal,
 B gear down at idle) and two surfaces (concrete, grass) make eight scenarios. After running this, run
   nihil scenarios generate sim/twin/agl/sortie/scenarios/catalogue.json
 to write the .scn files and MATRIX.txt.
@@ -27,6 +27,20 @@ sys.path.insert(0, HERE)
 # also sets the Windows console up (UTF-8 out, anything unprintable replaced): wrapping stdout a second time here
 # would close the first wrapper's stream.
 from make_catalogue import common_lines, program, threshold, HOLD, CLIMB, DESCEND, ROLL  # noqa: E402
+
+CONFIG_H = os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "firmware", "esp32s3_lidaragl", "main", "config.h"))
+
+
+def tree_version():
+    """This tree's FIRMWARE_VERSION, the non-demo one (config.h: #else branch of DEMO_MODE)."""
+    import re
+    with open(CONFIG_H, encoding="utf-8", errors="replace") as f:
+        found = re.findall(r'#define\s+FIRMWARE_VERSION\s+"([^"]+)"', f.read())
+    plain = [v for v in found if "DEMO" not in v]
+    if not plain:
+        raise SystemExit(f"no FIRMWARE_VERSION in {CONFIG_H}")
+    return plain[0]
+
 
 OUT = os.path.normpath(os.path.join(HERE, "..", "sortie", "scenarios", "catalogue.json"))
 PROFILE = "docs/aircraft/GLASAIR_III_PROFILE.md"
@@ -104,16 +118,17 @@ def sortie(rate_fpm):
 
 
 def main():
+    ver = tree_version()
     cat = {
         "schema": "nihil-scenarios/1",
-        "title": "LidarAGL T3: one Glasair III sortie (GLASAIR_III_PROFILE.md), v1.66 and v1.65 as flown",
+        "title": f"LidarAGL: one Glasair III sortie (GLASAIR_III_PROFILE.md), {ver} and v1.65 as flown",
         "defaults": {"host": "twin", "params": "agl.txt", "tier": "regression", "seeds": 3},
         "bindings": {"events": {"reach": {"set": "surface.reach_ft"}}},
         "scenarios": [],
     }
     for case, (rate, rate_src) in CASES.items():
         for surf, (reach, surf_src) in SURFACES.items():
-            for image, suffix, params, what in ((0, "", "agl.txt", "v1.66 (this tree), light sleep off"),
+            for image, suffix, params, what in ((0, "", "agl.txt", f"{ver} (this tree), light sleep off"),
                                                 (1, "_v165", "agl_v165.txt", "v1.65 as flown (tag pre-nihil), light sleep off")):
                 env = program(*sortie(rate))
                 env["recorder.wav"] = 1      # what the pilot hears
@@ -142,7 +157,7 @@ def main():
                     "params": params,
                     "run_s": SIM_RUN_S,
                     "tier": "regression",
-                    "tags": ["sortie", f"case-{case}", surf, "v1.65" if image else "v1.66"],
+                    "tags": ["sortie", f"case-{case}", surf, "v1.65" if image else ver],
                     "environment": {"plant": env},
                     "thresholds": [threshold(*ln) for ln in lines],
                 })

@@ -18,7 +18,9 @@
  * voice was free would have run past the next lower rung's latest start. A callout never interrupts another, so only
  * a word that began BEFORE the window holds the voice; a higher rung begun inside the window is the one D-069 says to
  * skip, and excuses nothing. Deadlines are the earlier of the true one and the one a constant sink from the window's
- * opening predicts: the box decides then, and cannot see a round-out coming.
+ * opening predicts: the box decides then, and cannot see a round-out coming. A word decided at the window's opening
+ * reaches the DAC no sooner than the box's own decide-to-DAC latency, measured on the same run from its console
+ * ("callout N ft" lines) and the words heard, smallest value seen.
  */
 #include "plant.h"
 
@@ -78,6 +80,8 @@ const tw_plant_item agl_metric_items[] = {
     { "garbage_pairs", "1", "count", "garbage distance pairs put on the line" },
     { "i2s_underruns", "1", "count", "I2S buffers played without being refilled" },
     { "log_overflow", "1", "count", "truth or word log entries that did not fit (must be 0 for a valid verdict)" },
+    { "decide_to_dac_ms", "ms", "final", "the box's decide-to-DAC latency, smallest measured (console callout line to the word's first DAC sample, voice idle)" },
+    { "decide_to_dac_n", "1", "count", "words that latency was measured on (0: not measured, the skip test adds none)" },
 };
 const int agl_metric_count = (int)(sizeof agl_metric_items / sizeof agl_metric_items[0]);
 
@@ -340,6 +344,61 @@ void agl_verdict(tw_plant *pl)
         }
     }
 
+    /* ---- the box's decide-to-DAC latency, measured on this run ------------------------------------------------------
+     *
+     * The box decides a rung on a logic tick and queues the word (app_main.c logs "callout N ft" right after
+     * audio_request_callout); the audio task then starts the clip and the I2S DMA carries it to the DAC. A word the
+     * box decides cannot reach the DAC before that pipeline has run, so the skip test below must not assume it could.
+     * The figure is taken from the box's own output, never assumed: for every fired-callout line where the voice was
+     * idle and no other decision followed before the word started, the time from the line to the word's first DAC
+     * sample. The smallest such time is used: it is the fastest the box ever was, so it excuses the least.          */
+    pl->dac_lat_s = -1.0;
+    pl->dac_lat_max_s = -1.0;
+    pl->dac_lat_n = 0;
+    for (int i = 0; i < pl->n_fire; ++i) {
+        double tf = pl->fire_t[i];
+        /* the rung and its clip */
+        int r = -1;
+        for (int q = 0; q < k->n_rungs; ++q) {
+            if (fabs(k->rungs_ft[q] - (double)pl->fire_ft[i]) < 0.5) {
+                r = q;
+                break;
+            }
+        }
+        if (r < 0) {
+            continue;
+        }
+        /* the first word that starts at or after the decision, and whether the voice was idle when it was made */
+        int w_next = -1, busy = 0;
+        for (int w = 0; w < j->n_heard; ++w) {
+            double s0 = (double)j->heard[w].s_start / fs, s1 = (double)j->heard[w].s_end / fs;
+            if (s0 < tf && s1 > tf) {
+                busy = 1;
+            }
+            if (s0 >= tf && (w_next < 0 || j->heard[w].s_start < j->heard[w_next].s_start)) {
+                w_next = w;
+            }
+        }
+        if (busy || w_next < 0 || j->heard[w_next].id != k->rung_clip[r]) {
+            continue;
+        }
+        double s0 = (double)j->heard[w_next].s_start / fs;
+        /* a later decision before that start makes the pairing ambiguous: not measured on this one */
+        if (i + 1 < pl->n_fire && pl->fire_t[i + 1] < s0) {
+            continue;
+        }
+        double lat = s0 - tf;
+        if (pl->dac_lat_n == 0 || lat < pl->dac_lat_s) {
+            pl->dac_lat_s = lat;
+        }
+        if (pl->dac_lat_n == 0 || lat > pl->dac_lat_max_s) {
+            pl->dac_lat_max_s = lat;
+        }
+        pl->dac_lat_n++;
+    }
+    /* Not measured (no word ever started on an idle voice): the skip test adds nothing, as before. */
+    double lat_skip = pl->dac_lat_n > 0 ? pl->dac_lat_s : 0.0;
+
     /* ---- owed crossings not heard: a miss, or a D-069 skip ------------------------------------------------------- */
     int owed = 0, missed = 0, skipped = 0, ten_owed = 0, ten_bad = 0;
     int r_ten = k->n_rungs - 1;                       /* the lowest rung */
@@ -363,7 +422,8 @@ void agl_verdict(tw_plant *pl)
              * this rung whatever the firmware decides. A word of a HIGHER rung that started inside the window is
              * different: D-069 says that word should have been skipped for this lower one, so it excuses nothing.
              */
-            double free_at = t_first;
+            /* Decided at t_first, the word reaches the DAC one measured pipeline later at the earliest. */
+            double free_at = t_first + lat_skip;
             for (int w = 0; w < j->n_heard; ++w) {
                 double s0 = (double)j->heard[w].s_start / fs, s1 = (double)j->heard[w].s_end / fs;
                 if (s0 < t_first && s1 > free_at) {
@@ -573,6 +633,8 @@ void agl_verdict(tw_plant *pl)
     SETM(pl, "rungs_owed", owed);
     SETM(pl, "rungs_missed", missed);
     SETM(pl, "rungs_skipped_d069", skipped);
+    SETM(pl, "decide_to_dac_ms", pl->dac_lat_n > 0 ? pl->dac_lat_s * 1000.0 : -1.0);
+    SETM(pl, "decide_to_dac_n", pl->dac_lat_n);
     SETM(pl, "ten_owed", ten_owed);
     SETM(pl, "ten_not_on_time", ten_bad);
     SETM(pl, "other_words", other);
@@ -631,6 +693,9 @@ void agl_verdict(tw_plant *pl)
     fprintf(f, "  \"windows\": {\"t_late_s\": %.4f, \"t_acq_s\": %.3f, \"alert_slack_s\": %.4f, \"lead_s\": %.3f, "
                "\"lead_max_ft\": %.1f},\n",
             pl->t_late_s, pl->t_acq_s, pl->alert_slack_s, k->callout_lead_s, k->callout_lead_max_ft);
+    /* The decide-to-DAC latency the skip test used, and the spread it was measured over. */
+    fprintf(f, "  \"decide_to_dac\": {\"min_s\": %.4f, \"max_s\": %.4f, \"n\": %d},\n",
+            pl->dac_lat_s, pl->dac_lat_max_s, pl->dac_lat_n);
     fprintf(f, "  \"metrics\": {");
     for (int i = 0; i < agl_metric_count; ++i) {
         fprintf(f, "%s\n    \"%s\": %.6g", i ? "," : "", agl_metric_items[i].name, pl->metric_v[i]);

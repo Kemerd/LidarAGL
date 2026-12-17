@@ -51,7 +51,7 @@ DECODER = os.path.join(ROOT, "tools", "flightlog", "flightlog.py")
 LADDER = [300, 200, 100, 50, 40, 30, 20, 10]
 APPROACH_NAMES = ["1 full-stop landing", "2 touch-and-go", "3 go-around at 100 ft", "4 full-stop landing"]
 
-# Console lines (app_main.c): "callout 50 ft (state=4)" and, v1.66 only, "callout 40 ft skipped: <reason> (state=4)"
+# Console lines (app_main.c): "callout 50 ft (state=4)" and, from v1.66 on, "callout 40 ft skipped: <reason> (state=4)"
 RX_CON = re.compile(r"^\s*([0-9.]+)\s+[IWE] \(\d+\) app: callout (\d+) ft(?: skipped: (.*?))? \(state=\d+\)")
 
 
@@ -112,8 +112,21 @@ def evidence(d):
             f"(rf_tracking {d['tracking']}), ladder armed {d['armed']}")
 
 
-def rung_rows(run, dec, con, ev, t_late):
-    """One row per rung per approach: what was heard, skipped or missing, and why."""
+def touchdowns(trace):
+    """Virtual times the wheels met the surface (the trace's on_ground going 0 -> 1)."""
+    out, prev = [], None
+    for tr in trace:
+        g = int(float(tr["on_ground"]))
+        if prev == 0 and g == 1:
+            out.append(float(tr["t_s"]))
+        prev = g
+    return out
+
+
+def rung_rows(run, dec, con, ev, t_late, tds):
+    """One row per rung per approach: what was heard, skipped or missing, and why.
+
+    tds: touchdown times; a heard word's row carries the time from its start to the next one."""
     words = [w for w in run["words"] if w["class"] not in ("alert", "unidentified", "other")]
     rows = []
     for k, ap in enumerate(approaches(run["crossings"])):
@@ -123,11 +136,17 @@ def rung_rows(run, dec, con, ev, t_late):
         for c in ap:
             R, t = c["rung_ft"], c["t_s"]
             row = {"approach": name, "rung_ft": R, "crossed_s": round(t, 2), "sink_fpm": c["sink_fpm"],
-                   "owed": c["owed"], "verdict": c["outcome"], "said": "", "detail": ""}
+                   "owed": c["owed"], "verdict": c["outcome"], "said": "", "detail": "", "heard_ft": "",
+                   "to_touchdown_s": ""}
             # ---- heard: the judge matched a word to this crossing
             if c.get("word_t_s", -1) >= 0:
                 h = c["word_true_agl_ft"]
                 row["said"] = "heard"
+                row["heard_ft"] = round(h, 1)
+                # Time from the word's start to the next touchdown (none on a go-around that stays airborne)
+                nxt = [x for x in tds if x >= c["word_t_s"] - 0.05]
+                if nxt and nxt[0] - c["word_t_s"] < 60.0:
+                    row["to_touchdown_s"] = round(nxt[0] - c["word_t_s"], 2)
                 if c["outcome"] == "late":
                     # Late: started below the latest on-time height (the crossing, minus T_late of sink)
                     lim = R - (c["sink_fpm"] / 60.0) * t_late
@@ -142,9 +161,11 @@ def rung_rows(run, dec, con, ev, t_late):
                                           f"started at {c['word_t_s']:.2f} s")
                 else:
                     row["detail"] = f"heard at {h:.0f} ft"
+                if row["to_touchdown_s"] != "":
+                    row["detail"] += f", {row['to_touchdown_s']:.2f} s before touchdown"
                 rows.append(row)
                 continue
-            # ---- not heard: a logged skip (v1.66 console), a recorder skip event, or missing
+            # ---- not heard: a logged skip (console, v1.66 on), a recorder skip event, or missing
             skip = [s for s in con if s["ft"] == R and s["reason"] and t_lo <= s["t"] <= t_hi]
             stale = [e for e in ev if e["event"] == "CALLOUT_STALE_SKIPPED" and e["ft_a"] == R and t_lo <= e["t"] <= t_hi]
             lowwin = [e for e in ev if e["event"] == "CALLOUT_SKIPPED_LOW_RUNGS_WIN" and e["ft_a"] == R
@@ -220,7 +241,8 @@ def main():
         if not m:
             continue
         case, surf, v165, seed = m.group(1), m.group(2), bool(m.group(3)), int(m.group(4))
-        build = "v1.65" if v165 else "v1.66"
+        # The build is the firmware's own version string, as the run recorded it
+        build = run.get("fw_version") or ("v1.65" if v165 else "?")
         t_late = run["windows"]["t_late_s"]
 
         # ---- the firmware's own record: decisions (AGL, state) and events, at virtual time
@@ -245,7 +267,7 @@ def main():
                 ev.append({"t": clock[sid] + int(r["t_ms"]) / 1000.0, "event": r["event"],
                            "ft_a": ida[ia] if 0 <= ia < len(ida) else ia, "ft_b": ida[ib] if 0 <= ib < len(ida) else ib})
 
-        # ---- console: callouts fired and (v1.66) skips with their reason
+        # ---- console: callouts fired and (v1.66 on) skips with their reason
         con = []
         with open(os.path.join(run_dir, stem + ".console.txt"), encoding="utf-8", errors="replace") as f:
             for line in f:
@@ -253,13 +275,14 @@ def main():
                 if mm:
                     con.append({"t": float(mm.group(1)), "ft": int(mm.group(2)), "reason": mm.group(3) or ""})
 
-        rows = rung_rows(run, dec, con, ev, t_late)
+        trace = read_csv(os.path.join(run_dir, stem + ".csv"))
+        tds = touchdowns(trace)
+        rows = rung_rows(run, dec, con, ev, t_late, tds)
         for r in rows:
             r.update({"build": build, "case": case, "surface": surf, "seed": seed})
         all_rows += rows
 
         # ---- graph table: true height (trace, 100 ms) and the firmware's height (last decision, held)
-        trace = read_csv(os.path.join(run_dir, stem + ".csv"))
         gcsv = os.path.join(gdir, stem + ".csv")
         di = 0
         with open(gcsv, "w", encoding="utf-8", newline="") as f:
@@ -290,7 +313,7 @@ def main():
                               "severity": "critical"})
         graph = {
             "format": "nihil-graph/1",
-            "title": f"T3 sortie {build}, case {case}, {surf}, seed {seed}",
+            "title": f"Sortie {build}, case {case}, {surf}, seed {seed}",
             "caption": "True wheel height and the firmware's own AGL (flight recorder DECISION records); events: "
                        "every word heard (true height at its start), every logged skip, every rung not spoken.",
             "data": {"run": {"path": stem + ".csv"}},
@@ -322,11 +345,20 @@ def main():
             if not (os.path.isfile(whole) and os.path.getsize(whole) == os.path.getsize(wav)):
                 shutil.copyfile(wav, whole)
             audio.append(whole)
-        index.append((build, case, surf, seed, stem, run["fw_version"]))
+        # The alarm and the boot: alert words in the air and on the ground, and every non-rung word heard
+        al_air = [w for w in run["words"] if w["class"] == "alert" and w["true_agl_ft"] > 0.0]
+        al_gnd = [w for w in run["words"] if w["class"] == "alert" and w["true_agl_ft"] <= 0.0]
+        other = [w for w in run["words"] if w["class"] in ("other", "unidentified")]
+        index.append((build, case, surf, seed, stem, run["fw_version"], len(al_air),
+                      " ".join(f"{w['true_agl_ft']:.0f}" for w in al_air), len(al_gnd),
+                      "; ".join(f"{w['clip']}@{w['t_s']:.1f}s/{w['true_agl_ft']:.0f}ft" for w in other),
+                      run.get("decide_to_dac", {}).get("min_s", ""), run.get("decide_to_dac", {}).get("max_s", ""),
+                      run.get("decide_to_dac", {}).get("n", "")))
         print(f"[sortie] {stem}: {len(rows)} rung rows, {len(dec)} decisions, {len(notes)} events, fw {run['fw_version']}")
 
     # ---- rungs.csv and rungs.md
     keys = ["build", "case", "surface", "seed", "approach", "rung_ft", "crossed_s", "sink_fpm", "owed", "verdict",
+            "heard_ft", "to_touchdown_s",
             "said", "detail"]
     with open(os.path.join(out_dir, "rungs.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys)
@@ -334,7 +366,7 @@ def main():
         for r in all_rows:
             w.writerow({k: r[k] for k in keys})
     with open(os.path.join(out_dir, "rungs.md"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# T3 sortie: every rung of every approach\n\n")
+        f.write("# The sortie: every rung of every approach\n\n")
         f.write("`said`: heard (with the true height the word started at), skipped (with the firmware's logged "
                 "reason), missing (with the firmware's own record at that moment), or missing, not owed (the twin's "
                 "truth says the sensor could not see the surface, or the box was not running, for RF_BREAK_S at the "
@@ -361,7 +393,9 @@ def main():
                         h.hexdigest()])
     with open(os.path.join(out_dir, "runs_index.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["build", "case", "surface", "seed", "stem", "fw_version"])
+        w.writerow(["build", "case", "surface", "seed", "stem", "fw_version", "alerts_in_air", "alert_heights_ft",
+                    "alerts_on_ground", "other_words", "decide_to_dac_min_s", "decide_to_dac_max_s",
+                    "decide_to_dac_n"])
         w.writerows(index)
     print(f"[sortie] {len(index)} runs, {len(all_rows)} rung rows -> {out_dir}")
 

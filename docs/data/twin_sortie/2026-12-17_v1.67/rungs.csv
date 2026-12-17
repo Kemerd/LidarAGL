@@ -1,0 +1,693 @@
+build,case,surface,seed,approach,rung_ft,crossed_s,sink_fpm,owed,verdict,heard_ft,to_touchdown_s,said,detail
+v1.67,A,concrete,1,1 full-stop landing,300,263.08,2000,0,on_time,294.0,8.95,heard,"heard at 294 ft, 8.95 s before touchdown"
+v1.67,A,concrete,1,1 full-stop landing,200,266.08,2000,1,on_time,203.0,6.22,heard,"heard at 203 ft, 6.22 s before touchdown"
+v1.67,A,concrete,1,1 full-stop landing,100,269.08,2000,1,on_time,103.0,3.22,heard,"heard at 103 ft, 3.22 s before touchdown"
+v1.67,A,concrete,1,1 full-stop landing,50,270.58,2000,1,on_time,52.9,1.71,heard,"heard at 53 ft, 1.71 s before touchdown"
+v1.67,A,concrete,1,1 full-stop landing,40,270.88,2000,1,skipped_d069,,,skipped,"skipped at 270.70 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,1,1 full-stop landing,30,271.18,2000,1,on_time,32.9,1.11,heard,"heard at 33 ft, 1.11 s before touchdown"
+v1.67,A,concrete,1,1 full-stop landing,20,271.48,2000,1,skipped_d069,,,skipped,"skipped at 271.30 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,1,1 full-stop landing,10,271.81,1688,1,on_time,13.3,0.51,heard,"heard at 13 ft, 0.51 s before touchdown"
+v1.67,A,concrete,1,2 touch-and-go,300,625.29,2000,0,on_time,292.7,8.9,heard,"heard at 293 ft, 8.90 s before touchdown"
+v1.67,A,concrete,1,2 touch-and-go,200,628.29,2000,1,on_time,202.6,6.19,heard,"heard at 203 ft, 6.19 s before touchdown"
+v1.67,A,concrete,1,2 touch-and-go,100,631.29,2000,1,on_time,103.6,3.23,heard,"heard at 104 ft, 3.23 s before touchdown"
+v1.67,A,concrete,1,2 touch-and-go,50,632.79,2000,1,on_time,52.7,1.7,heard,"heard at 53 ft, 1.70 s before touchdown"
+v1.67,A,concrete,1,2 touch-and-go,40,633.09,2000,1,skipped_d069,,,skipped,"skipped at 632.90 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,1,2 touch-and-go,30,633.39,2000,1,on_time,33.5,1.12,heard,"heard at 34 ft, 1.12 s before touchdown"
+v1.67,A,concrete,1,2 touch-and-go,20,633.69,2000,1,skipped_d069,,,skipped,"skipped at 633.52 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,1,2 touch-and-go,10,634.02,1688,1,on_time,13.1,0.5,heard,"heard at 13 ft, 0.50 s before touchdown"
+v1.67,A,concrete,1,3 go-around at 100 ft,300,832.5,2000,0,on_time,293.0,,heard,heard at 293 ft
+v1.67,A,concrete,1,3 go-around at 100 ft,200,835.5,2000,1,on_time,202.6,,heard,heard at 203 ft
+v1.67,A,concrete,1,3 go-around at 100 ft,100,838.5,2000,1,on_time,102.6,,heard,heard at 103 ft
+v1.67,A,concrete,1,4 full-stop landing,300,1029.76,2000,0,on_time,293.8,8.97,heard,"heard at 294 ft, 8.97 s before touchdown"
+v1.67,A,concrete,1,4 full-stop landing,200,1032.76,2000,1,on_time,202.8,6.24,heard,"heard at 203 ft, 6.24 s before touchdown"
+v1.67,A,concrete,1,4 full-stop landing,100,1035.76,2000,1,on_time,102.8,3.24,heard,"heard at 103 ft, 3.24 s before touchdown"
+v1.67,A,concrete,1,4 full-stop landing,50,1037.26,2000,1,on_time,52.7,1.73,heard,"heard at 53 ft, 1.73 s before touchdown"
+v1.67,A,concrete,1,4 full-stop landing,40,1037.56,2000,1,skipped_d069,,,skipped,"skipped at 1037.38 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,1,4 full-stop landing,30,1037.86,2000,1,on_time,32.7,1.13,heard,"heard at 33 ft, 1.13 s before touchdown"
+v1.67,A,concrete,1,4 full-stop landing,20,1038.16,2000,1,skipped_d069,,,skipped,"skipped at 1037.98 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,1,4 full-stop landing,10,1038.48,1687,1,on_time,13.1,0.53,heard,"heard at 13 ft, 0.53 s before touchdown"
+v1.67,A,concrete,2,1 full-stop landing,300,242.74,2000,0,on_time,294.1,9.1,heard,"heard at 294 ft, 9.10 s before touchdown"
+v1.67,A,concrete,2,1 full-stop landing,200,245.74,2000,1,on_time,202.7,6.35,heard,"heard at 203 ft, 6.35 s before touchdown"
+v1.67,A,concrete,2,1 full-stop landing,100,248.74,2000,1,on_time,102.7,3.35,heard,"heard at 103 ft, 3.35 s before touchdown"
+v1.67,A,concrete,2,1 full-stop landing,50,250.24,2000,1,on_time,52.8,1.86,heard,"heard at 53 ft, 1.86 s before touchdown"
+v1.67,A,concrete,2,1 full-stop landing,40,250.54,2000,1,skipped_d069,,,skipped,"skipped at 250.36 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,2,1 full-stop landing,30,250.84,2000,1,on_time,32.8,1.26,heard,"heard at 33 ft, 1.26 s before touchdown"
+v1.67,A,concrete,2,1 full-stop landing,20,251.14,2000,1,skipped_d069,,,skipped,"skipped at 250.96 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,2,1 full-stop landing,10,251.48,1509,1,on_time,12.9,0.64,heard,"heard at 13 ft, 0.64 s before touchdown"
+v1.67,A,concrete,2,2 touch-and-go,300,584.75,2000,0,on_time,293.2,9.16,heard,"heard at 293 ft, 9.16 s before touchdown"
+v1.67,A,concrete,2,2 touch-and-go,200,587.75,2000,1,on_time,202.6,6.44,heard,"heard at 203 ft, 6.44 s before touchdown"
+v1.67,A,concrete,2,2 touch-and-go,100,590.75,2000,1,on_time,102.6,3.44,heard,"heard at 103 ft, 3.44 s before touchdown"
+v1.67,A,concrete,2,2 touch-and-go,50,592.25,2000,1,on_time,52.7,1.94,heard,"heard at 53 ft, 1.94 s before touchdown"
+v1.67,A,concrete,2,2 touch-and-go,40,592.55,2000,1,skipped_d069,,,skipped,"skipped at 592.38 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,2,2 touch-and-go,30,592.85,2000,1,on_time,32.7,1.34,heard,"heard at 33 ft, 1.34 s before touchdown"
+v1.67,A,concrete,2,2 touch-and-go,20,593.15,2000,1,skipped_d069,,,skipped,"skipped at 592.98 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,2,2 touch-and-go,10,593.49,1509,1,on_time,13.3,0.74,heard,"heard at 13 ft, 0.74 s before touchdown"
+v1.67,A,concrete,2,3 go-around at 100 ft,300,771.76,2000,0,on_time,292.8,,heard,heard at 293 ft
+v1.67,A,concrete,2,3 go-around at 100 ft,200,774.76,2000,1,on_time,203.0,,heard,heard at 203 ft
+v1.67,A,concrete,2,3 go-around at 100 ft,100,777.76,2000,1,on_time,103.0,,heard,heard at 103 ft
+v1.67,A,concrete,2,4 full-stop landing,300,948.81,2000,0,on_time,293.5,9.1,heard,"heard at 294 ft, 9.10 s before touchdown"
+v1.67,A,concrete,2,4 full-stop landing,200,951.81,2000,1,on_time,202.6,6.37,heard,"heard at 203 ft, 6.37 s before touchdown"
+v1.67,A,concrete,2,4 full-stop landing,100,954.81,2000,1,on_time,102.6,3.37,heard,"heard at 103 ft, 3.37 s before touchdown"
+v1.67,A,concrete,2,4 full-stop landing,50,956.31,2000,1,on_time,53.5,1.9,heard,"heard at 54 ft, 1.90 s before touchdown"
+v1.67,A,concrete,2,4 full-stop landing,40,956.61,2000,1,skipped_d069,,,skipped,"skipped at 956.42 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,2,4 full-stop landing,30,956.91,2000,1,on_time,33.5,1.3,heard,"heard at 34 ft, 1.30 s before touchdown"
+v1.67,A,concrete,2,4 full-stop landing,20,957.21,2000,1,skipped_d069,,,skipped,"skipped at 957.04 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,2,4 full-stop landing,10,957.56,1508,1,on_time,13.3,0.68,heard,"heard at 13 ft, 0.68 s before touchdown"
+v1.67,A,concrete,3,1 full-stop landing,300,232.56,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,A,concrete,3,1 full-stop landing,200,235.56,2000,1,on_time,203.6,6.86,heard,"heard at 204 ft, 6.86 s before touchdown"
+v1.67,A,concrete,3,1 full-stop landing,100,238.56,2000,1,on_time,102.6,3.82,heard,"heard at 103 ft, 3.82 s before touchdown"
+v1.67,A,concrete,3,1 full-stop landing,50,240.06,2000,1,on_time,53.5,2.35,heard,"heard at 54 ft, 2.35 s before touchdown"
+v1.67,A,concrete,3,1 full-stop landing,40,240.36,2000,1,skipped_d069,,,skipped,"skipped at 240.17 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,3,1 full-stop landing,30,240.66,2000,1,on_time,33.5,1.75,heard,"heard at 34 ft, 1.75 s before touchdown"
+v1.67,A,concrete,3,1 full-stop landing,20,240.96,2000,1,skipped_d069,,,skipped,"skipped at 240.77 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,3,1 full-stop landing,10,241.33,1303,1,on_time,13.5,1.13,heard,"heard at 13 ft, 1.13 s before touchdown"
+v1.67,A,concrete,3,2 touch-and-go,300,564.8,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,concrete,3,2 touch-and-go,200,567.8,2000,1,on_time,202.9,6.79,heard,"heard at 203 ft, 6.79 s before touchdown"
+v1.67,A,concrete,3,2 touch-and-go,100,570.8,2000,1,on_time,102.9,3.79,heard,"heard at 103 ft, 3.79 s before touchdown"
+v1.67,A,concrete,3,2 touch-and-go,50,572.3,2000,1,on_time,52.8,2.29,heard,"heard at 53 ft, 2.29 s before touchdown"
+v1.67,A,concrete,3,2 touch-and-go,40,572.6,2000,1,skipped_d069,,,skipped,"skipped at 572.43 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,3,2 touch-and-go,30,572.9,2000,1,on_time,32.8,1.69,heard,"heard at 33 ft, 1.69 s before touchdown"
+v1.67,A,concrete,3,2 touch-and-go,20,573.2,2000,1,skipped_d069,,,skipped,"skipped at 573.03 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,3,2 touch-and-go,10,573.57,1303,1,on_time,13.5,1.09,heard,"heard at 14 ft, 1.09 s before touchdown"
+v1.67,A,concrete,3,3 go-around at 100 ft,300,742.05,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,A,concrete,3,3 go-around at 100 ft,200,745.05,2000,1,on_time,203.0,,heard,heard at 203 ft
+v1.67,A,concrete,3,3 go-around at 100 ft,100,748.05,2000,1,on_time,103.0,,heard,heard at 103 ft
+v1.67,A,concrete,3,4 full-stop landing,300,909.17,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,A,concrete,3,4 full-stop landing,200,912.17,2000,1,on_time,203.2,6.83,heard,"heard at 203 ft, 6.83 s before touchdown"
+v1.67,A,concrete,3,4 full-stop landing,100,915.17,2000,1,on_time,103.2,3.83,heard,"heard at 103 ft, 3.83 s before touchdown"
+v1.67,A,concrete,3,4 full-stop landing,50,916.67,2000,1,on_time,53.3,2.34,heard,"heard at 53 ft, 2.34 s before touchdown"
+v1.67,A,concrete,3,4 full-stop landing,40,916.97,2000,1,skipped_d069,,,skipped,"skipped at 916.79 s: ""voice busy, it would start late"" (console)"
+v1.67,A,concrete,3,4 full-stop landing,30,917.27,2000,1,on_time,33.3,1.74,heard,"heard at 33 ft, 1.74 s before touchdown"
+v1.67,A,concrete,3,4 full-stop landing,20,917.57,2000,1,skipped_d069,,,skipped,"skipped at 917.39 s: ""10 ft would be late"" (console)"
+v1.67,A,concrete,3,4 full-stop landing,10,917.94,1304,1,on_time,13.9,1.14,heard,"heard at 14 ft, 1.14 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,300,263.08,2000,0,on_time,294.0,8.95,heard,"heard at 294 ft, 8.95 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,200,266.08,2000,1,on_time,203.0,6.22,heard,"heard at 203 ft, 6.22 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,100,269.08,2000,1,on_time,103.0,3.22,heard,"heard at 103 ft, 3.22 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,50,270.58,2000,1,on_time,52.9,1.71,heard,"heard at 53 ft, 1.71 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,40,270.88,2000,1,on_time,35.8,1.2,heard,"heard at 36 ft, 1.20 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,30,271.18,2000,1,missed,,,skipped,skipped at 271.45 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,1,1 full-stop landing,20,271.48,2000,1,on_time,18.5,0.68,heard,"heard at 19 ft, 0.68 s before touchdown"
+v1.65,A,concrete,1,1 full-stop landing,10,271.81,1688,1,late,3.0,0.13,heard,"heard at 3 ft, late by 3 ft; fired at 271.60 s (console ""callout 10 ft""), queued behind ""twenty"" until 272.08 s, started at 272.08 s, 0.13 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,300,625.29,2000,0,on_time,292.7,8.9,heard,"heard at 293 ft, 8.90 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,200,628.29,2000,1,on_time,202.6,6.19,heard,"heard at 203 ft, 6.19 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,100,631.29,2000,1,on_time,103.6,3.23,heard,"heard at 104 ft, 3.23 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,50,632.79,2000,1,on_time,52.7,1.7,heard,"heard at 53 ft, 1.70 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,40,633.09,2000,1,on_time,35.6,1.19,heard,"heard at 36 ft, 1.19 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,30,633.39,2000,1,missed,,,skipped,skipped at 633.65 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,1,2 touch-and-go,20,633.69,2000,1,on_time,18.3,0.67,heard,"heard at 18 ft, 0.67 s before touchdown"
+v1.65,A,concrete,1,2 touch-and-go,10,634.02,1688,1,late,2.8,0.11,heard,"heard at 3 ft, late by 3 ft; fired at 633.82 s (console ""callout 10 ft""), queued behind ""twenty"" until 634.29 s, started at 634.30 s, 0.11 s before touchdown"
+v1.65,A,concrete,1,3 go-around at 100 ft,300,832.5,2000,0,on_time,293.0,,heard,heard at 293 ft
+v1.65,A,concrete,1,3 go-around at 100 ft,200,835.5,2000,1,on_time,202.6,,heard,heard at 203 ft
+v1.65,A,concrete,1,3 go-around at 100 ft,100,838.5,2000,1,on_time,102.6,,heard,heard at 103 ft
+v1.65,A,concrete,1,4 full-stop landing,300,1029.76,2000,0,on_time,293.8,8.97,heard,"heard at 294 ft, 8.97 s before touchdown"
+v1.65,A,concrete,1,4 full-stop landing,200,1032.76,2000,1,on_time,202.8,6.24,heard,"heard at 203 ft, 6.24 s before touchdown"
+v1.65,A,concrete,1,4 full-stop landing,100,1035.76,2000,1,on_time,102.8,3.24,heard,"heard at 103 ft, 3.24 s before touchdown"
+v1.65,A,concrete,1,4 full-stop landing,50,1037.26,2000,1,on_time,52.7,1.73,heard,"heard at 53 ft, 1.73 s before touchdown"
+v1.65,A,concrete,1,4 full-stop landing,40,1037.56,2000,1,on_time,35.6,1.22,heard,"heard at 36 ft, 1.22 s before touchdown"
+v1.65,A,concrete,1,4 full-stop landing,30,1037.86,2000,1,missed,,,skipped,skipped at 1038.13 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,1,4 full-stop landing,20,1038.16,2000,1,on_time,18.3,0.7,heard,"heard at 18 ft, 0.70 s before touchdown"
+v1.65,A,concrete,1,4 full-stop landing,10,1038.48,1687,1,late,2.8,0.15,heard,"heard at 3 ft, late by 3 ft; fired at 1038.28 s (console ""callout 10 ft""), queued behind ""twenty"" until 1038.76 s, started at 1038.76 s, 0.15 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,300,242.74,2000,0,on_time,294.1,9.1,heard,"heard at 294 ft, 9.10 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,200,245.74,2000,1,on_time,202.7,6.35,heard,"heard at 203 ft, 6.35 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,100,248.74,2000,1,on_time,102.7,3.35,heard,"heard at 103 ft, 3.35 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,50,250.24,2000,1,on_time,52.8,1.86,heard,"heard at 53 ft, 1.86 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,40,250.54,2000,1,on_time,35.7,1.35,heard,"heard at 36 ft, 1.35 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,30,250.84,2000,1,missed,,,skipped,skipped at 251.09 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,2,1 full-stop landing,20,251.14,2000,1,on_time,18.4,0.83,heard,"heard at 18 ft, 0.83 s before touchdown"
+v1.65,A,concrete,2,1 full-stop landing,10,251.48,1509,1,late,4.3,0.27,heard,"heard at 4 ft, late by 2 ft; fired at 251.28 s (console ""callout 10 ft""), queued behind ""twenty"" until 251.73 s, started at 251.74 s, 0.27 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,300,584.75,2000,0,on_time,293.2,9.16,heard,"heard at 293 ft, 9.16 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,200,587.75,2000,1,on_time,202.6,6.44,heard,"heard at 203 ft, 6.44 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,100,590.75,2000,1,on_time,102.6,3.44,heard,"heard at 103 ft, 3.44 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,50,592.25,2000,1,on_time,52.7,1.94,heard,"heard at 53 ft, 1.94 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,40,592.55,2000,1,on_time,35.6,1.43,heard,"heard at 36 ft, 1.43 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,30,592.85,2000,1,missed,,,skipped,skipped at 593.11 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,2,2 touch-and-go,20,593.15,2000,1,on_time,18.3,0.91,heard,"heard at 18 ft, 0.91 s before touchdown"
+v1.65,A,concrete,2,2 touch-and-go,10,593.49,1509,1,late,4.3,0.36,heard,"heard at 4 ft, late by 2 ft; fired at 593.28 s (console ""callout 10 ft""), queued behind ""twenty"" until 593.75 s, started at 593.75 s, 0.36 s before touchdown"
+v1.65,A,concrete,2,3 go-around at 100 ft,300,771.76,2000,0,on_time,292.8,,heard,heard at 293 ft
+v1.65,A,concrete,2,3 go-around at 100 ft,200,774.76,2000,1,on_time,203.0,,heard,heard at 203 ft
+v1.65,A,concrete,2,3 go-around at 100 ft,100,777.76,2000,1,on_time,103.0,,heard,heard at 103 ft
+v1.65,A,concrete,2,4 full-stop landing,300,948.81,2000,0,on_time,293.5,9.1,heard,"heard at 294 ft, 9.10 s before touchdown"
+v1.65,A,concrete,2,4 full-stop landing,200,951.81,2000,1,on_time,202.6,6.37,heard,"heard at 203 ft, 6.37 s before touchdown"
+v1.65,A,concrete,2,4 full-stop landing,100,954.81,2000,1,on_time,102.6,3.37,heard,"heard at 103 ft, 3.37 s before touchdown"
+v1.65,A,concrete,2,4 full-stop landing,50,956.31,2000,1,on_time,53.5,1.9,heard,"heard at 54 ft, 1.90 s before touchdown"
+v1.65,A,concrete,2,4 full-stop landing,40,956.61,2000,1,on_time,36.5,1.39,heard,"heard at 36 ft, 1.39 s before touchdown"
+v1.65,A,concrete,2,4 full-stop landing,30,956.91,2000,1,missed,,,skipped,skipped at 957.16 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,2,4 full-stop landing,20,957.21,2000,1,on_time,19.1,0.87,heard,"heard at 19 ft, 0.87 s before touchdown"
+v1.65,A,concrete,2,4 full-stop landing,10,957.56,1508,1,late,4.7,0.32,heard,"heard at 5 ft, late by 2 ft; fired at 957.34 s (console ""callout 10 ft""), queued behind ""twenty"" until 957.79 s, started at 957.79 s, 0.32 s before touchdown"
+v1.65,A,concrete,3,1 full-stop landing,300,232.56,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,A,concrete,3,1 full-stop landing,200,235.56,2000,1,on_time,202.6,6.82,heard,"heard at 203 ft, 6.82 s before touchdown"
+v1.65,A,concrete,3,1 full-stop landing,100,238.56,2000,1,on_time,102.6,3.82,heard,"heard at 103 ft, 3.82 s before touchdown"
+v1.65,A,concrete,3,1 full-stop landing,50,240.06,2000,1,on_time,52.7,2.33,heard,"heard at 53 ft, 2.33 s before touchdown"
+v1.65,A,concrete,3,1 full-stop landing,40,240.36,2000,1,on_time,35.6,1.82,heard,"heard at 36 ft, 1.82 s before touchdown"
+v1.65,A,concrete,3,1 full-stop landing,30,240.66,2000,1,missed,,,skipped,skipped at 240.93 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,3,1 full-stop landing,20,240.96,2000,1,on_time,18.4,1.3,heard,"heard at 18 ft, 1.30 s before touchdown"
+v1.65,A,concrete,3,1 full-stop landing,10,241.33,1303,1,late,5.7,0.74,heard,"heard at 6 ft, late by 1 ft; fired at 241.09 s (console ""callout 10 ft""), queued behind ""twenty"" until 241.56 s, started at 241.57 s, 0.74 s before touchdown"
+v1.65,A,concrete,3,2 touch-and-go,300,564.8,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,concrete,3,2 touch-and-go,200,567.8,2000,1,on_time,202.9,6.79,heard,"heard at 203 ft, 6.79 s before touchdown"
+v1.65,A,concrete,3,2 touch-and-go,100,570.8,2000,1,on_time,102.9,3.79,heard,"heard at 103 ft, 3.79 s before touchdown"
+v1.65,A,concrete,3,2 touch-and-go,50,572.3,2000,1,on_time,52.8,2.29,heard,"heard at 53 ft, 2.29 s before touchdown"
+v1.65,A,concrete,3,2 touch-and-go,40,572.6,2000,1,on_time,35.7,1.78,heard,"heard at 36 ft, 1.78 s before touchdown"
+v1.65,A,concrete,3,2 touch-and-go,30,572.9,2000,1,missed,,,skipped,skipped at 573.17 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,3,2 touch-and-go,20,573.2,2000,1,on_time,18.4,1.26,heard,"heard at 18 ft, 1.26 s before touchdown"
+v1.65,A,concrete,3,2 touch-and-go,10,573.57,1303,1,late,5.8,0.7,heard,"heard at 6 ft, late by 1 ft; fired at 573.33 s (console ""callout 10 ft""), queued behind ""twenty"" until 573.80 s, started at 573.81 s, 0.70 s before touchdown"
+v1.65,A,concrete,3,3 go-around at 100 ft,300,742.05,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,A,concrete,3,3 go-around at 100 ft,200,745.05,2000,1,on_time,203.5,,heard,heard at 204 ft
+v1.65,A,concrete,3,3 go-around at 100 ft,100,748.05,2000,1,on_time,103.0,,heard,heard at 103 ft
+v1.65,A,concrete,3,4 full-stop landing,300,909.17,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,A,concrete,3,4 full-stop landing,200,912.17,2000,1,on_time,203.2,6.83,heard,"heard at 203 ft, 6.83 s before touchdown"
+v1.65,A,concrete,3,4 full-stop landing,100,915.17,2000,1,on_time,103.2,3.83,heard,"heard at 103 ft, 3.83 s before touchdown"
+v1.65,A,concrete,3,4 full-stop landing,50,916.67,2000,1,on_time,53.3,2.34,heard,"heard at 53 ft, 2.34 s before touchdown"
+v1.65,A,concrete,3,4 full-stop landing,40,916.97,2000,1,on_time,36.2,1.82,heard,"heard at 36 ft, 1.82 s before touchdown"
+v1.65,A,concrete,3,4 full-stop landing,30,917.27,2000,1,missed,,,skipped,skipped at 917.53 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,concrete,3,4 full-stop landing,20,917.57,2000,1,on_time,18.9,1.3,heard,"heard at 19 ft, 1.30 s before touchdown"
+v1.65,A,concrete,3,4 full-stop landing,10,917.94,1304,1,late,6.0,0.75,heard,"heard at 6 ft, late by 1 ft; fired at 917.71 s (console ""callout 10 ft""), queued behind ""twenty"" until 918.15 s, started at 918.16 s, 0.75 s before touchdown"
+v1.67,A,grass,1,1 full-stop landing,300,263.08,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,1,1 full-stop landing,200,266.08,2000,1,on_time,202.5,6.2,heard,"heard at 203 ft, 6.20 s before touchdown"
+v1.67,A,grass,1,1 full-stop landing,100,269.08,2000,1,on_time,102.5,3.2,heard,"heard at 103 ft, 3.20 s before touchdown"
+v1.67,A,grass,1,1 full-stop landing,50,270.58,2000,1,on_time,52.9,1.71,heard,"heard at 53 ft, 1.71 s before touchdown"
+v1.67,A,grass,1,1 full-stop landing,40,270.88,2000,1,skipped_d069,,,skipped,"skipped at 270.72 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,1,1 full-stop landing,30,271.18,2000,1,on_time,32.9,1.11,heard,"heard at 33 ft, 1.11 s before touchdown"
+v1.67,A,grass,1,1 full-stop landing,20,271.48,2000,1,skipped_d069,,,skipped,"skipped at 271.32 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,1,1 full-stop landing,10,271.81,1688,1,on_time,13.3,0.51,heard,"heard at 13 ft, 0.51 s before touchdown"
+v1.67,A,grass,1,2 touch-and-go,300,625.29,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,1,2 touch-and-go,200,628.29,2000,1,on_time,202.6,6.19,heard,"heard at 203 ft, 6.19 s before touchdown"
+v1.67,A,grass,1,2 touch-and-go,100,631.29,2000,1,on_time,102.6,3.19,heard,"heard at 103 ft, 3.19 s before touchdown"
+v1.67,A,grass,1,2 touch-and-go,50,632.79,2000,1,on_time,52.7,1.7,heard,"heard at 53 ft, 1.70 s before touchdown"
+v1.67,A,grass,1,2 touch-and-go,40,633.09,2000,1,skipped_d069,,,skipped,"skipped at 632.92 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,1,2 touch-and-go,30,633.39,2000,1,on_time,32.7,1.1,heard,"heard at 33 ft, 1.10 s before touchdown"
+v1.67,A,grass,1,2 touch-and-go,20,633.69,2000,1,skipped_d069,,,skipped,"skipped at 633.52 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,1,2 touch-and-go,10,634.02,1688,1,on_time,13.1,0.5,heard,"heard at 13 ft, 0.50 s before touchdown"
+v1.67,A,grass,1,3 go-around at 100 ft,300,832.5,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,1,3 go-around at 100 ft,200,835.5,2000,1,on_time,202.6,,heard,heard at 203 ft
+v1.67,A,grass,1,3 go-around at 100 ft,100,838.5,2000,1,on_time,102.6,,heard,heard at 103 ft
+v1.67,A,grass,1,4 full-stop landing,300,1029.76,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,1,4 full-stop landing,200,1032.76,2000,1,on_time,202.8,6.24,heard,"heard at 203 ft, 6.24 s before touchdown"
+v1.67,A,grass,1,4 full-stop landing,100,1035.76,2000,1,on_time,102.8,3.24,heard,"heard at 103 ft, 3.24 s before touchdown"
+v1.67,A,grass,1,4 full-stop landing,50,1037.26,2000,1,on_time,52.7,1.73,heard,"heard at 53 ft, 1.73 s before touchdown"
+v1.67,A,grass,1,4 full-stop landing,40,1037.56,2000,1,skipped_d069,,,skipped,"skipped at 1037.38 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,1,4 full-stop landing,30,1037.86,2000,1,on_time,32.7,1.13,heard,"heard at 33 ft, 1.13 s before touchdown"
+v1.67,A,grass,1,4 full-stop landing,20,1038.16,2000,1,skipped_d069,,,skipped,"skipped at 1037.98 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,1,4 full-stop landing,10,1038.48,1687,1,on_time,13.1,0.53,heard,"heard at 13 ft, 0.53 s before touchdown"
+v1.67,A,grass,2,1 full-stop landing,300,242.74,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,2,1 full-stop landing,200,245.74,2000,0,on_time,202.7,6.35,heard,"heard at 203 ft, 6.35 s before touchdown"
+v1.67,A,grass,2,1 full-stop landing,100,248.74,2000,1,on_time,102.7,3.35,heard,"heard at 103 ft, 3.35 s before touchdown"
+v1.67,A,grass,2,1 full-stop landing,50,250.24,2000,1,on_time,52.8,1.86,heard,"heard at 53 ft, 1.86 s before touchdown"
+v1.67,A,grass,2,1 full-stop landing,40,250.54,2000,1,skipped_d069,,,skipped,"skipped at 250.36 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,2,1 full-stop landing,30,250.84,2000,1,on_time,32.8,1.26,heard,"heard at 33 ft, 1.26 s before touchdown"
+v1.67,A,grass,2,1 full-stop landing,20,251.14,2000,1,skipped_d069,,,skipped,"skipped at 250.96 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,2,1 full-stop landing,10,251.48,1509,1,on_time,13.4,0.66,heard,"heard at 13 ft, 0.66 s before touchdown"
+v1.67,A,grass,2,2 touch-and-go,300,584.75,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,2,2 touch-and-go,200,587.75,2000,0,on_time,202.6,6.44,heard,"heard at 203 ft, 6.44 s before touchdown"
+v1.67,A,grass,2,2 touch-and-go,100,590.75,2000,1,on_time,102.6,3.44,heard,"heard at 103 ft, 3.44 s before touchdown"
+v1.67,A,grass,2,2 touch-and-go,50,592.25,2000,1,on_time,52.7,1.94,heard,"heard at 53 ft, 1.94 s before touchdown"
+v1.67,A,grass,2,2 touch-and-go,40,592.55,2000,1,skipped_d069,,,skipped,"skipped at 592.38 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,2,2 touch-and-go,30,592.85,2000,1,on_time,32.7,1.34,heard,"heard at 33 ft, 1.34 s before touchdown"
+v1.67,A,grass,2,2 touch-and-go,20,593.15,2000,1,skipped_d069,,,skipped,"skipped at 592.98 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,2,2 touch-and-go,10,593.49,1509,1,on_time,13.3,0.74,heard,"heard at 13 ft, 0.74 s before touchdown"
+v1.67,A,grass,2,3 go-around at 100 ft,300,771.76,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,2,3 go-around at 100 ft,200,774.76,2000,0,on_time,203.0,,heard,heard at 203 ft
+v1.67,A,grass,2,3 go-around at 100 ft,100,777.76,2000,1,on_time,103.0,,heard,heard at 103 ft
+v1.67,A,grass,2,4 full-stop landing,300,948.81,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 254 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,2,4 full-stop landing,200,951.81,2000,0,on_time,203.7,6.41,heard,"heard at 204 ft, 6.41 s before touchdown"
+v1.67,A,grass,2,4 full-stop landing,100,954.81,2000,1,on_time,102.6,3.37,heard,"heard at 103 ft, 3.37 s before touchdown"
+v1.67,A,grass,2,4 full-stop landing,50,956.31,2000,1,on_time,52.7,1.88,heard,"heard at 53 ft, 1.88 s before touchdown"
+v1.67,A,grass,2,4 full-stop landing,40,956.61,2000,1,skipped_d069,,,skipped,"skipped at 956.42 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,2,4 full-stop landing,30,956.91,2000,1,on_time,33.5,1.3,heard,"heard at 34 ft, 1.30 s before touchdown"
+v1.67,A,grass,2,4 full-stop landing,20,957.21,2000,1,skipped_d069,,,skipped,"skipped at 957.04 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,2,4 full-stop landing,10,957.56,1508,1,on_time,13.3,0.68,heard,"heard at 13 ft, 0.68 s before touchdown"
+v1.67,A,grass,3,1 full-stop landing,300,232.56,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,3,1 full-stop landing,200,235.56,2000,0,on_time,203.6,6.86,heard,"heard at 204 ft, 6.86 s before touchdown"
+v1.67,A,grass,3,1 full-stop landing,100,238.56,2000,1,on_time,103.6,3.86,heard,"heard at 104 ft, 3.86 s before touchdown"
+v1.67,A,grass,3,1 full-stop landing,50,240.06,2000,1,on_time,52.7,2.33,heard,"heard at 53 ft, 2.33 s before touchdown"
+v1.67,A,grass,3,1 full-stop landing,40,240.36,2000,1,skipped_d069,,,skipped,"skipped at 240.19 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,3,1 full-stop landing,30,240.66,2000,1,on_time,33.5,1.75,heard,"heard at 34 ft, 1.75 s before touchdown"
+v1.67,A,grass,3,1 full-stop landing,20,240.96,2000,1,skipped_d069,,,skipped,"skipped at 240.77 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,3,1 full-stop landing,10,241.33,1303,1,on_time,13.5,1.13,heard,"heard at 13 ft, 1.13 s before touchdown"
+v1.67,A,grass,3,2 touch-and-go,300,564.8,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 265 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,3,2 touch-and-go,200,567.8,2000,0,on_time,202.9,6.79,heard,"heard at 203 ft, 6.79 s before touchdown"
+v1.67,A,grass,3,2 touch-and-go,100,570.8,2000,1,on_time,102.9,3.79,heard,"heard at 103 ft, 3.79 s before touchdown"
+v1.67,A,grass,3,2 touch-and-go,50,572.3,2000,1,on_time,52.8,2.29,heard,"heard at 53 ft, 2.29 s before touchdown"
+v1.67,A,grass,3,2 touch-and-go,40,572.6,2000,1,skipped_d069,,,skipped,"skipped at 572.43 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,3,2 touch-and-go,30,572.9,2000,1,on_time,32.8,1.69,heard,"heard at 33 ft, 1.69 s before touchdown"
+v1.67,A,grass,3,2 touch-and-go,20,573.2,2000,1,skipped_d069,,,skipped,"skipped at 573.03 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,3,2 touch-and-go,10,573.57,1303,1,on_time,13.5,1.09,heard,"heard at 14 ft, 1.09 s before touchdown"
+v1.67,A,grass,3,3 go-around at 100 ft,300,742.05,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 253 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,3,3 go-around at 100 ft,200,745.05,2000,0,on_time,203.5,,heard,heard at 204 ft
+v1.67,A,grass,3,3 go-around at 100 ft,100,748.05,2000,1,on_time,103.5,,heard,heard at 104 ft
+v1.67,A,grass,3,4 full-stop landing,300,909.17,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 254 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,A,grass,3,4 full-stop landing,200,912.17,2000,0,on_time,203.2,6.83,heard,"heard at 203 ft, 6.83 s before touchdown"
+v1.67,A,grass,3,4 full-stop landing,100,915.17,2000,1,on_time,103.2,3.83,heard,"heard at 103 ft, 3.83 s before touchdown"
+v1.67,A,grass,3,4 full-stop landing,50,916.67,2000,1,on_time,53.3,2.34,heard,"heard at 53 ft, 2.34 s before touchdown"
+v1.67,A,grass,3,4 full-stop landing,40,916.97,2000,1,skipped_d069,,,skipped,"skipped at 916.79 s: ""voice busy, it would start late"" (console)"
+v1.67,A,grass,3,4 full-stop landing,30,917.27,2000,1,on_time,33.3,1.74,heard,"heard at 33 ft, 1.74 s before touchdown"
+v1.67,A,grass,3,4 full-stop landing,20,917.57,2000,1,skipped_d069,,,skipped,"skipped at 917.39 s: ""10 ft would be late"" (console)"
+v1.67,A,grass,3,4 full-stop landing,10,917.94,1304,1,on_time,13.9,1.14,heard,"heard at 14 ft, 1.14 s before touchdown"
+v1.65,A,grass,1,1 full-stop landing,300,263.08,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,1,1 full-stop landing,200,266.08,2000,1,on_time,202.5,6.2,heard,"heard at 203 ft, 6.20 s before touchdown"
+v1.65,A,grass,1,1 full-stop landing,100,269.08,2000,1,on_time,102.5,3.2,heard,"heard at 103 ft, 3.20 s before touchdown"
+v1.65,A,grass,1,1 full-stop landing,50,270.58,2000,1,on_time,52.9,1.71,heard,"heard at 53 ft, 1.71 s before touchdown"
+v1.65,A,grass,1,1 full-stop landing,40,270.88,2000,1,on_time,35.8,1.2,heard,"heard at 36 ft, 1.20 s before touchdown"
+v1.65,A,grass,1,1 full-stop landing,30,271.18,2000,1,missed,,,skipped,skipped at 271.45 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,1,1 full-stop landing,20,271.48,2000,1,on_time,18.5,0.68,heard,"heard at 19 ft, 0.68 s before touchdown"
+v1.65,A,grass,1,1 full-stop landing,10,271.81,1688,1,late,3.0,0.13,heard,"heard at 3 ft, late by 3 ft; fired at 271.60 s (console ""callout 10 ft""), queued behind ""twenty"" until 272.08 s, started at 272.08 s, 0.13 s before touchdown"
+v1.65,A,grass,1,2 touch-and-go,300,625.29,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,1,2 touch-and-go,200,628.29,2000,1,on_time,202.6,6.19,heard,"heard at 203 ft, 6.19 s before touchdown"
+v1.65,A,grass,1,2 touch-and-go,100,631.29,2000,1,on_time,102.6,3.19,heard,"heard at 103 ft, 3.19 s before touchdown"
+v1.65,A,grass,1,2 touch-and-go,50,632.79,2000,1,on_time,52.7,1.7,heard,"heard at 53 ft, 1.70 s before touchdown"
+v1.65,A,grass,1,2 touch-and-go,40,633.09,2000,1,on_time,35.6,1.19,heard,"heard at 36 ft, 1.19 s before touchdown"
+v1.65,A,grass,1,2 touch-and-go,30,633.39,2000,1,missed,,,skipped,skipped at 633.65 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,1,2 touch-and-go,20,633.69,2000,1,on_time,18.3,0.67,heard,"heard at 18 ft, 0.67 s before touchdown"
+v1.65,A,grass,1,2 touch-and-go,10,634.02,1688,1,late,2.8,0.11,heard,"heard at 3 ft, late by 3 ft; fired at 633.82 s (console ""callout 10 ft""), queued behind ""twenty"" until 634.29 s, started at 634.30 s, 0.11 s before touchdown"
+v1.65,A,grass,1,3 go-around at 100 ft,300,832.5,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,1,3 go-around at 100 ft,200,835.5,2000,1,on_time,202.6,,heard,heard at 203 ft
+v1.65,A,grass,1,3 go-around at 100 ft,100,838.5,2000,1,on_time,102.6,,heard,heard at 103 ft
+v1.65,A,grass,1,4 full-stop landing,300,1029.76,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,1,4 full-stop landing,200,1032.76,2000,1,on_time,202.8,6.24,heard,"heard at 203 ft, 6.24 s before touchdown"
+v1.65,A,grass,1,4 full-stop landing,100,1035.76,2000,1,on_time,102.8,3.24,heard,"heard at 103 ft, 3.24 s before touchdown"
+v1.65,A,grass,1,4 full-stop landing,50,1037.26,2000,1,on_time,52.7,1.73,heard,"heard at 53 ft, 1.73 s before touchdown"
+v1.65,A,grass,1,4 full-stop landing,40,1037.56,2000,1,on_time,35.6,1.22,heard,"heard at 36 ft, 1.22 s before touchdown"
+v1.65,A,grass,1,4 full-stop landing,30,1037.86,2000,1,missed,,,skipped,skipped at 1038.13 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,1,4 full-stop landing,20,1038.16,2000,1,on_time,18.3,0.7,heard,"heard at 18 ft, 0.70 s before touchdown"
+v1.65,A,grass,1,4 full-stop landing,10,1038.48,1687,1,late,2.8,0.15,heard,"heard at 3 ft, late by 3 ft; fired at 1038.28 s (console ""callout 10 ft""), queued behind ""twenty"" until 1038.76 s, started at 1038.76 s, 0.15 s before touchdown"
+v1.65,A,grass,2,1 full-stop landing,300,242.74,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,2,1 full-stop landing,200,245.74,2000,0,on_time,202.7,6.35,heard,"heard at 203 ft, 6.35 s before touchdown"
+v1.65,A,grass,2,1 full-stop landing,100,248.74,2000,1,on_time,102.7,3.35,heard,"heard at 103 ft, 3.35 s before touchdown"
+v1.65,A,grass,2,1 full-stop landing,50,250.24,2000,1,on_time,52.8,1.86,heard,"heard at 53 ft, 1.86 s before touchdown"
+v1.65,A,grass,2,1 full-stop landing,40,250.54,2000,1,on_time,35.7,1.35,heard,"heard at 36 ft, 1.35 s before touchdown"
+v1.65,A,grass,2,1 full-stop landing,30,250.84,2000,1,missed,,,skipped,skipped at 251.09 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,2,1 full-stop landing,20,251.14,2000,1,on_time,18.4,0.83,heard,"heard at 18 ft, 0.83 s before touchdown"
+v1.65,A,grass,2,1 full-stop landing,10,251.48,1509,1,late,4.3,0.27,heard,"heard at 4 ft, late by 2 ft; fired at 251.26 s (console ""callout 10 ft""), queued behind ""twenty"" until 251.73 s, started at 251.74 s, 0.27 s before touchdown"
+v1.65,A,grass,2,2 touch-and-go,300,584.75,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,2,2 touch-and-go,200,587.75,2000,0,on_time,202.6,6.44,heard,"heard at 203 ft, 6.44 s before touchdown"
+v1.65,A,grass,2,2 touch-and-go,100,590.75,2000,1,on_time,102.6,3.44,heard,"heard at 103 ft, 3.44 s before touchdown"
+v1.65,A,grass,2,2 touch-and-go,50,592.25,2000,1,on_time,52.7,1.94,heard,"heard at 53 ft, 1.94 s before touchdown"
+v1.65,A,grass,2,2 touch-and-go,40,592.55,2000,1,on_time,35.6,1.43,heard,"heard at 36 ft, 1.43 s before touchdown"
+v1.65,A,grass,2,2 touch-and-go,30,592.85,2000,1,missed,,,skipped,skipped at 593.11 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,2,2 touch-and-go,20,593.15,2000,1,on_time,18.3,0.91,heard,"heard at 18 ft, 0.91 s before touchdown"
+v1.65,A,grass,2,2 touch-and-go,10,593.49,1509,1,late,4.3,0.36,heard,"heard at 4 ft, late by 2 ft; fired at 593.28 s (console ""callout 10 ft""), queued behind ""twenty"" until 593.75 s, started at 593.75 s, 0.36 s before touchdown"
+v1.65,A,grass,2,3 go-around at 100 ft,300,771.76,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,2,3 go-around at 100 ft,200,774.76,2000,0,on_time,203.0,,heard,heard at 203 ft
+v1.65,A,grass,2,3 go-around at 100 ft,100,777.76,2000,1,on_time,103.0,,heard,heard at 103 ft
+v1.65,A,grass,2,4 full-stop landing,300,948.81,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 254 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,2,4 full-stop landing,200,951.81,2000,0,on_time,203.7,6.41,heard,"heard at 204 ft, 6.41 s before touchdown"
+v1.65,A,grass,2,4 full-stop landing,100,954.81,2000,1,on_time,102.6,3.37,heard,"heard at 103 ft, 3.37 s before touchdown"
+v1.65,A,grass,2,4 full-stop landing,50,956.31,2000,1,on_time,52.7,1.88,heard,"heard at 53 ft, 1.88 s before touchdown"
+v1.65,A,grass,2,4 full-stop landing,40,956.61,2000,1,on_time,35.6,1.37,heard,"heard at 36 ft, 1.37 s before touchdown"
+v1.65,A,grass,2,4 full-stop landing,30,956.91,2000,1,missed,,,skipped,skipped at 957.17 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,2,4 full-stop landing,20,957.21,2000,1,on_time,18.4,0.85,heard,"heard at 18 ft, 0.85 s before touchdown"
+v1.65,A,grass,2,4 full-stop landing,10,957.56,1508,1,late,4.3,0.29,heard,"heard at 4 ft, late by 2 ft; fired at 957.34 s (console ""callout 10 ft""), queued behind ""twenty"" until 957.81 s, started at 957.82 s, 0.29 s before touchdown"
+v1.65,A,grass,3,1 full-stop landing,300,232.56,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,3,1 full-stop landing,200,235.56,2000,0,on_time,202.6,6.82,heard,"heard at 203 ft, 6.82 s before touchdown"
+v1.65,A,grass,3,1 full-stop landing,100,238.56,2000,1,on_time,102.6,3.82,heard,"heard at 103 ft, 3.82 s before touchdown"
+v1.65,A,grass,3,1 full-stop landing,50,240.06,2000,1,on_time,52.7,2.33,heard,"heard at 53 ft, 2.33 s before touchdown"
+v1.65,A,grass,3,1 full-stop landing,40,240.36,2000,1,on_time,35.6,1.82,heard,"heard at 36 ft, 1.82 s before touchdown"
+v1.65,A,grass,3,1 full-stop landing,30,240.66,2000,1,missed,,,skipped,skipped at 240.93 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,3,1 full-stop landing,20,240.96,2000,1,on_time,18.4,1.3,heard,"heard at 18 ft, 1.30 s before touchdown"
+v1.65,A,grass,3,1 full-stop landing,10,241.33,1303,1,late,5.7,0.74,heard,"heard at 6 ft, late by 1 ft; fired at 241.09 s (console ""callout 10 ft""), queued behind ""twenty"" until 241.56 s, started at 241.57 s, 0.74 s before touchdown"
+v1.65,A,grass,3,2 touch-and-go,300,564.8,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 265 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,3,2 touch-and-go,200,567.8,2000,0,on_time,202.9,6.79,heard,"heard at 203 ft, 6.79 s before touchdown"
+v1.65,A,grass,3,2 touch-and-go,100,570.8,2000,1,on_time,102.9,3.79,heard,"heard at 103 ft, 3.79 s before touchdown"
+v1.65,A,grass,3,2 touch-and-go,50,572.3,2000,1,on_time,52.8,2.29,heard,"heard at 53 ft, 2.29 s before touchdown"
+v1.65,A,grass,3,2 touch-and-go,40,572.6,2000,1,on_time,35.7,1.78,heard,"heard at 36 ft, 1.78 s before touchdown"
+v1.65,A,grass,3,2 touch-and-go,30,572.9,2000,1,missed,,,skipped,skipped at 573.17 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,3,2 touch-and-go,20,573.2,2000,1,on_time,18.4,1.26,heard,"heard at 18 ft, 1.26 s before touchdown"
+v1.65,A,grass,3,2 touch-and-go,10,573.57,1303,1,late,5.8,0.7,heard,"heard at 6 ft, late by 1 ft; fired at 573.33 s (console ""callout 10 ft""), queued behind ""twenty"" until 573.80 s, started at 573.81 s, 0.70 s before touchdown"
+v1.65,A,grass,3,3 go-around at 100 ft,300,742.05,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 253 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,3,3 go-around at 100 ft,200,745.05,2000,0,on_time,203.5,,heard,heard at 204 ft
+v1.65,A,grass,3,3 go-around at 100 ft,100,748.05,2000,1,on_time,103.5,,heard,heard at 104 ft
+v1.65,A,grass,3,4 full-stop landing,300,909.17,2000,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 254 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,A,grass,3,4 full-stop landing,200,912.17,2000,0,on_time,203.2,6.83,heard,"heard at 203 ft, 6.83 s before touchdown"
+v1.65,A,grass,3,4 full-stop landing,100,915.17,2000,1,on_time,103.2,3.83,heard,"heard at 103 ft, 3.83 s before touchdown"
+v1.65,A,grass,3,4 full-stop landing,50,916.67,2000,1,on_time,53.3,2.34,heard,"heard at 53 ft, 2.34 s before touchdown"
+v1.65,A,grass,3,4 full-stop landing,40,916.97,2000,1,on_time,36.2,1.82,heard,"heard at 36 ft, 1.82 s before touchdown"
+v1.65,A,grass,3,4 full-stop landing,30,917.27,2000,1,missed,,,skipped,skipped at 917.53 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,A,grass,3,4 full-stop landing,20,917.57,2000,1,on_time,18.9,1.3,heard,"heard at 19 ft, 1.30 s before touchdown"
+v1.65,A,grass,3,4 full-stop landing,10,917.94,1304,1,late,6.0,0.75,heard,"heard at 6 ft, late by 1 ft; fired at 917.69 s (console ""callout 10 ft""), queued behind ""twenty"" until 918.15 s, started at 918.16 s, 0.75 s before touchdown"
+v1.67,B,concrete,1,1 full-stop landing,300,254.19,3750,0,on_time,295.7,4.75,heard,"heard at 296 ft, 4.75 s before touchdown"
+v1.67,B,concrete,1,1 full-stop landing,200,255.79,3750,1,on_time,205.7,3.31,heard,"heard at 206 ft, 3.31 s before touchdown"
+v1.67,B,concrete,1,1 full-stop landing,100,257.39,3750,1,on_time,105.2,1.7,heard,"heard at 105 ft, 1.70 s before touchdown"
+v1.67,B,concrete,1,1 full-stop landing,50,258.19,3750,1,skipped_d069,,,skipped,"skipped at 258.00 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,1 full-stop landing,40,258.35,3750,1,on_time,45.2,0.74,heard,"heard at 45 ft, 0.74 s before touchdown"
+v1.67,B,concrete,1,1 full-stop landing,30,258.51,3750,1,skipped_d069,,,skipped,"skipped at 258.32 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,1 full-stop landing,20,258.67,3750,1,skipped_d069,,,skipped,"skipped at 258.50 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,1 full-stop landing,10,258.84,3593,1,on_time,12.8,0.22,heard,"heard at 13 ft, 0.22 s before touchdown"
+v1.67,B,concrete,1,2 touch-and-go,300,603.2,3750,0,on_time,294.7,4.82,heard,"heard at 295 ft, 4.82 s before touchdown"
+v1.67,B,concrete,1,2 touch-and-go,200,604.8,3750,1,on_time,204.7,3.38,heard,"heard at 205 ft, 3.38 s before touchdown"
+v1.67,B,concrete,1,2 touch-and-go,100,606.4,3750,1,on_time,104.7,1.78,heard,"heard at 105 ft, 1.78 s before touchdown"
+v1.67,B,concrete,1,2 touch-and-go,50,607.2,3750,1,skipped_d069,,,skipped,"skipped at 607.04 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,2 touch-and-go,40,607.36,3750,1,on_time,44.7,0.82,heard,"heard at 45 ft, 0.82 s before touchdown"
+v1.67,B,concrete,1,2 touch-and-go,30,607.52,3750,1,skipped_d069,,,skipped,"skipped at 607.34 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,2 touch-and-go,20,607.68,3750,1,skipped_d069,,,skipped,"skipped at 607.52 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,2 touch-and-go,10,607.85,3593,1,on_time,12.3,0.3,heard,"heard at 12 ft, 0.30 s before touchdown"
+v1.67,B,concrete,1,3 go-around at 100 ft,300,797.21,3750,0,on_time,294.8,,heard,heard at 295 ft
+v1.67,B,concrete,1,3 go-around at 100 ft,200,798.81,3750,1,on_time,204.8,,heard,heard at 205 ft
+v1.67,B,concrete,1,3 go-around at 100 ft,100,800.41,3750,1,on_time,106.3,,heard,heard at 106 ft
+v1.67,B,concrete,1,3 go-around at 100 ft,50,801.32,2881,1,on_time,55.4,,heard,heard at 55 ft
+v1.67,B,concrete,1,3 go-around at 100 ft,40,801.53,2674,1,skipped_d069,,,skipped,"skipped at 801.32 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,3 go-around at 100 ft,30,801.77,2449,1,on_time,32.0,,heard,heard at 32 ft
+v1.67,B,concrete,1,3 go-around at 100 ft,20,802.03,2202,1,skipped_d069,,,skipped,"skipped at 801.82 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,3 go-around at 100 ft,10,802.32,1922,1,on_time,14.4,,heard,heard at 14 ft
+v1.67,B,concrete,1,4 full-stop landing,300,986.85,3750,0,on_time,295.4,4.78,heard,"heard at 295 ft, 4.78 s before touchdown"
+v1.67,B,concrete,1,4 full-stop landing,200,988.45,3750,1,on_time,205.3,3.34,heard,"heard at 205 ft, 3.34 s before touchdown"
+v1.67,B,concrete,1,4 full-stop landing,100,990.05,3750,1,on_time,106.3,1.76,heard,"heard at 106 ft, 1.76 s before touchdown"
+v1.67,B,concrete,1,4 full-stop landing,50,990.85,3750,1,on_time,51.4,0.88,heard,"heard at 51 ft, 0.88 s before touchdown"
+v1.67,B,concrete,1,4 full-stop landing,40,991.01,3750,1,skipped_d069,,,skipped,"skipped at 990.82 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,4 full-stop landing,30,991.17,3750,1,skipped_d069,,,skipped,"skipped at 990.98 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,4 full-stop landing,20,991.33,3750,1,skipped_d069,,,skipped,"skipped at 991.16 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,1,4 full-stop landing,10,991.5,3593,1,on_time,16.4,0.32,heard,"heard at 16 ft, 0.32 s before touchdown"
+v1.67,B,concrete,2,1 full-stop landing,300,233.54,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,2,1 full-stop landing,200,235.14,3750,1,on_time,206.0,3.36,heard,"heard at 206 ft, 3.36 s before touchdown"
+v1.67,B,concrete,2,1 full-stop landing,100,236.74,3750,1,on_time,104.5,1.74,heard,"heard at 104 ft, 1.74 s before touchdown"
+v1.67,B,concrete,2,1 full-stop landing,50,237.54,3750,1,skipped_d069,,,skipped,"skipped at 237.36 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,1 full-stop landing,40,237.7,3750,1,on_time,45.5,0.79,heard,"heard at 45 ft, 0.79 s before touchdown"
+v1.67,B,concrete,2,1 full-stop landing,30,237.86,3750,1,skipped_d069,,,skipped,"skipped at 237.68 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,1 full-stop landing,20,238.02,3750,1,skipped_d069,,,skipped,"skipped at 237.84 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,1 full-stop landing,10,238.19,3512,1,on_time,13.1,0.27,heard,"heard at 13 ft, 0.27 s before touchdown"
+v1.67,B,concrete,2,2 touch-and-go,300,561.91,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,2,2 touch-and-go,200,563.51,3750,1,on_time,204.9,3.38,heard,"heard at 205 ft, 3.38 s before touchdown"
+v1.67,B,concrete,2,2 touch-and-go,100,565.11,3750,1,on_time,104.9,1.78,heard,"heard at 105 ft, 1.78 s before touchdown"
+v1.67,B,concrete,2,2 touch-and-go,50,565.91,3750,1,skipped_d069,,,skipped,"skipped at 565.74 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,2 touch-and-go,40,566.07,3750,1,on_time,44.9,0.82,heard,"heard at 45 ft, 0.82 s before touchdown"
+v1.67,B,concrete,2,2 touch-and-go,30,566.23,3750,1,skipped_d069,,,skipped,"skipped at 566.06 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,2 touch-and-go,20,566.39,3750,1,skipped_d069,,,skipped,"skipped at 566.22 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,2 touch-and-go,10,566.56,3512,1,on_time,12.6,0.3,heard,"heard at 13 ft, 0.30 s before touchdown"
+v1.67,B,concrete,2,3 go-around at 100 ft,300,735.28,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,2,3 go-around at 100 ft,200,736.88,3750,1,on_time,205.8,,heard,heard at 206 ft
+v1.67,B,concrete,2,3 go-around at 100 ft,100,738.48,3750,1,on_time,105.3,,heard,heard at 105 ft
+v1.67,B,concrete,2,3 go-around at 100 ft,50,739.46,2329,1,on_time,55.2,,heard,heard at 55 ft
+v1.67,B,concrete,2,3 go-around at 100 ft,40,739.75,1921,1,skipped_d069,,,skipped,"skipped at 739.52 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,3 go-around at 100 ft,30,740.11,1401,1,on_time,33.9,,heard,heard at 34 ft
+v1.67,B,concrete,2,3 go-around at 100 ft,20,740.74,487,1,on_time,22.6,,heard,heard at 23 ft
+v1.67,B,concrete,2,4 full-stop landing,300,903.88,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,2,4 full-stop landing,200,905.48,3750,1,on_time,206.2,3.33,heard,"heard at 206 ft, 3.33 s before touchdown"
+v1.67,B,concrete,2,4 full-stop landing,100,907.08,3750,1,on_time,105.7,1.72,heard,"heard at 106 ft, 1.72 s before touchdown"
+v1.67,B,concrete,2,4 full-stop landing,50,907.88,3750,1,skipped_d069,,,skipped,"skipped at 907.70 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,4 full-stop landing,40,908.04,3750,1,on_time,45.7,0.76,heard,"heard at 46 ft, 0.76 s before touchdown"
+v1.67,B,concrete,2,4 full-stop landing,30,908.2,3750,1,skipped_d069,,,skipped,"skipped at 908.02 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,4 full-stop landing,20,908.36,3750,1,skipped_d069,,,skipped,"skipped at 908.18 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,2,4 full-stop landing,10,908.53,3511,1,on_time,13.3,0.24,heard,"heard at 13 ft, 0.24 s before touchdown"
+v1.67,B,concrete,3,1 full-stop landing,300,223.22,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,3,1 full-stop landing,200,224.82,3750,1,on_time,206.3,3.39,heard,"heard at 206 ft, 3.39 s before touchdown"
+v1.67,B,concrete,3,1 full-stop landing,100,226.42,3750,1,on_time,106.3,1.79,heard,"heard at 106 ft, 1.79 s before touchdown"
+v1.67,B,concrete,3,1 full-stop landing,50,227.22,3750,1,skipped_d069,,,skipped,"skipped at 227.03 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,1 full-stop landing,40,227.38,3750,1,on_time,46.3,0.83,heard,"heard at 46 ft, 0.83 s before touchdown"
+v1.67,B,concrete,3,1 full-stop landing,30,227.54,3750,1,skipped_d069,,,skipped,"skipped at 227.35 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,1 full-stop landing,20,227.7,3750,1,skipped_d069,,,skipped,"skipped at 227.51 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,1 full-stop landing,10,227.87,3429,1,on_time,13.9,0.31,heard,"heard at 14 ft, 0.31 s before touchdown"
+v1.67,B,concrete,3,2 touch-and-go,300,541.27,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,3,2 touch-and-go,200,542.87,3750,1,on_time,205.9,3.34,heard,"heard at 206 ft, 3.34 s before touchdown"
+v1.67,B,concrete,3,2 touch-and-go,100,544.47,3750,1,on_time,105.4,1.73,heard,"heard at 105 ft, 1.73 s before touchdown"
+v1.67,B,concrete,3,2 touch-and-go,50,545.27,3750,1,skipped_d069,,,skipped,"skipped at 545.09 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,2 touch-and-go,40,545.43,3750,1,on_time,45.4,0.77,heard,"heard at 45 ft, 0.77 s before touchdown"
+v1.67,B,concrete,3,2 touch-and-go,30,545.59,3750,1,skipped_d069,,,skipped,"skipped at 545.41 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,2 touch-and-go,20,545.75,3750,1,skipped_d069,,,skipped,"skipped at 545.57 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,2 touch-and-go,10,545.92,3429,1,on_time,13.1,0.25,heard,"heard at 13 ft, 0.25 s before touchdown"
+v1.67,B,concrete,3,3 go-around at 100 ft,300,704.32,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,concrete,3,3 go-around at 100 ft,200,705.92,3750,1,on_time,205.1,,heard,heard at 205 ft
+v1.67,B,concrete,3,3 go-around at 100 ft,100,707.52,3750,1,on_time,104.5,,heard,heard at 105 ft
+v1.67,B,concrete,3,3 go-around at 100 ft,50,708.64,1596,1,on_time,54.8,,heard,heard at 55 ft
+v1.67,B,concrete,3,3 go-around at 100 ft,40,709.21,496,1,on_time,42.7,,heard,heard at 43 ft
+v1.67,B,concrete,3,4 full-stop landing,300,861.52,3750,0,on_time,295.3,4.81,heard,"heard at 295 ft, 4.81 s before touchdown"
+v1.67,B,concrete,3,4 full-stop landing,200,863.12,3750,1,on_time,205.3,3.37,heard,"heard at 205 ft, 3.37 s before touchdown"
+v1.67,B,concrete,3,4 full-stop landing,100,864.72,3750,1,on_time,104.8,1.76,heard,"heard at 105 ft, 1.76 s before touchdown"
+v1.67,B,concrete,3,4 full-stop landing,50,865.52,3750,1,skipped_d069,,,skipped,"skipped at 865.35 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,4 full-stop landing,40,865.68,3750,1,on_time,44.8,0.8,heard,"heard at 45 ft, 0.80 s before touchdown"
+v1.67,B,concrete,3,4 full-stop landing,30,865.84,3750,1,skipped_d069,,,skipped,"skipped at 865.67 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,4 full-stop landing,20,866.0,3750,1,skipped_d069,,,skipped,"skipped at 865.83 s: ""voice busy, it would start late"" (console)"
+v1.67,B,concrete,3,4 full-stop landing,10,866.17,3429,1,on_time,12.5,0.28,heard,"heard at 13 ft, 0.28 s before touchdown"
+v1.65,B,concrete,1,1 full-stop landing,300,254.19,3750,0,on_time,295.7,4.75,heard,"heard at 296 ft, 4.75 s before touchdown"
+v1.65,B,concrete,1,1 full-stop landing,200,255.79,3750,1,on_time,205.7,3.31,heard,"heard at 206 ft, 3.31 s before touchdown"
+v1.65,B,concrete,1,1 full-stop landing,100,257.39,3750,1,on_time,105.2,1.7,heard,"heard at 105 ft, 1.70 s before touchdown"
+v1.65,B,concrete,1,1 full-stop landing,50,258.19,3750,1,on_time,50.2,0.82,heard,"heard at 50 ft, 0.82 s before touchdown"
+v1.65,B,concrete,1,1 full-stop landing,40,258.35,3750,1,skipped_d069,,,skipped,skipped at 258.62 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,1,1 full-stop landing,30,258.51,3750,1,skipped_d069,,,skipped,skipped at 258.62 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,1,1 full-stop landing,20,258.67,3750,1,on_time,18.2,0.31,heard,"heard at 18 ft, 0.31 s before touchdown"
+v1.65,B,concrete,1,1 full-stop landing,10,258.84,3593,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 258.66 s (console ""callout 10 ft""), queued behind ""twenty"" until 259.25 s, started at 259.26 s"
+v1.65,B,concrete,1,2 touch-and-go,300,603.2,3750,0,on_time,294.7,4.82,heard,"heard at 295 ft, 4.82 s before touchdown"
+v1.65,B,concrete,1,2 touch-and-go,200,604.8,3750,1,on_time,204.7,3.38,heard,"heard at 205 ft, 3.38 s before touchdown"
+v1.65,B,concrete,1,2 touch-and-go,100,606.4,3750,1,on_time,104.7,1.78,heard,"heard at 105 ft, 1.78 s before touchdown"
+v1.65,B,concrete,1,2 touch-and-go,50,607.2,3750,1,on_time,49.7,0.9,heard,"heard at 50 ft, 0.90 s before touchdown"
+v1.65,B,concrete,1,2 touch-and-go,40,607.36,3750,1,skipped_d069,,,skipped,skipped at 607.63 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,1,2 touch-and-go,30,607.52,3750,1,skipped_d069,,,skipped,skipped at 607.63 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,1,2 touch-and-go,20,607.68,3750,1,on_time,17.7,0.39,heard,"heard at 18 ft, 0.39 s before touchdown"
+v1.65,B,concrete,1,2 touch-and-go,10,607.85,3593,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 607.68 s (console ""callout 10 ft""), queued behind ""twenty"" until 608.27 s, started at 608.27 s"
+v1.65,B,concrete,1,3 go-around at 100 ft,300,797.21,3750,0,on_time,294.8,,heard,heard at 295 ft
+v1.65,B,concrete,1,3 go-around at 100 ft,200,798.81,3750,1,on_time,204.8,,heard,heard at 205 ft
+v1.65,B,concrete,1,3 go-around at 100 ft,100,800.41,3750,1,on_time,106.3,,heard,heard at 106 ft
+v1.65,B,concrete,1,3 go-around at 100 ft,50,801.32,2881,1,on_time,55.4,,heard,heard at 55 ft
+v1.65,B,concrete,1,3 go-around at 100 ft,40,801.53,2674,1,skipped_d069,,,skipped,skipped at 801.64 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,1,3 go-around at 100 ft,30,801.77,2449,1,on_time,32.0,,heard,heard at 32 ft
+v1.65,B,concrete,1,3 go-around at 100 ft,20,802.03,2202,1,on_time,15.5,,heard,heard at 16 ft
+v1.65,B,concrete,1,3 go-around at 100 ft,10,802.32,1922,1,late,0.0,,heard,"heard at 0 ft, late by 6 ft; fired at 802.10 s (console ""callout 10 ft""), queued behind ""twenty"" until 802.70 s, started at 802.70 s"
+v1.65,B,concrete,1,4 full-stop landing,300,986.85,3750,0,on_time,295.4,4.78,heard,"heard at 295 ft, 4.78 s before touchdown"
+v1.65,B,concrete,1,4 full-stop landing,200,988.45,3750,1,on_time,205.3,3.34,heard,"heard at 205 ft, 3.34 s before touchdown"
+v1.65,B,concrete,1,4 full-stop landing,100,990.05,3750,1,on_time,106.3,1.76,heard,"heard at 106 ft, 1.76 s before touchdown"
+v1.65,B,concrete,1,4 full-stop landing,50,990.85,3750,1,on_time,51.4,0.88,heard,"heard at 51 ft, 0.88 s before touchdown"
+v1.65,B,concrete,1,4 full-stop landing,40,991.01,3750,1,skipped_d069,,,skipped,skipped at 991.25 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,1,4 full-stop landing,30,991.17,3750,1,skipped_d069,,,skipped,skipped at 991.25 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,1,4 full-stop landing,20,991.33,3750,1,on_time,19.4,0.37,heard,"heard at 19 ft, 0.37 s before touchdown"
+v1.65,B,concrete,1,4 full-stop landing,10,991.5,3593,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 991.30 s (console ""callout 10 ft""), queued behind ""twenty"" until 991.89 s, started at 991.90 s"
+v1.65,B,concrete,2,1 full-stop landing,300,233.54,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,2,1 full-stop landing,200,235.14,3750,1,on_time,206.0,3.36,heard,"heard at 206 ft, 3.36 s before touchdown"
+v1.65,B,concrete,2,1 full-stop landing,100,236.74,3750,1,on_time,104.5,1.74,heard,"heard at 104 ft, 1.74 s before touchdown"
+v1.65,B,concrete,2,1 full-stop landing,50,237.54,3750,1,on_time,49.5,0.86,heard,"heard at 49 ft, 0.86 s before touchdown"
+v1.65,B,concrete,2,1 full-stop landing,40,237.7,3750,1,skipped_d069,,,skipped,skipped at 237.99 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,2,1 full-stop landing,30,237.86,3750,1,skipped_d069,,,skipped,skipped at 237.99 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,2,1 full-stop landing,20,238.02,3750,1,on_time,17.5,0.35,heard,"heard at 17 ft, 0.35 s before touchdown"
+v1.65,B,concrete,2,1 full-stop landing,10,238.19,3512,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 238.00 s (console ""callout 10 ft""), queued behind ""twenty"" until 238.61 s, started at 238.62 s"
+v1.65,B,concrete,2,2 touch-and-go,300,561.91,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,2,2 touch-and-go,200,563.51,3750,1,on_time,204.9,3.38,heard,"heard at 205 ft, 3.38 s before touchdown"
+v1.65,B,concrete,2,2 touch-and-go,100,565.11,3750,1,on_time,104.9,1.78,heard,"heard at 105 ft, 1.78 s before touchdown"
+v1.65,B,concrete,2,2 touch-and-go,50,565.91,3750,1,on_time,49.9,0.9,heard,"heard at 50 ft, 0.90 s before touchdown"
+v1.65,B,concrete,2,2 touch-and-go,40,566.07,3750,1,skipped_d069,,,skipped,skipped at 566.34 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,2,2 touch-and-go,30,566.23,3750,1,skipped_d069,,,skipped,skipped at 566.34 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,2,2 touch-and-go,20,566.39,3750,1,on_time,17.9,0.39,heard,"heard at 18 ft, 0.39 s before touchdown"
+v1.65,B,concrete,2,2 touch-and-go,10,566.56,3512,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 566.38 s (console ""callout 10 ft""), queued behind ""twenty"" until 566.97 s, started at 566.98 s"
+v1.65,B,concrete,2,3 go-around at 100 ft,300,735.28,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,2,3 go-around at 100 ft,200,736.88,3750,1,on_time,205.8,,heard,heard at 206 ft
+v1.65,B,concrete,2,3 go-around at 100 ft,100,738.48,3750,1,on_time,105.3,,heard,heard at 105 ft
+v1.65,B,concrete,2,3 go-around at 100 ft,50,739.46,2329,1,on_time,55.2,,heard,heard at 55 ft
+v1.65,B,concrete,2,3 go-around at 100 ft,40,739.75,1921,1,on_time,36.9,,heard,heard at 37 ft
+v1.65,B,concrete,2,3 go-around at 100 ft,30,740.11,1401,1,late,24.7,,heard,"heard at 25 ft, late by 2 ft; fired at 739.86 s (console ""callout 30 ft""), queued behind ""forty"" until 740.36 s, started at 740.37 s"
+v1.65,B,concrete,2,3 go-around at 100 ft,20,740.74,487,1,on_time,19.6,,heard,heard at 20 ft
+v1.65,B,concrete,2,4 full-stop landing,300,903.88,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,2,4 full-stop landing,200,905.48,3750,1,on_time,206.2,3.33,heard,"heard at 206 ft, 3.33 s before touchdown"
+v1.65,B,concrete,2,4 full-stop landing,100,907.08,3750,1,on_time,105.7,1.72,heard,"heard at 106 ft, 1.72 s before touchdown"
+v1.65,B,concrete,2,4 full-stop landing,50,907.88,3750,1,on_time,50.7,0.84,heard,"heard at 51 ft, 0.84 s before touchdown"
+v1.65,B,concrete,2,4 full-stop landing,40,908.04,3750,1,skipped_d069,,,skipped,skipped at 908.30 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,2,4 full-stop landing,30,908.2,3750,1,skipped_d069,,,skipped,skipped at 908.30 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,2,4 full-stop landing,20,908.36,3750,1,on_time,18.7,0.33,heard,"heard at 19 ft, 0.33 s before touchdown"
+v1.65,B,concrete,2,4 full-stop landing,10,908.53,3511,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 908.34 s (console ""callout 10 ft""), queued behind ""twenty"" until 908.93 s, started at 908.94 s"
+v1.65,B,concrete,3,1 full-stop landing,300,223.22,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,3,1 full-stop landing,200,224.82,3750,1,on_time,204.8,3.37,heard,"heard at 205 ft, 3.37 s before touchdown"
+v1.65,B,concrete,3,1 full-stop landing,100,226.42,3750,1,on_time,105.3,1.78,heard,"heard at 105 ft, 1.78 s before touchdown"
+v1.65,B,concrete,3,1 full-stop landing,50,227.22,3750,1,on_time,50.3,0.9,heard,"heard at 50 ft, 0.90 s before touchdown"
+v1.65,B,concrete,3,1 full-stop landing,40,227.38,3750,1,skipped_d069,,,skipped,skipped at 227.65 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,3,1 full-stop landing,30,227.54,3750,1,skipped_d069,,,skipped,skipped at 227.65 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,3,1 full-stop landing,20,227.7,3750,1,on_time,18.3,0.38,heard,"heard at 18 ft, 0.38 s before touchdown"
+v1.65,B,concrete,3,1 full-stop landing,10,227.87,3429,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 227.69 s (console ""callout 10 ft""), queued behind ""twenty"" until 228.27 s, started at 228.28 s"
+v1.65,B,concrete,3,2 touch-and-go,300,541.27,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,3,2 touch-and-go,200,542.87,3750,1,on_time,205.9,3.34,heard,"heard at 206 ft, 3.34 s before touchdown"
+v1.65,B,concrete,3,2 touch-and-go,100,544.47,3750,1,on_time,105.4,1.73,heard,"heard at 105 ft, 1.73 s before touchdown"
+v1.65,B,concrete,3,2 touch-and-go,50,545.27,3750,1,on_time,50.4,0.85,heard,"heard at 50 ft, 0.85 s before touchdown"
+v1.65,B,concrete,3,2 touch-and-go,40,545.43,3750,1,skipped_d069,,,skipped,skipped at 545.70 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,3,2 touch-and-go,30,545.59,3750,1,skipped_d069,,,skipped,skipped at 545.70 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,3,2 touch-and-go,20,545.75,3750,1,on_time,18.4,0.34,heard,"heard at 18 ft, 0.34 s before touchdown"
+v1.65,B,concrete,3,2 touch-and-go,10,545.92,3429,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 545.73 s (console ""callout 10 ft""), queued behind ""twenty"" until 546.32 s, started at 546.33 s"
+v1.65,B,concrete,3,3 go-around at 100 ft,300,704.32,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state CRUISE, fw AGL 325 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,concrete,3,3 go-around at 100 ft,200,705.92,3750,1,on_time,205.1,,heard,heard at 205 ft
+v1.65,B,concrete,3,3 go-around at 100 ft,100,707.52,3750,1,on_time,104.6,,heard,heard at 105 ft
+v1.65,B,concrete,3,3 go-around at 100 ft,50,708.64,1596,1,on_time,54.8,,heard,heard at 55 ft
+v1.65,B,concrete,3,3 go-around at 100 ft,40,709.21,496,1,on_time,42.7,,heard,heard at 43 ft
+v1.65,B,concrete,3,4 full-stop landing,300,861.52,3750,0,on_time,295.3,4.81,heard,"heard at 295 ft, 4.81 s before touchdown"
+v1.65,B,concrete,3,4 full-stop landing,200,863.12,3750,1,on_time,205.3,3.37,heard,"heard at 205 ft, 3.37 s before touchdown"
+v1.65,B,concrete,3,4 full-stop landing,100,864.72,3750,1,on_time,104.8,1.76,heard,"heard at 105 ft, 1.76 s before touchdown"
+v1.65,B,concrete,3,4 full-stop landing,50,865.52,3750,1,on_time,49.8,0.88,heard,"heard at 50 ft, 0.88 s before touchdown"
+v1.65,B,concrete,3,4 full-stop landing,40,865.68,3750,1,skipped_d069,,,skipped,skipped at 865.96 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,concrete,3,4 full-stop landing,30,865.84,3750,1,skipped_d069,,,skipped,skipped at 865.96 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,concrete,3,4 full-stop landing,20,866.0,3750,1,on_time,17.8,0.37,heard,"heard at 18 ft, 0.37 s before touchdown"
+v1.65,B,concrete,3,4 full-stop landing,10,866.17,3429,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 865.99 s (console ""callout 10 ft""), queued behind ""twenty"" until 866.59 s, started at 866.59 s"
+v1.67,B,grass,1,1 full-stop landing,300,254.19,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,1,1 full-stop landing,200,255.79,3750,0,on_time,192.7,3.1,heard,"heard at 193 ft, 3.10 s before touchdown"
+v1.67,B,grass,1,1 full-stop landing,100,257.39,3750,1,on_time,105.2,1.7,heard,"heard at 105 ft, 1.70 s before touchdown"
+v1.67,B,grass,1,1 full-stop landing,50,258.19,3750,1,skipped_d069,,,skipped,"skipped at 258.02 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,1 full-stop landing,40,258.35,3750,1,on_time,45.2,0.74,heard,"heard at 45 ft, 0.74 s before touchdown"
+v1.67,B,grass,1,1 full-stop landing,30,258.51,3750,1,skipped_d069,,,skipped,"skipped at 258.34 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,1 full-stop landing,20,258.67,3750,1,skipped_d069,,,skipped,"skipped at 258.50 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,1 full-stop landing,10,258.84,3593,1,on_time,12.8,0.22,heard,"heard at 13 ft, 0.22 s before touchdown"
+v1.67,B,grass,1,2 touch-and-go,300,603.2,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,1,2 touch-and-go,200,604.8,3750,0,on_time,193.7,3.21,heard,"heard at 194 ft, 3.21 s before touchdown"
+v1.67,B,grass,1,2 touch-and-go,100,606.4,3750,1,on_time,105.7,1.8,heard,"heard at 106 ft, 1.80 s before touchdown"
+v1.67,B,grass,1,2 touch-and-go,50,607.2,3750,1,skipped_d069,,,skipped,"skipped at 607.02 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,2 touch-and-go,40,607.36,3750,1,on_time,45.7,0.84,heard,"heard at 46 ft, 0.84 s before touchdown"
+v1.67,B,grass,1,2 touch-and-go,30,607.52,3750,1,skipped_d069,,,skipped,"skipped at 607.34 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,2 touch-and-go,20,607.68,3750,1,skipped_d069,,,skipped,"skipped at 607.50 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,2 touch-and-go,10,607.85,3593,1,on_time,13.3,0.32,heard,"heard at 13 ft, 0.32 s before touchdown"
+v1.67,B,grass,1,3 go-around at 100 ft,300,797.21,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,1,3 go-around at 100 ft,200,798.81,3750,0,on_time,192.8,,heard,heard at 193 ft
+v1.67,B,grass,1,3 go-around at 100 ft,100,800.41,3750,1,on_time,106.3,,heard,heard at 106 ft
+v1.67,B,grass,1,3 go-around at 100 ft,50,801.32,2881,1,on_time,55.4,,heard,heard at 55 ft
+v1.67,B,grass,1,3 go-around at 100 ft,40,801.53,2674,1,skipped_d069,,,skipped,"skipped at 801.32 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,3 go-around at 100 ft,30,801.77,2449,1,on_time,32.0,,heard,heard at 32 ft
+v1.67,B,grass,1,3 go-around at 100 ft,20,802.03,2202,1,skipped_d069,,,skipped,"skipped at 801.82 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,3 go-around at 100 ft,10,802.32,1922,1,on_time,14.4,,heard,heard at 14 ft
+v1.67,B,grass,1,4 full-stop landing,300,986.85,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,1,4 full-stop landing,200,988.45,3750,0,on_time,190.3,3.1,heard,"heard at 190 ft, 3.10 s before touchdown"
+v1.67,B,grass,1,4 full-stop landing,100,990.05,3750,1,on_time,106.3,1.76,heard,"heard at 106 ft, 1.76 s before touchdown"
+v1.67,B,grass,1,4 full-stop landing,50,990.85,3750,1,on_time,51.4,0.88,heard,"heard at 51 ft, 0.88 s before touchdown"
+v1.67,B,grass,1,4 full-stop landing,40,991.01,3750,1,skipped_d069,,,skipped,"skipped at 990.82 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,4 full-stop landing,30,991.17,3750,1,skipped_d069,,,skipped,"skipped at 991.00 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,4 full-stop landing,20,991.33,3750,1,skipped_d069,,,skipped,"skipped at 991.16 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,1,4 full-stop landing,10,991.5,3593,1,on_time,16.4,0.32,heard,"heard at 16 ft, 0.32 s before touchdown"
+v1.67,B,grass,2,1 full-stop landing,300,233.54,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,2,1 full-stop landing,200,235.14,3750,0,on_time,186.0,3.04,heard,"heard at 186 ft, 3.04 s before touchdown"
+v1.67,B,grass,2,1 full-stop landing,100,236.74,3750,1,on_time,105.5,1.75,heard,"heard at 105 ft, 1.75 s before touchdown"
+v1.67,B,grass,2,1 full-stop landing,50,237.54,3750,1,skipped_d069,,,skipped,"skipped at 237.36 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,1 full-stop landing,40,237.7,3750,1,on_time,45.5,0.79,heard,"heard at 45 ft, 0.79 s before touchdown"
+v1.67,B,grass,2,1 full-stop landing,30,237.86,3750,1,skipped_d069,,,skipped,"skipped at 237.68 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,1 full-stop landing,20,238.02,3750,1,skipped_d069,,,skipped,"skipped at 237.84 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,1 full-stop landing,10,238.19,3512,1,on_time,13.1,0.27,heard,"heard at 13 ft, 0.27 s before touchdown"
+v1.67,B,grass,2,2 touch-and-go,300,561.91,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,2,2 touch-and-go,200,563.51,3750,0,on_time,183.4,3.03,heard,"heard at 183 ft, 3.03 s before touchdown"
+v1.67,B,grass,2,2 touch-and-go,100,565.11,3750,1,on_time,106.4,1.8,heard,"heard at 106 ft, 1.80 s before touchdown"
+v1.67,B,grass,2,2 touch-and-go,50,565.91,3750,1,skipped_d069,,,skipped,"skipped at 565.72 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,2 touch-and-go,40,566.07,3750,1,on_time,46.4,0.84,heard,"heard at 46 ft, 0.84 s before touchdown"
+v1.67,B,grass,2,2 touch-and-go,30,566.23,3750,1,skipped_d069,,,skipped,"skipped at 566.04 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,2 touch-and-go,20,566.39,3750,1,skipped_d069,,,skipped,"skipped at 566.20 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,2 touch-and-go,10,566.56,3512,1,on_time,14.0,0.32,heard,"heard at 14 ft, 0.32 s before touchdown"
+v1.67,B,grass,2,3 go-around at 100 ft,300,735.28,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,2,3 go-around at 100 ft,200,736.88,3750,0,on_time,186.8,,heard,heard at 187 ft
+v1.67,B,grass,2,3 go-around at 100 ft,100,738.48,3750,1,on_time,105.3,,heard,heard at 105 ft
+v1.67,B,grass,2,3 go-around at 100 ft,50,739.46,2329,1,on_time,55.2,,heard,heard at 55 ft
+v1.67,B,grass,2,3 go-around at 100 ft,40,739.75,1921,1,skipped_d069,,,skipped,"skipped at 739.52 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,3 go-around at 100 ft,30,740.11,1401,1,on_time,33.9,,heard,heard at 34 ft
+v1.67,B,grass,2,3 go-around at 100 ft,20,740.74,487,1,on_time,22.6,,heard,heard at 23 ft
+v1.67,B,grass,2,4 full-stop landing,300,903.88,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,2,4 full-stop landing,200,905.48,3750,0,on_time,185.7,3.0,heard,"heard at 186 ft, 3.00 s before touchdown"
+v1.67,B,grass,2,4 full-stop landing,100,907.08,3750,1,on_time,105.7,1.72,heard,"heard at 106 ft, 1.72 s before touchdown"
+v1.67,B,grass,2,4 full-stop landing,50,907.88,3750,1,on_time,50.7,0.84,heard,"heard at 51 ft, 0.84 s before touchdown"
+v1.67,B,grass,2,4 full-stop landing,40,908.04,3750,1,skipped_d069,,,skipped,"skipped at 907.86 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,4 full-stop landing,30,908.2,3750,1,skipped_d069,,,skipped,"skipped at 908.02 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,4 full-stop landing,20,908.36,3750,1,skipped_d069,,,skipped,"skipped at 908.20 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,2,4 full-stop landing,10,908.53,3511,1,on_time,15.7,0.28,heard,"heard at 16 ft, 0.28 s before touchdown"
+v1.67,B,grass,3,1 full-stop landing,300,223.22,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,3,1 full-stop landing,200,224.82,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,grass,3,1 full-stop landing,100,226.42,3750,1,on_time,106.3,1.79,heard,"heard at 106 ft, 1.79 s before touchdown"
+v1.67,B,grass,3,1 full-stop landing,50,227.22,3750,1,skipped_d069,,,skipped,"skipped at 227.03 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,1 full-stop landing,40,227.38,3750,1,on_time,46.3,0.83,heard,"heard at 46 ft, 0.83 s before touchdown"
+v1.67,B,grass,3,1 full-stop landing,30,227.54,3750,1,skipped_d069,,,skipped,"skipped at 227.35 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,1 full-stop landing,20,227.7,3750,1,skipped_d069,,,skipped,"skipped at 227.51 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,1 full-stop landing,10,227.87,3429,1,on_time,13.9,0.31,heard,"heard at 14 ft, 0.31 s before touchdown"
+v1.67,B,grass,3,2 touch-and-go,300,541.27,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 280 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,3,2 touch-and-go,200,542.87,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 280 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,grass,3,2 touch-and-go,100,544.47,3750,1,on_time,105.4,1.73,heard,"heard at 105 ft, 1.73 s before touchdown"
+v1.67,B,grass,3,2 touch-and-go,50,545.27,3750,1,skipped_d069,,,skipped,"skipped at 545.09 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,2 touch-and-go,40,545.43,3750,1,on_time,45.4,0.77,heard,"heard at 45 ft, 0.77 s before touchdown"
+v1.67,B,grass,3,2 touch-and-go,30,545.59,3750,1,skipped_d069,,,skipped,"skipped at 545.41 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,2 touch-and-go,20,545.75,3750,1,skipped_d069,,,skipped,"skipped at 545.57 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,2 touch-and-go,10,545.92,3429,1,on_time,13.1,0.25,heard,"heard at 13 ft, 0.25 s before touchdown"
+v1.67,B,grass,3,3 go-around at 100 ft,300,704.32,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,3,3 go-around at 100 ft,200,705.92,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.67,B,grass,3,3 go-around at 100 ft,100,707.52,3750,1,on_time,106.5,,heard,heard at 107 ft
+v1.67,B,grass,3,3 go-around at 100 ft,50,708.64,1596,1,on_time,55.3,,heard,heard at 55 ft
+v1.67,B,grass,3,3 go-around at 100 ft,40,709.21,496,1,on_time,42.9,,heard,heard at 43 ft
+v1.67,B,grass,3,4 full-stop landing,300,861.52,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.67,B,grass,3,4 full-stop landing,200,863.12,3750,0,on_time,182.8,3.01,heard,"heard at 183 ft, 3.01 s before touchdown"
+v1.67,B,grass,3,4 full-stop landing,100,864.72,3750,1,on_time,106.8,1.8,heard,"heard at 107 ft, 1.80 s before touchdown"
+v1.67,B,grass,3,4 full-stop landing,50,865.52,3750,1,skipped_d069,,,skipped,"skipped at 865.33 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,4 full-stop landing,40,865.68,3750,1,on_time,46.8,0.84,heard,"heard at 47 ft, 0.84 s before touchdown"
+v1.67,B,grass,3,4 full-stop landing,30,865.84,3750,1,skipped_d069,,,skipped,"skipped at 865.67 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,4 full-stop landing,20,866.0,3750,1,skipped_d069,,,skipped,"skipped at 865.81 s: ""voice busy, it would start late"" (console)"
+v1.67,B,grass,3,4 full-stop landing,10,866.17,3429,1,on_time,14.4,0.32,heard,"heard at 14 ft, 0.32 s before touchdown"
+v1.65,B,grass,1,1 full-stop landing,300,254.19,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,1,1 full-stop landing,200,255.79,3750,0,on_time,192.7,3.1,heard,"heard at 193 ft, 3.10 s before touchdown"
+v1.65,B,grass,1,1 full-stop landing,100,257.39,3750,1,on_time,105.2,1.7,heard,"heard at 105 ft, 1.70 s before touchdown"
+v1.65,B,grass,1,1 full-stop landing,50,258.19,3750,1,on_time,50.2,0.82,heard,"heard at 50 ft, 0.82 s before touchdown"
+v1.65,B,grass,1,1 full-stop landing,40,258.35,3750,1,skipped_d069,,,skipped,skipped at 258.62 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,1,1 full-stop landing,30,258.51,3750,1,skipped_d069,,,skipped,skipped at 258.62 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,1,1 full-stop landing,20,258.67,3750,1,on_time,18.2,0.31,heard,"heard at 18 ft, 0.31 s before touchdown"
+v1.65,B,grass,1,1 full-stop landing,10,258.84,3593,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 258.66 s (console ""callout 10 ft""), queued behind ""twenty"" until 259.25 s, started at 259.26 s"
+v1.65,B,grass,1,2 touch-and-go,300,603.2,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,1,2 touch-and-go,200,604.8,3750,0,on_time,193.7,3.21,heard,"heard at 194 ft, 3.21 s before touchdown"
+v1.65,B,grass,1,2 touch-and-go,100,606.4,3750,1,on_time,105.7,1.8,heard,"heard at 106 ft, 1.80 s before touchdown"
+v1.65,B,grass,1,2 touch-and-go,50,607.2,3750,1,on_time,50.7,0.92,heard,"heard at 51 ft, 0.92 s before touchdown"
+v1.65,B,grass,1,2 touch-and-go,40,607.36,3750,1,skipped_d069,,,skipped,skipped at 607.62 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,1,2 touch-and-go,30,607.52,3750,1,skipped_d069,,,skipped,skipped at 607.62 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,1,2 touch-and-go,20,607.68,3750,1,on_time,18.7,0.41,heard,"heard at 19 ft, 0.41 s before touchdown"
+v1.65,B,grass,1,2 touch-and-go,10,607.85,3593,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 607.66 s (console ""callout 10 ft""), queued behind ""twenty"" until 608.25 s, started at 608.26 s"
+v1.65,B,grass,1,3 go-around at 100 ft,300,797.21,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,1,3 go-around at 100 ft,200,798.81,3750,0,on_time,192.8,,heard,heard at 193 ft
+v1.65,B,grass,1,3 go-around at 100 ft,100,800.41,3750,1,on_time,106.3,,heard,heard at 106 ft
+v1.65,B,grass,1,3 go-around at 100 ft,50,801.32,2881,1,on_time,55.4,,heard,heard at 55 ft
+v1.65,B,grass,1,3 go-around at 100 ft,40,801.53,2674,1,skipped_d069,,,skipped,skipped at 801.64 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,1,3 go-around at 100 ft,30,801.77,2449,1,on_time,32.0,,heard,heard at 32 ft
+v1.65,B,grass,1,3 go-around at 100 ft,20,802.03,2202,1,on_time,15.5,,heard,heard at 16 ft
+v1.65,B,grass,1,3 go-around at 100 ft,10,802.32,1922,1,late,0.0,,heard,"heard at 0 ft, late by 6 ft; fired at 802.10 s (console ""callout 10 ft""), queued behind ""twenty"" until 802.70 s, started at 802.70 s"
+v1.65,B,grass,1,4 full-stop landing,300,986.85,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,1,4 full-stop landing,200,988.45,3750,0,on_time,190.3,3.1,heard,"heard at 190 ft, 3.10 s before touchdown"
+v1.65,B,grass,1,4 full-stop landing,100,990.05,3750,1,on_time,106.3,1.76,heard,"heard at 106 ft, 1.76 s before touchdown"
+v1.65,B,grass,1,4 full-stop landing,50,990.85,3750,1,on_time,51.4,0.88,heard,"heard at 51 ft, 0.88 s before touchdown"
+v1.65,B,grass,1,4 full-stop landing,40,991.01,3750,1,skipped_d069,,,skipped,skipped at 991.25 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,1,4 full-stop landing,30,991.17,3750,1,skipped_d069,,,skipped,skipped at 991.25 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,1,4 full-stop landing,20,991.33,3750,1,on_time,19.4,0.37,heard,"heard at 19 ft, 0.37 s before touchdown"
+v1.65,B,grass,1,4 full-stop landing,10,991.5,3593,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 991.30 s (console ""callout 10 ft""), queued behind ""twenty"" until 991.89 s, started at 991.90 s"
+v1.65,B,grass,2,1 full-stop landing,300,233.54,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,2,1 full-stop landing,200,235.14,3750,0,on_time,186.0,3.04,heard,"heard at 186 ft, 3.04 s before touchdown"
+v1.65,B,grass,2,1 full-stop landing,100,236.74,3750,1,on_time,105.5,1.75,heard,"heard at 105 ft, 1.75 s before touchdown"
+v1.65,B,grass,2,1 full-stop landing,50,237.54,3750,1,on_time,50.5,0.87,heard,"heard at 50 ft, 0.87 s before touchdown"
+v1.65,B,grass,2,1 full-stop landing,40,237.7,3750,1,skipped_d069,,,skipped,skipped at 237.97 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,2,1 full-stop landing,30,237.86,3750,1,skipped_d069,,,skipped,skipped at 237.97 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,2,1 full-stop landing,20,238.02,3750,1,on_time,18.5,0.36,heard,"heard at 18 ft, 0.36 s before touchdown"
+v1.65,B,grass,2,1 full-stop landing,10,238.19,3512,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 238.00 s (console ""callout 10 ft""), queued behind ""twenty"" until 238.60 s, started at 238.60 s"
+v1.65,B,grass,2,2 touch-and-go,300,561.91,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,2,2 touch-and-go,200,563.51,3750,0,on_time,183.4,3.03,heard,"heard at 183 ft, 3.03 s before touchdown"
+v1.65,B,grass,2,2 touch-and-go,100,565.11,3750,1,on_time,106.4,1.8,heard,"heard at 106 ft, 1.80 s before touchdown"
+v1.65,B,grass,2,2 touch-and-go,50,565.91,3750,1,on_time,51.4,0.92,heard,"heard at 51 ft, 0.92 s before touchdown"
+v1.65,B,grass,2,2 touch-and-go,40,566.07,3750,1,skipped_d069,,,skipped,skipped at 566.32 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,2,2 touch-and-go,30,566.23,3750,1,skipped_d069,,,skipped,skipped at 566.32 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,2,2 touch-and-go,20,566.39,3750,1,on_time,19.4,0.41,heard,"heard at 19 ft, 0.41 s before touchdown"
+v1.65,B,grass,2,2 touch-and-go,10,566.56,3512,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 566.36 s (console ""callout 10 ft""), queued behind ""twenty"" until 566.95 s, started at 566.95 s"
+v1.65,B,grass,2,3 go-around at 100 ft,300,735.28,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,2,3 go-around at 100 ft,200,736.88,3750,0,on_time,186.8,,heard,heard at 187 ft
+v1.65,B,grass,2,3 go-around at 100 ft,100,738.48,3750,1,on_time,105.3,,heard,heard at 105 ft
+v1.65,B,grass,2,3 go-around at 100 ft,50,739.46,2329,1,on_time,55.2,,heard,heard at 55 ft
+v1.65,B,grass,2,3 go-around at 100 ft,40,739.75,1921,1,on_time,36.9,,heard,heard at 37 ft
+v1.65,B,grass,2,3 go-around at 100 ft,30,740.11,1401,1,late,24.7,,heard,"heard at 25 ft, late by 2 ft; fired at 739.86 s (console ""callout 30 ft""), queued behind ""forty"" until 740.36 s, started at 740.37 s"
+v1.65,B,grass,2,3 go-around at 100 ft,20,740.74,487,1,on_time,19.6,,heard,heard at 20 ft
+v1.65,B,grass,2,4 full-stop landing,300,903.88,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,2,4 full-stop landing,200,905.48,3750,0,on_time,185.7,3.0,heard,"heard at 186 ft, 3.00 s before touchdown"
+v1.65,B,grass,2,4 full-stop landing,100,907.08,3750,1,on_time,105.7,1.72,heard,"heard at 106 ft, 1.72 s before touchdown"
+v1.65,B,grass,2,4 full-stop landing,50,907.88,3750,1,on_time,50.7,0.84,heard,"heard at 51 ft, 0.84 s before touchdown"
+v1.65,B,grass,2,4 full-stop landing,40,908.04,3750,1,skipped_d069,,,skipped,skipped at 908.30 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,2,4 full-stop landing,30,908.2,3750,1,skipped_d069,,,skipped,skipped at 908.30 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,2,4 full-stop landing,20,908.36,3750,1,on_time,18.7,0.33,heard,"heard at 19 ft, 0.33 s before touchdown"
+v1.65,B,grass,2,4 full-stop landing,10,908.53,3511,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 908.34 s (console ""callout 10 ft""), queued behind ""twenty"" until 908.93 s, started at 908.94 s"
+v1.65,B,grass,3,1 full-stop landing,300,223.22,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,3,1 full-stop landing,200,224.82,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,grass,3,1 full-stop landing,100,226.42,3750,1,on_time,105.3,1.78,heard,"heard at 105 ft, 1.78 s before touchdown"
+v1.65,B,grass,3,1 full-stop landing,50,227.22,3750,1,on_time,50.3,0.9,heard,"heard at 50 ft, 0.90 s before touchdown"
+v1.65,B,grass,3,1 full-stop landing,40,227.38,3750,1,skipped_d069,,,skipped,skipped at 227.65 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,3,1 full-stop landing,30,227.54,3750,1,skipped_d069,,,skipped,skipped at 227.65 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,3,1 full-stop landing,20,227.7,3750,1,on_time,18.3,0.38,heard,"heard at 18 ft, 0.38 s before touchdown"
+v1.65,B,grass,3,1 full-stop landing,10,227.87,3429,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 227.69 s (console ""callout 10 ft""), queued behind ""twenty"" until 228.27 s, started at 228.28 s"
+v1.65,B,grass,3,2 touch-and-go,300,541.27,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 281 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,3,2 touch-and-go,200,542.87,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 281 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,grass,3,2 touch-and-go,100,544.47,3750,1,on_time,105.4,1.73,heard,"heard at 105 ft, 1.73 s before touchdown"
+v1.65,B,grass,3,2 touch-and-go,50,545.27,3750,1,on_time,50.4,0.85,heard,"heard at 50 ft, 0.85 s before touchdown"
+v1.65,B,grass,3,2 touch-and-go,40,545.43,3750,1,skipped_d069,,,skipped,skipped at 545.70 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,3,2 touch-and-go,30,545.59,3750,1,skipped_d069,,,skipped,skipped at 545.70 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,3,2 touch-and-go,20,545.75,3750,1,on_time,18.4,0.34,heard,"heard at 18 ft, 0.34 s before touchdown"
+v1.65,B,grass,3,2 touch-and-go,10,545.92,3429,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 545.73 s (console ""callout 10 ft""), queued behind ""twenty"" until 546.32 s, started at 546.33 s"
+v1.65,B,grass,3,3 go-around at 100 ft,300,704.32,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,3,3 go-around at 100 ft,200,705.92,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 251 ft, range tracker LOST (rf_tracking 1), ladder armed 1"
+v1.65,B,grass,3,3 go-around at 100 ft,100,707.52,3750,1,on_time,106.6,,heard,heard at 107 ft
+v1.65,B,grass,3,3 go-around at 100 ft,50,708.64,1596,1,on_time,55.3,,heard,heard at 55 ft
+v1.65,B,grass,3,3 go-around at 100 ft,40,709.21,496,1,on_time,42.9,,heard,heard at 43 ft
+v1.65,B,grass,3,4 full-stop landing,300,861.52,3750,0,not_owed,,,"missing, not owed","never fired; at the crossing: fw state ARMED, fw AGL 252 ft, range tracker LOST (rf_tracking 0), ladder armed 1"
+v1.65,B,grass,3,4 full-stop landing,200,863.12,3750,0,on_time,182.8,3.01,heard,"heard at 183 ft, 3.01 s before touchdown"
+v1.65,B,grass,3,4 full-stop landing,100,864.72,3750,1,on_time,106.8,1.8,heard,"heard at 107 ft, 1.80 s before touchdown"
+v1.65,B,grass,3,4 full-stop landing,50,865.52,3750,1,on_time,51.8,0.92,heard,"heard at 52 ft, 0.92 s before touchdown"
+v1.65,B,grass,3,4 full-stop landing,40,865.68,3750,1,skipped_d069,,,skipped,skipped at 865.93 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 30 ft kept)
+v1.65,B,grass,3,4 full-stop landing,30,865.84,3750,1,skipped_d069,,,skipped,skipped at 865.93 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)
+v1.65,B,grass,3,4 full-stop landing,20,866.0,3750,1,on_time,19.8,0.4,heard,"heard at 20 ft, 0.40 s before touchdown"
+v1.65,B,grass,3,4 full-stop landing,10,866.17,3429,1,late,0.0,,heard,"heard at 0 ft, late by 2 ft; fired at 865.97 s (console ""callout 10 ft""), queued behind ""twenty"" until 866.55 s, started at 866.56 s"

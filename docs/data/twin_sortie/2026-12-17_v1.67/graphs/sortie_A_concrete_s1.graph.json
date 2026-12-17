@@ -1,0 +1,178 @@
+{
+ "format": "nihil-graph/1",
+ "title": "Sortie v1.67, case A, concrete, seed 1",
+ "caption": "True wheel height and the firmware's own AGL (flight recorder DECISION records); events: every word heard (true height at its start), every logged skip, every rung not spoken.",
+ "data": {
+  "run": {
+   "path": "sortie_A_concrete_s1.csv"
+  }
+ },
+ "x": {
+  "field": "t_s",
+  "title": "Time",
+  "unit": "s"
+ },
+ "panels": [
+  {
+   "title": "Height above ground",
+   "y": {
+    "unit": "ft"
+   },
+   "series": [
+    {
+     "data": "run",
+     "y": "true_agl_ft",
+     "title": "True AGL"
+    },
+    {
+     "data": "run",
+     "y": "fw_agl_ft",
+     "title": "Firmware AGL"
+    }
+   ],
+   "annotations": [
+    {
+     "kind": "event",
+     "x": 263.26,
+     "label": "\"three hundred\" heard at 294 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 265.99,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 268.99,
+     "label": "\"one hundred\" heard at 103 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 270.5,
+     "label": "\"fifty\" heard at 53 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 271.1,
+     "label": "\"thirty\" heard at 33 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 271.7,
+     "label": "\"ten\" heard at 13 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 625.51,
+     "label": "\"three hundred\" heard at 293 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 628.22,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 631.18,
+     "label": "\"one hundred\" heard at 104 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 632.71,
+     "label": "\"fifty\" heard at 53 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 633.29,
+     "label": "\"thirty\" heard at 34 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 633.91,
+     "label": "\"ten\" heard at 13 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 832.71,
+     "label": "\"three hundred\" heard at 293 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 835.42,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 838.42,
+     "label": "\"one hundred\" heard at 103 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 1029.94,
+     "label": "\"three hundred\" heard at 294 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 1032.67,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 1035.67,
+     "label": "\"one hundred\" heard at 103 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 1037.18,
+     "label": "\"fifty\" heard at 53 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 1037.78,
+     "label": "\"thirty\" heard at 33 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 1038.38,
+     "label": "\"ten\" heard at 13 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 270.88,
+     "label": "40 skipped: skipped at 270.70 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 271.48,
+     "label": "20 skipped: skipped at 271.30 s: \"10 ft would be late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 633.09,
+     "label": "40 skipped: skipped at 632.90 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 633.69,
+     "label": "20 skipped: skipped at 633.52 s: \"10 ft would be late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 1037.56,
+     "label": "40 skipped: skipped at 1037.38 s: \"voice busy, it would start late\" (console)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 1038.16,
+     "label": "20 skipped: skipped at 1037.98 s: \"10 ft would be late\" (console)",
+     "severity": "warning"
+    }
+   ]
+  }
+ ]
+}

@@ -450,6 +450,19 @@ static void cb_log_line(void *ctx, uint64_t t_us, const char *line)
         /* Flushed per line: a run that never returns (a firmware or host hang) must still leave its last words. */
         fflush(pl->console);
     }
+    /* A rung the box decided to speak: "app: callout 40 ft (state=4)" (app_main.c, logged right after the word is
+     * queued). Skips ("... skipped: ...") and the start-altitude cap ("... suppressed ...") queue nothing and are
+     * left out; the time is the line's own virtual time, so it is the box's decision instant to the host's tick. */
+    {
+        const char *c = strstr(line, "app: callout ");
+        int ft = 0;
+        if (c != NULL && strstr(c, "skipped") == NULL && strstr(c, "suppressed") == NULL &&
+            sscanf(c, "app: callout %d ft", &ft) == 1 && ft > 0 && pl->n_fire < AGL_J_MAX_HEARD) {
+            pl->fire_t[pl->n_fire]  = t;
+            pl->fire_ft[pl->n_fire] = ft;
+            pl->n_fire++;
+        }
+    }
     /* The boot's last line (app_main.c: ESP_LOGI(TAG, "running")): the flight tasks are up. */
     if (strstr(line, "app: running") != NULL && pl->n_boots > 0 && !pl->box_ready) {
         agl_boot_t *b = &pl->boots[pl->n_boots - 1];

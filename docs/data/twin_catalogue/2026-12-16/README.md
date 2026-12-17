@@ -6,7 +6,7 @@
 | Command | `python -I sim/twin/agl/tools/run_catalogue.py --build --out <dir> --jobs 8`, or `nihil gate ci --group twin_agl` |
 | Branch and commit | `swarm/twin` at `1da843c` |
 | Date | 2026-12-16 |
-| State | CURRENT |
+| State | SUPERSEDED by `docs/data/twin_catalogue/2026-12-17_v1.67/` (the firmware moved to v1.67) |
 | How to reproduce | build with `nihil --project <worktree> build module --cc clang`, run the command above; every run is deterministic: the same 114 trace hashes came out of three separate runs (two catalogue runs and the CI gate) |
 
 Files: `results.md` (per run: verdict, trace hash, failing lines, every word heard with the true height at its start),

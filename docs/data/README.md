@@ -22,5 +22,7 @@ are gzipped or digested (one row per run). Videos are listed with their archive 
 
 | Folder | What it is | State |
 |---|---|---|
-| `twin_catalogue/2026-12-16/` | firmware v1.66 flown through the T2 scenario catalogue (19 scenarios x 3 seeds x sleep off/on): verdicts, trace hashes, findings | CURRENT |
-| `twin_sortie/2026-12-16/` | one Glasair III sortie (GLASAIR_III_PROFILE.md) flown by v1.65 as flown and by v1.66: per-approach rung tables, firmware-AGL graphs, approach audio, causes from the firmware's own log and recorder | CURRENT |
+| `twin_catalogue/2026-12-16/` | firmware v1.66 flown through the T2 scenario catalogue (19 scenarios x 3 seeds x sleep off/on): verdicts, trace hashes, findings | SUPERSEDED by `twin_catalogue/2026-12-17_v1.67/` |
+| `twin_catalogue/2026-12-17_v1.67/` | firmware v1.67 through the T2 catalogue: 54/114 with the judge as landed (FW3's figure), 56/114 with the box's measured decide-to-DAC latency in the skip test; every remaining red with its cause | CURRENT |
+| `twin_sortie/2026-12-16/` | one Glasair III sortie (GLASAIR_III_PROFILE.md) flown by v1.65 as flown and by v1.66: per-approach rung tables, firmware-AGL graphs, approach audio, causes from the firmware's own log and recorder | SUPERSEDED by `twin_sortie/2026-12-17_v1.67/` |
+| `twin_sortie/2026-12-17_v1.67/` | the same sortie re-flown on v1.67 against v1.65 as flown: climb alarm 4 -> 0 per sortie, no "please reset" on the seed-3 boot, rungs as v1.66 with every "ten" on time (height and time to touchdown) | CURRENT |

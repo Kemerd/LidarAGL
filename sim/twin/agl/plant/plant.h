@@ -159,6 +159,18 @@ typedef struct tw_plant {
     int         n_cross;
     agl_dark_t  dark[AGL_MAX_DARK];
     int         n_dark;
+
+    /* ---- the box's own decisions, for its decide-to-DAC latency ------------------------ */
+    /* Every "callout N ft (state=...)" console line (app_main.c logs it right after
+     * audio_request_callout): when the box decided to speak a rung. A word started on an
+     * idle voice then reaches the DAC a fixed pipeline later (logic tick, audio task, I2S
+     * DMA); verdict.c measures that from these lines and the words heard.                */
+    double      fire_t[AGL_J_MAX_HEARD];  /**< virtual time of each fired-callout line, s  */
+    int         fire_ft[AGL_J_MAX_HEARD]; /**< the rung it fired, ft                      */
+    int         n_fire;
+    double      dac_lat_s;      /**< measured decide-to-DAC latency, smallest seen, s     */
+    double      dac_lat_max_s;  /**< ... largest seen, s                                  */
+    int         dac_lat_n;      /**< ... words it was measured on (0: not measured)       */
     agl_step_t *step_log;
     int64_t     cap_step;
 
