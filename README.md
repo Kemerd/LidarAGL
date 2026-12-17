@@ -105,8 +105,8 @@ Run every scenario with:
 python -I sim/twin/agl/tools/run_catalogue.py --build [--only <regex>] [--seeds 1,2,3] [--jobs 8] [--out <dir>]
 ```
 
-Through CI it is `nihil gate ci --group twin_agl`. The latest results, firmware v1.67, are in
-[docs/data/twin_catalogue/2026-12-17_v1.67_d082/](docs/data/twin_catalogue/2026-12-17_v1.67_d082/), and the
+Through CI it is `nihil gate ci --group twin_agl`. The latest results, firmware v1.68, are in
+[docs/data/twin_catalogue/2026-12-17_v1.68/](docs/data/twin_catalogue/2026-12-17_v1.68/), and the
 flights that fail there are kept as findings for the firmware and the bench, not hidden. Full details are in
 [sim/twin/README.md](sim/twin/README.md).
 
