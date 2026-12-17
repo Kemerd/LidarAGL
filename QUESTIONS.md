@@ -20,8 +20,6 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
-| Q-058 | 2026-12-16 | Which cable should the planned harness be declared with? | UL 2464 shielded, AWG 22 cores (recommended); I'll name the cable | The wire and shield types of the system's leads (card H3); the lengths still wait on bench row B-HAR-02 | 2026-12-20T06:00:00Z | open |
-| Q-059 | 2026-12-16 | What ambient temperature range should the box be designed for? | Use 0 to 40 °C from the design standards (recommended); I'll give the belly range | The system's ambient fact (card H3) | 2026-12-20T06:00:00Z | open |
 
 ## Closed
 
@@ -86,6 +84,8 @@ and a row goes into `DECISIONS.md`.
 | Q-060 | 2026-12-16 | When the box restarts in flight and its sensor sees nothing but 'no return' for the first second, should it boot armed and quiet instead of saying 'please reset unit on the ground'? | delegated to the agent | D-074 | 2026-12-16 |
 | Q-061 | 2026-12-16 | Should the sensor-fault chirp stay quiet on the ground when the data loss comes from electrical noise on the sensor line? | Chirp in the air only | D-075 | 2026-12-16 |
 | Q-057 | 2026-12-16 | Should the planned cockpit harness split power and the button off the audio cable, or keep the single 6-conductor shielded cable you fly now? | Keep the single 6-conductor cable | D-077 | 2026-12-16 |
+| Q-058 | 2026-12-16 | Which cable should the planned harness be declared with? | UL 2464 shielded, AWG 22 cores | D-078 | 2026-12-16 |
+| Q-059 | 2026-12-16 | What ambient temperature range should the box be designed for? | delegated to the agent | D-079 | 2026-12-16 |
 
 ## Question details
 
