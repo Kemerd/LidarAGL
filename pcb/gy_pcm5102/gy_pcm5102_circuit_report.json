@@ -53,7 +53,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149938,
+     "value": 3.1760627321499384,
      "window": [
       0.005,
       0.02
@@ -71,7 +71,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149939,
+     "value": 3.176078177390817,
      "window": [
       0.0,
       0.02
@@ -89,7 +89,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.177199163271469,
+     "value": 3.1771462925991485,
      "window": [
       0.005,
       0.02
@@ -107,7 +107,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.17719916327147,
+     "value": 3.1771550905683155,
      "window": [
       0.0,
       0.02
@@ -121,11 +121,12 @@
      "line": 25,
      "metric": "max",
      "op": "<=",
-     "pass": true,
+     "pass": false,
      "probe": "U102.i_out",
      "resolved": "U102.i_out",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.03080926750153035,
+     "value": 0.5,
+     "why": "0.5 fails <= 0.35",
      "window": [
       0.0,
       0.02
@@ -139,11 +140,12 @@
      "line": 26,
      "metric": "max",
      "op": "<=",
-     "pass": true,
+     "pass": false,
      "probe": "U103.i_out",
      "resolved": "U103.i_out",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.04330997807197479,
+     "value": 0.5,
+     "why": "0.5 fails <= 0.35",
      "window": [
       0.0,
       0.02
@@ -161,7 +163,7 @@
      "probe": "U102",
      "resolved": "U102.P",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.0037823259415430805,
+     "value": 0.006649105831694186,
      "window": [
       0.0,
       0.02
@@ -179,7 +181,7 @@
      "probe": "U103",
      "resolved": "U103.P",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.0052874301928357076,
+     "value": 0.010917510543388166,
      "window": [
       0.0,
       0.02
@@ -189,11 +191,11 @@
    "copper": null,
    "duration_s": 0.02,
    "name": "power_up_3v3",
-   "pass": true,
+   "pass": false,
    "profile": "normal",
    "seed": 1,
    "start": "uic",
-   "steps": 431.0,
+   "steps": 489.0,
    "tick_overruns": 0.0
   },
   {
@@ -246,7 +248,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149938,
+     "value": 3.1760627321499384,
      "window": [
       0.005,
       0.02
@@ -264,7 +266,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149939,
+     "value": 3.176078177390817,
      "window": [
       0.0,
       0.02
@@ -282,7 +284,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.177199163271469,
+     "value": 3.1771462925991485,
      "window": [
       0.005,
       0.02
@@ -300,7 +302,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.17719916327147,
+     "value": 3.1771550905683155,
      "window": [
       0.0,
       0.02
@@ -314,11 +316,12 @@
      "line": 25,
      "metric": "max",
      "op": "<=",
-     "pass": true,
+     "pass": false,
      "probe": "U102.i_out",
      "resolved": "U102.i_out",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.03080926750153035,
+     "value": 0.5,
+     "why": "0.5 fails <= 0.35",
      "window": [
       0.0,
       0.02
@@ -332,11 +335,12 @@
      "line": 26,
      "metric": "max",
      "op": "<=",
-     "pass": true,
+     "pass": false,
      "probe": "U103.i_out",
      "resolved": "U103.i_out",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.04330997807197479,
+     "value": 0.5,
+     "why": "0.5 fails <= 0.35",
      "window": [
       0.0,
       0.02
@@ -354,7 +358,7 @@
      "probe": "U102",
      "resolved": "U102.P",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.0037823259415430805,
+     "value": 0.006649105831694186,
      "window": [
       0.0,
       0.02
@@ -372,7 +376,7 @@
      "probe": "U103",
      "resolved": "U103.P",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.0052874301928357076,
+     "value": 0.010917510543388166,
      "window": [
       0.0,
       0.02
@@ -382,11 +386,11 @@
    "copper": null,
    "duration_s": 0.02,
    "name": "power_up_3v3",
-   "pass": true,
+   "pass": false,
    "profile": "normal",
    "seed": 2,
    "start": "uic",
-   "steps": 431.0,
+   "steps": 489.0,
    "tick_overruns": 0.0
   },
   {
@@ -457,7 +461,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.2959141560046534,
+     "value": 3.295928731221095,
      "window": [
       0.0,
       0.02
@@ -475,7 +479,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.2970934713194495,
+     "value": 3.2970308275372187,
      "window": [
       0.005,
       0.02
@@ -493,7 +497,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.29709347131945,
+     "value": 3.297038989443112,
      "window": [
       0.0,
       0.02
@@ -507,11 +511,12 @@
      "line": 21,
      "metric": "max",
      "op": "<=",
-     "pass": true,
+     "pass": false,
      "probe": "U102.i_out",
      "resolved": "U102.i_out",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.03197188136951291,
+     "value": 0.5,
+     "why": "0.5 fails <= 0.35",
      "window": [
       0.0,
       0.02
@@ -525,11 +530,12 @@
      "line": 22,
      "metric": "max",
      "op": "<=",
-     "pass": true,
+     "pass": false,
      "probe": "U103.i_out",
      "resolved": "U103.i_out",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.04494431686714596,
+     "value": 0.5,
+     "why": "0.5 fails <= 0.35",
      "window": [
       0.0,
       0.02
@@ -547,7 +553,7 @@
      "probe": "U102",
      "resolved": "U102.P",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.05200775856785383,
+     "value": 0.05867056095797625,
      "window": [
       0.0,
       0.02
@@ -565,7 +571,7 @@
      "probe": "U103",
      "resolved": "U103.P",
      "step_max_s": 5.000000000000143e-05,
-     "value": 0.07304446639173416,
+     "value": 0.08411305973087017,
      "window": [
       0.0,
       0.02
@@ -575,11 +581,11 @@
    "copper": null,
    "duration_s": 0.02,
    "name": "power_up_5v",
-   "pass": true,
+   "pass": false,
    "profile": "normal",
    "seed": 1,
    "start": "uic",
-   "steps": 446.0,
+   "steps": 501.0,
    "tick_overruns": 0.0
   },
   {
@@ -596,7 +602,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149938,
+     "value": 3.1760627321499384,
      "window": [
       0.005,
       0.01
@@ -614,7 +620,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.177199163271469,
+     "value": 3.177146292599149,
      "window": [
       0.005,
       0.01
@@ -632,7 +638,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149938,
+     "value": 3.1760627321499384,
      "window": [
       0.02,
       0.025
@@ -650,7 +656,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.177199163271469,
+     "value": 3.1771462925991485,
      "window": [
       0.02,
       0.025
@@ -668,7 +674,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.176062732149939,
+     "value": 3.176078177390817,
      "window": [
       0.0,
       0.025
@@ -686,7 +692,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000000000143e-05,
-     "value": 3.17719916327147,
+     "value": 3.1771550905683155,
      "window": [
       0.0,
       0.025
@@ -700,7 +706,7 @@
    "profile": "fault",
    "seed": 1,
    "start": "uic",
-   "steps": 577.0,
+   "steps": 726.0,
    "tick_overruns": 0.0
   },
   {
@@ -717,7 +723,7 @@
      "probe": "U102",
      "resolved": "board.U102.Tj",
      "step_max_s": 5.000000001587068e-05,
-     "value": 55.371651740868145,
+     "value": 55.54705045359383,
      "window": [
       0.0,
       300.0
@@ -735,7 +741,7 @@
      "probe": "U103",
      "resolved": "board.U103.Tj",
      "step_max_s": 5.000000001587068e-05,
-     "value": 56.28248145292663,
+     "value": 56.45039824539678,
      "window": [
       0.0,
       300.0
@@ -753,7 +759,7 @@
      "probe": "U101",
      "resolved": "board.U101.Tj",
      "step_max_s": 5.000000001587068e-05,
-     "value": 59.36327430476928,
+     "value": 59.531098763245666,
      "window": [
       0.0,
       300.0
@@ -789,7 +795,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000001587068e-05,
-     "value": 3.2970934713194495,
+     "value": 3.297030827537219,
      "window": [
       0.005,
       300.0
@@ -807,7 +813,7 @@
      "probe": "D3V3",
      "resolved": "D3V3",
      "step_max_s": 5.000000001587068e-05,
-     "value": 3.2959141560046534,
+     "value": 3.295928731221095,
      "window": [
       0.0,
       300.0
@@ -825,7 +831,7 @@
      "probe": "A3V3",
      "resolved": "A3V3",
      "step_max_s": 5.000000001587068e-05,
-     "value": 3.29709347131945,
+     "value": 3.297038989443112,
      "window": [
       0.0,
       300.0
@@ -839,7 +845,7 @@
    "profile": "normal",
    "seed": 1,
    "start": "uic",
-   "steps": 6000031.0,
+   "steps": 6000086.0,
    "tick_overruns": 0.0
   }
  ],
@@ -853,14 +859,575 @@
   {
    "id": "STRESS-02",
    "pass": true,
-   "evaluated": false,
+   "evaluated": true,
    "findings": []
   },
   {
    "id": "STRESS-03",
-   "pass": true,
-   "evaluated": false,
-   "findings": []
+   "pass": false,
+   "evaluated": true,
+   "findings": [
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C110",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.3,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C102",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.177146292599149,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C103",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.177146292599149,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.3,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C105",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C106",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C110",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.3,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C102",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.177146292599149,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C103",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.177146292599149,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.002000794895867889,
+     "value": 3.3,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C105",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C106",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C110",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 5.0,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C102",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 3.2970308275372195,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C103",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 3.2970308275372195,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 5.0,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C105",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C106",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up_5v",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C110",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.002000794895867889,
+     "value": 3.3,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C102",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.002000794895867889,
+     "value": 3.177146292599149,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C103",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.002000794895867889,
+     "value": 3.177146292599149,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.002000794895867889,
+     "value": 3.3,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C105",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002], `at 0.015 set VIN_SRC.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C106",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.0020507948958678893,
+     "value": 3.1760627321499553,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C110",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 5.0,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C102",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 3.2970308275372195,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "C103",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 3.2970308275372195,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 5.0,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C105",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C106",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.002007888526189725,
+     "value": 3.2959141560046548,
+     "violated": true
+    }
+   ]
   },
   {
    "id": "STRESS-04",
@@ -871,7 +1438,7 @@
   {
    "id": "STRESS-05",
    "pass": true,
-   "evaluated": false,
+   "evaluated": true,
    "findings": []
   },
   {
@@ -904,22 +1471,22 @@
    {
     "scenario": "power_up_3v3",
     "seed": 1,
-    "exit": 0,
-    "pass": true,
+    "exit": 1,
+    "pass": false,
     "expect": "pass"
    },
    {
     "scenario": "power_up_3v3",
     "seed": 2,
-    "exit": 0,
-    "pass": true,
+    "exit": 1,
+    "pass": false,
     "expect": "pass"
    },
    {
     "scenario": "power_up_5v",
     "seed": 1,
-    "exit": 0,
-    "pass": true,
+    "exit": 1,
+    "pass": false,
     "expect": "pass"
    },
    {
@@ -937,8 +1504,12 @@
     "expect": "pass"
    }
   ],
-  "failures": [],
+  "failures": [
+   "STRESS-ACCEPT: scenario power_up_3v3 seed 1: max(U102.i_out) 0.5 fails <= 0.35",
+   "STRESS-ACCEPT: scenario power_up_3v3 seed 2: max(U102.i_out) 0.5 fails <= 0.35",
+   "STRESS-ACCEPT: scenario power_up_5v seed 1: max(U102.i_out) 0.5 fails <= 0.35"
+  ],
   "simulator": "hil_circuit_run.exe",
-  "first_failure": "STRESS-02: not evaluated by any scenario of MATRIX.txt: declare its inputs (sim/circuit/STRESS_RULES.md) and add a scenario that exercises it"
+  "first_failure": "STRESS-03: C109 v_cap_derated 3.17606 against limit 2 in scenario power_up_3v3 at t=0.00205079 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set VIN_SRC.plugged 1` [0.001, 0.002]]"
  }
 }

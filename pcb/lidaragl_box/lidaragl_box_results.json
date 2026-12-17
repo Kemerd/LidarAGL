@@ -1,0 +1,233 @@
+{
+ "schema": "hil-system-results/1",
+ "system": "lidaragl_box",
+ "rev": "A",
+ "title": "LidarAGL box: ESP32-S3 Super Mini + GY-PCM5102 DAC, the SF30/C, the cockpit button, the GMA 245 and the planned USB 5 V supply, joined by the harness of interfaces/WIRING.md",
+ "primary": "esp32s3_supermini",
+ "verdict": "red",
+ "netlist": "lidaragl_box_netlist.json",
+ "steps": {
+  "design": {
+   "boards": [
+    "esp32s3_supermini",
+    "gy_pcm5102"
+   ],
+   "parts": 83,
+   "problems": []
+  },
+  "circuit": {
+   "scenarios": 4,
+   "passed": 4,
+   "sweeps": 0,
+   "rules": {
+    "STRESS-01": "pass",
+    "STRESS-02": "pass",
+    "STRESS-03": "fail",
+    "STRESS-04": "pass",
+    "STRESS-05": "pass",
+    "STRESS-06": "not_evaluated",
+    "STRESS-07": "not_evaluated",
+    "STRESS-08": "pass"
+   },
+   "seconds": 250.1,
+   "report": "lidaragl_box_circuit_report.json",
+   "first_failure": "STRESS-03: C109 v_cap_derated 3.14556 against limit 2 in scenario power_up at t=0.04 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]]",
+   "netlist": "lidaragl_box_netlist.json",
+   "netlist_sha256": "c36251ad222135a27d3d7d1b31e93807fd14bdc3dcd039dfb604ffede5e10be0"
+  }
+ },
+ "boards": [
+  {
+   "schema": "hil-board-results/2",
+   "board": "esp32s3_supermini",
+   "rev": "HW747-V0.0.2",
+   "layers": 6,
+   "steps": {
+    "library": {
+     "footprints": 19,
+     "pretty": "kicad\\esp32s3_supermini_lib.pretty",
+     "polarity_marks": {
+      "items": 3,
+      "footprints": {
+       "LED_0402_1005Metric": 1,
+       "QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm": 1,
+       "SOT-23-5": 1
+      }
+     },
+     "models_3d": {
+      "parts_with_model": 43,
+      "parts_found": 43,
+      "hidden_lines": 0,
+      "missing": [],
+      "without_model": [
+       {
+        "ref": "H1",
+        "footprint": "@SuperMini_Edge9"
+       },
+       {
+        "ref": "H2",
+        "footprint": "@SuperMini_Edge9"
+       },
+       {
+        "ref": "J3",
+        "footprint": "@SuperMini_Back8"
+       },
+       {
+        "ref": "J4",
+        "footprint": "@SuperMini_Back4"
+       },
+       {
+        "ref": "J5",
+        "footprint": "@SuperMini_Back8"
+       },
+       {
+        "ref": "J6",
+        "footprint": "@SuperMini_BatPads"
+       }
+      ]
+     }
+    },
+    "design": {
+     "parts": 49,
+     "nets": 59,
+     "protection": [],
+     "current": [
+      {
+       "netclass": "POWER",
+       "track_mm": 0.15,
+       "current_a": 0.26289999999999997,
+       "nets": [
+        "VBUS",
+        "3V3",
+        "GND",
+        "BAT",
+        "VDD_3V3"
+       ],
+       "required_a": 0.32862499999999994,
+       "rise_c": 10.0,
+       "k": 0.048,
+       "copper_oz": 1.0,
+       "layer": "external",
+       "min_width_mm": 0.06472106985452689,
+       "via_a_each": 0.46190101862018534,
+       "vias_needed": 1
+      },
+      {
+       "netclass": "USB",
+       "track_mm": 0.1,
+       "current_a": null,
+       "nets": [
+        "USB_DP",
+        "USB_DN",
+        "USBD_P",
+        "USBD_N"
+       ]
+      },
+      {
+       "netclass": "RF",
+       "track_mm": 0.15,
+       "current_a": null,
+       "nets": [
+        "LNA_IN",
+        "ANT_FEED"
+       ]
+      }
+     ],
+     "problems": []
+    }
+   },
+   "verdict": "red",
+   "kicad": "10.0.6",
+   "generated": "2026-12-17T11:20:02-08:00"
+  },
+  {
+   "schema": "hil-board-results/2",
+   "board": "gy_pcm5102",
+   "rev": "GY-PCM5102",
+   "layers": 2,
+   "steps": {
+    "library": {
+     "footprints": 12,
+     "pretty": "kicad\\gy_pcm5102_lib.pretty",
+     "polarity_marks": {
+      "items": 3,
+      "footprints": {
+       "LED_0402_1005Metric": 1,
+       "SOT-23-5": 1,
+       "TSSOP-20_4.4x6.5mm_P0.65mm": 1
+      }
+     },
+     "models_3d": {
+      "parts_with_model": 22,
+      "parts_found": 22,
+      "hidden_lines": 0,
+      "missing": [],
+      "without_model": [
+       {
+        "ref": "J102",
+        "footprint": "@GY_PCM5102_Row6"
+       },
+       {
+        "ref": "JP101",
+        "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
+       },
+       {
+        "ref": "J103",
+        "footprint": "@GY_PCM5102_Jack3p5_5leg"
+       },
+       {
+        "ref": "JP102",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
+       },
+       {
+        "ref": "JP103",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
+       },
+       {
+        "ref": "JP104",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
+       },
+       {
+        "ref": "JP105",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
+       },
+       {
+        "ref": "J101",
+        "footprint": "@GY_PCM5102_Row9"
+       }
+      ]
+     }
+    },
+    "design": {
+     "parts": 30,
+     "nets": 24,
+     "protection": [],
+     "current": [
+      {
+       "netclass": "I2S",
+       "track_mm": 0.15,
+       "current_a": null,
+       "nets": [
+        "GP5",
+        "GP7",
+        "GP6",
+        "SCK",
+        "BCK",
+        "DIN",
+        "LRCK"
+       ]
+      }
+     ],
+     "problems": []
+    }
+   },
+   "verdict": "red",
+   "kicad": "10.0.6",
+   "generated": "2026-12-17T11:20:02-08:00"
+  }
+ ],
+ "kicad": "10.0.6",
+ "generated": "2026-12-17T11:20:02-08:00",
+ "seconds": 250.2,
+ "error": "lidaragl_box: STRESS-03: C109 v_cap_derated 3.14556 against limit 2 in scenario power_up at t=0.04 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]]"
+}

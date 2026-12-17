@@ -39,7 +39,7 @@ report, marked waived.
 | Fab and assembly house | JLCPCB | default taken, 2026-12-09 | its capability page is the FAB-* basis |
 | Default layer count and stack-up | (interview) | | more layers are allowed; report the price delta |
 | Operating ambient range | 0..40 operating, -20..60 storage | default taken, 2026-12-09 | the STRESS-08 ambient window; `environment(ambient_min, ambient_max, ...)` |
-| Conductor temperature rise budget | (interview: e.g. "10 degC above the board") | | sets CUR-01; `environment(trace_rise_c=)` |
+| Conductor temperature rise budget | 10 degC above the board | agent, delegated by the owner (D-083, D-084), 2026-12-17 | sets CUR-01; `environment(trace_rise_c=10)` on every board and the system |
 | Enclosure sealing | sealed when it lives outdoors or near fluids, else vented | default taken, 2026-12-09 | thermal budget, connector choice, STRESS-08 |
 | Monte-Carlo units N and allowed violating ppm | (interview: e.g. "N = 10 000, 0 ppm") | | sets `stress(n_units=, max_violating_ppm=)` and STRESS-07; zero units of N may violate when the allowed ppm is 0 |
 | Thermal margin | (interview: e.g. "10 degC") | | `thermal.margin_c` of every part, STRESS-08 |

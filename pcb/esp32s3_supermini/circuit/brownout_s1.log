@@ -1,0 +1,7 @@
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\esp32s3_supermini_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\scenarios\brownout.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\scenarios
+[circuit] PU2: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] brownout netlist fnv1a64=96e56d37dfafac4c tick_s=0.001
+[circuit] brownout seed 1: PASS min(3V3)=3.282 min(3V3)=3.28203 max(3V3)=3.28205 min(RESET)=3.24756
+[circuit] brownout seed 1 trace fnv1a64=03ade9066b1eab64 steps=5548
+
+### exit 0

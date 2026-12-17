@@ -1,0 +1,12 @@
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\esp32s3_supermini_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\scenarios\hot_ambient.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h5\pcb\esp32s3_supermini\scenarios
+[circuit] note: scenario statement 'copper = 2' asks for copper fidelity 2 but the netlist has no copper section; ignored
+[circuit] PU2: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] hot_ambient: copper = 2 ignored: the netlist has no copper section (NETLIST_SCHEMA.md section 7)
+[circuit] hot_ambient netlist fnv1a64=96e56d37dfafac4c tick_s=0.001
+[circuit] progress hot_ambient seed 1: t=97.556 of 300 wall=15 steps=1955293
+[circuit] progress hot_ambient seed 1: t=203.077 of 300 wall=30 steps=4065720
+[circuit] progress hot_ambient seed 1: t=298.654 of 300 wall=45 steps=5977248
+[circuit] hot_ambient seed 1: PASS min(3V3)=3.282 max(3V3)=3.28205 max(PU2.i_out)=0.107611
+[circuit] hot_ambient seed 1 trace fnv1a64=ae8761a503a87d49 steps=6004173
+
+### exit 0

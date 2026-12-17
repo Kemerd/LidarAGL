@@ -1,0 +1,8 @@
+# Scenario matrix of the LidarAGL box system (card H5), read by the circuit gate in pipeline step 2.
+# Row: <netlist> <scenario.cscn> <seeds> [expect=pass|expect=fail] (engine/circuit/scenarios/GRAMMAR.md, "Matrices").
+# The netlist `-` is the system's generated netlist: both cloned boards, the six leads (D-085 lengths) and the
+# system's supply and loads (gen_lidaragl_box.py). Nothing is random; two seeds prove the runs repeat.
+# Every limit in the scenarios is traced to its source on the line above it.
+-  power_up.cscn      2
+-  brownout.cscn      1
+-  hot_ambient.cscn   1

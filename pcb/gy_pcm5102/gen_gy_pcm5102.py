@@ -27,9 +27,11 @@
    - Owner's back photo drop-2026-12-09-204806-12bd5c.png (read only, never copied into the repository).
 
  Circuit models (card H4; pipeline step 2 and the post-route gate of step 12)
-   Only parts with a primary source for every required model key carry a model: the two 3.3 V regulators (ME6211C33,
-   the part [REF-015] names, numbers from its maker datasheet [REF-018]) and the LED resistor R103 (value from
-   [REF-015]). The PCM5102A has no model kind in the engine: its supply pins are drawn as two loads on D3V3 / A3V3
+   The two 3.3 V regulators carry the ME6211C33 model (the part [REF-015] names, numbers from its maker datasheet
+   [REF-018]). Every resistor, capacitor, the LED and the two pad rows carry a model whose value is [REF-015]'s and
+   whose rating follows D-086 (the owner, 2026-12-17: nobody publishes a BOM for this module, so the weakest rating a
+   major maker's catalog offers for the value and package; see _D086 below, [REF-026]..[REF-030]). The PCM5102A has no
+   model kind in the engine: its supply pins are drawn as two loads on D3V3 / A3V3
    from its own current table ([REF-005] p9-10), declared in declare_circuit_world() below with the ambient, the VIN
    supply and the scenarios, because those are system-wide (System.add() refuses them on a member board) and the
    LidarAGL system (pcb/lidaragl_box) imports build() alone. Parts left without a model, and the source each one lacks,
@@ -91,6 +93,67 @@ FP_JP3 = "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
 PINS_2 = [("1", "1", "passive"), ("2", "2", "passive")]
 PINS_LED = [("1", "K", "passive"), ("2", "A", "passive")]           # KiCad: 1 = cathode, 2 = anode (LOOK-03)
 PINS_JP3 = [("1", "HIGH", "passive"), ("2", "PIN", "passive"), ("3", "LOW", "passive")]
+
+
+# =====================================================================================================================
+#  D-086 ratings. Nobody publishes a BOM for the GY-PCM5102 (searched), so the owner's rule D-086 ("idk look online")
+#  applies: a published rating for the exact part wins, otherwise the WEAKEST rating a major maker's catalog offers for
+#  that value and package (worst case), cited to the table read. The packages are the photo estimates above. A
+#  derating failure that follows is a finding about the module: the numbers are never raised to pass.
+# =====================================================================================================================
+_D086 = "D-086 assumption: weakest catalog rating, unmarked part"
+
+# ---- Capacitors: the lowest rated voltage the Yageo CC general-purpose Class 2 catalog sells the value and size at,
+#      read in its X5R tables [REF-027] (V.32, 4 V to 50 V) and X7R tables [REF-028] (V.29, 6.3 V to 250 V). The
+#      dielectric is the one that table offers at that voltage (X5R wherever X5R reaches it; both are ceramic, so DER-01
+#      derates either at 50 %).
+_C_0402_100N = ("X5R", 6.3, "[REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 100 nF from 6.3 V (no 4 V); [REF-028] Yageo "
+                            "CC X7R V.29 p4 Table 2: 0402 100 nF from 6.3 V as well")
+_C_0402_10U = ("X5R", 4.0, "[REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 10 uF from 4 V; [REF-028] Yageo CC X7R V.29 p4 "
+                           "Table 2 offers no 0402 10 uF")
+_C_0402_2U2 = ("X5R", 4.0, "[REF-027] Yageo CC X5R V.32 p5 Table 4: 0402 2.2 uF from 4 V; [REF-028] Yageo CC X7R V.29 "
+                           "p4 Table 2: from 6.3 V")
+_C_0805_10U = ("X5R", 6.3, "[REF-027] Yageo CC X5R V.32 p6 Table 6: 0805 10 uF from 6.3 V (no 4 V); [REF-028] Yageo CC "
+                           "X7R V.29 begins at 6.3 V")
+_C_0402_2N2 = ("X7R", 6.3, "[REF-028] Yageo CC X7R V.29 p4 Table 2: 0402 2.2 nF from 6.3 V; [REF-027] Yageo CC X5R V.32 "
+                           "p4 Table 2 offers no 0402 2.2 nF")
+
+
+def _cap_d086(c_f: float, printed: str, rating: tuple[str, float, str]) -> dict:
+    """A ceramic capacitor's model: the value [REF-015] prints, the D-086 weakest-catalog rating (dielectric, v_rated,
+    table). Tolerance, ESR and the DC-bias curve belong to a part number nobody publishes, so they are absent."""
+    dielectric, v_rated, table = rating
+    if not (c_f > 0.0 and v_rated > 0.0 and dielectric):
+        raise ValueError(f"_cap_d086: c {c_f}, rating {rating!r} out of range")
+    return {"kind": "C", "c": c_f, "v_rated": v_rated, "dielectric": dielectric,
+            "src": f"[REF-015] value '{printed}' (units per [REF-005] Fig. 33); v_rated {v_rated:g} V {dielectric}: "
+                   f"{table}; {_D086}; tol, esr and dc_bias absent (no part number)"}
+
+
+# ---- Resistors: Yageo RC_L [REF-026] V.14 p5 Table 2, power rated at 70 degC (p7; the 40 degC ambient of D-040 is
+#      under it): RC0402 1/16 W, the lower of the two 0402 ratings it sells (1/16 W and 1/8 W).
+_R_0402_P_W = 1.0 / 16.0
+
+
+def _res_d086(r_ohm: float, printed: str) -> dict:
+    """An 0402 resistor's model: the value [REF-015] prints, the D-086 weakest-catalog power rating. Tolerance and
+    tempco belong to a part number nobody publishes, so they are absent (not swept)."""
+    if not r_ohm > 0.0:
+        raise ValueError(f"_res_d086: r {r_ohm} out of range")
+    return {"kind": "R", "r": r_ohm, "p_rated_w": _R_0402_P_W,
+            "src": f"[REF-015] value '{printed}'; p_rated_w 1/16 W: [REF-026] Yageo RC_L V.14 p5 Table 2 RC0402 1/16 W "
+                   f"(the lower of 1/16 and 1/8 W) at 70 C; {_D086}; tol and tempco absent (no part number)"}
+
+
+# ---- The two pad rows take 2.54 mm pin headers (the module is sold with them loose; the photo pitch is 2.64 mm, see
+#      above). Amphenol BergStik 2.54 mm [REF-030] p2 Electrical Performance: 3 A continuous, 2 A DC max per contact
+#      for a fully energized connector; the weaker figure is the rating. No pairs: a pad's far side is the harness
+#      (NETLIST_SCHEMA section 9) or the scenario's source, so the contact current is judged where a conductor lands.
+_HEADER_2P54 = {
+    "kind": "connector", "i_rated_a": 2.0,
+    "src": "[REF-030] Amphenol BergStik 2.54 mm pin headers p2 Electrical Performance: 3 A continuous, 2 A DC max per "
+           f"contact fully energized (the weaker used); {_D086}; r_contact absent (not printed)",
+}
 
 
 def _pcm5102a_pins() -> list[tuple[str, str, str]]:
@@ -222,7 +285,11 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
                  ("4", "LRCK", "passive"), ("5", "GND", "passive"), ("6", "VIN", "passive")]
     b.part("J102", "I2S_PWR_6P", "PCB-PADS-6", fps["bottom"], j102_pins,
            {"1": joined("SCK_IN"), "2": joined("BCK_IN"), "3": joined("DIN_IN"), "4": joined("LRCK_IN"), "5": "GND", "6": joined("VIN")},
-           height_mm=0.1, in_bom=False, note="Bottom pad row SCK, BCK, DIN, LCK, GND, VIN [REF-015] image-12/-14")
+           height_mm=0.1, in_bom=False, note="Bottom pad row SCK, BCK, DIN, LCK, GND, VIN [REF-015] image-12/-14",
+           model=dict(_HEADER_2P54))
+    # ---- RN101 stays unmodelled: the engine's resistor kind "R" has two terminals and no array kind exists, so the
+    #      four 22R elements cannot be declared on the one 8-pin part. Its D-086 rating is recorded for when they can:
+    #      Yageo YC/TC array tables were not read; NOTES.md "D-086 ratings" lists it as open.
     rn_pins = [(str(n), str(n), "passive") for n in range(1, 9)]
     b.part("RN101", "4x22R", "ARRAY-4x0402-22R", FP_RN4, rn_pins,
            {"1": joined("SCK_IN"), "8": "SCK", "2": joined("BCK_IN"), "7": "BCK", "3": joined("DIN_IN"), "6": "DIN", "4": joined("LRCK_IN"), "5": "LRCK"},
@@ -253,12 +320,18 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
                     "src": "[REF-005] TI SLAS859C section 8.4 Thermal Information (PW 20 pins): RthJA 91.2, RthJC(top) "
                            "25.3 K/W; section 8.3 operating junction -40..130 C; margin_c 20 K per D-046; pad_mm2 and "
                            "c_j_per_k absent (not in the datasheet)"})
-    b.part("C107", "10uF", "0402-10uF", FP_C0402, PINS_2, {"1": "LDOO", "2": "GND"}, height_mm=0.5, note="LDOO decoupling '10' [REF-015], uF per [REF-005] Fig. 33")
-    b.part("C108", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "LDOO", "2": "GND"}, height_mm=0.5, note="LDOO decoupling '0.1' [REF-015], uF per [REF-005] Fig. 33")
-    b.part("C109", "10uF", "0402-10uF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="DVDD / CPVDD decoupling '10' [REF-015], uF per [REF-005] Fig. 33")
-    b.part("C110", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="DVDD / CPVDD decoupling '0.1' [REF-015], uF per [REF-005] Fig. 33")
-    b.part("C111", "2.2uF", "0402-2.2uF", FP_C0402, PINS_2, {"1": "CAPP", "2": "CAPM"}, height_mm=0.5, note="Charge-pump flying cap '2.2' [REF-015], 2.2 uF per [REF-005] Fig. 33")
-    b.part("C112", "2.2uF", "0402-2.2uF", FP_C0402, PINS_2, {"1": "VNEG", "2": "GND"}, height_mm=0.5, note="VNEG cap '2.2' [REF-015], 2.2 uF per [REF-005] Fig. 33")
+    b.part("C107", "10uF", "0402-10uF", FP_C0402, PINS_2, {"1": "LDOO", "2": "GND"}, height_mm=0.5, note="LDOO decoupling '10' [REF-015], uF per [REF-005] Fig. 33",
+           model=_cap_d086(10e-6, "10", _C_0402_10U))
+    b.part("C108", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "LDOO", "2": "GND"}, height_mm=0.5, note="LDOO decoupling '0.1' [REF-015], uF per [REF-005] Fig. 33",
+           model=_cap_d086(100e-9, "0.1", _C_0402_100N))
+    b.part("C109", "10uF", "0402-10uF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="DVDD / CPVDD decoupling '10' [REF-015], uF per [REF-005] Fig. 33",
+           model=_cap_d086(10e-6, "10", _C_0402_10U))
+    b.part("C110", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="DVDD / CPVDD decoupling '0.1' [REF-015], uF per [REF-005] Fig. 33",
+           model=_cap_d086(100e-9, "0.1", _C_0402_100N))
+    b.part("C111", "2.2uF", "0402-2.2uF", FP_C0402, PINS_2, {"1": "CAPP", "2": "CAPM"}, height_mm=0.5, note="Charge-pump flying cap '2.2' [REF-015], 2.2 uF per [REF-005] Fig. 33",
+           model=_cap_d086(2.2e-6, "2.2", _C_0402_2U2))
+    b.part("C112", "2.2uF", "0402-2.2uF", FP_C0402, PINS_2, {"1": "VNEG", "2": "GND"}, height_mm=0.5, note="VNEG cap '2.2' [REF-015], 2.2 uF per [REF-005] Fig. 33",
+           model=_cap_d086(2.2e-6, "2.2", _C_0402_2U2))
 
     # =================================================================================================================
     #  Stage REG_A: analog 3.3 V regulator 'LG33' (VIN -> A3V3), its caps, the power LED and its 1k [REF-015]
@@ -267,16 +340,31 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
            {"1": joined("VIN"), "2": "GND", "3": joined("VIN"), "5": "A3V3"}, height_mm=1.45,
            note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open",
            abs_max_v=_ME6211_ABS_MAX, model=dict(_ME6211C33_MODEL), thermal=dict(_ME6211_THERMAL))
-    b.part("C101", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="A-LDO input '0.1' [REF-015]")
-    b.part("C102", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=1.25, note="A-LDO output '10' [REF-015]; the larger cap above the left LG33")
-    b.part("C103", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=0.5, note="A-LDO output '0.1' [REF-015]")
-    # ---- R103: only the resistance is sourced (the drawing's "1K", the photo's "102"); tolerance, power rating and
-    #      tempco of the fitted part are unread, so the model carries none of them (no STRESS-02 rating, not swept)
+    b.part("C101", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="A-LDO input '0.1' [REF-015]",
+           model=_cap_d086(100e-9, "0.1", _C_0402_100N))
+    b.part("C102", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=1.25, note="A-LDO output '10' [REF-015]; the larger cap above the left LG33",
+           model=_cap_d086(10e-6, "10", _C_0805_10U))
+    b.part("C103", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=0.5, note="A-LDO output '0.1' [REF-015]",
+           model=_cap_d086(100e-9, "0.1", _C_0402_100N))
+    # ---- R103: the resistance is the drawing's "1K" (photo marking "102"); its power rating is D-086's weakest 0402
     b.part("R103", "1k", "0402-1K", FP_R0402, PINS_2, {"1": "A3V3", "2": "LED_A"}, height_mm=0.35, note="LED resistor '1K' [REF-015], marked 102 in photo",
-           model={"kind": "R", "r": 1000.0,
-                  "src": "[REF-015] Makerguides GY-PCM5102 schematic image-14 value '1K' (photo marking 102); tolerance, "
-                         "power rating and tempco unread (no part number)"})
-    b.part("D101", "LED", "0402-LED", FP_LED0402, PINS_LED, {"1": "GND", "2": "LED_A"}, height_mm=0.5, note="Power LED on A3V3 [REF-015]; colour unread")
+           model=_res_d086(1000.0, "1K"))
+    # ---- D101: colour and part unread, so D-086 takes the weakest 0402 LED of the Kingbright APHHS1005 sheets read
+    #      [REF-029]: APHHS1005ZGC (green InGaN), DC forward current 25 mA at 25 C (p2), derated on its p3 curve to
+    #      20 mA at the 40 C top of the D-040 window (the curve crosses the 40 C / 20 mA grid point); the other seven
+    #      sheets give 30 mA (and APHHS1005LZGCK-V 25 mA, VF rated at 2 mA only). vf_v / if_a: VF 3.3 V typ at 20 mA
+    #      (p2). n and rs fitted to the p3 forward curve, read at 2.80 V / 4.2 mA and 3.00 V / 10 mA, with the p2 row
+    #      3.3 V / 20 mA (Vt = kT/q at 25 C = 25.69 mV):
+    #        nVt = solution of  0.20 = nVt ln(10/4.2) + 5.8 mA rs  and  0.30 = nVt ln(20/10) + 10 mA rs
+    #        rs  = 26.13 ohm,  n = 0.05586 / 0.02569 = 2.174
+    #      check against points the fit did not use: 2.62 V at 0.8 mA (curve ~2.6 V), 3.44 V at 25 mA (curve end 3.45 V).
+    #      Curve reading error about +-0.02 V / +-0.5 mA. On A3V3 through R103 it carries about 0.7 mA.
+    b.part("D101", "LED", "0402-LED", FP_LED0402, PINS_LED, {"1": "GND", "2": "LED_A"}, height_mm=0.5, note="Power LED on A3V3 [REF-015]; colour unread",
+           model={"kind": "led", "vf_v": 3.3, "if_a": 0.020, "n": 2.174, "rs": 26.13, "i_max_a": 0.020, "color": "green",
+                  "src": "[REF-029] Kingbright APHHS1005ZGC V.11B p2: VF 3.3 V typ at 20 mA, IF 25 mA DC at 25 C; p3 "
+                         "derating curve 20 mA at 40 C (D-040 ambient top, used as i_max_a); n 2.174 and rs 26.13 ohm "
+                         "fitted to the p3 forward curve (2.80 V / 4.2 mA, 3.00 V / 10 mA) and the p2 row; the lowest "
+                         f"DC current of the eight APHHS1005 (0402) sheets read; {_D086} (colour unread)"})
 
     # =================================================================================================================
     #  Stage REG_D: digital 3.3 V regulator 'LG33' (VIN -> D3V3) and its caps [REF-015]
@@ -285,17 +373,26 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
            {"1": joined("VIN"), "2": "GND", "3": joined("VIN"), "5": "D3V3"}, height_mm=1.45,
            note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open",
            abs_max_v=_ME6211_ABS_MAX, model=dict(_ME6211C33_MODEL), thermal=dict(_ME6211_THERMAL))
-    b.part("C104", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="D-LDO input '0.1' [REF-015]")
-    b.part("C105", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=1.25, note="D-LDO output '10' [REF-015]; the larger cap above the right LG33")
-    b.part("C106", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="D-LDO output '0.1' [REF-015]")
+    b.part("C104", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="D-LDO input '0.1' [REF-015]",
+           model=_cap_d086(100e-9, "0.1", _C_0402_100N))
+    b.part("C105", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=1.25, note="D-LDO output '10' [REF-015]; the larger cap above the right LG33",
+           model=_cap_d086(10e-6, "10", _C_0805_10U))
+    b.part("C106", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="D-LDO output '0.1' [REF-015]",
+           model=_cap_d086(100e-9, "0.1", _C_0402_100N))
 
     # =================================================================================================================
     #  Stage OUT: 470R + 2.2 nF output filters and the 3.5 mm jack [REF-015] image-14, [REF-005] Fig. 33
     # =================================================================================================================
-    b.part("R101", "470R", "0402-470R", FP_R0402, PINS_2, {"1": "OUTL", "2": "LOUT"}, height_mm=0.35, note="Left output series '470' [REF-015], marked 471 in photo")
-    b.part("R102", "470R", "0402-470R", FP_R0402, PINS_2, {"1": "OUTR", "2": "ROUT"}, height_mm=0.35, note="Right output series '470' [REF-015], marked 471 in photo")
-    b.part("C113", "2.2nF", "0402-2.2nF", FP_C0402, PINS_2, {"1": "LOUT", "2": "GND"}, height_mm=0.5, note="Left output shunt '2.2' [REF-015], 2.2 nF per [REF-005] Fig. 33")
-    b.part("C114", "2.2nF", "0402-2.2nF", FP_C0402, PINS_2, {"1": "ROUT", "2": "GND"}, height_mm=0.5, note="Right output shunt '2.2' [REF-015], 2.2 nF per [REF-005] Fig. 33")
+    b.part("R101", "470R", "0402-470R", FP_R0402, PINS_2, {"1": "OUTL", "2": "LOUT"}, height_mm=0.35, note="Left output series '470' [REF-015], marked 471 in photo",
+           model=_res_d086(470.0, "470"))
+    b.part("R102", "470R", "0402-470R", FP_R0402, PINS_2, {"1": "OUTR", "2": "ROUT"}, height_mm=0.35, note="Right output series '470' [REF-015], marked 471 in photo",
+           model=_res_d086(470.0, "470"))
+    b.part("C113", "2.2nF", "0402-2.2nF", FP_C0402, PINS_2, {"1": "LOUT", "2": "GND"}, height_mm=0.5, note="Left output shunt '2.2' [REF-015], 2.2 nF per [REF-005] Fig. 33",
+           model=_cap_d086(2.2e-9, "2.2", _C_0402_2N2))
+    b.part("C114", "2.2nF", "0402-2.2nF", FP_C0402, PINS_2, {"1": "ROUT", "2": "GND"}, height_mm=0.5, note="Right output shunt '2.2' [REF-015], 2.2 nF per [REF-005] Fig. 33",
+           model=_cap_d086(2.2e-9, "2.2", _C_0402_2N2))
+    # ---- J103 stays unmodelled: which leg is which is unread, so no leg carries a net and no contact current exists
+    #      for a rating to judge (NOTES.md "D-086 ratings")
     jack_pins = [(str(n), str(n), "passive") for n in range(1, 6)]
     b.part("J103", "3.5mm jack", "JACK-3.5-SMD-5LEG", fps["jack"], jack_pins, {},
            height_mm=5.0, note="LINE OUT jack; L/R/G per [REF-015] but which leg is which is unread, so no leg carries a net (NOTES.md)")
@@ -316,7 +413,8 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
                  ("9", "FLT", "passive")]
     b.part("J101", "LINE_FUNC_9P", "PCB-PADS-9", fps["left"], j101_pins,
            {"1": "LOUT", "2": "GND", "3": "ROUT", "4": "GND", "5": "A3V3", "6": "FMT", "7": "XSMT", "8": "DEMP", "9": "FLT"},
-           height_mm=0.1, in_bom=False, note="Left pad row LROUT..FLT (back silk), front silk L G R G . 4 3 2 1 [REF-015]")
+           height_mm=0.1, in_bom=False, note="Left pad row LROUT..FLT (back silk), front silk L G R G . 4 3 2 1 [REF-015]",
+           model=dict(_HEADER_2P54))
 
     # =================================================================================================================
     #  Placement (front view, jack at top). Each line: photo position at the 32 mm scale, then the reason.
@@ -455,17 +553,23 @@ def declare_circuit_world(b: bp.Board) -> None:
     # ---- Ambient: D-040 / D-080 (pcb/DESIGN_STANDARDS.md section 0: 0..40 degC operating, the box sealed). No nominal
     #      ambient is decided (the System, pcb/lidaragl_box, lists AMBIENT_NOMINAL_C as the owner's figure), so the
     #      nominal is the window's top: every scenario then runs at the hottest decided ambient, never at an invented one.
+    # ---- trace_rise_c: the conductor rise budget CUR-01 sizes copper at (D-084: 10 degC above the board).
     b.environment(0.0, 40.0, 40.0, "sealed",
                   src="D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal "
-                      "decided, so the window's top (40 C) is taken")
+                      "decided, so the window's top (40 C) is taken; trace rise 10 degC (D-084)",
+                  trace_rise_c=10.0)
 
     # ---- VIN: the system feeds the pad row's VIN from the ESP32-S3 board's 3V3 (interfaces/WIRING.md section 3, DAC
     #      pin table "VIN -> 3V3"); the community drawing labels the host side "5V" and [REF-015] gives "3.3V to 5V".
     #      The scenarios run both ends (v is settable). An ideal source: the harness and the S3's regulator are the
     #      System's (pcb/lidaragl_box), not this board's, so no source resistance is claimed here.
-    b.external_source("VIN_SRC", "dc_source", net="VIN", gnd="GND", v=3.3, plugged=0,
+    #      cc_advertise_a: the feed's own published rating (D-086 rule 1). The 3V3 pad is the output of the S3 board's
+    #      ME6217C33 ([REF-011] schematic), IOUTMAX 800 mA ([REF-013] p4); within the System the ESP32-S3's own draw
+    #      shares it, which the System judges.
+    b.external_source("VIN_SRC", "dc_source", net="VIN", gnd="GND", v=3.3, plugged=0, cc_advertise_a=0.8,
                       src="interfaces/WIRING.md section 3 DAC pin table (VIN -> 3V3); [REF-015] Operating Conditions "
-                          "'3.3V to 5V' (5.0 V set by the scenarios); ideal: the feed's impedance is the System's")
+                          "'3.3V to 5V' (5.0 V set by the scenarios); ideal: the feed's impedance is the System's; "
+                          "cc_advertise_a 0.8 A: the feeding ME6217C33's IOUTMAX 800 mA ([REF-011] schematic, [REF-013] p4)")
 
     # ---- The PCM5102A's supply as two loads, each a 0 V source behind r_src (NETLIST_SCHEMA section 4, `heats`):
     #      [REF-005] p9-10 at 3.3 V, fS 48 kHz, -1 dBFS (the larger of the two data rows): DVDD 13 mA max, AVDD + CPVDD

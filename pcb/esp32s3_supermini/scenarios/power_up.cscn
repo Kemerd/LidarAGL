@@ -10,8 +10,8 @@ fidelity averaged behavioral
 at 0.001 set RAIL_5V.plugged 1
 
 # DER-01 (pcb/DESIGN_STANDARDS.md): a semiconductor at or below 80 % of its absolute-maximum voltage; ME6217 VIN
-# absolute maximum 7.0 V ([REF-013] p2), 80 % = 5.6 V
-accept max(PU2.VIN) <= 5.6
+# absolute maximum 6.5 V (V05 [REF-025] p4, the stricter of V05 and V02's 7.0 V), 80 % = 5.2 V
+accept max(PU2.VIN) <= 5.2
 # 3V3: [REF-019] Table 5-2 recommended 3.0..3.6 V, judged from 2 ms (the rail settle; see the next lines)
 accept min(3V3) >= 3.0 after 0.002
 accept max(3V3) <= 3.6

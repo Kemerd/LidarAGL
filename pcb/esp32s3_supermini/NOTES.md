@@ -102,13 +102,25 @@ on the 5.0 V rail: any rail above 5.0 V breaks DER-01 / D-046 on it.
 | U1 ESP32-S3FH4R2 | no circuit chip table, firmware not hostable (load drawn instead); no θJA or junction maximum in `[REF-019]` (so it has no thermal block and its heat is not on the board) |
 | TP1 TP4054 charger | the maker datasheet was never fetched (SOURCES.md open item) and the engine has no charger kind |
 | PD4 blue LED, LED1 red LED | maker and part unread: no forward-voltage row |
-| LE1 WS2812 | no datasheet read |
-| USB2 USB-C receptacle | maker and part unread ("SMD TYPE-C 16P"): no contact rating |
-| H1, H2, J3..J6 (edge and back pads) | no current rating (bare pads) |
+| LE1 WS2812 | variant unread (D-086): only its VDD window is declared, from `[REF-033]` (max 5.3 V; floor -0.3 V, the sheets' VI floor) |
+| J3..J6 (back test and battery pads) | bare solder pads, no contact part: nothing to rate |
 | K1, K2 (buttons) | maker and part unread: no contact resistance |
 | WSR1, PR4 (not fitted, NC) | not on the board |
 | UC17 (VDD_SPI) | VDD_SPI is the chip's own flash supply output (`[REF-019]` Table 5-3), which is not modelled, so the net is not simulated |
 | UR1..UR4, UR26, PR3, PR5, CY1, CC12, CC13, L1, UC6, UC7, R1, A1 | signal, clock, RF and charger-programming nets, which no modelled part drives |
+
+**D-086 ratings (2026-12-17).** STRESS-05 had nothing to judge (no rated connector, PTC or source). By the owner's rule
+D-086 (published rating for the exact part, otherwise the weakest a major maker's catalog offers, each `src` labelled
+"D-086 assumption: weakest catalog rating, unmarked part"): USB2 takes the GCT USB4105 16-pin USB 2.0 receptacle's
+weakest contact, 0.25 A per pin (VBUS is 5 A collectively, but the `connector` kind has one rating per part)
+`[REF-031]`; H1 / H2 take a 2.54 mm header contact, Amphenol BergStik 2 A per contact fully energized `[REF-030]`;
+RAIL_5V advertises 0.5 A, the USB Type-C Default USB Power of a USB 2.0 port `[REF-032]` §4.6.2.1, because the module is
+a USB 2.0 Rd-only sink (`[REF-011]` sch-2) and the box rail's converter has no recorded rating (D-001). The connectors
+have no `pairs`, so their contact currents are judged where a harness conductor lands (the System); standalone, the
+source's 1 s RMS draw is the STRESS-05 row. **Finding:** every Worldsemi 2020 WS2812 sheet `[REF-033]` prints VDD
++3.7~+5.3 V, and `[REF-011]` feeds LE1 from 3V3 (3.28 V in the scenarios), 0.42 V under that floor; the declared window
+is -0.3..5.3 V because the 3.7 V is a supply floor, not a damage limit, so STRESS-01 does not judge it (bench: does LE1
+work at 3.3 V).
 
 What the gate cannot show: the ESP32-S3's behaviour, brown-out detector and self-heating (no chip model, no thermal
 data); PU2's temperature (no thermal data, so STRESS-08 reports it if it dissipates above the floor); the capacitors'

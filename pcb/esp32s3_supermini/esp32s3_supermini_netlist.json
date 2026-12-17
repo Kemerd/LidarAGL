@@ -1,0 +1,4090 @@
+{
+ "schema": "hil-netlist/1",
+ "board": "esp32s3_supermini",
+ "rev": "HW747-V0.0.2",
+ "title": "ESP32-S3 Super Mini (HW-747 V0.0.2) 1:1 clone of bought module",
+ "generator": "gen_esp32s3_supermini.py",
+ "environment": {
+  "ambient_c": {
+   "min": 0,
+   "max": 40,
+   "nominal": 40
+  },
+  "enclosure": "sealed",
+  "src": "D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal decided, so the window's top (40 C) is taken; trace rise 10 degC (D-084)",
+  "trace_rise_c": 10
+ },
+ "board_geometry": {
+  "outline_mm": [
+   [
+    0,
+    0
+   ],
+   [
+    18,
+    0
+   ],
+   [
+    18,
+    -23.5
+   ],
+   [
+    0,
+    -23.5
+   ]
+  ],
+  "thickness_mm": 1.6,
+  "layers": 6,
+  "copper_oz": [
+   1,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   1
+  ],
+  "stackup": [
+   "F.Cu",
+   "In1.Cu",
+   "In2.Cu",
+   "In3.Cu",
+   "In4.Cu",
+   "B.Cu"
+  ],
+  "pours": [
+   {
+    "net": "GND",
+    "layer": "In1.Cu",
+    "polygon_mm": [
+     [
+      0.35,
+      -0.35
+     ],
+     [
+      17.65,
+      -0.35
+     ],
+     [
+      17.65,
+      -23.15
+     ],
+     [
+      0.35,
+      -23.15
+     ]
+    ]
+   },
+   {
+    "net": "3V3",
+    "layer": "In4.Cu",
+    "polygon_mm": [
+     [
+      0.35,
+      -0.35
+     ],
+     [
+      17.65,
+      -0.35
+     ],
+     [
+      17.65,
+      -23.15
+     ],
+     [
+      0.35,
+      -23.15
+     ]
+    ]
+   }
+  ],
+  "cell_mm": 1,
+  "k_fr4_w_per_mk": 0.3,
+  "k_cu_w_per_mk": 385,
+  "h_conv_w_per_m2k": 10,
+  "emissivity": 0.9,
+  "src": "copper weights: JLCPCB copper-weight page (outer 1 oz, inner 0.5 oz default, jlcpcb.com/help/article/jlcpcb-copper-weight); k_fr4 0.3 W/mK (FR-4 range 0.25-0.35), k_cu 385 W/mK (handbook range 385-400), h_conv 10 W/m2K (free convection in air 5-25), emissivity 0.9 (solder-mask surface): generic defaults, override with Board.thermal_board()"
+ },
+ "nets": [
+  {
+   "name": "3V3",
+   "class": "power",
+   "limits": {
+    "min": 3,
+    "max": 3.6,
+    "settle_s": 0.002,
+    "basis": "[REF-019] ESP32-S3 datasheet v2.2 Table 5-2: VDDA / VDD3P3 / VDD3P3_RTC / VDD3P3_CPU 3.0..3.6 V; settle 2 ms, the chip held in reset past it (Table 2-13 tSTBL, Table 5-4 VIL_nRST)"
+   }
+  },
+  {
+   "name": "ANT_FEED",
+   "class": "signal"
+  },
+  {
+   "name": "BAT",
+   "class": "power"
+  },
+  {
+   "name": "CC1",
+   "class": "signal"
+  },
+  {
+   "name": "CC2",
+   "class": "signal"
+  },
+  {
+   "name": "CHRG_BOOST",
+   "class": "signal"
+  },
+  {
+   "name": "CHRG_LED_A",
+   "class": "signal"
+  },
+  {
+   "name": "CHRG_N",
+   "class": "signal"
+  },
+  {
+   "name": "CHRG_PROG",
+   "class": "signal"
+  },
+  {
+   "name": "GND",
+   "class": "ground"
+  },
+  {
+   "name": "GP0",
+   "class": "signal"
+  },
+  {
+   "name": "GP1",
+   "class": "signal"
+  },
+  {
+   "name": "GP10",
+   "class": "signal"
+  },
+  {
+   "name": "GP11",
+   "class": "signal"
+  },
+  {
+   "name": "GP12",
+   "class": "signal"
+  },
+  {
+   "name": "GP13",
+   "class": "signal"
+  },
+  {
+   "name": "GP14",
+   "class": "signal"
+  },
+  {
+   "name": "GP15",
+   "class": "signal"
+  },
+  {
+   "name": "GP16",
+   "class": "signal"
+  },
+  {
+   "name": "GP17",
+   "class": "signal"
+  },
+  {
+   "name": "GP18",
+   "class": "signal"
+  },
+  {
+   "name": "GP2",
+   "class": "signal"
+  },
+  {
+   "name": "GP21",
+   "class": "signal"
+  },
+  {
+   "name": "GP3",
+   "class": "signal"
+  },
+  {
+   "name": "GP33",
+   "class": "signal"
+  },
+  {
+   "name": "GP34",
+   "class": "signal"
+  },
+  {
+   "name": "GP35",
+   "class": "signal"
+  },
+  {
+   "name": "GP36",
+   "class": "signal"
+  },
+  {
+   "name": "GP37",
+   "class": "signal"
+  },
+  {
+   "name": "GP38",
+   "class": "signal"
+  },
+  {
+   "name": "GP39",
+   "class": "signal"
+  },
+  {
+   "name": "GP4",
+   "class": "signal"
+  },
+  {
+   "name": "GP40",
+   "class": "signal"
+  },
+  {
+   "name": "GP41",
+   "class": "signal"
+  },
+  {
+   "name": "GP42",
+   "class": "signal"
+  },
+  {
+   "name": "GP45",
+   "class": "signal"
+  },
+  {
+   "name": "GP46",
+   "class": "signal"
+  },
+  {
+   "name": "GP47",
+   "class": "signal"
+  },
+  {
+   "name": "GP48",
+   "class": "signal"
+  },
+  {
+   "name": "GP5",
+   "class": "signal"
+  },
+  {
+   "name": "GP6",
+   "class": "signal"
+  },
+  {
+   "name": "GP7",
+   "class": "signal"
+  },
+  {
+   "name": "GP8",
+   "class": "signal"
+  },
+  {
+   "name": "GP9",
+   "class": "signal"
+  },
+  {
+   "name": "LED1_A",
+   "class": "signal"
+  },
+  {
+   "name": "LNA_IN",
+   "class": "signal"
+  },
+  {
+   "name": "RESET",
+   "class": "signal"
+  },
+  {
+   "name": "U0RXD",
+   "class": "signal"
+  },
+  {
+   "name": "U0TXD",
+   "class": "signal"
+  },
+  {
+   "name": "U0_TXD",
+   "class": "signal"
+  },
+  {
+   "name": "USBD_N",
+   "class": "signal"
+  },
+  {
+   "name": "USBD_P",
+   "class": "signal"
+  },
+  {
+   "name": "USB_DN",
+   "class": "signal"
+  },
+  {
+   "name": "USB_DP",
+   "class": "signal"
+  },
+  {
+   "name": "VBUS",
+   "class": "power"
+  },
+  {
+   "name": "VDD_3V3",
+   "class": "power"
+  },
+  {
+   "name": "VDD_SPI",
+   "class": "signal"
+  },
+  {
+   "name": "XTAL_N",
+   "class": "signal"
+  },
+  {
+   "name": "XTAL_P",
+   "class": "signal"
+  }
+ ],
+ "parts": [
+  {
+   "ref": "USB2",
+   "value": "USB-C 16P",
+   "mpn": "TYPE-C-16P",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "A1",
+     "name": "GND",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "A4",
+     "name": "VBUS",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "A5",
+     "name": "CC1",
+     "etype": "passive",
+     "net": "CC1"
+    },
+    {
+     "num": "A6",
+     "name": "DP1",
+     "etype": "passive",
+     "net": "USB_DP"
+    },
+    {
+     "num": "A7",
+     "name": "DN1",
+     "etype": "passive",
+     "net": "USB_DN"
+    },
+    {
+     "num": "A8",
+     "name": "SBU1",
+     "etype": "passive",
+     "net": ""
+    },
+    {
+     "num": "A9",
+     "name": "VBUS",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "A12",
+     "name": "GND",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "B1",
+     "name": "GND",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "B4",
+     "name": "VBUS",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "B5",
+     "name": "CC2",
+     "etype": "passive",
+     "net": "CC2"
+    },
+    {
+     "num": "B6",
+     "name": "DP2",
+     "etype": "passive",
+     "net": "USB_DP"
+    },
+    {
+     "num": "B7",
+     "name": "DN2",
+     "etype": "passive",
+     "net": "USB_DN"
+    },
+    {
+     "num": "B8",
+     "name": "SBU2",
+     "etype": "passive",
+     "net": ""
+    },
+    {
+     "num": "B9",
+     "name": "VBUS",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "B12",
+     "name": "GND",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "SH",
+     "name": "SHIELD",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "connector",
+    "i_rated_a": 0.25,
+    "src": "[REF-031] GCT USB4105 Rev A3 p2 section 4.1: 0.25 A per pin for all but VBUS (5.00 A collectively), GND (6.25 A collectively) and VCONN (1.25 A); the weakest contact rating used for every contact; D-086 assumption: weakest catalog rating, unmarked part; r_contact absent (only the 40 mOhm LLCR maximum is printed)"
+   },
+   "place": {
+    "x": 9,
+    "y_up": -2.7,
+    "rot_deg": 180,
+    "side": "top",
+    "box_mm": [
+     3.68,
+     -7.97,
+     14.32,
+     1.45
+    ],
+    "height_mm": 3.2,
+    "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+    "models_3d": [
+     {
+      "path": "${KIPRJMOD}/../3d/USB_C_16P_TopMnt.step",
+      "file": "pcb/esp32s3_supermini/3d/USB_C_16P_TopMnt.step",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "pcb/esp32s3_supermini/3d/USB_C_16P_TopMnt.step",
+      "source": {
+       "source": "KiCad 10.0 3dmodels/Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step",
+       "fetched": "2026-12-09",
+       "licence": "CC-BY-SA 4.0 with KiCad 3D library design exception",
+       "basis": "KiCad standard library 16-pin horizontal top-mount USB-C receptacle body (8.94 x 7.35 mm shell matching the bought board)"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UR1",
+   "value": "5.1k",
+   "mpn": "0201-5.1K-5%",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "CC1"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 10.45,
+    "y_up": -7.35,
+    "rot_deg": 270,
+    "side": "bottom",
+    "box_mm": [
+     10.25,
+     -7.9,
+     10.65,
+     -6.8
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UR4",
+   "value": "5.1k",
+   "mpn": "0201-5.1K-5%",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "CC2"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 7.45,
+    "y_up": -7.35,
+    "rot_deg": 270,
+    "side": "bottom",
+    "box_mm": [
+     7.25,
+     -7.9,
+     7.65,
+     -6.8
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UR2",
+   "value": "22R",
+   "mpn": "0201-22R-5%",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "USB_DN"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "USBD_N"
+    }
+   ],
+   "place": {
+    "x": 8.45,
+    "y_up": -7.35,
+    "rot_deg": 270,
+    "side": "bottom",
+    "box_mm": [
+     8.25,
+     -7.9,
+     8.65,
+     -6.8
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UR3",
+   "value": "22R",
+   "mpn": "0201-22R-5%",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "USB_DP"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "USBD_P"
+    }
+   ],
+   "place": {
+    "x": 9.45,
+    "y_up": -7.35,
+    "rot_deg": 270,
+    "side": "bottom",
+    "box_mm": [
+     9.25,
+     -7.9,
+     9.65,
+     -6.8
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PR1",
+   "value": "100k",
+   "mpn": "0201-100K-5%",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GP3"
+    }
+   ],
+   "model": {
+    "kind": "R",
+    "r": 100000.0,
+    "tol": 0.05,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-2: printed 'SMD 0201 100K 5%'; p_rated_w and tempco absent (no part number printed)"
+   },
+   "place": {
+    "x": 8.15,
+    "y_up": -9.25,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     7.6,
+     -9.45,
+     8.7,
+     -9.05
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PR2",
+   "value": "100k",
+   "mpn": "0201-100K-5%",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "GP3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "R",
+    "r": 100000.0,
+    "tol": 0.05,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-2: printed 'SMD 0201 100K 5%'; p_rated_w and tempco absent (no part number printed)"
+   },
+   "place": {
+    "x": 9.85,
+    "y_up": -9.25,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     9.3,
+     -9.45,
+     10.4,
+     -9.05
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PD1",
+   "value": "BAT60B",
+   "mpn": "BAT60B",
+   "stage": "USB",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "etype": "passive",
+     "net": "BAT"
+    }
+   ],
+   "model": {
+    "kind": "diode",
+    "is_a": 4.354e-06,
+    "n": 1.202,
+    "rs": 0.0988,
+    "i_max_a": 3.0,
+    "p_max_w": 1.35,
+    "src": "[REF-020] Infineon BAT60B v01_01 p2 typ VF 0.24/0.32/0.48 V at 10/100/1000 mA (is, n, rs fitted to these three rows; 0.409 V at 500 mA against 0.40 typ); p1 IF 3 A, Ptot 1350 mW; reverse current 5 uA typ at 5 V matches the fitted is"
+   },
+   "place": {
+    "x": 9,
+    "y_up": -5.15,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     7.65,
+     -5.375,
+     10.35,
+     -4.925
+    ],
+    "height_mm": 1,
+    "footprint": "Diode_SMD:D_SOD-323",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PU2",
+   "value": "ME6217C33M5G",
+   "mpn": "ME6217C33M5G",
+   "stage": "LDO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "VIN",
+     "etype": "power_in",
+     "net": "VBUS",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 6.5
+     }
+    },
+    {
+     "num": "2",
+     "name": "VSS",
+     "etype": "power_in",
+     "net": "GND"
+    },
+    {
+     "num": "3",
+     "name": "CE",
+     "etype": "input",
+     "net": "VBUS",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 6.8
+     }
+    },
+    {
+     "num": "4",
+     "name": "NC",
+     "etype": "no_connect",
+     "net": ""
+    },
+    {
+     "num": "5",
+     "name": "VOUT",
+     "etype": "power_out",
+     "net": "3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 6.8
+     }
+    }
+   ],
+   "model": {
+    "kind": "ldo",
+    "v_out": 3.3,
+    "tol": 0.01,
+    "dist": "uniform",
+    "i_limit": 0.8,
+    "v_dropout": 0.18,
+    "v_in_max": 6.5,
+    "i_q": 0.00013,
+    "r_out_ohm": 0.16722408026755856,
+    "src": "[REF-013] Microne ME6217 V02 p4: VOUT x0.99..x1.01, IOUTMAX 800 mA typ (used as the limit, no current-limit row), VDIF 180 mV max at 300 mA (3.0-5.5 V parts), load regulation 50 mV max over 1..300 mA (r_out 0.167 ohm derived), ISS1 130 uA max, VIN 2.0..6.5 V; psrr_pole_hz absent (not printed)"
+   },
+   "thermal": {
+    "tj_max_c": 150.0,
+    "rth_ja_k_per_w": 210.0,
+    "margin_c": 20.0,
+    "src": "[REF-025] ME6217 V05 p4: SOT-23-5 thetaJA 210 C/W, junction -40..150 C; margin_c 20 K per D-046"
+   },
+   "place": {
+    "x": 4.04,
+    "y_up": -12.66,
+    "rot_deg": 270,
+    "side": "top",
+    "box_mm": [
+     2.34,
+     -14.71,
+     5.74,
+     -10.61
+    ],
+    "height_mm": 1.2,
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PC7",
+   "value": "1uF",
+   "mpn": "0201-1uF-10V",
+   "stage": "LDO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-06,
+    "v_rated": 10.0,
+    "tol": 0.2,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-3: printed 'SMD 0201 1uF 10V 20%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 5.5,
+    "y_up": -11.3,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     4.95,
+     -11.5,
+     6.05,
+     -11.1
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PC3",
+   "value": "22uF",
+   "mpn": "0603-22uF-10V",
+   "stage": "LDO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 2.2e-05,
+    "v_rated": 10.0,
+    "tol": 0.2,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-3: printed 'SMD 0603 22uF 10V 20%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 5.85,
+    "y_up": -9.95,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     4.625,
+     -10.425,
+     7.075,
+     -9.475
+    ],
+    "height_mm": 0.9,
+    "footprint": "Capacitor_SMD:C_0603_1608Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "TP1",
+   "value": "TP4054",
+   "mpn": "TP4054",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "CHRG",
+     "etype": "open_collector",
+     "net": "CHRG_N"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "etype": "power_in",
+     "net": "GND"
+    },
+    {
+     "num": "3",
+     "name": "BAT",
+     "etype": "power_out",
+     "net": "BAT",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 7
+     }
+    },
+    {
+     "num": "4",
+     "name": "VCC",
+     "etype": "power_in",
+     "net": "VBUS",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 10
+     }
+    },
+    {
+     "num": "5",
+     "name": "PROG",
+     "etype": "passive",
+     "net": "CHRG_PROG"
+    }
+   ],
+   "place": {
+    "x": 13.96,
+    "y_up": -12.66,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     12.26,
+     -14.71,
+     15.66,
+     -10.61
+    ],
+    "height_mm": 1.2,
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PC2",
+   "value": "10uF",
+   "mpn": "0402-10uF-16V",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "BAT"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-05,
+    "v_rated": 16.0,
+    "tol": 0.1,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-5: printed 'SMD 0402 10UF 16V 10%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 15.1,
+    "y_up": -15.85,
+    "rot_deg": 270,
+    "side": "top",
+    "box_mm": [
+     14.64,
+     -16.76,
+     15.56,
+     -14.94
+    ],
+    "height_mm": 0.55,
+    "footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PR6",
+   "value": "1k",
+   "mpn": "0201-1K-5%",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "CHRG_LED_A"
+    }
+   ],
+   "model": {
+    "kind": "R",
+    "r": 1000.0,
+    "tol": 0.05,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-5: printed 'SMD 0201 1K 5%'; p_rated_w and tempco absent (no part number printed)"
+   },
+   "place": {
+    "x": 15,
+    "y_up": -4.95,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     14.65,
+     -5.65,
+     15.35,
+     -4.25
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PD4",
+   "value": "Blue LED",
+   "mpn": "0402-LED-BLUE",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "etype": "passive",
+     "net": "CHRG_N"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "etype": "passive",
+     "net": "CHRG_LED_A"
+    }
+   ],
+   "place": {
+    "x": 15,
+    "y_up": -2.15,
+    "rot_deg": 270,
+    "side": "top",
+    "box_mm": [
+     14.53,
+     -3.08,
+     15.47,
+     -1.22
+    ],
+    "height_mm": 0.5,
+    "footprint": "LED_SMD:LED_0402_1005Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PR3",
+   "value": "10k",
+   "mpn": "0201-10K-5%",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "CHRG_PROG"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 13.27,
+    "y_up": -9.2,
+    "rot_deg": 90,
+    "side": "bottom",
+    "box_mm": [
+     13.07,
+     -9.75,
+     13.47,
+     -8.65
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PR4",
+   "value": "0R (NC)",
+   "mpn": "0603-0R-DNP",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "CHRG_PROG"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "CHRG_BOOST"
+    }
+   ],
+   "place": {
+    "x": 9.5,
+    "y_up": -11,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     8.275,
+     -11.475,
+     10.725,
+     -10.525
+    ],
+    "height_mm": 0.1,
+    "footprint": "Resistor_SMD:R_0603_1608Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "PR5",
+   "value": "1.5k",
+   "mpn": "0201-1.5K-5%",
+   "stage": "CHG",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "CHRG_BOOST"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 13.27,
+    "y_up": -11,
+    "rot_deg": 90,
+    "side": "bottom",
+    "box_mm": [
+     13.07,
+     -11.55,
+     13.47,
+     -10.45
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "U1",
+   "value": "ESP32-S3FH4R2",
+   "mpn": "ESP32-S3FH4R2",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "LNA_IN",
+     "etype": "passive",
+     "net": "LNA_IN"
+    },
+    {
+     "num": "2",
+     "name": "VDD3P3",
+     "etype": "power_in",
+     "net": "VDD_3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "3",
+     "name": "VDD3P3",
+     "etype": "power_in",
+     "net": "VDD_3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "4",
+     "name": "CHIP_PU",
+     "etype": "input",
+     "net": "RESET",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "5",
+     "name": "GPIO0",
+     "etype": "bidirectional",
+     "net": "GP0",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "6",
+     "name": "GPIO1",
+     "etype": "bidirectional",
+     "net": "GP1",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "7",
+     "name": "GPIO2",
+     "etype": "bidirectional",
+     "net": "GP2",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "8",
+     "name": "GPIO3",
+     "etype": "bidirectional",
+     "net": "GP3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "9",
+     "name": "GPIO4",
+     "etype": "bidirectional",
+     "net": "GP4",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "10",
+     "name": "GPIO5",
+     "etype": "bidirectional",
+     "net": "GP5",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "11",
+     "name": "GPIO6",
+     "etype": "bidirectional",
+     "net": "GP6",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "12",
+     "name": "GPIO7",
+     "etype": "bidirectional",
+     "net": "GP7",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "13",
+     "name": "GPIO8",
+     "etype": "bidirectional",
+     "net": "GP8",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "14",
+     "name": "GPIO9",
+     "etype": "bidirectional",
+     "net": "GP9",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "15",
+     "name": "GPIO10",
+     "etype": "bidirectional",
+     "net": "GP10",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "16",
+     "name": "GPIO11",
+     "etype": "bidirectional",
+     "net": "GP11",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "17",
+     "name": "GPIO12",
+     "etype": "bidirectional",
+     "net": "GP12",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "18",
+     "name": "GPIO13",
+     "etype": "bidirectional",
+     "net": "GP13",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "19",
+     "name": "GPIO14",
+     "etype": "bidirectional",
+     "net": "GP14",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "20",
+     "name": "VDD3P3_RTC",
+     "etype": "power_in",
+     "net": "3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "21",
+     "name": "XTAL_32K_P",
+     "etype": "bidirectional",
+     "net": "GP15",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "22",
+     "name": "XTAL_32K_N",
+     "etype": "bidirectional",
+     "net": "GP16",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "23",
+     "name": "GPIO17",
+     "etype": "bidirectional",
+     "net": "GP17",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "24",
+     "name": "GPIO18",
+     "etype": "bidirectional",
+     "net": "GP18",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "25",
+     "name": "GPIO19",
+     "etype": "bidirectional",
+     "net": "USBD_N",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "26",
+     "name": "GPIO20",
+     "etype": "bidirectional",
+     "net": "USBD_P",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "27",
+     "name": "GPIO21",
+     "etype": "bidirectional",
+     "net": "GP21",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "28",
+     "name": "SPICS1",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "29",
+     "name": "VDD_SPI",
+     "etype": "power_out",
+     "net": "VDD_SPI"
+    },
+    {
+     "num": "30",
+     "name": "SPIHD",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "31",
+     "name": "SPIWP",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "32",
+     "name": "SPICS0",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "33",
+     "name": "SPICLK",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "34",
+     "name": "SPIQ",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "35",
+     "name": "SPID",
+     "etype": "bidirectional",
+     "net": "",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "36",
+     "name": "SPICLK_N",
+     "etype": "bidirectional",
+     "net": "GP48",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "37",
+     "name": "SPICLK_P",
+     "etype": "bidirectional",
+     "net": "GP47",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "38",
+     "name": "GPIO33",
+     "etype": "bidirectional",
+     "net": "GP33",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "39",
+     "name": "GPIO34",
+     "etype": "bidirectional",
+     "net": "GP34",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "40",
+     "name": "GPIO35",
+     "etype": "bidirectional",
+     "net": "GP35",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "41",
+     "name": "GPIO36",
+     "etype": "bidirectional",
+     "net": "GP36",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "42",
+     "name": "GPIO37",
+     "etype": "bidirectional",
+     "net": "GP37",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "43",
+     "name": "GPIO38",
+     "etype": "bidirectional",
+     "net": "GP38",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "44",
+     "name": "MTCK",
+     "etype": "bidirectional",
+     "net": "GP39",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "45",
+     "name": "MTDO",
+     "etype": "bidirectional",
+     "net": "GP40",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "46",
+     "name": "VDD3P3_CPU",
+     "etype": "power_in",
+     "net": "3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "47",
+     "name": "MTDI",
+     "etype": "bidirectional",
+     "net": "GP41",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "48",
+     "name": "MTMS",
+     "etype": "bidirectional",
+     "net": "GP42",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "49",
+     "name": "U0TXD",
+     "etype": "bidirectional",
+     "net": "U0TXD",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "50",
+     "name": "U0RXD",
+     "etype": "bidirectional",
+     "net": "U0RXD",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "51",
+     "name": "GPIO45",
+     "etype": "bidirectional",
+     "net": "GP45",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "52",
+     "name": "GPIO46",
+     "etype": "bidirectional",
+     "net": "GP46",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "53",
+     "name": "XTAL_N",
+     "etype": "passive",
+     "net": "XTAL_N"
+    },
+    {
+     "num": "54",
+     "name": "XTAL_P",
+     "etype": "passive",
+     "net": "XTAL_P"
+    },
+    {
+     "num": "55",
+     "name": "VDDA",
+     "etype": "power_in",
+     "net": "3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "56",
+     "name": "VDDA",
+     "etype": "power_in",
+     "net": "3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 3.6
+     }
+    },
+    {
+     "num": "57",
+     "name": "GND",
+     "etype": "power_in",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 8.74,
+    "y_up": -17.37,
+    "rot_deg": 45,
+    "side": "top",
+    "box_mm": [
+     2.899,
+     -23.211,
+     14.581,
+     -11.529
+    ],
+    "height_mm": 0.85,
+    "footprint": "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "CY1",
+   "value": "40MHz",
+   "mpn": "SMD2016-40MHz",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "X1",
+     "etype": "passive",
+     "net": "XTAL_N"
+    },
+    {
+     "num": "2",
+     "name": "GND1",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "3",
+     "name": "X2",
+     "etype": "passive",
+     "net": "XTAL_P"
+    },
+    {
+     "num": "4",
+     "name": "GND2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 9,
+    "y_up": -9.35,
+    "rot_deg": 180,
+    "side": "top",
+    "box_mm": [
+     7.5,
+     -10.65,
+     10.5,
+     -8.05
+    ],
+    "height_mm": 0.5,
+    "footprint": "Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Crystal.3dshapes/Crystal_SMD_2016-4Pin_2.0x1.6mm.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Crystal.3dshapes/Crystal_SMD_2016-4Pin_2.0x1.6mm.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Crystal.3dshapes/Crystal_SMD_2016-4Pin_2.0x1.6mm.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "CC12",
+   "value": "15pF",
+   "mpn": "0201-15pF-16V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "XTAL_P"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 7.8,
+    "y_up": -11.15,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     7.1,
+     -11.5,
+     8.5,
+     -10.8
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "CC13",
+   "value": "15pF",
+   "mpn": "0201-15pF-16V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "XTAL_N"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 10.2,
+    "y_up": -11.15,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     9.5,
+     -11.5,
+     10.9,
+     -10.8
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "K1",
+   "value": "BOOT",
+   "mpn": "SW-3x2x0.6",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "GP0"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 4.65,
+    "y_up": -9.28,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     2.5,
+     -10.53,
+     6.8,
+     -8.03
+    ],
+    "height_mm": 0.6,
+    "footprint": "Button_Switch_SMD:SW_SPST_CK_KXT3",
+    "models_3d": [
+     {
+      "path": "${KIPRJMOD}/../3d/SW_3x2x0p6.step",
+      "file": "pcb/esp32s3_supermini/3d/SW_3x2x0p6.step",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "pcb/esp32s3_supermini/3d/SW_3x2x0p6.step",
+      "source": {
+       "source": "nihil model make C_1206_3216Metric",
+       "fetched": "2026-12-09",
+       "licence": "Nihil's own output, no third-party geometry",
+       "basis": "generated by Nihil from the package the netlist declares (1206 (3216 metric), 3.1 x 1.6 mm, 0.6 mm thick (the netlist's height)) and Yageo RC_L datasheet dimensions (EIA-198 size codes); package C_1206_3216Metric"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ref": "K2",
+   "value": "RST",
+   "mpn": "SW-3x2x0.6",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "RESET"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 13.35,
+    "y_up": -9.28,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     11.2,
+     -10.53,
+     15.5,
+     -8.03
+    ],
+    "height_mm": 0.6,
+    "footprint": "Button_Switch_SMD:SW_SPST_CK_KXT3",
+    "models_3d": [
+     {
+      "path": "${KIPRJMOD}/../3d/SW_3x2x0p6.step",
+      "file": "pcb/esp32s3_supermini/3d/SW_3x2x0p6.step",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "pcb/esp32s3_supermini/3d/SW_3x2x0p6.step",
+      "source": {
+       "source": "nihil model make C_1206_3216Metric",
+       "fetched": "2026-12-09",
+       "licence": "Nihil's own output, no third-party geometry",
+       "basis": "generated by Nihil from the package the netlist declares (1206 (3216 metric), 3.1 x 1.6 mm, 0.6 mm thick (the netlist's height)) and Yageo RC_L datasheet dimensions (EIA-198 size codes); package C_1206_3216Metric"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ref": "R2",
+   "value": "10k",
+   "mpn": "0201-10K-5%",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "RESET"
+    }
+   ],
+   "model": {
+    "kind": "R",
+    "r": 10000.0,
+    "tol": 0.05,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 10K 5%'; p_rated_w and tempco absent (no part number printed)"
+   },
+   "place": {
+    "x": 11.4,
+    "y_up": -12,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     10.7,
+     -12.35,
+     12.1,
+     -11.65
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "C2",
+   "value": "1uF",
+   "mpn": "0201-1uF-16V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "RESET"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-06,
+    "v_rated": 16.0,
+    "tol": 0.1,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 1uF 16V 10%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 5.59,
+    "y_up": -18.89,
+    "rot_deg": 45,
+    "side": "bottom",
+    "box_mm": [
+     5.06,
+     -19.42,
+     6.12,
+     -18.36
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UR26",
+   "value": "499R",
+   "mpn": "0201-499R-5%",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "U0TXD"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "U0_TXD"
+    }
+   ],
+   "place": {
+    "x": 3,
+    "y_up": -6.85,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     2.65,
+     -7.55,
+     3.35,
+     -6.15
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC1",
+   "value": "100nF",
+   "mpn": "0201-100nF-10V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 10.0,
+    "tol": 0.1,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 100nF 10V 10%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 15.15,
+    "y_up": -17.65,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     14.8,
+     -18.35,
+     15.5,
+     -16.95
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC2",
+   "value": "100nF",
+   "mpn": "0201-100nF-10V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-07,
+    "v_rated": 10.0,
+    "tol": 0.1,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 100nF 10V 10%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 3,
+    "y_up": -16.05,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     2.65,
+     -16.75,
+     3.35,
+     -15.35
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC5",
+   "value": "10uF",
+   "mpn": "0402-10uF-10V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-05,
+    "v_rated": 10.0,
+    "tol": 0.2,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0402 10uF 10V 20%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 7.08,
+    "y_up": -13.73,
+    "rot_deg": 135,
+    "side": "bottom",
+    "box_mm": [
+     6.323,
+     -14.487,
+     7.837,
+     -12.973
+    ],
+    "height_mm": 0.55,
+    "footprint": "Capacitor_SMD:C_0402_1005Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "L2",
+   "value": "2.0nH",
+   "mpn": "0201-2.0nH",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "VDD_3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "3V3"
+    }
+   ],
+   "model": {
+    "kind": "L",
+    "l": 2e-09,
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 2.0nH'; dcr, i_sat and tolerance absent (not printed)"
+   },
+   "place": {
+    "x": 5.17,
+    "y_up": -16.27,
+    "rot_deg": 135,
+    "side": "bottom",
+    "box_mm": [
+     4.64,
+     -16.8,
+     5.7,
+     -15.74
+    ],
+    "height_mm": 0.35,
+    "footprint": "Inductor_SMD:L_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC12",
+   "value": "1uF",
+   "mpn": "0201-1uF-10V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "VDD_3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-06,
+    "v_rated": 10.0,
+    "tol": 0.1,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 1UF 10V 10%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 4.99,
+    "y_up": -18.29,
+    "rot_deg": 45,
+    "side": "bottom",
+    "box_mm": [
+     4.46,
+     -18.82,
+     5.52,
+     -17.76
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC14",
+   "value": "1uF",
+   "mpn": "0201-1uF-10V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-06,
+    "v_rated": 10.0,
+    "tol": 0.2,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 1UF 10V 20%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 5.7,
+    "y_up": -15.74,
+    "rot_deg": 135,
+    "side": "bottom",
+    "box_mm": [
+     5.17,
+     -16.27,
+     6.23,
+     -15.21
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC16",
+   "value": "1uF",
+   "mpn": "0201-1uF-10V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "model": {
+    "kind": "C",
+    "c": 1e-06,
+    "v_rated": 10.0,
+    "tol": 0.2,
+    "dist": "uniform",
+    "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 1UF 10V 20%'; dielectric and dc_bias curve absent (no part number printed)"
+   },
+   "place": {
+    "x": 10.65,
+    "y_up": -20.13,
+    "rot_deg": 135,
+    "side": "bottom",
+    "box_mm": [
+     10.12,
+     -20.66,
+     11.18,
+     -19.6
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC17",
+   "value": "100nF",
+   "mpn": "0201-100nF-16V",
+   "stage": "MCU",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "VDD_SPI"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 11.8,
+    "y_up": -17.25,
+    "rot_deg": 0,
+    "side": "bottom",
+    "box_mm": [
+     11.25,
+     -17.45,
+     12.35,
+     -17.05
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "A1",
+   "value": "ANT-C3",
+   "mpn": "ANT-C3",
+   "stage": "RF",
+   "pins": [
+    {
+     "num": "1",
+     "name": "FEED",
+     "etype": "passive",
+     "net": "ANT_FEED"
+    },
+    {
+     "num": "2",
+     "name": "NC",
+     "etype": "no_connect",
+     "net": ""
+    }
+   ],
+   "place": {
+    "x": 4.45,
+    "y_up": -22.25,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     2.4,
+     -23.25,
+     6.5,
+     -21.25
+    ],
+    "height_mm": 1.2,
+    "footprint": "@ANT_C3_3216",
+    "models_3d": [
+     {
+      "path": "${KIPRJMOD}/../3d/ANT_C3.step",
+      "file": "pcb/esp32s3_supermini/3d/ANT_C3.step",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "pcb/esp32s3_supermini/3d/ANT_C3.step",
+      "source": {
+       "source": "KiCad 10.0 3dmodels/RF_Antenna.3dshapes/Johanson_2450AT18x100.step",
+       "fetched": "2026-12-09",
+       "licence": "CC-BY-SA 4.0 with KiCad 3D library design exception",
+       "basis": "KiCad standard 3.2 x 1.6 mm 2.4 GHz ceramic chip antenna body for ANT-C3"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ref": "L1",
+   "value": "UNPRINTED",
+   "mpn": "RF-MATCH-L1",
+   "stage": "RF",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "ANT_FEED"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "LNA_IN"
+    }
+   ],
+   "place": {
+    "x": 3.65,
+    "y_up": -20.15,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     3.3,
+     -20.85,
+     4,
+     -19.45
+    ],
+    "height_mm": 0.35,
+    "footprint": "Inductor_SMD:L_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC7",
+   "value": "UNPRINTED",
+   "mpn": "RF-MATCH-UC7",
+   "stage": "RF",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "ANT_FEED"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 2.85,
+    "y_up": -20.15,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     2.5,
+     -20.85,
+     3.2,
+     -19.45
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "UC6",
+   "value": "UNPRINTED",
+   "mpn": "RF-MATCH-UC6",
+   "stage": "RF",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "LNA_IN"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 4.45,
+    "y_up": -20.15,
+    "rot_deg": 270,
+    "side": "top",
+    "box_mm": [
+     4.1,
+     -20.85,
+     4.8,
+     -19.45
+    ],
+    "height_mm": 0.35,
+    "footprint": "Capacitor_SMD:C_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "LE1",
+   "value": "WS2812",
+   "mpn": "WS2812-0807",
+   "stage": "LED",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "etype": "power_in",
+     "net": "GND"
+    },
+    {
+     "num": "2",
+     "name": "DO",
+     "etype": "output",
+     "net": ""
+    },
+    {
+     "num": "3",
+     "name": "VDD",
+     "etype": "power_in",
+     "net": "3V3",
+     "abs_max_v": {
+      "min": -0.3,
+      "max": 5.3
+     }
+    },
+    {
+     "num": "4",
+     "name": "DI",
+     "etype": "input",
+     "net": "GP48"
+    }
+   ],
+   "place": {
+    "x": 14.15,
+    "y_up": -21.75,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     12.63,
+     -23,
+     15.67,
+     -20.5
+    ],
+    "height_mm": 0.8,
+    "footprint": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
+    "models_3d": [
+     {
+      "path": "${KIPRJMOD}/../3d/WS2812B-2020.step",
+      "file": "pcb/esp32s3_supermini/3d/WS2812B-2020.step",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "pcb/esp32s3_supermini/3d/WS2812B-2020.step",
+      "source": {
+       "source": "nihil model make DFN-4_2x2mm_P1.1mm",
+       "fetched": "2026-12-09",
+       "licence": "Nihil's own output, no third-party geometry",
+       "basis": "generated by Nihil from the package the netlist declares (DFN-4, 2 x 2 x 0.8 mm, pitch 1.1 mm) and JEDEC MO-229; package DFN-4_2x2mm_P1.1mm"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ref": "WSR1",
+   "value": "10k (NC)",
+   "mpn": "0201-10K-DNP",
+   "stage": "LED",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "GP48"
+    }
+   ],
+   "place": {
+    "x": 15.15,
+    "y_up": -19.25,
+    "rot_deg": 270,
+    "side": "top",
+    "box_mm": [
+     14.8,
+     -19.95,
+     15.5,
+     -18.55
+    ],
+    "height_mm": 0.1,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "R1",
+   "value": "1k",
+   "mpn": "0201-1K-5%",
+   "stage": "LED",
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "etype": "passive",
+     "net": "GP48"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "etype": "passive",
+     "net": "LED1_A"
+    }
+   ],
+   "place": {
+    "x": 3,
+    "y_up": -4.95,
+    "rot_deg": 90,
+    "side": "top",
+    "box_mm": [
+     2.65,
+     -5.65,
+     3.35,
+     -4.25
+    ],
+    "height_mm": 0.25,
+    "footprint": "Resistor_SMD:R_0201_0603Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0201_0603Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "LED1",
+   "value": "Red LED",
+   "mpn": "0402-LED-RED",
+   "stage": "LED",
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "etype": "passive",
+     "net": "LED1_A"
+    }
+   ],
+   "place": {
+    "x": 3,
+    "y_up": -2.15,
+    "rot_deg": 270,
+    "side": "top",
+    "box_mm": [
+     2.53,
+     -3.08,
+     3.47,
+     -1.22
+    ],
+    "height_mm": 0.5,
+    "footprint": "LED_SMD:LED_0402_1005Metric",
+    "models_3d": [
+     {
+      "path": "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step",
+      "file": "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step",
+      "library": "kicad",
+      "offset_mm": [
+       0,
+       0,
+       0
+      ],
+      "rotate_deg": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "step": "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0402_1005Metric.step"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "H1",
+   "value": "EDGE_L_9P",
+   "mpn": "PCB-EDGE-9P",
+   "stage": "IO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GPIO7",
+     "etype": "passive",
+     "net": "GP7"
+    },
+    {
+     "num": "2",
+     "name": "GPIO6",
+     "etype": "passive",
+     "net": "GP6"
+    },
+    {
+     "num": "3",
+     "name": "GPIO5",
+     "etype": "passive",
+     "net": "GP5"
+    },
+    {
+     "num": "4",
+     "name": "GPIO4",
+     "etype": "passive",
+     "net": "GP4"
+    },
+    {
+     "num": "5",
+     "name": "GPIO3",
+     "etype": "passive",
+     "net": "GP3"
+    },
+    {
+     "num": "6",
+     "name": "GPIO2",
+     "etype": "passive",
+     "net": "GP2"
+    },
+    {
+     "num": "7",
+     "name": "GPIO1",
+     "etype": "passive",
+     "net": "GP1"
+    },
+    {
+     "num": "8",
+     "name": "RX",
+     "etype": "passive",
+     "net": "U0RXD"
+    },
+    {
+     "num": "9",
+     "name": "TX",
+     "etype": "passive",
+     "net": "U0_TXD"
+    }
+   ],
+   "model": {
+    "kind": "connector",
+    "i_rated_a": 2.0,
+    "src": "[REF-030] Amphenol BergStik 2.54 mm pin headers p2 Electrical Performance: 3 A continuous, 2 A DC max per contact fully energized (the weaker used); D-086 assumption: weakest catalog rating, unmarked part; r_contact absent (not printed)"
+   },
+   "place": {
+    "x": 1.38,
+    "y_up": -11.75,
+    "rot_deg": 180,
+    "side": "top",
+    "box_mm": [
+     0.48,
+     -22.85,
+     2.28,
+     -0.65
+    ],
+    "height_mm": 0.1,
+    "footprint": "@SuperMini_Edge9"
+   }
+  },
+  {
+   "ref": "H2",
+   "value": "EDGE_R_9P",
+   "mpn": "PCB-EDGE-9P",
+   "stage": "IO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "5V",
+     "etype": "passive",
+     "net": "VBUS"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "etype": "passive",
+     "net": "GND"
+    },
+    {
+     "num": "3",
+     "name": "3V3",
+     "etype": "passive",
+     "net": "3V3"
+    },
+    {
+     "num": "4",
+     "name": "GPIO13",
+     "etype": "passive",
+     "net": "GP13"
+    },
+    {
+     "num": "5",
+     "name": "GPIO12",
+     "etype": "passive",
+     "net": "GP12"
+    },
+    {
+     "num": "6",
+     "name": "GPIO11",
+     "etype": "passive",
+     "net": "GP11"
+    },
+    {
+     "num": "7",
+     "name": "GPIO10",
+     "etype": "passive",
+     "net": "GP10"
+    },
+    {
+     "num": "8",
+     "name": "GPIO9",
+     "etype": "passive",
+     "net": "GP9"
+    },
+    {
+     "num": "9",
+     "name": "GPIO8",
+     "etype": "passive",
+     "net": "GP8"
+    }
+   ],
+   "model": {
+    "kind": "connector",
+    "i_rated_a": 2.0,
+    "src": "[REF-030] Amphenol BergStik 2.54 mm pin headers p2 Electrical Performance: 3 A continuous, 2 A DC max per contact fully energized (the weaker used); D-086 assumption: weakest catalog rating, unmarked part; r_contact absent (not printed)"
+   },
+   "place": {
+    "x": 16.62,
+    "y_up": -11.75,
+    "rot_deg": 0,
+    "side": "top",
+    "box_mm": [
+     15.72,
+     -22.85,
+     17.52,
+     -0.65
+    ],
+    "height_mm": 0.1,
+    "footprint": "@SuperMini_Edge9"
+   }
+  },
+  {
+   "ref": "J3",
+   "value": "BACK_PADS_34_14",
+   "mpn": "PCB-TP-8",
+   "stage": "IO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GPIO34",
+     "etype": "passive",
+     "net": "GP34"
+    },
+    {
+     "num": "2",
+     "name": "GPIO33",
+     "etype": "passive",
+     "net": "GP33"
+    },
+    {
+     "num": "3",
+     "name": "GPIO21",
+     "etype": "passive",
+     "net": "GP21"
+    },
+    {
+     "num": "4",
+     "name": "GPIO18",
+     "etype": "passive",
+     "net": "GP18"
+    },
+    {
+     "num": "5",
+     "name": "GPIO17",
+     "etype": "passive",
+     "net": "GP17"
+    },
+    {
+     "num": "6",
+     "name": "GPIO16",
+     "etype": "passive",
+     "net": "GP16"
+    },
+    {
+     "num": "7",
+     "name": "GPIO15",
+     "etype": "passive",
+     "net": "GP15"
+    },
+    {
+     "num": "8",
+     "name": "GPIO14",
+     "etype": "passive",
+     "net": "GP14"
+    }
+   ],
+   "place": {
+    "x": 14.55,
+    "y_up": -14,
+    "rot_deg": 180,
+    "side": "bottom",
+    "box_mm": [
+     13.975,
+     -20.875,
+     15.125,
+     -7.125
+    ],
+    "height_mm": 0.05,
+    "footprint": "@SuperMini_Back8"
+   }
+  },
+  {
+   "ref": "J4",
+   "value": "BACK_PADS_38_35",
+   "mpn": "PCB-TP-4",
+   "stage": "IO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GPIO38",
+     "etype": "passive",
+     "net": "GP38"
+    },
+    {
+     "num": "2",
+     "name": "GPIO37",
+     "etype": "passive",
+     "net": "GP37"
+    },
+    {
+     "num": "3",
+     "name": "GPIO36",
+     "etype": "passive",
+     "net": "GP36"
+    },
+    {
+     "num": "4",
+     "name": "GPIO35",
+     "etype": "passive",
+     "net": "GP35"
+    }
+   ],
+   "place": {
+    "x": 12,
+    "y_up": -10.5,
+    "rot_deg": 180,
+    "side": "bottom",
+    "box_mm": [
+     11.425,
+     -13.775,
+     12.575,
+     -7.225
+    ],
+    "height_mm": 0.05,
+    "footprint": "@SuperMini_Back4"
+   }
+  },
+  {
+   "ref": "J5",
+   "value": "BACK_PADS_48_39",
+   "mpn": "PCB-TP-8",
+   "stage": "IO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "GPIO48",
+     "etype": "passive",
+     "net": "GP48"
+    },
+    {
+     "num": "2",
+     "name": "GPIO47",
+     "etype": "passive",
+     "net": "GP47"
+    },
+    {
+     "num": "3",
+     "name": "GPIO46",
+     "etype": "passive",
+     "net": "GP46"
+    },
+    {
+     "num": "4",
+     "name": "GPIO45",
+     "etype": "passive",
+     "net": "GP45"
+    },
+    {
+     "num": "5",
+     "name": "GPIO42",
+     "etype": "passive",
+     "net": "GP42"
+    },
+    {
+     "num": "6",
+     "name": "GPIO41",
+     "etype": "passive",
+     "net": "GP41"
+    },
+    {
+     "num": "7",
+     "name": "GPIO40",
+     "etype": "passive",
+     "net": "GP40"
+    },
+    {
+     "num": "8",
+     "name": "GPIO39",
+     "etype": "passive",
+     "net": "GP39"
+    }
+   ],
+   "place": {
+    "x": 3.35,
+    "y_up": -14,
+    "rot_deg": 180,
+    "side": "bottom",
+    "box_mm": [
+     2.775,
+     -20.875,
+     3.925,
+     -7.125
+    ],
+    "height_mm": 0.05,
+    "footprint": "@SuperMini_Back8"
+   }
+  },
+  {
+   "ref": "J6",
+   "value": "BAT_PADS",
+   "mpn": "PCB-BAT-2",
+   "stage": "IO",
+   "pins": [
+    {
+     "num": "1",
+     "name": "+",
+     "etype": "passive",
+     "net": "BAT"
+    },
+    {
+     "num": "2",
+     "name": "-",
+     "etype": "passive",
+     "net": "GND"
+    }
+   ],
+   "place": {
+    "x": 9,
+    "y_up": -1.95,
+    "rot_deg": 180,
+    "side": "bottom",
+    "box_mm": [
+     6.25,
+     -2.95,
+     11.75,
+     -0.95
+    ],
+    "height_mm": 0.05,
+    "footprint": "@SuperMini_BatPads"
+   }
+  }
+ ],
+ "sources": [
+  {
+   "name": "RAIL_5V",
+   "kind": "dc_source",
+   "net": "VBUS",
+   "gnd": "GND",
+   "v": 5.0,
+   "plugged": 0,
+   "cc_advertise_a": 0.5,
+   "src": "D-001 (DECISIONS.md): one regulated 5 V rail feeds the ESP32-S3 board; window and impedance not recorded, so the nominal 5.0 V and an ideal source; cc_advertise_a 0.5 A: USB Type-C R2.0 [REF-032] section 4.6.2.1 Default USB Power for a USB 2.0 port, the module being a USB 2.0 Rd-only sink ([REF-011] sch-2); D-086 assumption: weakest rating of the source kind, converter unrecorded"
+  },
+  {
+   "name": "LOAD_U1",
+   "kind": "dc_source",
+   "net": "3V3",
+   "gnd": "GND",
+   "v": 0.0,
+   "r_src": 30.58387395736793,
+   "src": "[REF-019] ESP32-S3 datasheet v2.2 Table 5-9: Modem-sleep 240 MHz, dual core 128-bit, all peripheral clocks on, 107.9 mA typ at 3.3 V (largest row; PSRAM variants may draw more)"
+  }
+ ],
+ "scenarios_dir": "scenarios"
+}

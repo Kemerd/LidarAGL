@@ -1,0 +1,1039 @@
+{
+ "schema": "hil-stress/1",
+ "board": "lidaragl_box",
+ "pass": false,
+ "scenarios": [
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 4.5,
+     "line": 13,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "VBUS",
+     "resolved": "VBUS",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.002,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.5,
+     "line": 14,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "VBUS",
+     "resolved": "VBUS",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 16,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "PU2.VIN",
+     "resolved": "PU2.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 18,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.269684115280636,
+     "window": [
+      0.002,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.6,
+     "line": 19,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.269732628379081,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 22,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.145525786049602,
+     "window": [
+      0.005,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 23,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1455613966563005,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 24,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1466008908635623,
+     "window": [
+      0.005,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 25,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.14663650807474,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.56,
+     "line": 27,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "PU2.i_out",
+     "resolved": "PU2.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.18128899062180115,
+     "window": [
+      0.002,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 29,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.1544950631365044,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 30,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.25400453450979893,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 2.7,
+     "line": 32,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "RESET",
+     "resolved": "RESET",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1593491226910015,
+     "window": [
+      0.035,
+      0.04
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.04,
+   "name": "power_up",
+   "pass": true,
+   "profile": "normal",
+   "seed": 1,
+   "start": "uic",
+   "steps": 939.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 4.5,
+     "line": 13,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "VBUS",
+     "resolved": "VBUS",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.002,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.5,
+     "line": 14,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "VBUS",
+     "resolved": "VBUS",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 16,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "PU2.VIN",
+     "resolved": "PU2.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 18,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.269684115280636,
+     "window": [
+      0.002,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.6,
+     "line": 19,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.269732628379081,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 22,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.145525786049602,
+     "window": [
+      0.005,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 23,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1455613966563005,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 24,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1466008908635623,
+     "window": [
+      0.005,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 25,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.14663650807474,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.56,
+     "line": 27,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "PU2.i_out",
+     "resolved": "PU2.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.18128899062180115,
+     "window": [
+      0.002,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 29,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.1544950631365044,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 30,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.25400453450979893,
+     "window": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 2.7,
+     "line": 32,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "RESET",
+     "resolved": "RESET",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1593491226910015,
+     "window": [
+      0.035,
+      0.04
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.04,
+   "name": "power_up",
+   "pass": true,
+   "profile": "normal",
+   "seed": 2,
+   "start": "uic",
+   "steps": 939.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 15,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.269684115280636,
+     "window": [
+      0.002,
+      0.01
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 16,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2697051235679093,
+     "window": [
+      0.016,
+      0.06
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.6,
+     "line": 17,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2697333893964804,
+     "window": [
+      0.0,
+      0.06
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 19,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1455621567739676,
+     "window": [
+      0.0,
+      0.06
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 20,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.146637268333381,
+     "window": [
+      0.0,
+      0.06
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 2.7,
+     "line": 22,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "RESET",
+     "resolved": "RESET",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.234798543846438,
+     "window": [
+      0.055,
+      0.06
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.06,
+   "name": "brownout",
+   "pass": true,
+   "profile": "fault",
+   "seed": 1,
+   "start": "uic",
+   "steps": 1746.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 4.5,
+     "line": 15,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "VBUS",
+     "resolved": "VBUS",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 5.0,
+     "window": [
+      0.002,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 17,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.269684115280636,
+     "window": [
+      0.002,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.6,
+     "line": 18,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "3V3",
+     "resolved": "3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.2697337415919097,
+     "window": [
+      0.0,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 19,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.145525786049602,
+     "window": [
+      0.005,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 20,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.1466008908635623,
+     "window": [
+      0.005,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.56,
+     "line": 22,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "PU2.i_out",
+     "resolved": "PU2.i_out",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 0.18128899062180115,
+     "window": [
+      0.002,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 23,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 0.1544950631365044,
+     "window": [
+      0.0,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 24,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 0.25400453450979893,
+     "window": [
+      0.0,
+      300.0
+     ]
+    }
+   ],
+   "copper": 2,
+   "duration_s": 300.0,
+   "name": "hot_ambient",
+   "pass": true,
+   "profile": "normal",
+   "seed": 1,
+   "start": "uic",
+   "steps": 6000139.0,
+   "tick_overruns": 0.0
+  }
+ ],
+ "rules": [
+  {
+   "id": "STRESS-01",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  },
+  {
+   "id": "STRESS-02",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  },
+  {
+   "id": "STRESS-03",
+   "pass": false,
+   "evaluated": true,
+   "findings": [
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up",
+     "t_s": 0.04,
+     "value": 3.1455613966563005,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up",
+     "t_s": 0.04,
+     "value": 3.2694608531376117,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up",
+     "t_s": 0.04,
+     "value": 3.2694608531376117,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up",
+     "t_s": 0.04,
+     "value": 3.1455613966563005,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up",
+     "t_s": 0.04,
+     "value": 3.2694608531376117,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "power_up",
+     "t_s": 0.04,
+     "value": 3.2694608531376117,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002], `at 0.015 set RAIL_5V.plugged 1` [0.015, 0.016]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.06,
+     "value": 3.1455621567739676,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002], `at 0.015 set RAIL_5V.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.06,
+     "value": 3.2694616140579833,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002], `at 0.015 set RAIL_5V.plugged 1` [0.015, 0.016]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "brownout",
+     "t_s": 0.06,
+     "value": 3.2694616140579833,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 2.0,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "C109",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.15072622184399614,
+     "value": 3.145562508339093,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C101",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.15072622184399614,
+     "value": 3.269461965994345,
+     "violated": true
+    },
+    {
+     "basis": "DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]",
+     "limit": 3.15,
+     "mode": "averaged/behavioral",
+     "net": "3V3",
+     "part": "C104",
+     "peak": null,
+     "pin": "",
+     "quantity": "v_cap_derated",
+     "scenario": "hot_ambient",
+     "t_s": 0.15072622184399614,
+     "value": 3.269461965994345,
+     "violated": true
+    }
+   ]
+  },
+  {
+   "id": "STRESS-04",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  },
+  {
+   "id": "STRESS-05",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  },
+  {
+   "id": "STRESS-06",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-07",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-08",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  }
+ ],
+ "sweeps": [],
+ "fidelity_notes": [
+  "brownout is a fault profile: trips are allowed, STRESS-05 currents and STRESS-04 minimum / ripple are reported, not judged (the fault drives them on purpose); STRESS-04 maximum is judged",
+  "hot_ambient: copper = 2 ignored: the netlist has no copper section (NETLIST_SCHEMA.md section 7)"
+ ],
+ "gate": {
+  "mode": "full",
+  "runs": [
+   {
+    "scenario": "power_up",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "power_up",
+    "seed": 2,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "brownout",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "hot_ambient",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   }
+  ],
+  "failures": [],
+  "simulator": "hil_circuit_run.exe",
+  "first_failure": "STRESS-03: C109 v_cap_derated 3.14556 against limit 2 in scenario power_up at t=0.04 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]]"
+ }
+}

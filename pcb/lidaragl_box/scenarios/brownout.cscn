@@ -1,0 +1,22 @@
+# brownout: the 5 V supply drops out for 5 ms and returns (a fault profile), through the 10 ft cockpit cable. The box
+# must hold no rail out of window before the drop, and come back in window and out of reset after it.
+# Grammar: engine/circuit/scenarios/GRAMMAR.md.
+name = brownout
+duration_s = 0.06
+profile = fault
+start = uic
+fidelity averaged behavioral
+
+at 0.001 set RAIL_5V.plugged 1
+at 0.010 set RAIL_5V.plugged 0
+at 0.015 set RAIL_5V.plugged 1
+
+# 3V3: [REF-019] Table 5-2 3.0..3.6 V before the drop and after the return
+accept min(3V3) >= 3.0 in 0.002 0.010
+accept min(3V3) >= 3.0 in 0.016 0.06
+accept max(3V3) <= 3.6
+# the DAC's D3V3 / A3V3 upper bound 3.46 V ([REF-005] section 8.3) at every instant, the return included
+accept max(D3V3) <= 3.46
+accept max(A3V3) <= 3.46
+# out of reset again at the end: CHIP_PU above 2.7 V (Table 5-4)
+accept min(RESET) >= 2.7 in 0.055 0.06
