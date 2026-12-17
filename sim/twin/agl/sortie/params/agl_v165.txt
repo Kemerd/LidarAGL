@@ -1,0 +1,5 @@
+# =====================================================================================================================
+#  sortie/params/agl_v165.txt - the T3 sortie flies the shared build file unchanged: sim/twin/agl/params/agl_v165.txt
+#  (a scenario reads its params from the folder beside its scenarios folder, so this file only includes that one)
+# =====================================================================================================================
+include = ../../params/agl_v165.txt

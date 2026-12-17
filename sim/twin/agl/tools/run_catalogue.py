@@ -79,10 +79,12 @@ def scn_duration(s_path):
     return 0.0
 
 
-def run_one(params, scn, seed, out_dir):
-    """One runner process; returns the parsed result (never raises)."""
-    p_path = os.path.join(AGL, "params", params)
-    s_path = os.path.join(AGL, "scenarios", scn)
+def run_one(params, scn, seed, out_dir, folder=AGL):
+    """One runner process; returns the parsed result (never raises).
+
+    folder: the catalogue folder, holding scenarios/ (the .scn files) and params/ (the files their rows name)."""
+    p_path = os.path.join(folder, "params", params)
+    s_path = os.path.join(folder, "scenarios", scn)
     cmd = [RUNNER, p_path, s_path, "--seed", str(seed), "--out", out_dir]
     flags = BELOW_NORMAL if os.name == "nt" else 0
     # Wall limit: the runner flies these flights some 40 times faster than real time, so one second of wall time per
@@ -147,6 +149,8 @@ def main():
     ap.add_argument("--seeds", type=int, default=0, help="seeds per row (default: the MATRIX's)")
     ap.add_argument("--jobs", type=int, default=0, help="runs side by side (default: cores - 2, at least 1)")
     ap.add_argument("--build", action="store_true", help="build the project module first (nihil build module)")
+    ap.add_argument("--folder", default="", help="catalogue folder with scenarios/ and params/ (default sim/twin/agl; "
+                                                  "the T3 sortie is sim/twin/agl/sortie)")
     a = ap.parse_args()
 
     # ---- the CI builds the plant first, so a suite run always judges the firmware as it is in the tree
@@ -166,7 +170,13 @@ def main():
         print(f"[agl] unavailable: the plant runner is not built ({RUNNER}); run: nihil build module")
         print("[hil] agl_catalogue: 0/0 checks passed, 0 failed")
         return 2
-    rows = read_matrix(MATRIX)
+    folder = os.path.abspath(os.path.join(ROOT, a.folder)) if a.folder else AGL
+    matrix = os.path.join(folder, "scenarios", "MATRIX.txt")
+    if not os.path.isfile(matrix):
+        print(f"[agl] unavailable: no MATRIX.txt in {folder}/scenarios")
+        print("[hil] agl_catalogue: 0/0 checks passed, 0 failed")
+        return 2
+    rows = read_matrix(matrix)
     if a.only:
         rx = re.compile(a.only)
         rows = [r for r in rows if rx.search(r[1])]
@@ -179,7 +189,7 @@ def main():
 
     results = []
     with ThreadPoolExecutor(max_workers=jobs) as ex:
-        futs = [ex.submit(run_one, p, s, seed, out_dir) for (p, s, seed) in work]
+        futs = [ex.submit(run_one, p, s, seed, out_dir, folder) for (p, s, seed) in work]
         for f in futs:
             r = f.result()
             results.append(r)

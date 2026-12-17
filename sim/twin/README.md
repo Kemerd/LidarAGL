@@ -14,6 +14,10 @@ sim/twin/agl/
   scenarios/catalogue.json         THE catalogue: edit it (or tools/make_catalogue.py), never the .scn files
   tools/make_catalogue.py          writes catalogue.json; `nihil scenarios generate` writes the .scn and MATRIX.txt
   tools/run_catalogue.py           runs every scenario x seed, in parallel, and writes results.json / results.md
+  params/agl_v165.txt              v1.65 AS FLOWN: the sources at tag pre-nihil, built unedited (agl_fw_v165_sleep0.dll)
+  sortie/scenarios/catalogue.json  the T3 sortie (tools/make_sortie.py): one Glasair III flight, v1.66 and v1.65
+  sortie/params/                   the sortie's params: each includes the matching file in params/
+  tools/sortie_report.py           a sortie run folder -> graphs, per-approach rung tables, approach audio
 sim/rigs/agl.json, agl_sleep1.json        the two rigs (plant agl, 19 scenarios each)
 sim/sessions/agl_nominal_flare*.json      a session per build for the viewer
 .nihil/extensions/agl-catalogue/          the CI tests extension (group twin_agl)
@@ -47,6 +51,22 @@ python -I sim/twin/agl/tools/run_catalogue.py --build [--only <regex>] [--seeds 
 
 or through CI: `nihil gate ci --group twin_agl`. A run that has not finished in 120 s plus its flight time is
 stopped and recorded as `HANG`.
+
+## The sortie (v1.65 as flown against v1.66)
+
+`plant.cmake` stages the firmware at git tag `pre-nihil` (v1.65, the old layout: `main/` and `assets/` at the root)
+together with this tree's firmware host into `<build>/agl_v165_tree` by `git archive`, builds it there as a separate
+CMake project and wraps it as `agl_fw_v165_sleep0.dll`; `fw.image = 1` loads it. No source file is edited: the staged
+files are the tag's blobs. The sortie flies both builds over the same flight:
+
+```
+python -I sim/twin/agl/tools/make_sortie.py
+nihil scenarios generate sim/twin/agl/sortie/scenarios/catalogue.json
+python -I sim/twin/agl/tools/run_catalogue.py --folder sim/twin/agl/sortie --out <run dir> --jobs 8
+python -I sim/twin/agl/tools/sortie_report.py --run <run dir> --out <results dir> --wav-dir <folder outside the repo>
+```
+
+The sortie has no rig: a rig reads only the plant's own `scenarios/` folder.
 
 ## Seeds
 
@@ -112,6 +132,7 @@ Unsourced numbers, flown at three values each. Every one is an open bench item:
 |---|---|---|---|
 | `ac.accel_fps2` | 16 / 24 / 32 ft/s^2 | the Glasair III's vertical acceleration in a round-out and go-around (flight data) | all approaches |
 | `ac.td_fpm` | 60 / 180 / 300 ft/min | touchdown sink in a flared landing (flight data) | all landings |
+| `ac.climb_fpm` | 1000 / 1500 / 2000 ft/min | the Glasair III's climb rate at Vy (the profile gives the speed only; flight data) | the T3 sortie's climbs |
 | `sensor.lost_confirm_n` | 1 / 3 / 250 | the fitted unit's "Lost signal confirmations" (LightWare Studio, B-LID-01) | lost-signal cases |
 | `sensor.lost_cm` | 16000 (230 flown separately) | which value the fitted SF30/C sends on lost signal (B-LID-02) | `lost_whole_approach_230` |
 | `sensor.err_lo_cm`..`err_hi_cm` | 0..10000 cm | the distribution of the erroneous values before the lost-signal value | lost-signal cases |

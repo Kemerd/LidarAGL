@@ -3,3 +3,4 @@
 # =====================================================================================================================
 include = agl_common.txt
 fw.variant = 1                     # agl_fw_sleep1.dll (sim/twin/agl/plant/plant.cmake)
+fw.image = 0                       # this tree's firmware (firmware/esp32s3_lidaragl/main)
