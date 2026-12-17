@@ -46,9 +46,9 @@
 #define DEMO_MODE 0                 /* compiled OUT unless the build defines it */
 #endif
 #if DEMO_MODE
-#define FIRMWARE_VERSION "v1.66-DEMO"
+#define FIRMWARE_VERSION "v1.67-DEMO"
 #else
-#define FIRMWARE_VERSION "v1.66"
+#define FIRMWARE_VERSION "v1.67"
 #endif
 
 /* ---- Sensor model identifiers ------------------------------------------- */
