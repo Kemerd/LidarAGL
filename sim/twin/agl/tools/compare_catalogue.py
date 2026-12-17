@@ -170,6 +170,8 @@ def load_prev(path):
             rows = list(reader)
     except OSError as exc:
         fail(path, f"unreadable: {exc.strerror or exc}")
+    except (UnicodeDecodeError, csv.Error) as exc:  # not UTF-8 text, or not a CSV
+        fail(path, f"not a readable UTF-8 CSV: {exc}")
 
     # Key on the columns as the file writes them; the CSV keeps scenario and build apart.
     keyed = {}
