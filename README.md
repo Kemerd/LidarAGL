@@ -92,9 +92,25 @@ sleep on, and runs every test case against both.
 Full details, including what is real and what is modelled, are in
 [sim/twin/plant/fwhost/README.md](sim/twin/plant/fwhost/README.md).
 
-Simulated flights (approaches, lost signal, UART garbage, brown-out reboots, a
-full flight) built on this host, and the hardware model of the boards in the box,
-are in progress.
+### Simulated flights
+
+`sim/twin/` flies the unmodified LidarAGL firmware on the deterministic firmware host through 38 named flights:
+approaches, lost signal, UART garbage, brown-out reboots, taxi and others. It listens to what comes out of the
+audio DAC and judges every callout against the true height. Every run gives the same trace, and a run can write
+the audio the pilot hears as a WAV.
+
+Run every scenario with:
+
+```
+python -I sim/twin/agl/tools/run_catalogue.py --build [--only <regex>] [--seeds 1,2,3] [--jobs 8] [--out <dir>]
+```
+
+Through CI it is `nihil gate ci --group twin_agl`. The results of the first full run are in
+[docs/data/twin_catalogue/2026-12-16/](docs/data/twin_catalogue/2026-12-16/), and the flights that fail there
+are kept as findings for the firmware, not hidden. Full details are in
+[sim/twin/README.md](sim/twin/README.md).
+
+The hardware model of the boards in the box is in progress.
 
 ---
 
