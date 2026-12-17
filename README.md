@@ -110,7 +110,7 @@ Through CI it is `nihil gate ci --group twin_agl`. The results of the first full
 are kept as findings for the firmware, not hidden. Full details are in
 [sim/twin/README.md](sim/twin/README.md).
 
-The hardware model of the boards in the box is in progress.
+The box's two boards are modelled 1:1 as boards, [pcb/esp32s3_supermini/](pcb/esp32s3_supermini/) and [pcb/gy_pcm5102/](pcb/gy_pcm5102/), with the flown buck module's outline in [pcb/buck_5v/](pcb/buck_5v/), and the system [pcb/lidaragl_box/](pcb/lidaragl_box/) joins them with the cockpit harness of [interfaces/WIRING.md](interfaces/WIRING.md). Still open: the harness lengths and the box dimensions wait on the bench session ([docs/bench/BENCH_SESSION.md](docs/bench/BENCH_SESSION.md)), so the cabling gate has not judged the harness yet.
 
 ---
 
