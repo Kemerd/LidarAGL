@@ -1945,13 +1945,20 @@ function frame(ts) {
   // it restores (target 1) over the quick flareFadeInMs. We slew per frame by
   // dt/rampSeconds, the frame-stepped equivalent of the firmware's per-sample
   // slew, so a bounce back above the threshold reverses the envelope at once.
-  // When the tone is off entirely (climbed away) we hold it re-armed at full,
-  // matching the firmware re-arming s_flare_fade on light-sleep suspend.
-  const fadeTarget = (toneOn && toneAgl < cfg.flareFadeFt) ? 0 : 1;
-  const fadeMs     = fadeTarget < flareFade ? cfg.flareFadeOutMs
+  // While the tone is silent the envelope is inaudible, so it simply sits at the
+  // target for the current height (audio.c snaps s_flare_fade while the tone
+  // gain is 0): a tone that comes back above flareFadeFt starts at full, and
+  // one that comes back below it (returns regained on the runway after a blind
+  // approach) starts already faded instead of sounding on the ground.
+  const fadeTarget = (toneAgl < cfg.flareFadeFt) ? 0 : 1;
+  if (!(toneOn && modeTone)) {
+    flareFade = fadeTarget;
+  } else {
+    const fadeMs   = fadeTarget < flareFade ? cfg.flareFadeOutMs
                                             : cfg.flareFadeInMs;
-  const fadeStep   = fadeMs > 0 ? dt / (fadeMs / 1000) : 1;
-  flareFade += clamp(fadeTarget - flareFade, -fadeStep, fadeStep);
+    const fadeStep = fadeMs > 0 ? dt / (fadeMs / 1000) : 1;
+    flareFade += clamp(fadeTarget - flareFade, -fadeStep, fadeStep);
+  }
 
   // --- Voice SIDECHAIN duck: mirror audio.c's compressor --------------------
   // The duck tracks the voice's ACTUAL loudness, not a fixed window. We read the

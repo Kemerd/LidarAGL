@@ -1328,6 +1328,31 @@ void audio_task(void *arg)
         float fade_step   = (fade_target < s_flare_fade) ? s_fade_out_step
                                                          : s_fade_in_step;
 
+        /* A SILENT tone starts where its height puts the fade.
+         *
+         * The slow fade-out exists to ease an AUDIBLE tone away under the
+         * flare. While the tone is fully slewed out (inactive, or muted on
+         * stale data) nobody hears the envelope, so it must not carry a stale
+         * value into the moment the tone comes back. It used to: after a
+         * blind approach (no return from the top of the descent until after
+         * the landing) the tone had been silent all the way down, the fade sat
+         * at full from the last height above FLARE_FADE_FT, and when the
+         * returns came back on the runway the track re-anchored at 0 ft, the
+         * stale-data mute lifted, and the presence tone sounded at full for
+         * the whole FLARE_FADE_OUT_MS while the aircraft was parked.
+         *
+         * Snapping only while the gain is exactly 0 makes it inaudible by
+         * construction (the fade multiplies a zero tone). A tone that starts
+         * from silence above FLARE_FADE_FT starts at full, as before; one that
+         * starts from silence below it starts already faded, which is where an
+         * approach that had been audible would have left it. A tone that is
+         * sounding is never touched: the normal flare still eases out over the
+         * full FLARE_FADE_OUT_MS, and a climb back above FLARE_FADE_FT still
+         * restores it within FLARE_FADE_IN_MS.                                 */
+        if (!(s_gain_cur > 0.0f)) {
+            s_flare_fade = fade_target;
+        }
+
         /* --- Render the frame sample-by-sample ----------------------------- */
         for (int i = 0; i < AUDIO_FRAME_LEN; ++i) {
             /* Slew the smoothed AGL toward the target so pitch glides. */
