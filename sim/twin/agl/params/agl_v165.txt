@@ -1,0 +1,8 @@
+# =====================================================================================================================
+#  agl_v165.txt - LidarAGL on the twin: v1.65 AS FLOWN, the sources at git tag pre-nihil (a2e380a), light sleep OFF,
+#  built unedited by plant.cmake. docs/data/flown_config/2026-12-09/README.md: the flight sources are blob-identical to
+#  a2e380a and the flown image's CMake cache had SLEEP_MODE_ENABLE = 0
+# =====================================================================================================================
+include = agl_common.txt
+fw.variant = 0                     # light sleep off, as flown
+fw.image = 1                       # agl_fw_v165_sleep0.dll (sim/twin/agl/plant/plant.cmake, "v1.65 as flown")

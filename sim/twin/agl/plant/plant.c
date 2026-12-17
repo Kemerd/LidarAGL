@@ -61,6 +61,8 @@ static const tw_plant_item k_commands[] = {
 static const tw_plant_item k_settable[] = {
     PH4(0), PH4(1), PH4(2), PH4(3), PH4(4), PH4(5), PH4(6), PH4(7),
     PH4(8), PH4(9), PH4(10), PH4(11), PH4(12), PH4(13), PH4(14), PH4(15),
+    PH4(16), PH4(17), PH4(18), PH4(19), PH4(20), PH4(21), PH4(22), PH4(23),
+    PH4(24), PH4(25), PH4(26), PH4(27), PH4(28), PH4(29), PH4(30), PH4(31),
     { "ac.h0_ft", "ft", "env", "initial wheel height (before the first step only)" },
     { "ac.v0_fpm", "ft/min", "env", "initial vertical speed (before the first step only)" },
     { "surface.reach_ft", "ft", "env", "range beyond which the surface returns nothing" },
@@ -537,23 +539,27 @@ static int load_fw(tw_plant *pl, char *err, size_t errlen)
         snprintf(err, errlen, "the plant library's path has no folder");
         return -1;
     }
-    swprintf(slash + 1, (size_t)(path + sizeof path / sizeof path[0] - (slash + 1)), L"agl_fw_sleep%d.dll", pl->variant);
+    /* fw.image 0: this tree's firmware, one library per sleep switch; 1: tag pre-nihil, v1.65 as flown (plant.cmake). */
+    const wchar_t *wname = (pl->image == 1) ? L"agl_fw_v165_sleep0.dll"
+                         : (pl->variant ? L"agl_fw_sleep1.dll" : L"agl_fw_sleep0.dll");
+    const char *name = (pl->image == 1) ? "agl_fw_v165_sleep0.dll"
+                     : (pl->variant ? "agl_fw_sleep1.dll" : "agl_fw_sleep0.dll");
+    swprintf(slash + 1, (size_t)(path + sizeof path / sizeof path[0] - (slash + 1)), L"%ls", wname);
     HMODULE lib = LoadLibraryW(path);
     if (lib == NULL) {
-        snprintf(err, errlen, "cannot load agl_fw_sleep%d.dll beside the plant library (error %lu); build the module",
-                 pl->variant, (unsigned long)GetLastError());
+        snprintf(err, errlen, "cannot load %s beside the plant library (error %lu); build the module", name,
+                 (unsigned long)GetLastError());
         return -1;
     }
     agl_fw_get_api_fn get = (agl_fw_get_api_fn)(void *)GetProcAddress(lib, "agl_fw_get_api");
     const agl_fw_api_t *api = get ? get() : NULL;
     if (api == NULL || api->version != AGL_FW_API_VERSION || api->consts == NULL) {
-        snprintf(err, errlen, "agl_fw_sleep%d.dll has no agl_fw_get_api of version %u", pl->variant, AGL_FW_API_VERSION);
+        snprintf(err, errlen, "%s has no agl_fw_get_api of version %u", name, AGL_FW_API_VERSION);
         FreeLibrary(lib);
         return -1;
     }
     if (api->consts->sleep_mode_enable != (pl->variant ? 1 : 0)) {
-        snprintf(err, errlen, "agl_fw_sleep%d.dll was built with SLEEP_MODE_ENABLE=%d", pl->variant,
-                 api->consts->sleep_mode_enable);
+        snprintf(err, errlen, "%s was built with SLEEP_MODE_ENABLE=%d", name, api->consts->sleep_mode_enable);
         FreeLibrary(lib);
         return -1;
     }
@@ -663,6 +669,13 @@ int tw_plant_create(tw_plant *pl, tw_params *p, uint64_t seed, const char *trace
         return -1;
     }
     pl->variant = (int)v;
+    if (rd(p, "fw.image", &v, err, errlen)) return -1;
+    if ((v != 0.0 && v != 1.0) || (v == 1.0 && pl->variant != 0)) {
+        snprintf(err, errlen, "params: fw.image must be 0 (this tree's firmware) or 1 (tag pre-nihil, v1.65 as flown, "
+                              "which flew with light sleep off: fw.variant 0)");
+        return -1;
+    }
+    pl->image = (int)v;
     if (rd(p, "fw.prior_ground_boot_s", &pl->prior_boot_s, err, errlen)) return -1;
     if (load_fw(pl, err, errlen)) return -1;
 
@@ -678,6 +691,13 @@ int tw_plant_create(tw_plant *pl, tw_params *p, uint64_t seed, const char *trace
     }
     pl->ac.on_step = on_ac_step;
     pl->ac.ctx = pl;
+    double climb_fpm;
+    if (rd_corner(p, "ac.climb_fpm", seed, &climb_fpm, err, errlen)) return -1;
+    if (!(climb_fpm > 0.0)) {
+        snprintf(err, errlen, "params: ac.climb_fpm must be > 0");
+        return -1;
+    }
+    pl->ac.climb_fps = climb_fpm / FPM;
 
     /* ---- sensor and line ------------------------------------------------------------------- */
     agl_wire_t *w = &pl->wire;
@@ -1013,7 +1033,7 @@ int tw_plant_set_scalar(tw_plant *pl, const char *name, double value)
     /* ---- the phase program ----------------------------------------------------------------- */
     int n = -1, consumed = 0;
     char field[8] = { 0 };
-    if (sscanf(name, "ac.p%d.%7[a-z]%n", &n, field, &consumed) == 2 && name[consumed] == '\0' && n >= 0 && n < 16) {
+    if (sscanf(name, "ac.p%d.%7[a-z]%n", &n, field, &consumed) == 2 && name[consumed] == '\0' && n >= 0 && n < AGL_AC_MAX_PHASES) {
         int f = strcmp(field, "kind") == 0 ? 0 : strcmp(field, "a") == 0 ? 1 : strcmp(field, "b") == 0 ? 2
               : strcmp(field, "c") == 0 ? 3 : -1;
         return agl_ac_set_phase(&pl->ac, n, f, value);
@@ -1034,6 +1054,7 @@ int tw_plant_set_scalar(tw_plant *pl, const char *name, double value)
         pl->ac.n_ph = keep.n_ph;
         pl->ac.on_step = keep.on_step;
         pl->ac.ctx = keep.ctx;
+        pl->ac.climb_fps = keep.climb_fps;
         return 0;
     }
     agl_wire_t *w = &pl->wire;

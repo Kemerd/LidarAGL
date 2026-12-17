@@ -1,0 +1,190 @@
+{
+ "format": "nihil-graph/1",
+ "title": "T3 sortie v1.65, case A, grass, seed 3",
+ "caption": "True wheel height and the firmware's own AGL (flight recorder DECISION records); events: every word heard (true height at its start), every logged skip, every rung not spoken.",
+ "data": {
+  "run": {
+   "path": "sortie_A_grass_v165_s3.csv"
+  }
+ },
+ "x": {
+  "field": "t_s",
+  "title": "Time",
+  "unit": "s"
+ },
+ "panels": [
+  {
+   "title": "Height above ground",
+   "y": {
+    "unit": "ft"
+   },
+   "series": [
+    {
+     "data": "run",
+     "y": "true_agl_ft",
+     "title": "True AGL"
+    },
+    {
+     "data": "run",
+     "y": "fw_agl_ft",
+     "title": "Firmware AGL"
+    }
+   ],
+   "annotations": [
+    {
+     "kind": "event",
+     "x": 1.83,
+     "label": "sensor-failure alert heard at 0 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 2.88,
+     "label": "sensor-failure alert heard at 0 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 3.92,
+     "label": "\"please reset on ground\" heard at 0 ft (other)"
+    },
+    {
+     "kind": "event",
+     "x": 78.94,
+     "label": "sensor-failure alert heard at 281 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 235.49,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 238.49,
+     "label": "\"one hundred\" heard at 103 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 239.98,
+     "label": "\"fifty\" heard at 53 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 240.49,
+     "label": "\"forty\" heard at 36 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 241.01,
+     "label": "\"twenty\" heard at 18 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 241.57,
+     "label": "\"ten\" heard at 6 ft (late)"
+    },
+    {
+     "kind": "event",
+     "x": 411.82,
+     "label": "sensor-failure alert heard at 302 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 567.72,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 570.72,
+     "label": "\"one hundred\" heard at 103 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 572.22,
+     "label": "\"fifty\" heard at 53 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 572.73,
+     "label": "\"forty\" heard at 36 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 573.25,
+     "label": "\"twenty\" heard at 18 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 573.81,
+     "label": "\"ten\" heard at 6 ft (late)"
+    },
+    {
+     "kind": "event",
+     "x": 588.46,
+     "label": "sensor-failure alert heard at 282 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 744.94,
+     "label": "\"two hundred\" heard at 204 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 747.94,
+     "label": "\"one hundred\" heard at 104 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 755.64,
+     "label": "sensor-failure alert heard at 284 ft (alert)"
+    },
+    {
+     "kind": "event",
+     "x": 912.08,
+     "label": "\"two hundred\" heard at 203 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 915.08,
+     "label": "\"one hundred\" heard at 103 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 916.57,
+     "label": "\"fifty\" heard at 53 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 917.09,
+     "label": "\"forty\" heard at 36 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 917.61,
+     "label": "\"twenty\" heard at 19 ft (on_time)"
+    },
+    {
+     "kind": "event",
+     "x": 918.16,
+     "label": "\"ten\" heard at 6 ft (late)"
+    },
+    {
+     "kind": "event",
+     "x": 240.66,
+     "label": "30 skipped: skipped at 240.93 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 572.9,
+     "label": "30 skipped: skipped at 573.17 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)",
+     "severity": "warning"
+    },
+    {
+     "kind": "event",
+     "x": 917.27,
+     "label": "30 skipped: skipped at 917.53 s by the audio task as stale: recorder CALLOUT_STALE_SKIPPED (newer 20 ft kept)",
+     "severity": "warning"
+    }
+   ]
+  }
+ ]
+}
