@@ -52,7 +52,7 @@ This produces `emulator/dist/lidar_sim.js` and `emulator/dist/lidar_sim.wasm`.
 
 ## Run
 
-WASM and the WAV clips must be served over http (not `file://`). Serve from the
+WASM and the voice clips must be served over http (not `file://`). Serve from the
 **repo root** so both `emulator/` and `firmware/esp32s3_lidaragl/assets/` are reachable:
 
 ```powershell
@@ -66,8 +66,9 @@ start dragging), and fly.
 ## Package for the web (product demo)
 
 `package_demo.ps1` bundles the emulator into a self-contained static site:
-`emulator/package/` (plus `lidaragl-demo.zip`), with the WAV voice masters
-copied in and `sim.js`'s audio path retargeted to the bundle. Upload the folder
+`emulator/package/` (plus `lidaragl-demo.zip`), with the firmware's own voice
+clips (`assets/clips/*.pcm`) copied in and `sim.js`'s audio path retargeted to
+the bundle. Upload the folder
 contents to any static host — all paths are relative, so it works at any URL
 depth. It must be served over http(s) (WASM won't load from `file://`).
 
@@ -129,18 +130,14 @@ Every number you hear and every state you see comes from the compiled
 
 - `callouts.c` is intentionally **not** compiled into the WASM: its only pure
   piece shares a translation unit with embedded-binary (`_binary_*_pcm`) symbols
-  that don't exist outside the firmware build. The emulator doesn't need it — the
-  callout WAVs are named by height (`50.wav`), which comes straight from the
-  profile's callout list.
+  that don't exist outside the firmware build. The emulator doesn't need it:
+  sim.js maps each height to the same clip name (`50` -> `fifty.pcm`).
 - No existing firmware source is modified; the `emulator/` directory is invisible
   to the ESP-IDF build (`firmware/esp32s3_lidaragl/main/CMakeLists.txt` uses an explicit source list).
-- The manual config menu speaks its prompts from the WAV masters in
-  `firmware/esp32s3_lidaragl/assets/original_audio/`. Two pieces (`mono`, `config_mode`) currently exist
-  only as `.pcm`, with no `.wav` master — they are left out of sim.js's
-  `CONFIG_PIECE_WAV` map (probing for them would 404 on every load) and their
-  words are silently skipped, the same graceful handling the firmware applies to
-  an unembedded clip. To have them spoken in the sim too, add `mono.wav` /
-  `config_mode.wav` masters and re-list both in `CONFIG_PIECE_WAV`.
+- Every word is the firmware's own clip from `firmware/esp32s3_lidaragl/assets/clips/` (16 kHz mono 16-bit,
+  trimmed by `tools/wav_to_pcm.py` from the `original_audio/` masters). So each word starts and ends where the
+  box's does, and the D-069 voice plan plans with the box's word lengths. The masters carry silence (0.35 s before
+  "forty"), which made the plan skip rungs the box speaks.
 - The demo cache-busts itself with a `?v=` query on `sim.js`, the
   `dist/lidar_sim.js` import, and the `.wasm` fetch. When shipping a changed
   build, bump the version in all three spots (one in `index.html`, two in

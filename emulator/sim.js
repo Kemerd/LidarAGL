@@ -20,22 +20,29 @@
 // scripts "fresh" for days, so a plain reload pins visitors to a stale build.
 // Bump the version HERE, in ASSET_VER below (the .wasm fetch), and on the sim.js
 // <script> tag in index.html together whenever the build changes.
-import createLidarSim from './dist/lidar_sim.js?v=3';
+import createLidarSim from './dist/lidar_sim.js?v=4';
 
 /* =============================================================================
  *  Constants
  * ===========================================================================*/
 
-// Where the real callout recordings live, relative to index.html. We serve from
-// the repo root so ../firmware/esp32s3_lidaragl/assets reaches the firmware's
-// audio masters. NOTE: the standalone-site packager (package_demo.ps1) rewrites
-// this literal to './audio' so the deployed demo is fully self-contained — keep
-// it on one line.
-const AUDIO_BASE = '../firmware/esp32s3_lidaragl/assets/original_audio';
+// The firmware's own voice clips, relative to index.html. These are the trimmed
+// .pcm files the firmware embeds (16 kHz mono signed 16-bit little-endian, made
+// from the original_audio/ masters by tools/wav_to_pcm.py), so the emulator
+// plays exactly the box's audio and the D-069 voice plan plans with exactly the
+// box's word lengths. We serve from the repo root so
+// ../firmware/esp32s3_lidaragl/assets reaches them. NOTE: the standalone-site
+// packager (package_demo.ps1) rewrites this literal to './audio' so the
+// deployed demo is fully self-contained — keep it on one line.
+const CLIP_BASE = '../firmware/esp32s3_lidaragl/assets/clips';
+
+// The sample rate of those clips: the firmware's DAC and every clip in
+// assets/clips/ run at 16 kHz, so a decoded buffer is stamped with it directly.
+const CLIP_RATE_HZ = 16000;
 
 // Asset version for the .wasm cache-buster (see the import note above). Keep it
 // in lockstep with the ?v= literals on the dist import and the index.html tag.
-const ASSET_VER = '3';
+const ASSET_VER = '4';
 
 // Human-readable names for the sm_state_t enum (must match the C order:
 // ST_GROUND=0, ST_CLIMB=1, ST_ARMED=2, ST_CRUISE=3, ST_DESCENT=4).
@@ -51,33 +58,40 @@ const STATE_COLORS = {
 };
 
 // The full union of callout heights across both profiles, so we can preload
-// every WAV once regardless of which profile is active.
+// every clip once regardless of which profile is active.
 const ALL_CALLOUT_FT = [600, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10];
 
+// Callout height -> the firmware's clip name for that rung's number: the same
+// names firmware/esp32s3_lidaragl/main/callouts.c embeds (fifty.pcm ->
+// _binary_fifty_pcm).
+const CALLOUT_CLIP = {
+  600: 'six_hundred', 500: 'five_hundred', 400: 'four_hundred', 300: 'three_hundred',
+  200: 'two_hundred', 100: 'one_hundred', 50: 'fifty', 40: 'forty', 30: 'thirty',
+  20: 'twenty', 10: 'ten',
+};
+
 // Spoken config-menu prompt pieces, mirroring the firmware's config_clip_piece
-// set (see callouts.c). Keyed by the same names the firmware uses; the value is
-// the WAV filename in original_audio/. Two pieces (mono, config_mode) exist only
-// as firmware .pcm with no WAV master, so they are deliberately NOT listed —
-// probing for them would 404 on every load. schedulePieceAt() already tolerates
-// an absent piece (it just adds no gap, the firmware's graceful "unembedded
-// clip" handling), so recording a master and re-listing it here is all it takes
-// to have it spoken.
-const CONFIG_PIECE_WAV = {
-  chirp:              'chirp.wav',
-  stereo:             'stereo.wav',
-  callouts_and_tone:  'callouts_and_tone.wav',
-  callouts_only:      'callouts_only.wav',
-  tone_only:          'tone_only.wav',
-  start_alt:          'callout_start_altitude.wav',
-  volume_adjustment:  'volume_adjustment.wav',
+// set (see callouts.c). Keyed by the firmware's piece names; the value is each
+// piece's clip in assets/clips/ (no extension). Every piece now has a clip, so
+// none is skipped.
+const CONFIG_PIECE_CLIP = {
+  chirp:              'chirp',
+  stereo:             'stereo',
+  mono:               'mono',
+  config_mode:        'config_mode',
+  callouts_and_tone:  'callouts_and_tone',
+  callouts_only:      'callouts_only',
+  tone_only:          'tone_only',
+  start_alt:          'callout_start_altitude',
+  volume_adjustment:  'volume_adjustment',
   // Optional-feature prompts + in-flight clips (LEVELs 5-7): the gear-check reminder,
   // the positive-rate climb call, the vario direction names, and the on/off pieces.
-  check_gear:         'check_gear.wav',
-  positive_rate:      'positive_rate.wav',
-  sink_rate:          'sink_rate.wav',
-  climb_rate:         'climb_rate.wav',
-  on:                 'on.wav',
-  off:                'off.wav',
+  check_gear:         'check_gear',
+  positive_rate:      'positive_rate',
+  sink_rate:          'sink_rate',
+  climb_rate:         'climb_rate',
+  on:                 'on',
+  off:                'off',
 };
 
 // Human-facing labels for the AUDIO_MODE_* indices (config.h). The INDEX is the
@@ -921,7 +935,7 @@ function previewBalance() {
  * the attack, recovering over the release. A coarse but faithful model of the
  * per-sample sidechain the flight loop (and the firmware preview) run.
  *
- * @param {number} ft        Callout height whose WAV to play.
+ * @param {number} ft        Callout height whose clip to play.
  * @param {number} when      audioCtx time to start.
  * @param {GainNode} duckGain  The background tone's duck node to dip.
  */
@@ -983,7 +997,7 @@ function scheduleTone(hz, ms, db, when) {
  * and NOT gated by modeCallouts — the preview always voices its number so the
  * pilot can judge voice-vs-tone balance even while auditioning a tone-only setup.
  *
- * @param {number} ft    Callout height whose WAV to play.
+ * @param {number} ft    Callout height whose clip to play.
  * @param {number} when  audioCtx time to start at.
  * @returns {number}     audioCtx time it ends (start + buffer duration).
  */
@@ -1107,7 +1121,7 @@ function openManualMenu() {
 
     document.getElementById('manualBackdrop').classList.add('open');
 
-    // Entry: chirp + "config mode" (config_mode has no WAV master -> skipped),
+    // Entry: chirp + "config mode" (config_mode now speaks from its clip),
     // then announce the starting mode, mirroring run_config_menu()'s opening.
     let when = audioCtx.currentTime + 0.05;
     when = schedulePieceAt('chirp', when) + 0.08;
@@ -1135,7 +1149,7 @@ function announceModeManual(startWhen) {
   schedulePieceAt(stream, when);
 }
 
-/** Speak a callout height for the start-alt level via its number WAV. */
+/** Speak a callout height for the start-alt level via its number clip. */
 function announceCapManual() {
   const asc = [...cfg.callouts].sort((a, b) => a - b);
   scheduleCalloutAt(asc[manCapIdx], audioCtx.currentTime + 0.05);
@@ -1604,32 +1618,55 @@ function setupAudioGraph() {
 }
 
 /**
- * Decode every callout WAV once into an AudioBuffer keyed by its height. A
+ * Fetch one of the firmware's voice clips and decode it into an AudioBuffer.
+ * The clips are the headerless raw PCM the firmware embeds (assets/clips/*.pcm:
+ * 16 kHz mono signed 16-bit little-endian), so there is no header to parse —
+ * every two bytes are one little-endian sample, scaled into [-1, 1). Throws on
+ * a missing file or a body that is not a whole number of 16-bit samples.
+ *
+ * @param {string} stem  Clip name in assets/clips/, without its .pcm extension.
+ * @returns {Promise<AudioBuffer>}  Mono buffer at CLIP_RATE_HZ.
+ */
+async function fetchClip(stem) {
+  const res = await fetch(`${CLIP_BASE}/${stem}.pcm`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const bytes = await res.arrayBuffer();
+  if (bytes.byteLength === 0 || (bytes.byteLength % 2) !== 0) {
+    throw new Error('empty or odd-length PCM');
+  }
+  const n = bytes.byteLength / 2;                    // one 16-bit sample per two bytes
+  const buf = audioCtx.createBuffer(1, n, CLIP_RATE_HZ);
+  const view = new DataView(bytes);
+  const ch0 = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    ch0[i] = view.getInt16(2 * i, true) / 32768;     // int16 LE -> [-1, 1)
+  }
+  return buf;
+}
+
+/**
+ * Load every voice clip once into an AudioBuffer: the callout rungs keyed by
+ * their height, and the config-menu pieces keyed by their firmware name. A
  * missing file is tolerated (skipped + logged) so a partial asset set still runs.
  */
 async function loadCallouts() {
   await Promise.all(ALL_CALLOUT_FT.map(async (ft) => {
     try {
-      const res = await fetch(`${AUDIO_BASE}/${ft}.wav`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const buf = await audioCtx.decodeAudioData(await res.arrayBuffer());
+      const buf = await fetchClip(CALLOUT_CLIP[ft]);
       calloutBuffers.set(ft, buf);
       // Precompute this clip's sidechain envelope with the SAME one-pole follower
       // the firmware runs over the PCM, so the emulated duck tracks the identical
       // voice contour the DAC would (see precomputeEnv / audio.c).
       calloutEnv.set(ft, precomputeEnv(buf));
     } catch (e) {
-      console.warn(`callout ${ft}.wav unavailable:`, e.message);
+      console.warn(`callout ${CALLOUT_CLIP[ft]}.pcm unavailable:`, e.message);
     }
   }));
 
-  // Also decode the spoken config-menu prompt pieces (mono/config_mode have no
-  // WAV master yet and are silently skipped, like an absent firmware clip).
-  await Promise.all(Object.entries(CONFIG_PIECE_WAV).map(async ([name, file]) => {
+  // Also load the spoken config-menu prompt pieces (every piece has a clip now).
+  await Promise.all(Object.entries(CONFIG_PIECE_CLIP).map(async ([name, stem]) => {
     try {
-      const res = await fetch(`${AUDIO_BASE}/${file}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const buf = await audioCtx.decodeAudioData(await res.arrayBuffer());
+      const buf = await fetchClip(stem);
       configBuffers.set(name, buf);
       // The two clips that can sound IN FLIGHT (over the presence tone) get a
       // precomputed sidechain envelope so they duck the tone just like a callout.
@@ -1637,7 +1674,7 @@ async function loadCallouts() {
         voiceEnv.set(name, precomputeEnv(buf));
       }
     } catch (e) {
-      console.warn(`config piece ${file} unavailable:`, e.message);
+      console.warn(`config piece ${stem}.pcm unavailable:`, e.message);
     }
   }));
 }
@@ -1703,9 +1740,10 @@ function playGearCheckAfter(ft) {
 const VOICE_BLOCK_S = 128 / 16000;
 
 /**
- * Seconds the voice is busy for one queued clip: the clip's own duration plus
- * one render block, mirroring app_main.c's clip_voice_s(). A missing clip (not
- * decoded yet, or the rung not voiced) is 0 — "unknown", which never skips.
+ * Seconds the voice is busy for one queued clip: the duration of the firmware's
+ * own clip plus one render block, mirroring app_main.c's clip_voice_s(). A
+ * missing clip (not decoded yet, or the rung not voiced) is 0 — "unknown",
+ * which never skips.
  *
  * @param {AudioBuffer?} buf  The decoded clip, or nothing.
  * @returns {number} Busy seconds (>= 0).
@@ -1748,7 +1786,7 @@ function pushVoicePlan() {
  * through the master node so the live volume offset trims it (the menu prompts
  * go through the same DAC path on hardware). A missing piece adds no gap.
  *
- * @param {string} name  Key into CONFIG_PIECE_WAV / configBuffers.
+ * @param {string} name  Key into CONFIG_PIECE_CLIP / configBuffers.
  * @param {number} when  audioCtx time to start at.
  * @returns {number}     audioCtx time it ends.
  */

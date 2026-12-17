@@ -8,19 +8,18 @@
 
       emulator/package/
         index.html            the demo page, unchanged
-        sim.js                AUDIO_BASE rewritten to the bundled ./audio dir
+        sim.js                CLIP_BASE rewritten to the bundled ./audio dir
         dist/lidar_sim.js     the compiled firmware (Emscripten glue)
         dist/lidar_sim.wasm   the compiled firmware (WebAssembly binary)
-        audio/*.wav           the callout / config-prompt voice masters
+        audio/*.pcm           the firmware's own voice clips
 
-  The repo layout serves audio from
-  ../firmware/esp32s3_lidaragl/assets/original_audio (reached from the repo
-  root, one level above the emulator), which doesn't exist on a standalone
-  host — so the ONE edit
-  this script makes is rewriting sim.js's AUDIO_BASE literal to './audio' and
-  copying the WAV masters alongside. Every other path in the demo is already
-  relative, so the folder works from any URL depth (site.com/, site.com/demo/,
-  wherever).
+  The repo layout serves the firmware's clips from
+  ../firmware/esp32s3_lidaragl/assets/clips (reached from the repo root, one
+  level above the emulator), which doesn't exist on a standalone host — so the
+  ONE edit this script makes is rewriting sim.js's CLIP_BASE literal to
+  './audio' and copying the firmware's own .pcm clips alongside. Every other
+  path in the demo is already relative, so the folder works from any URL depth
+  (site.com/, site.com/demo/, wherever).
 
   Usage (from anywhere):
       ./package_demo.ps1            # build folder + lidaragl-demo.zip
@@ -43,7 +42,7 @@ $ErrorActionPreference = 'Stop'
 $EmuDir   = $PSScriptRoot
 $RepoRoot = Split-Path $EmuDir -Parent
 $DistDir  = Join-Path $EmuDir 'dist'
-$AudioSrc = Join-Path $RepoRoot 'firmware\esp32s3_lidaragl\assets\original_audio'
+$AudioSrc = Join-Path $RepoRoot 'firmware\esp32s3_lidaragl\assets\clips'
 $OutDir   = Join-Path $EmuDir 'package'
 $ZipPath  = Join-Path $EmuDir 'lidaragl-demo.zip'
 
@@ -67,14 +66,14 @@ New-Item -ItemType Directory -Force (Join-Path $OutDir 'audio') | Out-Null
 Copy-Item (Join-Path $EmuDir 'index.html') $OutDir
 
 # ---- 4. sim.js with the audio path retargeted ----------------------------------
-# The dev tree fetches WAVs from ../firmware/esp32s3_lidaragl/assets/original_audio
-# (served from the repo root); the package bundles them in ./audio instead. The
-# literal below is kept on one line in sim.js specifically so this replace stays
-# deterministic.
+# The dev tree fetches the firmware's clips from
+# ../firmware/esp32s3_lidaragl/assets/clips (served from the repo root); the
+# package bundles them in ./audio instead. The literal below is kept on one line
+# in sim.js specifically so this replace stays deterministic.
 $SimJs   = Get-Content (Join-Path $EmuDir 'sim.js') -Raw
-$DevPath = "'../firmware/esp32s3_lidaragl/assets/original_audio'"
+$DevPath = "'../firmware/esp32s3_lidaragl/assets/clips'"
 if ($SimJs.IndexOf($DevPath) -lt 0) {
-    throw "sim.js no longer contains the AUDIO_BASE literal $DevPath - update package_demo.ps1 to match."
+    throw "sim.js no longer contains the CLIP_BASE literal $DevPath - update package_demo.ps1 to match."
 }
 $SimJs = $SimJs.Replace($DevPath, "'./audio'")
 Set-Content -Path (Join-Path $OutDir 'sim.js') -Value $SimJs -Encoding utf8NoBOM
@@ -85,10 +84,10 @@ Set-Content -Path (Join-Path $OutDir 'sim.js') -Value $SimJs -Encoding utf8NoBOM
 Copy-Item (Join-Path $DistDir 'lidar_sim.js')   (Join-Path $OutDir 'dist')
 Copy-Item (Join-Path $DistDir 'lidar_sim.wasm') (Join-Path $OutDir 'dist')
 
-# ---- 6. The voice masters -------------------------------------------------------
-# Only the .wav masters: the .pcm clips are firmware-embed format the browser
-# can't decode, and editor sidecar files (.asd) / notes have no business shipping.
-$WavFiles = Get-ChildItem $AudioSrc -Filter '*.wav'
+# ---- 6. The voice clips ---------------------------------------------------------
+# The package ships the firmware's own .pcm clips — the very files the firmware
+# embeds (16 kHz mono signed 16-bit LE), which sim.js decodes as raw PCM.
+$WavFiles = Get-ChildItem $AudioSrc -Filter '*.pcm'
 $WavFiles | Copy-Item -Destination (Join-Path $OutDir 'audio')
 
 # ---- 7. Zip it ------------------------------------------------------------------
@@ -107,6 +106,6 @@ Write-Host ''
 Write-Host '[package] Deploy notes:'
 Write-Host '  - Upload the folder contents anywhere on a static host; all paths are'
 Write-Host '    relative, so site.com/demo/ or site.com/ both work.'
-Write-Host '  - Must be served over http(s) - file:// cannot load WASM or fetch WAVs.'
+Write-Host '  - Must be served over http(s) - file:// cannot load WASM or fetch clips.'
 Write-Host '  - The host should serve .wasm as application/wasm (every mainstream'
 Write-Host '    static host - GitHub Pages, Netlify, Cloudflare, S3 - already does).'
