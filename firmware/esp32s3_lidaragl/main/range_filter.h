@@ -196,6 +196,15 @@ typedef struct {
     bool     stream_real;   /**< Last finalize: most recent samples are real.  */
     bool     above_ceiling; /**< LOST because we flew out the TOP of range.     */
     uint32_t ceiling_polls; /**< Consecutive drains supporting that verdict.   */
+
+    /* --- Out of reach, and what the sensor has said since power-up. ---------
+     *     A sensor that keeps ANSWERING "no return" after losing a high track
+     *     is out of reach, not broken (see rf_beyond_reach). The lifetime
+     *     counts let the boot tell "no return" from "no bytes" (D-076).      */
+    bool     beyond_reach;  /**< LOST high, the sensor still saying "no return".*/
+    float    answer_age_s;  /**< Time since a drain last carried any sample.   */
+    uint32_t seen_real;     /**< Samples that passed the gates since init.     */
+    uint32_t seen_void;     /**< No-return slots since init.                   */
 } range_filter_t;
 
 /**
@@ -305,5 +314,41 @@ float rf_rate_fps(const range_filter_t *f);
 
 /** @brief The current track state (SEARCH / TRACK / COAST / LOST). */
 rf_state_t rf_track_state(const range_filter_t *f);
+
+/**
+ * @brief Whether the ground has simply gone out of the sensor's REACH: the
+ *        track was lost high and the sensor is still answering "no return".
+ *
+ * @details Becomes true when the track is LOST, a drain carried a sample
+ *          within the last LOST_SIGNAL_MUTE_MS (the sensor is answering:
+ *          no-returns, or the erroneous distances the SF30 sends before them),
+ *          and the track was lost at or above RANGE_REACH_FLOOR_FRAC of the
+ *          sensor's ceiling. That is a
+ *          climb (or a pass) beyond what the surface returns from: normal
+ *          flight, not a failure. It then holds while the track stays LOST and
+ *          samples keep arriving (the ground coming back into reach sends
+ *          returns before a new track confirms). A line that goes SILENT (no
+ *          bytes, or only drains the UART condemned) stops being "answering"
+ *          within LOST_SIGNAL_MUTE_MS, and a track lost LOW is never out of
+ *          reach, so a dead sensor still reads as one. Drives the in-air
+ *          sensor-failure alert in the logic task.
+ */
+bool rf_beyond_reach(const range_filter_t *f);
+
+/**
+ * @brief How many samples the sensor has sent since rf_init(), by verdict.
+ *
+ * @details @p n_real counts samples that passed the validity gates; @p n_void
+ *          counts no-return slots: the same test rf_push_cm() applies (the
+ *          lost-signal band, the lens floor, beyond the ceiling). Samples of a
+ *          drain the UART condemned (rf_drain_abort) are not counted: they
+ *          were never readings. Both saturate. The boot uses them to tell a
+ *          sensor answering only "no return" from a silent line (D-076).
+ *
+ * @param f       Filter (NULL -> both 0).
+ * @param n_real  [out] Gate-passing samples (may be NULL).
+ * @param n_void  [out] No-return slots (may be NULL).
+ */
+void rf_sample_counts(const range_filter_t *f, uint32_t *n_real, uint32_t *n_void);
 
 #endif /* LIDARAGL_RANGE_FILTER_H */

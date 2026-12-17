@@ -2075,6 +2075,218 @@ static void test_reentry_must_be_reachable(void)
                 "unreachable re-entry: the 100 rung stays armed for the real descent");
 }
 
+/* ---------------------------------------------------------------------------
+ *  OUT OF REACH vs a dead sensor (the in-air sensor alert).
+ *
+ *  Every departure climbs the ground out of the sensor's reach: concrete at
+ *  the ceiling, grass from ~250 ft. The sensor keeps answering with its
+ *  lost-signal value, and the data goes stale after LOST_SIGNAL_MUTE_MS. The
+ *  alert used to chirp that, four times a sortie. rf_beyond_reach() must call
+ *  such a climb OUT OF REACH before the data goes stale, at every cadence the
+ *  box polls at, and must stop calling it so the moment the sensor stops
+ *  answering (silent line, or only drains the UART condemned), or when the
+ *  track was lost too low for any surface to explain.
+ * ------------------------------------------------------------------------- */
+
+/*  One poll of a climb: the true range is top_ft + climb_fps * t; a range
+ *  beyond reach_ft comes back as the sensor's lost-signal value. A SILENT poll
+ *  sends nothing; an ABORTED poll's bytes are condemned by the UART.         */
+typedef enum { REACH_TALK = 0, REACH_SILENT, REACH_ABORTED } reach_line_t;
+
+static void reach_poll(range_filter_t *f, float t0, float dt, float top_ft,
+                       float climb_fps, float reach_ft, reach_line_t line)
+{
+    if (line != REACH_SILENT) {
+        int n = (int)(SENSOR_HZ_T * dt + 0.5f);
+        if (n < 1) n = 1;
+        if (n > RANGE_DRAIN_MEDIAN_N) n = RANGE_DRAIN_MEDIAN_N;
+        for (int j = 0; j < n; ++j) {
+            float ts  = t0 + dt * (float)(j + 1) / (float)n;
+            float rng = top_ft + climb_fps * ts + texture(ts);
+            rf_push_cm(f, (rng > reach_ft) ? CM_SENTINEL
+                                           : (float)(int)(ft_cm(rng) + 0.5f));
+        }
+        if (line == REACH_ABORTED) {
+            rf_drain_abort(f);
+        }
+    }
+    (void)fin(f, dt, NULL);
+}
+
+/*  Climb from top_ft at climb_fps until reach_ft is passed, then keep polling.
+ *  Returns how long after the loss rf_beyond_reach() first said so (-1:
+ *  never within 5 s) and whether it ever said so while the track was live.  */
+static float climb_out_of_reach(range_filter_t *f, float dt, float top_ft,
+                                float climb_fps, float reach_ft, bool *early)
+{
+    float t_loss = (reach_ft - top_ft) / climb_fps;
+    float first  = -1.0f;
+    *early = false;
+    for (float t = 0.0f; t < t_loss + 5.0f; t += dt) {
+        reach_poll(f, t, dt, top_ft, climb_fps, reach_ft, REACH_TALK);
+        if (rf_beyond_reach(f)) {
+            if (t + dt < t_loss) {
+                *early = true;
+            } else if (first < 0.0f) {
+                first = t + dt - t_loss;
+            }
+        }
+    }
+    return first;
+}
+
+static void test_beyond_reach(void)
+{
+    const float stale_s   = (float)LOST_SIGNAL_MUTE_MS / 1000.0f;
+    const float cadences[] = { 0.025f, 0.05f, 0.50f, 0.75f };
+    char msg[160];
+
+    for (size_t c = 0; c < sizeof cadences / sizeof cadences[0]; ++c) {
+        float dt = cadences[c];
+
+        /*  Grass: returns stop at 280 ft of range on a 1500 ft/min climb. */
+        range_filter_t f;
+        rf_init(&f, SF30C_PROFILE.max_range_ft);
+        bool early = false;
+        float first = climb_out_of_reach(&f, dt, 150.0f, 25.0f, 280.0f, &early);
+        snprintf(msg, sizeof msg, "%3.0f ms polls, grass (lost at 280 ft): out of reach "
+                 "%.2f s after the loss, before the data goes stale (%.2f s)",
+                 (double)(dt * 1000.0f), (double)first, (double)stale_s);
+        ASSERT_TRUE(first >= 0.0f && first <= stale_s, msg);
+        snprintf(msg, sizeof msg, "%3.0f ms polls, grass: never out of reach while tracking",
+                 (double)(dt * 1000.0f));
+        ASSERT_TRUE(!early, msg);
+
+        /*  The line then goes SILENT: no longer answering, so no longer out
+         *  of reach, within the stale time plus one poll.                    */
+        float t = 0.0f, gone = -1.0f;
+        for (; t < 3.0f; t += dt) {
+            reach_poll(&f, 0.0f, dt, 0.0f, 0.0f, 0.0f, REACH_SILENT);
+            if (!rf_beyond_reach(&f) && gone < 0.0f) {
+                gone = t + dt;
+            }
+        }
+        snprintf(msg, sizeof msg, "%3.0f ms polls: a line gone silent above reach is a "
+                 "failure again after %.2f s (bound %.2f s)",
+                 (double)(dt * 1000.0f), (double)gone, (double)(stale_s + dt));
+        ASSERT_TRUE(gone > 0.0f && gone <= stale_s + dt + 1e-3f, msg);
+
+        /*  The ground comes back into reach on the way down: returns arrive
+         *  before a new track is confirmed, the data is still stale, and that
+         *  is the explanation ending, not a fault. Out of reach must hold for
+         *  every poll the track is still LOST, and end with the new track.   */
+        rf_init(&f, SF30C_PROFILE.max_range_ft);
+        (void)climb_out_of_reach(&f, dt, 150.0f, 25.0f, 280.0f, &early);
+        bool held = true, tracked = false;
+        for (t = 0.0f; t < 4.0f && !tracked; t += dt) {
+            reach_poll(&f, t, dt, 300.0f, -25.0f, 280.0f, REACH_TALK);
+            if (rf_track_state(&f) == RF_LOST) {
+                held &= rf_beyond_reach(&f);
+            } else if (rf_track_state(&f) == RF_TRACK) {
+                tracked = true;
+            }
+        }
+        snprintf(msg, sizeof msg, "%3.0f ms polls: back into reach, out of reach holds "
+                 "until the new track (held %d, tracked %d, now %d)",
+                 (double)(dt * 1000.0f), (int)held, (int)tracked, (int)rf_beyond_reach(&f));
+        ASSERT_TRUE(held && tracked && !rf_beyond_reach(&f), msg);
+
+        /*  Concrete: returns to the ceiling, then beyond it. */
+        rf_init(&f, SF30C_PROFILE.max_range_ft);
+        first = climb_out_of_reach(&f, dt, 250.0f, 25.0f, 340.0f, &early);
+        snprintf(msg, sizeof msg, "%3.0f ms polls, concrete (lost at 340 ft): out of "
+                 "reach %.2f s after the loss", (double)(dt * 1000.0f), (double)first);
+        ASSERT_TRUE(first >= 0.0f && first <= stale_s && !early, msg);
+
+        /*  Only condemned drains after the loss: not answering either. */
+        gone = -1.0f;
+        for (t = 0.0f; t < 3.0f; t += dt) {
+            reach_poll(&f, 0.0f, dt, 400.0f, 0.0f, 340.0f, REACH_ABORTED);
+            if (!rf_beyond_reach(&f) && gone < 0.0f) {
+                gone = t + dt;
+            }
+        }
+        snprintf(msg, sizeof msg, "%3.0f ms polls: only condemned drains above reach is a "
+                 "failure again after %.2f s", (double)(dt * 1000.0f), (double)gone);
+        ASSERT_TRUE(gone > 0.0f && gone <= stale_s + dt + 1e-3f, msg);
+
+        /*  Lost LOW: a level track at 120 ft of range, then nothing but
+         *  no-returns. No surface explains that: never out of reach.         */
+        rf_init(&f, SF30C_PROFILE.max_range_ft);
+        bool ever = false;
+        for (t = 0.0f; t < 6.0f; t += dt) {
+            reach_poll(&f, t, dt, 120.0f, 0.0f, (t < 2.0f) ? 500.0f : 0.0f, REACH_TALK);
+            ever |= rf_beyond_reach(&f);
+        }
+        snprintf(msg, sizeof msg, "%3.0f ms polls: a track lost at 120 ft is never "
+                 "out of reach", (double)(dt * 1000.0f));
+        ASSERT_TRUE(!ever && rf_track_state(&f) == RF_LOST, msg);
+
+        /*  Just under the floor (RANGE_REACH_FLOOR_FRAC of the ceiling). */
+        float floor_ft = SF30C_PROFILE.max_range_ft * RANGE_REACH_FLOOR_FRAC;
+        rf_init(&f, SF30C_PROFILE.max_range_ft);
+        first = climb_out_of_reach(&f, dt, floor_ft - 60.0f, 10.0f, floor_ft - 8.0f, &early);
+        snprintf(msg, sizeof msg, "%3.0f ms polls: lost 8 ft under the %.0f ft floor: "
+                 "never out of reach", (double)(dt * 1000.0f), (double)floor_ft);
+        ASSERT_TRUE(first < 0.0f && !early, msg);
+    }
+
+    /*  Never locked (a boot above reach): nothing to have lost. */
+    range_filter_t f;
+    rf_init(&f, SF30C_PROFILE.max_range_ft);
+    for (int i = 0; i < 40; ++i) {
+        push_n(&f, CM_SENTINEL, 4);
+        (void)fin(&f, 0.05f, NULL);
+    }
+    ASSERT_TRUE(!rf_beyond_reach(&f) && rf_track_state(&f) == RF_SEARCH,
+                "never locked: SEARCH, not out of reach");
+    ASSERT_TRUE(!rf_beyond_reach(NULL), "NULL filter: not out of reach");
+}
+
+/* ---------------------------------------------------------------------------
+ *  What the sensor has said since power-up (the boot's D-076 question).
+ * ------------------------------------------------------------------------- */
+static void test_sample_counts(void)
+{
+    range_filter_t f;
+    rf_init(&f, SF30C_PROFILE.max_range_ft);
+    uint32_t nr = 99u, nv = 99u;
+    rf_sample_counts(&f, &nr, &nv);
+    ASSERT_TRUE(nr == 0u && nv == 0u, "fresh filter: nothing heard");
+
+    /* A silent interval counts nothing. */
+    (void)fin(&f, 0.05f, NULL);
+    rf_sample_counts(&f, &nr, &nv);
+    ASSERT_TRUE(nr == 0u && nv == 0u, "silent drain: nothing heard");
+
+    /* No-returns: the lost-signal value, its bit-flipped band, beyond the ceiling. */
+    push_n(&f, CM_SENTINEL, 5);
+    push_n(&f, CM_SENT_FLIP, 2);
+    push_n(&f, CM_TOO_FAR, 1);
+    (void)fin(&f, 0.1f, NULL);
+    rf_sample_counts(&f, &nr, &nv);
+    ASSERT_TRUE(nr == 0u && nv == 8u, "8 no-return slots, 0 readings");
+
+    /* A drain the UART condemned is not counted at all. */
+    push_ground_drain(&f, 6);
+    rf_drain_abort(&f);
+    (void)fin(&f, 0.1f, NULL);
+    rf_sample_counts(&f, &nr, &nv);
+    ASSERT_TRUE(nr == 0u && nv == 8u, "condemned drain: not counted");
+
+    /* Real readings. */
+    push_ground_drain(&f, 4);
+    (void)fin(&f, 0.1f, NULL);
+    rf_sample_counts(&f, &nr, &nv);
+    ASSERT_TRUE(nr == 4u && nv == 8u, "4 readings counted");
+
+    /* NULL-safe both ways. */
+    rf_sample_counts(NULL, &nr, &nv);
+    ASSERT_TRUE(nr == 0u && nv == 0u, "NULL filter: zero counts");
+    rf_sample_counts(&f, NULL, NULL);
+    ASSERT_TRUE(true, "NULL outputs: no crash");
+}
+
 int main(void)
 {
     printf("== range_filter ==\n");
@@ -2113,6 +2325,8 @@ int main(void)
     test_trees_do_not_spend_rungs();
     test_late_rung_window_end_to_end();
     test_reentry_must_be_reachable();
+    test_beyond_reach();
+    test_sample_counts();
 
     TEST_SUMMARY();
     return TEST_EXIT_CODE();

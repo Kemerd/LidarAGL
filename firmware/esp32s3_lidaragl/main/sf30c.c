@@ -76,6 +76,13 @@ void sf30c_set_min_range(float min_range_ft)
              (double)s_rf.min_range_ft);
 }
 
+void sf30c_sample_counts(uint32_t *n_real, uint32_t *n_void)
+{
+    /*  A plain read of two counters the boot reads before the sensor task
+     *  exists, so nothing else is writing them.                              */
+    rf_sample_counts(&s_rf, n_real, n_void);
+}
+
 /* ---- UART setup ---------------------------------------------------------- */
 
 void sf30c_init(void)
@@ -575,6 +582,9 @@ void sensor_task(void *arg)
                 .break_reentry = rf_break_reentry(&s_rf),
                 /*  SEARCH/TRACK/COAST/LOST, for the flight recorder.           */
                 .track_state = (uint8_t)rf_track_state(&s_rf),
+                /*  Lost high with the sensor still answering "no return":
+                 *  out of reach, so the in-air alert stays quiet.             */
+                .beyond_reach = rf_beyond_reach(&s_rf),
             };
             /* Overwrite so the logic task always sees the freshest sample with
              * no backlog lag — essential for on-time callouts.                */

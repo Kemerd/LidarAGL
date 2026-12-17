@@ -891,8 +891,17 @@ static void case_dead_sensor(void)
     double t_s = (is >= 0) ? (double)w.lines[is].t_us / 1e6 : -1.0;
     fwt_check(is >= 0 && t_s * 1000.0 <= bound_ms, "silent-sensor warning in time",
               "at %.3f s (bound %.0f ms)", t_s, bound_ms);
+    /*  D-076: "please reset unit on the ground" is for readings that disagree
+     *  with the stored ground. A dead sensor gave none: the chirp above is its
+     *  alert, the box runs on the fallback reference, and nothing is spoken.
+     *  (Before D-076 this case required the calibration chirp and voice.)    */
     long ic = fwt_find_line(&w, "calibration error; using", 0);
-    fwt_check(ic >= 0, "calibration error annunciated", "%s", ic >= 0 ? fwt_line_text(&w, (size_t)ic) : "missing");
+    long in = fwt_find_line(&w, "no stored ground and no reading", 0);
+    fwt_check(ic < 0 && in >= 0, "no reading: fallback reference, no calibration voice (D-076)",
+              "%s", in >= 0 ? fwt_line_text(&w, (size_t)in) : (ic >= 0 ? fwt_line_text(&w, (size_t)ic) : "missing"));
+    long ia = fwt_find_line(&w, "silent sensor at boot, height unknown -> seeding ARMED", 0);
+    fwt_check(ia >= 0, "height unknown: seeded armed, ladder hot (D-076)", "%s",
+              ia >= 0 ? fwt_line_text(&w, (size_t)ia) : "missing");
     /* Clip lengths from the firmware's own manifest (mono s16 at SAMPLE_RATE). */
     const clip_t *chirp = callout_chirp();
     const clip_t *voice = callout_calib_voice();
@@ -908,15 +917,14 @@ static void case_dead_sensor(void)
         fwt_check(chirp_s > 0.0 && fmax(l, r) >= TONE_FLOOR_DB, "silent-sensor chirp audible",
                   "L %.1f / R %.1f dBFS over %.3f s", l, r, chirp_s);
     }
-    if (ic >= 0) {
-        /* Calibration error: chirp, then the voice (both blocking, back to back);
-         * the voice is judged over its middle, 0.1 s clear of either end.      */
-        uint64_t tc = w.lines[ic].t_us;
-        uint64_t a  = tc + (uint64_t)((chirp_s + 0.1) * 1e6);
-        uint64_t z  = tc + (uint64_t)((chirp_s + voice_s - 0.1) * 1e6);
-        double vr = (z > a) ? fwt_rms_dbfs(&w, a, z, 1, NULL) : -INFINITY;
-        fwt_check(vr >= TONE_FLOOR_DB, "calibration voice audible", "R %.1f dBFS over %.3f s",
-                  vr, (double)(z - a) / 1e6);
+    if (is >= 0) {
+        /* Where the calibration chirp and voice used to play (straight after the
+         * silent-sensor chirp, back to back): digital silence now.             */
+        uint64_t a = w.lines[is].t_us + (uint64_t)((chirp_s + 0.1) * 1e6);
+        uint64_t z = a + (uint64_t)((chirp_s + voice_s) * 1e6);
+        int pk = fwt_peak_abs(&w, a, z);
+        fwt_check(voice_s > 0.0 && pk <= 1, "no calibration chirp or voice after the silent-sensor chirp",
+                  "peak %d LSB over %.3f s", pk, (double)(z - a) / 1e6);
     }
     long ir = fwt_find_line(&w, "app: running", 0);
     fwt_check(ir >= 0, "boot completes", "%s", ir >= 0 ? "running" : "never reached \"running\"");

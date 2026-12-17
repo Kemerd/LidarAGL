@@ -294,6 +294,20 @@
 #define RANGE_CEILING_NEAR_FT      40.0f  /* last track within this of the ceiling*/
 #define RANGE_CEILING_CONFIRM_POLLS 2u    /* consecutive lost drains to confirm   */
 
+/*  Out of REACH (the in-air sensor alert). A climb takes the ground out of the
+ *  sensor's reach on every departure, and where depends on the surface: the
+ *  SF30/C saw concrete to its 328 ft ceiling, grass only from ~250 ft (the
+ *  v1.62 flight). Losing the track there while the sensor keeps answering
+ *  "no return" is normal flight, and the stale-data alert used to chirp it on
+ *  every climb (four times a sortie), which trains the pilot to ignore the one
+ *  chirp that matters. A track lost at or above this fraction of the ceiling,
+ *  with no-returns still arriving, is therefore OUT OF REACH, not a fault: no
+ *  chirp (rf_beyond_reach). 0.70 puts the SF30/C's floor at 230 ft, 20 ft
+ *  under the worst surface measured, and scales the SF30/D's to 459 ft, since
+ *  reach on a given surface scales with the sensor's own. Lower, a lost track
+ *  is not explained by reach, and a silent line never is: both still chirp.  */
+#define RANGE_REACH_FLOOR_FRAC     0.70f  /* fraction of the ceiling            */
+
 /*  Tone-path EMA (audio side, unchanged by the robust-filter work).            */
 #define TONE_EMA_ALPHA    0.12f       /* tone path (smoother, a little laggy)   */
 

@@ -56,6 +56,10 @@ typedef struct {
                          /**< DESCENDING re-entry (rf_break_reentry()), so the   */
                          /**< late-rung window may speak a rung passed blind.    */
     uint8_t  track_state;/**< rf_state_t: SEARCH/TRACK/COAST/LOST (recorder).    */
+    bool     beyond_reach;/**< The track was lost HIGH and the sensor is still   */
+                         /**< answering "no return": out of its reach, not a     */
+                         /**< failure. Gates the in-air sensor alert             */
+                         /**< (rf_beyond_reach()).                               */
 } range_sample_t;
 
 /** Tone parameters the logic task publishes for the audio task. */

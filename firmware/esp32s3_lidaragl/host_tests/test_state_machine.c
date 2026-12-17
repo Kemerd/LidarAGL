@@ -1453,6 +1453,27 @@ static void test_voice_plan_boundary(const sensor_profile_t *p)
     }
 }
 
+/* ---------------------------------------------------------------------------
+ *  D-075: the sensor-failure chirp is for the air only. sm_on_ground() is the
+ *  box's answer to "are we on the ground", from what it holds when the data
+ *  goes stale: its state and the last measured height.
+ * ------------------------------------------------------------------------- */
+static void test_on_ground(void)
+{
+    ASSERT_TRUE(sm_on_ground(ST_GROUND, 0.0f), "GROUND at 0 ft: on the ground");
+    ASSERT_TRUE(sm_on_ground(ST_GROUND, 40.0f),
+                "GROUND (disarmed, not climbing) at 40 ft: on the ground");
+    ASSERT_TRUE(sm_on_ground(ST_ARMED, 1.0f), "armed roll-out at 1 ft: on the ground");
+    ASSERT_TRUE(sm_on_ground(ST_DESCENT, GROUND_BAND_FT),
+                "DESCENT at the band edge: on the ground");
+    ASSERT_TRUE(!sm_on_ground(ST_DESCENT, GROUND_BAND_FT + 0.1f),
+                "DESCENT just above the band: in the air");
+    ASSERT_TRUE(!sm_on_ground(ST_CLIMB, 5.0f), "CLIMB at 5 ft: in the air");
+    ASSERT_TRUE(!sm_on_ground(ST_CRUISE, 328.0f), "CRUISE: in the air");
+    ASSERT_TRUE(!sm_on_ground(ST_ARMED, NAN), "NaN height while armed: in the air (keeps the alert)");
+    ASSERT_TRUE(sm_on_ground(ST_GROUND, NAN), "GROUND state with a NaN height: on the ground");
+}
+
 int main(void)
 {
     const sensor_profile_t *profiles[2] = { &SF30C_PROFILE, &SF30D_PROFILE };
@@ -1483,6 +1504,7 @@ int main(void)
         test_low_rungs_win(p);
         test_voice_plan_boundary(p);
     }
+    test_on_ground();
     printf("-- profile-specific high callouts --\n");
     test_high_callouts_profile_specific();
 

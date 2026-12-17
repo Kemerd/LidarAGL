@@ -45,6 +45,45 @@ typedef struct {
 } boot_result_t;
 
 /**
+ * @brief What the sensor said during the boot ground fill (D-076).
+ *
+ * @details The fill used to know only "a valid reading or not", so a box
+ *          reset above the sensor's reach (every sample the no-return value)
+ *          was handled exactly like a dead sensor: chirps, "please reset unit
+ *          on the ground", and a parked, disarmed seed for the approach it was
+ *          flying. The two are opposites: one sensor is answering, the other
+ *          is not.
+ */
+typedef enum {
+    BOOT_FILL_READINGS = 0, /**< At least one usable reading: resolve as ever.  */
+    BOOT_FILL_NO_RETURN,    /**< The sensor answered, every sample a no-return:
+                                 airborne above its reach. Armed and quiet.    */
+    BOOT_FILL_SILENT,       /**< No usable reading and no no-return either: a
+                                 silent line, or nothing it said could be
+                                 trusted. The sensor-fault alert.              */
+} boot_fill_t;
+
+/**
+ * @brief Classify the boot ground fill by what the sensor said (D-076).
+ *
+ * @details "No return" is the range filter's own no-return test
+ *          (rf_push_cm(): the lost-signal band, the lens floor, beyond the
+ *          ceiling), counted by rf_sample_counts(), never a constant of its
+ *          own: the lost-signal value is SF30_LOST_SIGNAL_CM wherever it is
+ *          decided. A fill with no usable reading is NO_RETURN only when the
+ *          sensor's no-returns outnumber the samples that passed the gates
+ *          (the filter's lost vote, a majority: out of reach the SF30 still
+ *          slips in erroneous distances, none of which became a reading);
+ *          anything else without a usable reading is SILENT.
+ *
+ * @param have_reading  The fill (or the latest read) produced a usable reading.
+ * @param n_real        Gate-passing samples the sensor sent during the fill.
+ * @param n_void        No-return samples the sensor sent during the fill.
+ * @return              The class.
+ */
+boot_fill_t boot_classify_fill(bool have_reading, uint32_t n_real, uint32_t n_void);
+
+/**
  * @brief Initialise NVS (erase-retry on version mismatch) for the boot buffer.
  */
 void boot_buffer_init(void);

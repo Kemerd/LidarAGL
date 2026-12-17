@@ -973,6 +973,14 @@ static void logic_task(void *arg)
     int64_t last_good_us = esp_timer_get_time();
     bool    tone_muted   = false;
 
+    /*  The sensor-failure alert, once per stale episode. It is decided when the
+     *  data goes stale, but may wait while the ground is merely out of the
+     *  sensor's REACH (a climb): it is owed the moment that stops being the
+     *  explanation (the line goes silent) for as long as the episode lasts.
+     *  reach_logged keeps the "out of reach" console line to one per episode. */
+    bool    alert_pending = false;
+    bool    reach_logged  = false;
+
     /*  Flight-recorder pacing. A decision record is written at most every
      *  FLOG_DECISION_MIN_MS — EXCEPT that any tick where something discrete
      *  changed (state, arming, the per-rung mask, a fire, the tone or sleep
@@ -1334,12 +1342,47 @@ static void logic_task(void *arg)
                  * chirp exists to close on the ground, and it applies just as
                  * much in the air: a pilot trained on "500 ... 100 ... 50" would
                  * otherwise discover the failure on short final, or read the
-                 * silence as "not yet at the first callout". Chirp instead.     */
-                if (!out.tone_active) {
-                    audio_request_sensor_alert();
+                 * silence as "not yet at the first callout". Chirp instead.
+                 *
+                 * In the AIR only (D-075). On the ramp or the taxiway a stale
+                 * stretch is line noise or a sensor blinking through an engine
+                 * start: the console line above goes into the flight recorder,
+                 * and nothing is chirped. sm_on_ground() reads the machine's
+                 * state and the height it is holding, the last one measured.   */
+                reach_logged  = false;
+                alert_pending = false;
+                if (out.tone_active) {
+                    /* The mute itself is the cue (unchanged). */
+                } else if (sm_on_ground(out.state, agl)) {
+                    ESP_LOGW(TAG, "sensor data lost on the ground: recorded, no "
+                                  "alert (D-075)");
+                } else {
+                    alert_pending = true;
                 }
             } else {
                 ESP_LOGI(TAG, "sensor data live again -> tone restored");
+                alert_pending = false;
+            }
+        }
+
+        /*  The air alert, held while the ground is only out of REACH. Every
+         *  climb takes it there (concrete at the ceiling, grass from ~250 ft),
+         *  with the sensor still answering "no return": normal flight, and the
+         *  chirp it used to get on every departure trained the pilot to ignore
+         *  the one that matters. rf_beyond_reach() stops vouching for it within
+         *  LOST_SIGNAL_MUTE_MS of the line going silent, and never vouches for
+         *  a track lost low, so a dead sensor still chirps.                  */
+        if (alert_pending && data_stale) {
+            if (s.beyond_reach) {
+                if (!reach_logged) {
+                    reach_logged = true;
+                    ESP_LOGI(TAG, "ground out of the sensor's reach (%.0f ft, "
+                                  "no return): not a fault, no alert",
+                             (double)s.range_ft);
+                }
+            } else {
+                alert_pending = false;
+                audio_request_sensor_alert();
             }
         }
         audio_set_params(out.tone_agl, tone_on, out.vert_fps);
@@ -1827,6 +1870,22 @@ void app_main(void)
      * warning exists to catch.                                                 */
     bool have_current = cur_valid || (n_fill > 0);
 
+    /*  What the sensor SAID during the fill (D-076). "No valid reading" has two
+     *  opposite causes: a sensor answering "no return" on every sample (reset
+     *  above its reach: the 600 ft brownout) and a line saying nothing at all
+     *  (dead, unplugged, or still starting up). The first is flying and must
+     *  boot armed and quiet; only the second is the sensor-fault alert. The
+     *  counts are the range filter's own (the same no-return test it applies
+     *  to every sample), read before the sensor task starts.                 */
+    uint32_t fill_real = 0u, fill_void = 0u;
+    sf30c_sample_counts(&fill_real, &fill_void);
+    boot_fill_t fill_kind = boot_classify_fill(have_current, fill_real, fill_void);
+    ESP_LOGI(TAG, "boot fill: %u readings kept, sensor sent %u returns / %u "
+                  "no-returns -> %s", (unsigned)n_fill, (unsigned)fill_real,
+             (unsigned)fill_void,
+             (fill_kind == BOOT_FILL_READINGS)  ? "readings" :
+             (fill_kind == BOOT_FILL_NO_RETURN) ? "no return only" : "silent");
+
     boot_result_t br;
     boot_buffer_resolve(stored, n_stored, current_ft, have_current, &br);
     s_ground_ref_ft = br.ground_ref_ft;
@@ -1843,10 +1902,16 @@ void app_main(void)
      * callouts. The chirp says "not healthy"; the console says why. When there
      * is also no stored reference, the calib_error path below additionally
      * speaks its instruction — that is fine, more signal for a sick boot.       */
-    if (n_fill == 0 && !cur_valid) {
+    /*  D-076: only a line that said nothing usable AND no "no return" is the
+     *  fault. A sensor answering "no return" on every sample is flying above
+     *  its reach: no chirp, no voice, armed (seeded below).                  */
+    if (fill_kind == BOOT_FILL_SILENT) {
         ESP_LOGW(TAG, "SENSOR SILENT at boot: no LiDAR data during the ground "
                       "fill (dead/miswired sensor, or wrong serial config?)");
         audio_play_chirp();
+    } else if (fill_kind == BOOT_FILL_NO_RETURN) {
+        ESP_LOGI(TAG, "sensor answering \"no return\" only at boot: airborne "
+                      "above its reach -> armed, quiet (D-076)");
     }
 
     /* 6. Calibration error -> warn the pilot: the chirp grabs attention, then the
@@ -1856,11 +1921,21 @@ void app_main(void)
      *  ground (resolve fell back to MOUNT_OFFSET_FALLBACK_FT) or a reading far
      *  BELOW a stored ground (obstruction/jacks — the stored value is kept).
      *  Printing the fallback constant mislabelled the second case.            */
-    if (br.calib_error) {
+    /*  D-076: the chirp and "please reset unit on the ground" are for READINGS
+     *  that disagree with the stored ground (or a first boot whose readings
+     *  cannot be a ground). A boot with no reading has nothing to disagree
+     *  with: the silent line has had its chirp above, the "no return" boot is
+     *  flying, and a 4 s blocking voice there cost the brownout approaches
+     *  their callouts. It still runs on the fallback and persists nothing.   */
+    if (br.calib_error && fill_kind == BOOT_FILL_READINGS) {
         ESP_LOGW(TAG, "calibration error; using %.2f ft ground ref, not persisted "
                       "(chirp + voice)", (double)br.ground_ref_ft);
         audio_play_chirp();
         audio_play_clip_blocking(callout_calib_voice());
+    } else if (br.calib_error) {
+        ESP_LOGW(TAG, "no stored ground and no reading; using %.2f ft ground ref, "
+                      "not persisted, nothing spoken (D-076)",
+                 (double)br.ground_ref_ft);
     }
 
     /* 7. The ONE NVS write per boot: persist this boot's ground readings.
@@ -1974,7 +2049,42 @@ void app_main(void)
         ESP_LOGI(TAG, "airborne at boot (%.1f ft) -> seeding ARMED, ladder hot",
                  (double)br.boot_agl_ft);
     }
+
+    /*  A boot with no reading (D-076). The resolve above claims no height for
+     *  it, so the seed comes from what the sensor said:
+     *    - "no return" on every sample: airborne ABOVE the sensor's reach.
+     *      CRUISE, ladder armed (sm_init arms it for every flying seed); the
+     *      first return on the way down is the first sample the machine sees,
+     *      and only crossings below it are spoken.
+     *    - nothing at all: the height is unknown, and the sensor may simply be
+     *      slower to start than the fill (a brownout dips both). ARMED, so the
+     *      approach is called the moment returns arrive. On the ramp that costs
+     *      nothing: a tone below FLARE_FADE_FT starts faded out (audio.c), and
+     *      30 s parked disarms it like any landing.                          */
+    if (fill_kind == BOOT_FILL_NO_RETURN) {
+        initial_state = ST_CRUISE;
+        ESP_LOGI(TAG, "no return at boot -> seeding CRUISE, ladder hot (D-076)");
+    } else if (fill_kind == BOOT_FILL_SILENT) {
+        initial_state = ST_ARMED;
+        ESP_LOGI(TAG, "silent sensor at boot, height unknown -> seeding ARMED, "
+                      "ladder hot (D-076)");
+    }
     ESP_LOGI(TAG, "initial state = %d", initial_state);
+
+    /*  The first poll cadence follows the seed. The logic task sets it on every
+     *  decision, but it decides only on a published sample, and the range
+     *  filter publishes nothing before its first lock. So a box seeded in the
+     *  air with no track (D-076: a reset above reach, or a sensor slower to
+     *  start than the fill) kept the parked 750 ms cadence until then, and its
+     *  first return waited up to that long to be read: 25 ft of a 2000 ft/min
+     *  descent, the rungs between gone. An armed box that has never seen the
+     *  ground this boot is exactly the box that must look often (the
+     *  reacquire rule in sm_poll_period_ms, and rf_tracking's "never locked
+     *  is not dark"); the tracker is per sample, so the cadence costs power,
+     *  never a decision. A parked seed keeps the slow watch.                 */
+    if (initial_state != ST_GROUND && initial_state != ST_CLIMB) {
+        g_poll_period_ms = POLL_MS_ARMED;
+    }
 
     /* 9. Create the inter-task primitives. */
     q_range_latest = xQueueCreate(1, sizeof(range_sample_t));

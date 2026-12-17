@@ -194,6 +194,25 @@ void sm_init(sm_ctx_t *c, sm_state_t initial);
 sm_state_t sm_initial_state(float boot_agl, bool ok, const sensor_profile_t *p);
 
 /**
+ * @brief Whether the box takes the aircraft to be ON THE GROUND (D-075).
+ *
+ * @details The sensor-failure chirp is for the air only (D-075): data lost on
+ *          the ramp or the taxiway (line noise, a sensor that blinks while the
+ *          engine starts) is recorded, never chirped. On the ground means
+ *          either the machine's own GROUND state (disarmed, low, not climbing)
+ *          or a last measured height inside GROUND_BAND_FT (a roll-out still
+ *          armed, before the parked disarm). When the data goes stale the last
+ *          measured height is all the box has, and it is exactly the height the
+ *          state machine is holding.
+ *
+ * @param state   The machine's state after the step.
+ * @param agl_ft  The AGL handed to the step. Non-finite reads as NOT on the
+ *                ground: when in doubt, the box keeps its air alert.
+ * @return        True when on the ground.
+ */
+bool sm_on_ground(sm_state_t state, float agl_ft);
+
+/**
  * @brief Advance the state machine by one decision tick.
  *
  * @param c    Carried context (updated in place).

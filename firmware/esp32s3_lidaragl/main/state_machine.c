@@ -376,6 +376,17 @@ int sm_reanchor(sm_ctx_t *c, float agl_ft, const sensor_profile_t *p,
     return speak;
 }
 
+bool sm_on_ground(sm_state_t state, float agl_ft)
+{
+    /*  GROUND is the disarmed, low, not-climbing state; a roll-out keeps its
+     *  arming for the parked dwell, so the band itself counts too. A NaN
+     *  height fails the band test and keeps the air alert (see the header). */
+    if (state == ST_GROUND) {
+        return true;
+    }
+    return isfinite(agl_ft) && agl_ft <= GROUND_BAND_FT;
+}
+
 sm_state_t sm_initial_state(float boot_agl, bool ok, const sensor_profile_t *p)
 {
     /* Untrustworthy estimate -> assume parked. GROUND is the safe default: it

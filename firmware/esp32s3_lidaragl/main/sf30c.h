@@ -107,6 +107,19 @@ void sf30c_enable_raw_debug(void);
 void sf30c_set_min_range(float min_range_ft);
 
 /**
+ * @brief How many samples the sensor has sent since boot: gate-passing
+ *        readings and no-returns (rf_sample_counts()).
+ *
+ * @details Read by the boot after the ground fill, before the sensor task
+ *          starts, to tell a sensor answering only "no return" from a silent
+ *          line (D-076).
+ *
+ * @param n_real  [out] Gate-passing samples (may be NULL).
+ * @param n_void  [out] No-return samples (may be NULL).
+ */
+void sf30c_sample_counts(uint32_t *n_real, uint32_t *n_void);
+
+/**
  * @brief Callback invoked when a BENCH_CTRL frame is decoded on the sim stream.
  *
  * @param opcode  OP_* control opcode (payload byte 0).

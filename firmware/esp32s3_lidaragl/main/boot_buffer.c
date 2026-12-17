@@ -826,10 +826,39 @@ void boot_buffer_commit(const float *ground_reads, size_t n, uint32_t marker)
  *  decides where the ground is and whether the box can trust its calibration,
  *  so it is exercised directly by test/test_boot_buffer.c.                    */
 
+boot_fill_t boot_classify_fill(bool have_reading, uint32_t n_real, uint32_t n_void)
+{
+    /*  A usable reading wins outright: the ground/airborne resolve has data. */
+    if (have_reading) {
+        return BOOT_FILL_READINGS;
+    }
+    /*  The sensor answered, and what it said was "nothing in reach". Asked as
+     *  the range filter asks it (its lost vote): MOST samples no-returns. Not
+     *  "every": out of reach the SF30 still slips in erroneous distances (the
+     *  ones it sends before its lost-signal value), a few in a second's fill
+     *  (3 of 64 in the twin's 600 ft reset). None of them became a reading,
+     *  or this would be READINGS. A fill MOSTLY of returns that never formed
+     *  a reading is a sensor saying things it cannot stand behind: SILENT,
+     *  and the alert.                                                        */
+    if (n_void > n_real) {
+        return BOOT_FILL_NO_RETURN;
+    }
+    return BOOT_FILL_SILENT;
+}
+
 void boot_buffer_resolve(const boot_entry_t *stored, size_t n_stored,
                          float current_ft, bool have_current,
                          boot_result_t *result)
 {
+    /*  Nowhere to write, or a NULL set claimed to hold entries: the first is
+     *  a caller bug with no answer, the second is read as "nothing stored".  */
+    if (result == NULL) {
+        return;
+    }
+    if (stored == NULL) {
+        n_stored = 0;
+    }
+
     /*  A non-finite current reading must never reach the comparisons below.
      *  Every one of them is a floating-point ordering test, and EVERY such test
      *  against NaN is false — so a NaN silently takes whichever branch the code
@@ -894,6 +923,22 @@ void boot_buffer_resolve(const boot_entry_t *stored, size_t n_stored,
             result->airborne    = (result->boot_agl_ft > GROUND_DEV_FT);
             result->calib_error = true;   /* warn the pilot via boot chirp     */
         }
+        return;
+    }
+
+    /*  A stored ground but NO current reading: there is nothing to compare.
+     *  The caller's 0.0 initialiser used to be compared anyway, read as "9 ft
+     *  below the learned ground", and raised calib_error, the "please reset
+     *  unit on the ground" voice, for a sensor that had not said a word.
+     *  D-076 keeps that voice for readings that DISAGREE with the stored
+     *  ground; a boot with no reading keeps the learned reference, claims no
+     *  height and no error, and the caller seeds the machine from what the
+     *  sensor did say (boot_classify_fill).                                  */
+    if (!have_current) {
+        result->ground_ref_ft = ground_ref;
+        result->boot_agl_ft   = 0.0f;
+        result->airborne      = false;
+        result->calib_error   = false;
         return;
     }
 

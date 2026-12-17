@@ -242,6 +242,63 @@ static void test_corrupt_stored_entries(void)
                 "implausible stored set -> ground_ref stays non-negative");
 }
 
+/* ---------------------------------------------------------------------------
+ *  D-076: a boot with NO reading against a stored ground claims nothing.
+ *
+ *  The caller's 0.0 initialiser was compared with the learned ground, read as
+ *  a reading far BELOW it, and raised calib_error: the "please reset unit on
+ *  the ground" voice for a sensor that had not said a word (a reset above its
+ *  reach, or a sensor still starting up). The voice is for readings that
+ *  disagree with the stored ground.
+ * ------------------------------------------------------------------------- */
+static void test_no_reading_keeps_stored_ground(void)
+{
+    boot_entry_t stored[BOOT_BUFFER_N];
+    boot_result_t r;
+
+    fill_stored(stored, BOOT_BUFFER_N, 9.0f);
+    boot_buffer_resolve(stored, BOOT_BUFFER_N, 0.0f, false, &r);
+    ASSERT_TRUE(!r.calib_error, "no reading + stored ground: no calib_error");
+    ASSERT_NEAR(r.ground_ref_ft, 9.0f, 0.2f, "no reading: the learned ground is kept");
+    ASSERT_TRUE(!r.airborne && r.boot_agl_ft == 0.0f, "no reading: no height claimed");
+
+    /* A real reading far below the same ground still disagrees (unchanged). */
+    boot_buffer_resolve(stored, BOOT_BUFFER_N, 0.4f, true, &r);
+    ASSERT_TRUE(r.calib_error, "a real reading far below the stored ground still raises calib_error");
+
+    /* Defensive: a NULL result is a no-op, a NULL set reads as nothing stored. */
+    boot_buffer_resolve(stored, BOOT_BUFFER_N, 3.0f, true, NULL);
+    boot_buffer_resolve(NULL, 5, 3.0f, true, &r);
+    ASSERT_TRUE(!r.calib_error && !r.airborne, "NULL set with a count: read as nothing stored");
+}
+
+/* ---------------------------------------------------------------------------
+ *  D-076: what the sensor said during the fill.
+ * ------------------------------------------------------------------------- */
+static void test_classify_fill(void)
+{
+    ASSERT_TRUE(boot_classify_fill(true, 50u, 0u) == BOOT_FILL_READINGS,
+                "readings -> READINGS");
+    ASSERT_TRUE(boot_classify_fill(true, 0u, 0u) == BOOT_FILL_READINGS,
+                "a usable latest read alone -> READINGS");
+    ASSERT_TRUE(boot_classify_fill(true, 3u, 70u) == BOOT_FILL_READINGS,
+                "readings among no-returns -> READINGS");
+    ASSERT_TRUE(boot_classify_fill(false, 0u, 78u) == BOOT_FILL_NO_RETURN,
+                "every sample a no-return -> NO_RETURN (airborne above reach)");
+    ASSERT_TRUE(boot_classify_fill(false, 0u, 1u) == BOOT_FILL_NO_RETURN,
+                "a single no-return and nothing else -> NO_RETURN");
+    ASSERT_TRUE(boot_classify_fill(false, 0u, 0u) == BOOT_FILL_SILENT,
+                "no bytes at all -> SILENT (the sensor-fault alert)");
+    ASSERT_TRUE(boot_classify_fill(false, 3u, 61u) == BOOT_FILL_NO_RETURN,
+                "a few erroneous distances among no-returns (the 600 ft reset) -> NO_RETURN");
+    ASSERT_TRUE(boot_classify_fill(false, 40u, 30u) == BOOT_FILL_SILENT,
+                "mostly returns that never became a reading -> SILENT, not NO_RETURN");
+    ASSERT_TRUE(boot_classify_fill(false, 30u, 30u) == BOOT_FILL_SILENT,
+                "a tie is not a no-return majority -> SILENT");
+    ASSERT_TRUE(boot_classify_fill(false, UINT32_MAX, UINT32_MAX) == BOOT_FILL_SILENT,
+                "saturated counts -> SILENT");
+}
+
 int main(void)
 {
     printf("== boot_buffer_resolve ==\n");
@@ -253,6 +310,8 @@ int main(void)
     test_dead_sensor_boot();
     test_nan_current_reading();
     test_corrupt_stored_entries();
+    test_no_reading_keeps_stored_ground();
+    test_classify_fill();
 
     TEST_SUMMARY();
     return TEST_EXIT_CODE();

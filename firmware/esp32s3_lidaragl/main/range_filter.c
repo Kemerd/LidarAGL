@@ -151,6 +151,12 @@ static inline void count_up(uint32_t *c)
     }
 }
 
+/*  Saturating counter addition. */
+static inline void count_add(uint32_t *c, uint32_t n)
+{
+    *c = (n > UINT32_MAX - *c) ? UINT32_MAX : *c + n;
+}
+
 /* ===========================================================================
  *  The two-state Kalman filter (shared by the main track and the candidate).
  * ---------------------------------------------------------------------------
@@ -656,6 +662,9 @@ void rf_init(range_filter_t *f, float max_range_ft)
     f->trk.r_var    = RF_R_MIN;
     f->cand.r_var   = RF_R_MIN;
     f->last_z       = NAN;               /* no previous sample to repeat       */
+    /*  Nothing heard yet: as old as the clock goes, so a sensor that has said
+     *  nothing never reads as "answering" (see rf_beyond_reach).             */
+    f->answer_age_s = RF_CLOCK_MAX_S;
 }
 
 void rf_set_max_range(range_filter_t *f, float max_range_ft)
@@ -702,6 +711,21 @@ bool rf_reacquiring(const range_filter_t *f)
     return (f != NULL) &&
            (f->state == RF_LOST || f->state == RF_SEARCH) &&
            f->stream_real;
+}
+
+bool rf_beyond_reach(const range_filter_t *f)
+{
+    return (f != NULL) && f->beyond_reach;
+}
+
+void rf_sample_counts(const range_filter_t *f, uint32_t *n_real, uint32_t *n_void)
+{
+    if (n_real != NULL) {
+        *n_real = (f != NULL) ? f->seen_real : 0u;
+    }
+    if (n_void != NULL) {
+        *n_void = (f != NULL) ? f->seen_void : 0u;
+    }
 }
 
 bool rf_tracking(const range_filter_t *f)
@@ -824,6 +848,15 @@ bool rf_finalize(range_filter_t *f, float dt_s, float *range_ft, bool *fresh_val
     f->drain_head  = 0;
     f->drain_total = 0;
 
+    /* --- What the sensor said: lifetime counts and the no-return clock -------
+     *  Only samples that were actually walked are counted: a drain the UART
+     *  condemned never reaches here (rf_drain_abort emptied it), so garbage
+     *  on the line reads as "said nothing", never as "no return".           */
+    count_add(&f->seen_real, st.n_real);
+    count_add(&f->seen_void, st.n_void);
+    f->answer_age_s = (st.n_real + st.n_void > 0u) ? 0.0f
+                                                   : clock_add(f->answer_age_s, dt_s);
+
     /* --- Tracking verdict ------------------------------------------------------
      *  "Did this drain contain ANY usable return?" — the honest, directly
      *  observed question the power policy keys off. Deliberately NOT "was a
@@ -875,6 +908,42 @@ bool rf_finalize(range_filter_t *f, float dt_s, float *range_ft, bool *fresh_val
     } else {
         f->ceiling_polls = 0;
         f->above_ceiling = false;
+    }
+
+    /* --- Out of REACH: lost high, the sensor still answering -----------------
+     *  The ceiling pin above is about the published HEIGHT and needs the track
+     *  lost within RANGE_CEILING_NEAR_FT of the ceiling. Reach is a wider
+     *  question, asked by the in-air sensor alert: grass stops returning ~80 ft
+     *  under the ceiling, so a climb over grass loses the track well below the
+     *  pin's band and was annunciated as a failure on every departure.
+     *
+     *  It STARTS when all of these hold:
+     *    - the track is LOST (not coasting, not never-locked),
+     *    - the track was lost at or above RANGE_REACH_FLOOR_FRAC of the
+     *      ceiling. Lower than that, no surface explains the loss,
+     *    - the sensor is ANSWERING: a drain carried a sample within
+     *      LOST_SIGNAL_MUTE_MS.
+     *  What it answers is NOT asked for. At the edge of its reach the SF30
+     *  sends erroneous distances before its lost-signal value, up to 250 of
+     *  them ("Lost signal confirmations", 3.2 s at 78 Hz), so a climb can be
+     *  stale for a second with the lost vote still saying "returns". A loss
+     *  the gate refused at a real new level ends within a fraction of a second
+     *  in a confirmed track, long before the data is stale.
+     *  It then HOLDS for as long as the track stays LOST and the sensor keeps
+     *  answering, whatever it answers: the ground coming back into reach sends
+     *  returns before a new track is confirmed, and that is the end of the
+     *  explanation's need, not a fault. It ends when a track is established, or
+     *  when the line falls silent (or sends only drains the UART condemns) for
+     *  LOST_SIGNAL_MUTE_MS, the time the data takes to go stale: a dead sensor
+     *  is never mistaken for a high one.                                     */
+    {
+        float answer_s  = (float)LOST_SIGNAL_MUTE_MS / 1000.0f;
+        float floor_ft  = f->max_range_ft * RANGE_REACH_FLOOR_FRAC;
+        bool  answering = f->answer_age_s < answer_s;
+        bool  lost      = (f->state == RF_LOST) && f->have_out;
+        bool  starts    = (f->max_range_ft > 0.0f) &&
+                          (f->out_ft >= floor_ft);        /* NaN -> false      */
+        f->beyond_reach = lost && answering && (starts || f->beyond_reach);
     }
 
     /* --- Publish --------------------------------------------------------------- */
