@@ -871,8 +871,11 @@ void boot_buffer_resolve(const boot_entry_t *stored, size_t n_stored,
         current_ft   = 0.0f;
     }
 
-    /* Pull the stored ranges into a flat array for the robust estimator. */
-    float vals[BOOT_BUFFER_N];
+    /* Pull the stored ranges into a flat array for the robust estimator.
+     * Zero-filled: with nothing stored (m == 0) robust_mean reads none of it,
+     * but the target compiler (-O2, -Werror=maybe-uninitialized) cannot prove
+     * that across the call, and ten floats of zeros cost nothing.             */
+    float vals[BOOT_BUFFER_N] = {0};
     size_t m = (n_stored > BOOT_BUFFER_N) ? BOOT_BUFFER_N : n_stored;
     for (size_t i = 0; i < m; ++i) {
         vals[i] = stored[i].range_ft;
