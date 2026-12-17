@@ -83,7 +83,7 @@ Each scenario carries its lines in its `.scn` header with their source. The comm
 | `rungs_late == 0` | every spoken rung starts on time: no earlier than the lead window, no later than T_late after the crossing | D-069; CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT (config.h); T_late = 2 x POLL_MS_ARMED + 20 ms tick + one I2S buffer = 135 ms (T1) |
 | `rungs_phantom == 0` | no word without a true crossing of its rung | D-003 |
 | `callouts_on_ground == 0` | no callout on the ground | LidarAGL_SPEC 6.2 |
-| `rungs_missed == 0` | an owed rung is skipped only when it could not start on time or would make the next lower rung late (judged on the true deadline and on a constant sink from the moment its window opened, whichever is earlier) | D-069 |
+| `rungs_missed == 0` | an owed rung is skipped only when it could not start on time or would make the next lower rung late (judged on the true deadline and on a constant sink from the moment its window opened, whichever is earlier; a word decided then reaches the DAC no sooner than the box's own decide-to-DAC latency, measured on the same run from its "callout N ft" console lines and the words heard, smallest value seen: metrics `decide_to_dac_ms` and `decide_to_dac_n`) | D-069 |
 | `ten_not_on_time == 0` | "ten" is always on time | D-069 |
 | `other_words == 0` | gear check and positive rate are off by default, so no other voice clip | config defaults |
 | `unidentified_sounds == 0` | every sound is one of the box's own clips | callouts.c |

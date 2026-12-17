@@ -1,0 +1,25 @@
+scenario,seed,verdict,failing,fnv1a64,wall_s
+sortie_A_concrete,1,PASS,,72146417c18052ef,6.6
+sortie_A_concrete,2,PASS,,f3dc999e9553bf5f,6.7
+sortie_A_concrete,3,PASS,,4937f97236d6c439,6.2
+sortie_A_concrete_v165,1,FAIL,rungs_late=3 rungs_missed=3 ten_not_on_time=3,360b0d21d1bfcf0a,6.8
+sortie_A_concrete_v165,2,FAIL,rungs_late=3 rungs_missed=3 ten_not_on_time=3,3e5964a77ceccd6d,7.0
+sortie_A_concrete_v165,3,FAIL,rungs_late=3 rungs_missed=3 ten_not_on_time=3 other_words=1,ea7588f2577738e4,7.0
+sortie_A_grass,1,PASS,,9062614848c1b8c2,5.5
+sortie_A_grass,2,PASS,,df3a9bb58f345f03,5.5
+sortie_A_grass,3,PASS,,bcf33dc32860800e,5.8
+sortie_A_grass_v165,1,FAIL,rungs_late=3 rungs_missed=3 ten_not_on_time=3,82bb2ed37e286c65,5.5
+sortie_A_grass_v165,2,FAIL,rungs_late=3 rungs_missed=3 ten_not_on_time=3,cc09adddad31f6da,5.7
+sortie_A_grass_v165,3,FAIL,rungs_late=3 rungs_missed=3 ten_not_on_time=3 other_words=1,7c6b952fc93bf3a8,6.7
+sortie_B_concrete,1,FAIL,touchdowns=4,35cde10ce75da1d3,5.6
+sortie_B_concrete,2,PASS,,a7e9fa1203b1478c,5.0
+sortie_B_concrete,3,PASS,,f7d327fe4f5482d1,5.5
+sortie_B_concrete_v165,1,FAIL,rungs_late=4 callouts_on_ground=3 ten_not_on_time=4 touchdowns=4 tone_band_blocks=0,3bfccf19ebc23b4e,6.2
+sortie_B_concrete_v165,2,FAIL,rungs_late=4 callouts_on_ground=3 ten_not_on_time=3,e67c87ddf43383ad,4.4
+sortie_B_concrete_v165,3,FAIL,rungs_late=3 callouts_on_ground=3 ten_not_on_time=3 other_words=1,40f74b235e8cc9d8,4.4
+sortie_B_grass,1,FAIL,touchdowns=4,5fc7253001373393,3.8
+sortie_B_grass,2,PASS,,eecc0722b3a4ccff,4.7
+sortie_B_grass,3,PASS,,4e013561db576e7c,4.4
+sortie_B_grass_v165,1,FAIL,rungs_late=4 callouts_on_ground=3 ten_not_on_time=4 touchdowns=4 tone_band_blocks=0,62ce9051dcf56de2,5.4
+sortie_B_grass_v165,2,FAIL,rungs_late=4 callouts_on_ground=3 ten_not_on_time=3,d320cec74dac0c68,5.7
+sortie_B_grass_v165,3,FAIL,rungs_late=3 callouts_on_ground=3 ten_not_on_time=3 other_words=1,f093d6fd328f3cd7,4.9

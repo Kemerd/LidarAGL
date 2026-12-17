@@ -6,7 +6,7 @@
 | Command | `python -I sim/twin/agl/tools/run_catalogue.py --folder sim/twin/agl/sortie --out .nihil/build/scenario-runs/sortie/run1 --jobs 8`, then `python -I sim/twin/agl/tools/sortie_report.py --run .nihil/build/scenario-runs/sortie/run1 --out docs/data/twin_sortie/2026-12-16 --wav-dir .tmp/twin_sortie/2026-12-16/wav` |
 | Branch and commit | `swarm/twin`, the commit that adds this folder (parent `cf2bfa2`) |
 | Date | 2026-12-16 |
-| State | CURRENT |
+| State | SUPERSEDED by `docs/data/twin_sortie/2026-12-17_v1.67/` (the firmware moved to v1.67) |
 | How to reproduce | `nihil --project <worktree> build module --cc clang` builds both images. Then `python -I sim/twin/agl/tools/make_sortie.py` and `nihil scenarios generate sim/twin/agl/sortie/scenarios/catalogue.json`, then the two commands above. Runs are deterministic: a second full run (`run2`) gave the same 24 trace hashes as `run1` (`runs.csv`). |
 
 ## The two builds

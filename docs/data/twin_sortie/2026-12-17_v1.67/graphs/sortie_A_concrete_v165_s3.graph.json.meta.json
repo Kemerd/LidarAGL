@@ -1,0 +1,22 @@
+{
+  "schema": "nihil-media/1",
+  "links": [
+    {
+      "kind": "run",
+      "id": "sortie_A_concrete_v165_s3"
+    },
+    {
+      "kind": "scenario",
+      "id": "sortie_A_concrete_v165"
+    },
+    {
+      "kind": "seed",
+      "id": "3"
+    },
+    {
+      "kind": "card",
+      "id": "T4"
+    }
+  ],
+  "caption": "Sortie, T4: true AGL, firmware AGL, every word heard, skip and missing rung"
+}
