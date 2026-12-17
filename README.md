@@ -105,9 +105,9 @@ Run every scenario with:
 python -I sim/twin/agl/tools/run_catalogue.py --build [--only <regex>] [--seeds 1,2,3] [--jobs 8] [--out <dir>]
 ```
 
-Through CI it is `nihil gate ci --group twin_agl`. The results of the first full run are in
-[docs/data/twin_catalogue/2026-12-16/](docs/data/twin_catalogue/2026-12-16/), and the flights that fail there
-are kept as findings for the firmware, not hidden. Full details are in
+Through CI it is `nihil gate ci --group twin_agl`. The latest results, firmware v1.67, are in
+[docs/data/twin_catalogue/2026-12-17_v1.67_d082/](docs/data/twin_catalogue/2026-12-17_v1.67_d082/), and the
+flights that fail there are kept as findings for the firmware and the bench, not hidden. Full details are in
 [sim/twin/README.md](sim/twin/README.md).
 
 The box's two boards are modelled 1:1 as boards, [pcb/esp32s3_supermini/](pcb/esp32s3_supermini/) and [pcb/gy_pcm5102/](pcb/gy_pcm5102/), with the flown buck module's outline in [pcb/buck_5v/](pcb/buck_5v/), and the system [pcb/lidaragl_box/](pcb/lidaragl_box/) joins them with the cockpit harness of [interfaces/WIRING.md](interfaces/WIRING.md). Still open: the harness lengths and the box dimensions wait on the bench session ([docs/bench/BENCH_SESSION.md](docs/bench/BENCH_SESSION.md)), so the cabling gate has not judged the harness yet.

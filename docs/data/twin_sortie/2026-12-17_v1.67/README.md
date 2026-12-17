@@ -17,6 +17,8 @@ Every run's `.agl.json` records the firmware's own `FIRMWARE_VERSION`: "v1.67" i
 
 Since T3, the judge's skip test also counts the box's decide-to-DAC latency, measured on each run from the firmware's own output; see `docs/data/twin_catalogue/2026-12-17_v1.67/README.md`. Measured per run: 0.083-0.096 s (`runs_index.csv`). On this sortie it changes no rung outcome in either build.
 
+Since T4, the judge counts a lower rung late by the owner's 5 ft rule (D-082; `docs/data/twin_catalogue/2026-12-17_v1.67_d082/README.md`). The sortie was flown again with that judge (`swarm/t5`, `--out .nihil/build/scenario-runs/sortie/t5_d082`): the 24 trace hashes, verdicts and failing lines are identical to this folder's `runs.csv` (10/24 pass), so the tables here stand.
+
 ## Findings
 
 **1. Climb alarm: 0 per sortie on v1.67.**

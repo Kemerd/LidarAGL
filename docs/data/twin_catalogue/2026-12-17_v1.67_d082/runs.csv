@@ -1,0 +1,115 @@
+scenario,build,seed,fw_version,verdict,failing_lines,verdict_prev,failing_lines_prev,trace_fnv1a64,trace_same_as_prev,decide_to_dac_min_s,decide_to_dac_max_s,decide_to_dac_n
+nominal_flare,sleep0,1,v1.67,PASS,,PASS,,1a63bba6453df8d7,yes,0.084,0.092,5
+nominal_flare,sleep0,2,v1.67,PASS,,PASS,,8c453966998cfba0,yes,0.084,0.092,5
+nominal_flare,sleep0,3,v1.67,PASS,,PASS,,730099736e006eb5,yes,0.0833,0.0953,6
+nominal_flare,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,16f12e6fc07457e8,yes,0.084,0.096,6
+nominal_flare,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,3fa451527c908f9f,yes,0.084,0.092,6
+nominal_flare,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,50c75f0f371647fd,yes,0.092,0.1,5
+steep_3750,sleep0,1,v1.67,PASS,,PASS,,2e3cdfd58d92506b,yes,0.092,0.096,5
+steep_3750,sleep0,2,v1.67,PASS,,PASS,,6624cf43f3976966,yes,0.088,0.088,3
+steep_3750,sleep0,3,v1.67,PASS,,PASS,,b4b7584e2ae124fe,yes,0.0833,0.0873,3
+steep_3750,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,9d0681f13b0d6204,yes,0.092,0.1,5
+steep_3750,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,36c7e95e013b51df,yes,0.084,0.092,3
+steep_3750,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,e9c53a0401315c2e,yes,0.084,0.096,4
+descent_6000,sleep0,1,v1.67,PASS,,PASS,,f70adb8c90438615,yes,0.088,0.096,4
+descent_6000,sleep0,2,v1.67,PASS,,PASS,,ad48940f24f32802,yes,0.088,0.096,3
+descent_6000,sleep0,3,v1.67,PASS,,PASS,,e4729cb116f4acd5,yes,0.0833,0.0913,3
+descent_6000,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,3892af1a2212ecb5,yes,0.088,0.1,4
+descent_6000,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,af38b560c9f25a29,yes,0.092,0.092,3
+descent_6000,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,3d84f9e221be3c86,yes,0.084,0.092,3
+grass_approach,sleep0,1,v1.67,PASS,,PASS,,1a376e6603e16454,yes,0.084,0.088,5
+grass_approach,sleep0,2,v1.67,PASS,,PASS,,06f02938f369595d,yes,0.088,0.092,4
+grass_approach,sleep0,3,v1.67,PASS,,PASS,,0d2ac4a25c2a7c9d,yes,0.0833,0.0953,5
+grass_approach,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,17612d3bcca65a99,yes,0.088,0.096,5
+grass_approach,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,b4adf7c6c50f08c5,yes,0.084,0.096,5
+grass_approach,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,7b702db1ce7e06a8,yes,0.084,0.092,5
+go_around_40,sleep0,1,v1.67,PASS,,FAIL,rungs_missed=1,50ca0195b4527853,yes,0.084,0.096,11
+go_around_40,sleep0,2,v1.67,PASS,,PASS,,cd393471c389de79,yes,0.084,0.096,9
+go_around_40,sleep0,3,v1.67,PASS,,PASS,,476ee0b341cf86f2,yes,0.0833,0.0953,9
+go_around_40,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,rungs_missed=1 light_sleeps=0,9bd8c9bbb6518b88,yes,0.086,0.098,12
+go_around_40,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,853816538bbf5ca6,yes,0.084,0.092,11
+go_around_40,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,bbc02eb1b071b9b7,yes,0.084,0.1,8
+touch_and_go,sleep0,1,v1.67,PASS,,PASS,,8172028d33028ba9,yes,0.084,0.092,11
+touch_and_go,sleep0,2,v1.67,PASS,,PASS,,4b68a6cb0de4a721,yes,0.084,0.096,10
+touch_and_go,sleep0,3,v1.67,PASS,,PASS,,2d34b676f442e887,yes,0.0833,0.0953,10
+touch_and_go,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,ee4f4913dac978a4,yes,0.084,0.096,12
+touch_and_go,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,cfc91c74c5533f1a,yes,0.084,0.098,12
+touch_and_go,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,37683e6cb1610715,yes,0.088,0.1,10
+taxi_3min,sleep0,1,v1.67,PASS,,PASS,,6bb4480b27150ec1,yes,0.084,0.092,5
+taxi_3min,sleep0,2,v1.67,PASS,,PASS,,1c94a5fa4b10141b,yes,0.084,0.092,5
+taxi_3min,sleep0,3,v1.67,PASS,,PASS,,0486122b8249df6e,yes,0.0833,0.0953,6
+taxi_3min,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,626c0a1d19a67dcb,yes,0.084,0.096,6
+taxi_3min,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,9b234abc08bede27,yes,0.084,0.092,6
+taxi_3min,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,27f185dd5243de02,yes,0.092,0.1,5
+lost_150_2s,sleep0,1,v1.67,PASS,,PASS,,a5feabc5f0c5ee50,yes,0.084,0.092,5
+lost_150_2s,sleep0,2,v1.67,PASS,,PASS,,4bfc5a22b3276f79,yes,0.084,0.092,4
+lost_150_2s,sleep0,3,v1.67,PASS,,PASS,,c48bdb1b215c82ee,yes,0.0833,0.0953,5
+lost_150_2s,sleep1,1,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,44b0c9f834db3f6c,yes,0.086,0.096,5
+lost_150_2s,sleep1,2,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,31e161264fb87b1d,yes,0.088,0.092,4
+lost_150_2s,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,258938d413de522c,yes,0.092,0.1,4
+lost_whole_approach,sleep0,1,v1.67,PASS,,PASS,,3763270f7e880a83,yes,-1.0,-1.0,0
+lost_whole_approach,sleep0,2,v1.67,PASS,,PASS,,0443c6befe46b58c,yes,-1.0,-1.0,0
+lost_whole_approach,sleep0,3,v1.67,PASS,,PASS,,ca940bbe62314afb,yes,-1.0,-1.0,0
+lost_whole_approach,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,b997197cde52a6d3,yes,-1.0,-1.0,0
+lost_whole_approach,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,7b6b4cee77254c02,yes,-1.0,-1.0,0
+lost_whole_approach,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,911960ec1c1ade30,yes,-1.0,-1.0,0
+lost_whole_approach_230,sleep0,1,v1.67,PASS,,PASS,,33ce5a5ed06ecec3,yes,-1.0,-1.0,0
+lost_whole_approach_230,sleep0,2,v1.67,PASS,,PASS,,56949507f60b7170,yes,-1.0,-1.0,0
+lost_whole_approach_230,sleep0,3,v1.67,PASS,,PASS,,c97019b2ceb41ecd,yes,-1.0,-1.0,0
+lost_whole_approach_230,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,b36ba1a19a572c41,yes,-1.0,-1.0,0
+lost_whole_approach_230,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,99bb52d3bfe57347,yes,-1.0,-1.0,0
+lost_whole_approach_230,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,a356c61d40e2e196,yes,-1.0,-1.0,0
+stuck_pattern,sleep0,1,v1.67,FAIL,tone_blind_audible=1502,FAIL,tone_blind_audible=1502,f10359640b0d2d26,yes,0.084,0.088,6
+stuck_pattern,sleep0,2,v1.67,FAIL,tone_blind_audible=1502,FAIL,tone_blind_audible=1502,131ad259542ecb36,yes,0.088,0.092,5
+stuck_pattern,sleep0,3,v1.67,FAIL,tone_blind_audible=1499,FAIL,tone_blind_audible=1499,e064cdca98b622dc,yes,0.0833,0.0953,6
+stuck_pattern,sleep1,1,v1.67,FAIL,tone_blind_audible=1501 light_sleeps=0,FAIL,tone_blind_audible=1501 light_sleeps=0,7b232b8b5579de78,yes,0.084,0.092,6
+stuck_pattern,sleep1,2,v1.67,FAIL,tone_blind_audible=1501 light_sleeps=0,FAIL,tone_blind_audible=1501 light_sleeps=0,a16a3bb25eed165c,yes,0.088,0.096,6
+stuck_pattern,sleep1,3,v1.67,FAIL,tone_blind_audible=1497 light_sleeps=0,FAIL,tone_blind_audible=1497 light_sleeps=0,d9959a199e4502ec,yes,0.092,0.096,5
+unplug_200,sleep0,1,v1.67,PASS,,PASS,,42e0779c0ef02057,yes,0.084,0.092,2
+unplug_200,sleep0,2,v1.67,PASS,,PASS,,8112f4fdb11ec474,yes,0.084,0.088,2
+unplug_200,sleep0,3,v1.67,PASS,,PASS,,9cd04f734b8bec7c,yes,0.0833,0.0953,2
+unplug_200,sleep1,1,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,c326c9d46413bf35,yes,0.088,0.096,2
+unplug_200,sleep1,2,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,9b4d08193927dfa4,yes,0.088,0.092,2
+unplug_200,sleep1,3,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,6446cb7d3fc834af,yes,0.096,0.1,2
+garbage_cruise,sleep0,1,v1.67,PASS,,PASS,,637a8022873eb6f7,yes,0.084,0.092,5
+garbage_cruise,sleep0,2,v1.67,PASS,,PASS,,39d9955e46c072ad,yes,0.084,0.092,5
+garbage_cruise,sleep0,3,v1.67,PASS,,PASS,,031ff330239092da,yes,0.0833,0.0953,6
+garbage_cruise,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,5d063fdad017f440,yes,0.084,0.096,6
+garbage_cruise,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,7c33ea55948896b8,yes,0.084,0.092,6
+garbage_cruise,sleep1,3,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,15ea4e86fba8a020,yes,0.086,0.09,5
+garbage_approach,sleep0,1,v1.67,PASS,,PASS,,ad29c17fa8adb641,yes,0.084,0.092,6
+garbage_approach,sleep0,2,v1.67,PASS,,PASS,,d0b46a6c0f171a6c,yes,0.092,0.092,3
+garbage_approach,sleep0,3,v1.67,PASS,,PASS,,baa4fb1166e1d1ce,yes,-1.0,-1.0,0
+garbage_approach,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,6b57326539b9e0bc,yes,0.084,0.096,6
+garbage_approach,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,a34c29abfc86af52,yes,0.086,0.094,3
+garbage_approach,sleep1,3,v1.67,FAIL,unidentified_sounds=1 light_sleeps=0,FAIL,unidentified_sounds=1 light_sleeps=0,641517a4a5925d65,yes,-1.0,-1.0,0
+garbage_parked,sleep0,1,v1.67,PASS,,PASS,,4887d93f7d1521b5,yes,-1.0,-1.0,0
+garbage_parked,sleep0,2,v1.67,PASS,,PASS,,0d4cfcfc1e8e4e5c,yes,-1.0,-1.0,0
+garbage_parked,sleep0,3,v1.67,PASS,,PASS,,cbdc075cc6fcb158,yes,-1.0,-1.0,0
+garbage_parked,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,08475a0efecfc0e9,yes,-1.0,-1.0,0
+garbage_parked,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,8e1d93cbdace5766,yes,-1.0,-1.0,0
+garbage_parked,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,1a9bf9ce3378a302,yes,-1.0,-1.0,0
+brownout_150,sleep0,1,v1.67,PASS,,PASS,,7a9d5a4ffd780ba2,yes,0.084,0.096,5
+brownout_150,sleep0,2,v1.67,PASS,,PASS,,b3a38b25675e9704,yes,0.084,0.092,4
+brownout_150,sleep0,3,v1.67,PASS,,PASS,,b2dbdddcf23d0f03,yes,0.0833,0.0953,4
+brownout_150,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,e19a5b06b49f1196,yes,0.088,0.096,5
+brownout_150,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,c07a156727009c38,yes,0.088,0.092,4
+brownout_150,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,500fbb8404d57068,yes,0.0833,0.1,4
+brownout_x3_20s,sleep0,1,v1.67,PASS,,PASS,,aa757eb5b7c8576a,yes,0.088,0.096,4
+brownout_x3_20s,sleep0,2,v1.67,PASS,,PASS,,dedaad267904bb3d,yes,0.088,0.096,4
+brownout_x3_20s,sleep0,3,v1.67,PASS,,PASS,,243eb055a35b572f,yes,0.0873,0.0913,2
+brownout_x3_20s,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,1765134260c99ba8,yes,0.088,0.096,4
+brownout_x3_20s,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,e608ffeabe82e398,yes,0.088,0.096,4
+brownout_x3_20s,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,c427fd8ea097caa5,yes,0.0873,0.0913,2
+power_at_100,sleep0,1,v1.67,PASS,,PASS,,5299488b7dda172d,yes,0.088,0.096,2
+power_at_100,sleep0,2,v1.67,PASS,,PASS,,ac4c747eca121c56,yes,0.084,0.088,2
+power_at_100,sleep0,3,v1.67,PASS,,PASS,,f5b4634505654ae0,yes,-1.0,-1.0,0
+power_at_100,sleep1,1,v1.67,PASS,,PASS,,f3bb0af347b44973,yes,0.088,0.096,2
+power_at_100,sleep1,2,v1.67,PASS,,PASS,,4c9c9d77530c459b,yes,0.084,0.088,2
+power_at_100,sleep1,3,v1.67,PASS,,PASS,,3fec3f3ba966f4ed,yes,-1.0,-1.0,0
+long_run,sleep0,1,v1.67,PASS,,PASS,,8bb92aaa6f048ef2,yes,0.084,0.096,6
+long_run,sleep0,2,v1.67,PASS,,PASS,,d664765f61caed76,yes,0.084,0.092,5
+long_run,sleep0,3,v1.67,PASS,,PASS,,e93ac32f0d5da325,yes,0.0833,0.0953,6
+long_run,sleep1,1,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,75917f6bdfc306d8,yes,0.084,0.096,6
+long_run,sleep1,2,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,c73975964bb55daf,yes,0.084,0.092,6
+long_run,sleep1,3,v1.67,FAIL,light_sleeps=0,FAIL,light_sleeps=0,31ef7ae4da7343d0,yes,0.092,0.1,5

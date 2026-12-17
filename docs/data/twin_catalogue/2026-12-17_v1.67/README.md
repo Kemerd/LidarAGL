@@ -6,7 +6,7 @@
 | Command | `python -I sim/twin/agl/tools/run_catalogue.py --out .nihil/build/scenario-runs/agl/t4_latency --jobs 8` (this judge). The judge-as-landed run is `t4_judge_t3`, same command, with the plant built from dev `614c62c` (which carries T3 as landed) before this folder's judge change |
 | Branch and commit | `swarm/twin`, the commit that adds this folder |
 | Date | 2026-12-17 |
-| State | CURRENT |
+| State | SUPERSEDED for the verdicts by `docs/data/twin_catalogue/2026-12-17_v1.67_d082/`: the same flights and trace hashes, judged by the owner's 5 ft rule (D-082) |
 | How to reproduce | `nihil --project <worktree> build module --cc clang`, then the command above. The judge change touches only the verdict: the 114 trace hashes are identical between the two runs. `runs.csv` holds both verdicts per run |
 
 Every run's `.agl.json` records `"fw_version": "v1.67"` (114 of 114).

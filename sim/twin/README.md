@@ -14,6 +14,10 @@ sim/twin/agl/
   scenarios/catalogue.json         THE catalogue: edit it (or tools/make_catalogue.py), never the .scn files
   tools/make_catalogue.py          writes catalogue.json; `nihil scenarios generate` writes the .scn and MATRIX.txt
   tools/run_catalogue.py           runs every scenario x seed, in parallel, and writes results.json / results.md
+  tools/compare_catalogue.py       a run's results.json against the last tracked runs.csv: the new runs.csv, compare.md
+                                   (pass counts, changed verdicts, trace hashes); exit 2 if a trace hash moved or a
+                                   run is in only one of the two
+  tools/test_compare_catalogue.py  self-check of compare_catalogue.py on synthetic inputs (8 checks)
   params/agl_v165.txt              v1.65 AS FLOWN: the sources at tag pre-nihil, built unedited (agl_fw_v165_sleep0.dll)
   sortie/scenarios/catalogue.json  the T3 sortie (tools/make_sortie.py): one Glasair III flight, v1.66 and v1.65
   sortie/params/                   the sortie's params: each includes the matching file in params/
@@ -52,6 +56,12 @@ python -I sim/twin/agl/tools/run_catalogue.py --build [--only <regex>] [--seeds 
 or through CI: `nihil gate ci --group twin_agl`. A run that has not finished in 120 s plus its flight time is
 stopped and recorded as `HANG`.
 
+After a judge change, prove the flights did not move and see what the verdicts did, against the last tracked result:
+
+```
+python -I sim/twin/agl/tools/compare_catalogue.py --new <run dir>/results.json --prev docs/data/twin_catalogue/<latest>/runs.csv --out <dir>
+```
+
 ## The sortie (v1.65 as flown against v1.66)
 
 `plant.cmake` stages the firmware at git tag `pre-nihil` (v1.65, the old layout: `main/` and `assets/` at the root)
@@ -83,7 +93,7 @@ Each scenario carries its lines in its `.scn` header with their source. The comm
 | `rungs_late == 0` | every spoken rung starts on time: no earlier than the lead window, no later than T_late after the crossing | D-069; CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT (config.h); T_late = 2 x POLL_MS_ARMED + 20 ms tick + one I2S buffer = 135 ms (T1) |
 | `rungs_phantom == 0` | no word without a true crossing of its rung | D-003 |
 | `callouts_on_ground == 0` | no callout on the ground | LidarAGL_SPEC 6.2 |
-| `rungs_missed == 0` | an owed rung is skipped only when it could not start on time or would make the next lower rung late (judged on the true deadline and on a constant sink from the moment its window opened, whichever is earlier; a word decided then reaches the DAC no sooner than the box's own decide-to-DAC latency, measured on the same run from its "callout N ft" console lines and the words heard, smallest value seen: metrics `decide_to_dac_ms` and `decide_to_dac_n`) | D-069 |
+| `rungs_missed == 0` | an owed rung is skipped only when it could not start on time or would make the next lower rung late (judged on the true deadline and on a constant sink from the moment its window opened, whichever is earlier; a word decided then reaches the DAC no sooner than the box's own decide-to-DAC latency, measured on the same run from its "callout N ft" console lines and the words heard, smallest value seen: metrics `decide_to_dac_ms` and `decide_to_dac_n`). "Late" for the next lower rung is the firmware's own rule: its word would be heard more than the owner's late-rung tolerance below it (5 ft for the low rungs), i.e. it would start more than CALLOUT_LATE_TOL_* / sink after the rung comes due at its lead-compensated height | D-069; D-082; CALLOUT_LATE_TOL_* (config.h) |
 | `ten_not_on_time == 0` | "ten" is always on time | D-069 |
 | `other_words == 0` | gear check and positive rate are off by default, so no other voice clip | config defaults |
 | `unidentified_sounds == 0` | every sound is one of the box's own clips | callouts.c |

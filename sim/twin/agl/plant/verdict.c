@@ -15,12 +15,17 @@
  * D-069 (low rungs win): a rung that would make a lower rung late is skipped; every spoken rung is on time; "ten" is
  * always on time. An owed rung that is not heard is a miss UNLESS the voice could not have started it on time (a word
  * already playing when its window opened held the voice past the rung's latest start), or starting it as soon as the
- * voice was free would have run past the next lower rung's latest start. A callout never interrupts another, so only
- * a word that began BEFORE the window holds the voice; a higher rung begun inside the window is the one D-069 says to
- * skip, and excuses nothing. Deadlines are the earlier of the true one and the one a constant sink from the window's
- * opening predicts: the box decides then, and cannot see a round-out coming. A word decided at the window's opening
- * reaches the DAC no sooner than the box's own decide-to-DAC latency, measured on the same run from its console
- * ("callout N ft" lines) and the words heard, smallest value seen.
+ * voice was free would have made the next lower rung late. A callout never interrupts another, so only a word that
+ * began BEFORE the window holds the voice; a higher rung begun inside the window is the one D-069 says to skip, and
+ * excuses nothing. Deadlines are the earlier of the true one and the one a constant sink from the window's opening
+ * predicts: the box decides then, and cannot see a round-out coming. A word decided at the window's opening reaches
+ * the DAC no sooner than the box's own decide-to-DAC latency, measured on the same run from its console ("callout N
+ * ft" lines) and the words heard, smallest value seen.
+ *
+ * D-082 (Q-062): "late" for the next lower rung is the firmware's own rule, the owner's late-rung tolerance
+ * (CALLOUT_LATE_TOL_*, 5 ft for the low rungs): the box makes a rung due when its lead-compensated height reaches it
+ * and calls the word late once it would start more than that tolerance past due, i.e. heard more than 5 ft below the
+ * rung (state_machine.c, voice plan). The rung's own latest start stays the T_late line above.
  */
 #include "plant.h"
 
@@ -114,12 +119,16 @@ static int rung_of_clip(const agl_fw_consts_t *k, int id)
     return -1;
 }
 
+/** @brief The firmware's callout lead at sink v (config.h CALLOUT_LEAD_S, capped at CALLOUT_LEAD_MAX_FT), ft. */
+static double lead_ft(const tw_plant *pl, double v)
+{
+    return fmin(v * pl->k->callout_lead_s, pl->k->callout_lead_max_ft);
+}
+
 /** @brief Upper edge of rung r's window at sink v, ft. */
 static double win_hi(const tw_plant *pl, double r, double v)
 {
-    const agl_fw_consts_t *k = pl->k;
-    double L = fmin(v * k->callout_lead_s, k->callout_lead_max_ft);
-    return r + L + v / pl->wire.rate_hz + 0.0328 + v * 0.001;
+    return r + lead_ft(pl, v) + v / pl->wire.rate_hz + 0.0328 + v * 0.001;
 }
 
 /** @brief Lower edge of rung r's window at sink v, ft. */
@@ -453,11 +462,28 @@ void agl_verdict(tw_plant *pl)
             double h0 = agl_h_at(pl, t_first);
             double t_last_pred = t_first + fmax(0.0, h0 - R) / v0 + pl->t_late_s + 0.001;
             double t_last_eff = fmin(t_last, t_last_pred);
+            /*
+             * D-082: the next lower rung's deadline is the firmware's own (state_machine.c voice plan). That rung is
+             * due when the true height less the lead L reaches it, and its word is late once it starts more than
+             * tol / v past due (tol = CALLOUT_LATE_TOL_*). The box's "start" is its decision; the word's first DAC
+             * sample comes one measured decide-to-DAC latency later, so the DAC-side deadline is
+             *     due + tol / v + latency.
+             * As for the rung's own deadline, it is taken on the true descent (from the lower crossing, at the sink
+             * there) and on a constant sink from this window's opening, and the earlier governs. A due time already
+             * past at the window's opening counts from the opening, as the firmware's plan clamps it to "now".
+             * With the latency unmeasured (0), a word started on an idle voice still compares like with like: the
+             * same latency would delay its start, so it cancels.
+             */
             double t_last_lower = -1.0;
             if (c_low >= 0) {
-                double Rl = k->rungs_ft[pl->cross[c_low].rung];
-                double tl_true = pl->cross[c_low].t + pl->t_late_s + 0.001;
-                double tl_pred = t_first + fmax(0.0, h0 - Rl) / v0 + pl->t_late_s + 0.001;
+                const agl_cross_t *cl = &pl->cross[c_low];
+                double Rl  = k->rungs_ft[cl->rung];
+                double tol = late_tol(pl, Rl);
+                double vl  = cl->sink_fps > 0.05 ? cl->sink_fps : 0.05;
+                double due_true = fmax(t_first, cl->t - lead_ft(pl, vl) / vl);
+                double due_pred = t_first + fmax(0.0, h0 - lead_ft(pl, v0) - Rl) / v0;
+                double tl_true  = due_true + tol / vl + lat_skip;
+                double tl_pred  = due_pred + tol / v0 + lat_skip;
                 t_last_lower = fmin(tl_true, tl_pred);
             }
             /* Excused when the word could not start on time, or, started as early as the voice allowed, it would make
