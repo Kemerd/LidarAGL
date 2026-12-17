@@ -20,6 +20,7 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
+| Q-062 | 2026-12-16 | When v1.67 skips "twenty" so "ten" isn't late, which rule should decide whether that skip was right? | Your 5 ft tolerance governs (recommended); The judge's looser line governs | The last unexplained simulated-flight red before the v1.67 flash (card T4) | 2026-12-19T06:00:00Z | open |
 
 ## Closed
 
@@ -341,3 +342,12 @@ Options:
 - `always` **Chirp everywhere, as now**: Every stale-data stretch chirps, ground included
 
 Refs: T2, `docs/data/twin_catalogue/2026-12-16/results.md`
+
+### Q-062: Which rule decides a skipped "twenty"?
+
+In one simulated go-around from 40 ft (seed 1), v1.67 skips "twenty" because, by your 5 ft heard tolerance, saying it would make "ten" late. The simulator's judge uses a looser line, under which "twenty" would still have finished 29-36 ms before "ten"'s deadline, so it marks the skip wrong. It's the last unexplained red in the 114 simulated flights. Either way, "ten" plays on time.
+
+Options:
+
+- `fw5ft` **Your 5 ft tolerance governs** (default): The judge adopts the firmware's rule (a word is late once the aircraft is 5 ft past its height when it is heard). The run turns green with no firmware change.
+- `judge` **The judge's looser line governs**: The firmware is changed to say "twenty" in this case, so "ten" gets less margin. This needs a firmware change, re-testing and another image before the flash.
