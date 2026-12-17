@@ -78,6 +78,11 @@ typedef struct {
      *  the injection models the receiver's error flag, not a changed reading. */
     double      frame_err_t_s[FWT_MAX_FRAME_ERRS];
     size_t      n_frame_err;
+    /** A blind stretch: over [blind_t0_s, blind_t1_s) the sensor sends its
+     *  lost-signal value whatever the height (a dark wet surface, a dirty
+     *  lens). Both negative (fwt_world_init's default): never blind. */
+    double      blind_t0_s;
+    double      blind_t1_s;
 
     /* -- captured console -- */
     fwt_line_t *lines;

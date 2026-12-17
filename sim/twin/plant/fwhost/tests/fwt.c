@@ -34,6 +34,11 @@ static uint64_t frame_start_ns(uint64_t k)
 static int frame_cm(const fwt_world_t *w, uint64_t k)
 {
     double t_s     = (double)frame_start_ns(k) / 1e9;
+    /* A scripted blind stretch: no return, so the lost-signal value. */
+    if (w->blind_t1_s > w->blind_t0_s && w->blind_t0_s >= 0.0 &&
+        t_s >= w->blind_t0_s && t_s < w->blind_t1_s) {
+        return SF30_LOST_SIGNAL_CM;
+    }
     double range_m = (fwt_agl_at(w, t_s) + w->mount_ft) * 0.3048;
     /* Centimetre resolution; beyond the rated range the lost-signal value. */
     long cm = lround(range_m * 100.0);
@@ -191,6 +196,8 @@ void fwt_world_init(fwt_world_t *w, double max_s)
     }
     memset(w, 0, sizeof *w);
     w->mount_ft   = MOUNT_OFFSET_FALLBACK_FT;
+    w->blind_t0_s = -1.0;          /* no blind stretch unless a case scripts one */
+    w->blind_t1_s = -1.0;
     /* FWT_ECHO in the environment prints the chip's console as it runs. */
     w->echo       = getenv("FWT_ECHO") != NULL;
     /* Captures sized for the run: audio at SAMPLE_RATE, console generously. */

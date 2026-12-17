@@ -5,7 +5,8 @@
  *          firmware's codec, the console, and the I2S output it produced).
  *
  * @details Usage: fwt_<variant> <case>, case one of T1a T1b T1c T1d T1e T1f
- *          T1g, or T1h<fpm>[f] (the ladder at <fpm> ft/min, 'f' with a flare).
+ *          T1g, T1i, or T1h<fpm>[f] (the ladder at <fpm> ft/min, 'f' with a
+ *          flare).
  *          Exit status 0 when every check passed, 1 otherwise. Each run prints
  *          its virtual and wall seconds.
  */
@@ -791,6 +792,78 @@ static void case_rate(int fpm, bool flare)
 }
 
 /* ==========================================================================
+ *  T1.i  blind approach: no return from the top of the descent until after
+ *        the landing, then the ground comes back while parked
+ * ========================================================================== */
+
+/*  The twin's lost_whole_approach (2026-12-16 catalogue, finding 4): the
+ *  sensor sends only its lost-signal value through the whole 2000 ft/min
+ *  approach and the landing, and the returns come back on the ground. The
+ *  track then re-anchors at 0 ft, the stale-data mute lifts, and v1.66 sounded
+ *  the presence tone for about 3 s while parked: the flare fade-out had never
+ *  run (the tone was silent all approach), so it started from full and eased
+ *  out over FLARE_FADE_OUT_MS. The tone must not sound on the ground.       */
+#define BLIND_AFTER_TD_S   5.0    /* returns come back this long after touchdown */
+
+static void case_blind_approach(void)
+{
+    const char *name = "T1i_blind_approach";
+    fwt_world_t w;
+    fwhost_world_t hw;
+    fwt_world_init(&w, 140.0);
+    double t_desc = approach_profile(&w);
+    double t_td   = t_desc + APP_TOP_FT / (APP_DESCENT_FPM / 60.0);   /* touchdown */
+    double t_end  = w.prof[w.n_prof - 1u].t_s;
+
+    /*  Blind from the top of the descent (already above the reach there, so
+     *  nothing changes before it) until BLIND_AFTER_TD_S after touchdown.  */
+    w.blind_t0_s = t_desc;
+    w.blind_t1_s = t_td + BLIND_AFTER_TD_S;
+
+    fwhost_t *h = host_up(&w, &hw);
+    run_to(h, t_end);
+
+    fwhost_counters_t c;
+    fwhost_get_counters(h, &c);
+    fwt_print_counters(&c);
+    judge_health(&c, 1u);
+
+    /*  The path under test was taken: the track re-anchored on the ground
+     *  and the stale-data mute lifted once the returns came back.          */
+    uint64_t back_us = (uint64_t)llround(w.blind_t1_s * 1e6);
+    long ra = fwt_find_line(&w, "re-anchored at", back_us);
+    fwt_check(ra >= 0, "track re-anchored on the ground after the returns came back", "%s",
+              ra >= 0 ? fwt_line_text(&w, (size_t)ra) : "no re-anchor line");
+    long lv = fwt_find_line(&w, "sensor data live again", back_us);
+    fwt_check(lv >= 0, "stale-data mute lifted on the ground", "%s",
+              lv >= 0 ? fwt_line_text(&w, (size_t)lv) : "no live-again line");
+
+    /*  Nothing spoken in the blind: no number without a measured crossing.  */
+    fwt_flog_t f;
+    int dec_rc = fwt_flog_decode(h, &f);
+    fwt_check(dec_rc == 0 && f.n_bad == 0u, "flight recorder decodes",
+              "%zu events, %zu decisions, %zu bad", f.n_ev, f.n_dec, f.n_bad);
+    size_t n_co = 0;
+    for (size_t i = 0; i < f.n_ev; ++i) {
+        if (f.ev[i].code == FLOG_EV_CALLOUT_DEQUEUED && ev_abs_s(&w, &f.ev[i]) >= t_desc) n_co++;
+    }
+    fwt_check(n_co == 0u, "no callout in the blind approach or on the ground", "%zu", n_co);
+    fwt_flog_free(&f);
+
+    /*  The point of the case: parked, with live returns, the box is silent.
+     *  Digital silence from the moment the returns come back to the end.   */
+    int peak = fwt_peak_abs(&w, back_us, fwhost_now_us(h));
+    size_t n_rms = 0;
+    double db = fwt_rms_dbfs(&w, back_us, fwhost_now_us(h), 0, &n_rms);
+    fwt_check(peak <= 1, "no tone on the ground once the returns are back (I2S peak <= 1 LSB)",
+              "peak %d LSB, L %.1f dBFS over %zu samples from t=%.3f s", peak, db, n_rms,
+              w.blind_t1_s);
+    finish(h, name);
+    fwhost_destroy(h);
+    fwt_world_free(&w);
+}
+
+/* ==========================================================================
  *  T1.c  dead sensor from power-on
  * ========================================================================== */
 
@@ -1223,7 +1296,7 @@ int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
     if (argc < 2) {
-        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f|T1g|T1h<fpm>[f]\n", argv[0]);
+        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f|T1g|T1i|T1h<fpm>[f]\n", argv[0]);
         return 2;
     }
     s_wall0 = fwt_wall_s();
@@ -1235,6 +1308,7 @@ int main(int argc, char **argv)
     else if (strcmp(argv[1], "T1e") == 0) case_reset_kinds();
     else if (strcmp(argv[1], "T1f") == 0) case_determinism();
     else if (strcmp(argv[1], "T1g") == 0) case_frame_error();
+    else if (strcmp(argv[1], "T1i") == 0) case_blind_approach();
     else if (strncmp(argv[1], "T1h", 3) == 0) {
         /* T1h<fpm>[f]: the ladder at <fpm> ft/min, 'f' with a flare. */
         char *end = NULL;
