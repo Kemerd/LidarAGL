@@ -1,0 +1,29 @@
+# power_up: cold start from the 5 V rail on the 5V pad (= USB VBUS, no diode: [REF-011], BENCH B-PWR-03), D-001.
+# The ESP32-S3 is its supply load LOAD_U1 (gen_esp32s3_supermini.py, declare_circuit_world); CHIP_PU (net RESET) rises
+# through R2 (10 kohm) into C2 (1 uF). Grammar: engine/circuit/scenarios/GRAMMAR.md. The 3V3 window is declared in the
+# generator with net_limits.
+name = power_up
+duration_s = 0.04
+start = uic
+fidelity averaged behavioral
+
+at 0.001 set RAIL_5V.plugged 1
+
+# DER-01 (pcb/DESIGN_STANDARDS.md): a semiconductor at or below 80 % of its absolute-maximum voltage; ME6217 VIN
+# absolute maximum 7.0 V ([REF-013] p2), 80 % = 5.6 V
+accept max(PU2.VIN) <= 5.6
+# 3V3: [REF-019] Table 5-2 recommended 3.0..3.6 V, judged from 2 ms (the rail settle; see the next lines)
+accept min(3V3) >= 3.0 after 0.002
+accept max(3V3) <= 3.6
+# the chip is still held in reset tSTBL = 50 us after the rail is judged in window ([REF-019] Table 2-13): CHIP_PU
+# below VIL_nRST, whose maximum is 0.25 x VDD (Table 5-4), taken at the window's lowest VDD, 3.0 V: 0.75 V
+accept max(RESET) <= 0.75 in 0 0.00205
+# ... and it leaves reset: CHIP_PU above VIH_nRST, minimum 0.75 x VDD (Table 5-4) at the window's highest VDD, 3.6 V:
+# 2.7 V, in the last 5 ms of the run (R2 x C2 = 10 ms nominal, so about 3.9 time constants after the plug)
+accept min(RESET) >= 2.7 in 0.035 0.04
+# D-046 current derating, 70 %: ME6217C33 IOUTMAX 800 mA ([REF-013] p4), 70 % = 0.56 A
+accept max(PU2.i_out) <= 0.56
+# DER-01: BAT60B reverse voltage at or below 80 % of VR 10 V ([REF-020] p1) = 8 V (cathode VBUS over anode BAT)
+accept max(VBUS,BAT) <= 8.0
+# D-046 current derating, 70 %: BAT60B IF 3 A ([REF-020] p1), 70 % = 2.1 A
+accept max_abs(PD1.I) <= 2.1

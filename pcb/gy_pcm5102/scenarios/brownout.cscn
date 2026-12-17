@@ -1,0 +1,23 @@
+# brownout: the supply drops out and returns. D-001 (DECISIONS.md): the main 5 V rail's worst transient is not
+# measured and the firmware assumes it may brown out and reboot in flight (boot_buffer.c). Here VIN (fed from the S3's
+# 3V3 in the system) is lost at 10 ms and comes back at 15 ms; both rails must come back inside their windows without
+# overshooting them. A fault profile: the rails fall below their windows on purpose (STRESS-04 judges only max there).
+name = brownout
+duration_s = 0.025
+profile = fault
+start = uic
+fidelity averaged behavioral
+
+at 0.001 set VIN_SRC.plugged 1
+at 0.010 set VIN_SRC.plugged 0
+at 0.015 set VIN_SRC.plugged 1
+
+# up before the drop-out ([REF-005] section 8.3 windows, judged from 5 ms as in power_up_3v3)
+accept min(D3V3) >= 3.1 in 0.005 0.010
+accept min(A3V3) >= 3.0 in 0.005 0.010
+# back inside the windows 5 ms after the supply returns (the same plug + 4 ms rule, section 11.4 Figure 41)
+accept min(D3V3) >= 3.1 in 0.020 0.025
+accept min(A3V3) >= 3.0 in 0.020 0.025
+# no overshoot above the window on the return ([REF-005] section 8.3 maximum 3.46 V)
+accept max(D3V3) <= 3.46
+accept max(A3V3) <= 3.46

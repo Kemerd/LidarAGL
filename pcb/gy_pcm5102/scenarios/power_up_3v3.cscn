@@ -1,0 +1,29 @@
+# power_up_3v3: cold start from the feed the LidarAGL system wires to VIN, the ESP32-S3 board's 3V3
+# (interfaces/WIRING.md section 3, DAC pin table "VIN -> 3V3"). Both ME6211C33 regulators then run in dropout
+# (SOURCES.md E3 / E3d): each rail is VIN minus 120 mV ([REF-018] p11 VDIF1 at 100 mA) minus the load-regulation drop.
+# The PCM5102A's supply pins are the loads LOAD_DVDD / LOAD_AVDD (gen_gy_pcm5102.py, declare_circuit_world).
+# Grammar: engine/circuit/scenarios/GRAMMAR.md. The rail windows are declared in the generator with net_limits.
+name = power_up_3v3
+duration_s = 0.02
+start = uic
+fidelity averaged behavioral
+
+at 0.001 set VIN_SRC.plugged 1
+
+# DER-01 (pcb/DESIGN_STANDARDS.md): a semiconductor at or below 80 % of its absolute-maximum voltage; ME6211 VIN
+# absolute maximum 6.5 V ([REF-018] p6), 80 % = 5.2 V
+accept max(U102.VIN) <= 5.2
+accept max(U103.VIN) <= 5.2
+# D3V3 feeds DVDD and CPVDD: 3.1..3.46 V ([REF-005] section 8.3); judged from 5 ms (plug 1 ms + the 4 ms reset
+# release after the clocks start, section 11.4 Figure 41)
+accept min(D3V3) >= 3.1 after 0.005
+accept max(D3V3) <= 3.46
+# A3V3 feeds AVDD: 3.0..3.46 V in VCOM mode ([REF-005] section 8.3)
+accept min(A3V3) >= 3.0 after 0.005
+accept max(A3V3) <= 3.46
+# D-046 current derating, 70 %: ME6211C33 IOUTMAX 500 mA ([REF-018] p11), 70 % = 0.35 A
+accept max(U102.i_out) <= 0.35
+accept max(U103.i_out) <= 0.35
+# D-046 power derating, 50 %: ME6211 SOT-23-5 PD 0.60 W ([REF-018] p6), 50 % = 0.30 W
+accept avg_p(U102) <= 0.30
+accept avg_p(U103) <= 0.30

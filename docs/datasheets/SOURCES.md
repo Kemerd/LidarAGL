@@ -226,6 +226,9 @@ facts that the firmware's SF30/D profile and autodetect depend on.
 | AVDD + CPVDD current (fS 48 kHz) | 11 typ / 16 max mA (bipolar zero); 22 typ / 32 max mA (−1 dBFS); power-down 0.2 typ / 0.4 max mA | p9–10 §8.5 | "AVDD / CPVDD supply current(5) fS = 48 kHz 11 16" / "(6) fS = 48 kHz 22 32" | |
 | Power dissipation, DVDD 3.3 V (fS 48 kHz) | 60 typ / 92.4 max mW (bipolar zero); 99 typ / 148.5 max mW (−1 dBFS); power-down 2 typ / 4 max mW | p10 §8.5 | "Power dissipation, DVDD = 3.3 V(5) fS = 48 kHz 60 92.4" | |
 | Recommended output filter | 470 Ω series, 2.2 nF shunt (load 10 kΩ in characterisation) | p8 §8.5 note (3); p26 Figure 33 | "Output load is 10 kΩ, with 470-Ω output resistor and a 2.2-nF shunt capacitor (see recommended output filter)." | |
+| Operating junction temperature (read 2026-12-17, card H4) | −40 to 130 °C | p6 §8.1; p6 §8.3 | "Operating junction temperature range –40 130 °C" | pcb/gy_pcm5102 U101 thermal block (tj_max_c 130, margin 20 K per D-046) |
+| Thermal information, PW 20 pins (read 2026-12-17, card H4) | RθJA 91.2 °C/W; RθJC(top) 25.3 °C/W; RθJB 42 °C/W; RθJC(bot) not given | p6 §8.4 | "RθJA Junction-to-ambient thermal resistance 91.2" / "RθJC(top) Junction-to-case (top) thermal resistance 25.3" | pcb/gy_pcm5102 U101 thermal block |
+| AVDD / CPVDD split (read 2026-12-17, card H4) | NOT FOUND: the supply current is given for AVDD + CPVDD together only (11 / 16 mA bipolar zero, 22 / 32 mA −1 dBFS); the total dissipation 148.5 mW max equals 3.3 V × (13 + 32) mA (*derived*) | p9–10 §8.5 | "IDD AVDD / CPVDD supply current" | pcb/gy_pcm5102 loads: D3V3 (DVDD + CPVDD) 45 mA, A3V3 (AVDD) 32 mA, each the most its pins can draw |
 
 ---
 
@@ -256,6 +259,12 @@ Board-level 3V3/5V limits are out of scope here (see E).
 | UART clocking / wake | three divisible clock sources; UART can wake the chip | p51 §4.2.1.1 | "Three clock sources that can be divided" / "UART as wake-up source" | sf30c.c `UART_SCLK_XTAL`. |
 | Brown-out threshold / behaviour | NOT FOUND in this datasheet | searched "brown", "BOD", "undervolt" in all 87 pages | — | |
 | ESP32-S3FH4R2 memory (the fitted board's chip, see E1) | 4 MB in-package flash (Quad SPI); 2 MB in-package PSRAM (Quad SPI); ambient −40 to 85 °C; VDD_SPI 3.3 V | p13 §1.2 Table 1-1 | "ESP32-S3FH4R2" / "4 MB (Quad SPI)" / "2 MB (Quad SPI)" / "–40 ∼85 °C" | sdkconfig.defaults `CONFIG_ESPTOOLPY_FLASHSIZE_4MB`. Agrees. README BOM: "≥8 MB flash". **MISMATCH**. |
+| Absolute maximum, power pins (read 2026-12-17, card H4) | −0.3 to 3.6 V; cumulative IO output current 1500 mA | p64 §5.1 Table 5-1 | "Input power pins1 Allowed input voltage ⚶0.3 3.6 V" | |
+| Recommended supply (read 2026-12-17, card H4) | VDDA, VDD3P3, VDD3P3_RTC, VDD3P3_CPU 3.0 / 3.3 / 3.6 V; supply able to give 0.5 A or more | p64 §5.2 Table 5-2 | "VDDA, VDD3P3 Recommended input voltage 3.0 3.3 3.6 V" / "IV DD 4 Cumulative input current 0.5 — — A" | pcb/esp32s3_supermini net_limits 3V3 3.0..3.6 V |
+| Power-up timing (read 2026-12-17, card H4) | tSTBL ≥ 50 µs (rails stable before CHIP_PU is pulled high); tRST ≥ 50 µs | p30 §2.5.3 Table 2-13 | "Time reserved for the power rails of VDDA, VDD3P3, VDD3P3_RTC, and VDD3P3_CPU to stabilize before the CHIP_PU pin is pulled high" … "50" | pcb/esp32s3_supermini scenarios (CHIP_PU checks) |
+| CHIP_PU levels (read 2026-12-17, card H4) | VIH_nRST 0.75 × VDD min; VIL_nRST 0.25 × VDD max | p65 §5.4 Table 5-4 | "VIH_nRST Chip reset release voltage … 0.75 × VDD1" / "VIL_nRST Chip reset voltage … 0.25 × VDD1" | pcb/esp32s3_supermini scenarios |
+| Current, Modem-sleep, 240 MHz (read 2026-12-17, card H4) | 107.9 mA typ, dual core 128-bit, all peripheral clocks on (the largest row); 47.6 mA WAITI; typical only, no maximum; PSRAM variants "might be higher" | p67–68 §5.6.2 Table 5-9 | "Dual core running 128-bit data access instructions 91.7 107.9" / "their current consumption might be higher" | pcb/esp32s3_supermini LOAD_U1 (r_src 3.3 V / 107.9 mA) |
+| Chip thermal resistance / junction maximum (read 2026-12-17, card H4) | NOT FOUND (no θJA, no junction maximum; only ambient −40 to 85 °C and storage −40 to 150 °C) | searched "Thermal", §5, §7 | — | U1 carries no thermal block |
 
 ### C2. ESP32-S3 Technical Reference Manual
 
@@ -530,6 +539,7 @@ the part markings on the fitted units.
 | Outline | 23.5 × 18 mm (E1a gives 22.5 × 18 mm) | intro | "On a 23.5 × 18mm board" | |
 | Pad pitch | 2.54 mm, castellated | Pinout | "The edge pads are castellated with a 2.54mm pitch" | |
 | 3-D model | NOT FOUND on this page | whole page | — | |
+| Power-path passive values (read 2026-12-17, card H4) | PC7 1 µF 10 V 20 %; PC3 22 µF 10 V 20 % (image 3); PR1 / PR2 100 kΩ 5 % (image 2); UC1 / UC2 100 nF 10 V 10 %, UC5 10 µF 10 V 20 %, UC12 1 µF 10 V 10 %, UC14 / UC16 1 µF 10 V 20 %, UC17 100 nF 16 V 10 %, L2 2.0 nH, R2 10 kΩ 5 %, C2 1 µF 16 V 10 % (image 4); PC2 10 µF 16 V 10 %, PR6 1 kΩ 5 % (image 5). No dielectric, no part numbers, no resistor power ratings | schematic images 2–5 | "SMD 0201 1uF 10V 20%" / "SMD 0603 22uF 10V 20%" / "SMD 0201 100K 5%" / "SMD 0201 100nF 10V 10%" / "SMD 0402 10uF 10V 20%" / "SMD 0201 2.0nH" / "SMD 0201 10K 5%" / "SMD 0201 1uF 16V 10%" / "SMD 0402 10UF 16V 10%" / "SMD 0201 1K 5%" | pcb/esp32s3_supermini circuit models |
 
 ### E1a. ESP32-S3 SuperMini pinout guide (esp32.co.uk)
 
@@ -576,6 +586,10 @@ the part markings on the fitted units.
 | Reverse condition | VOUT must not exceed VIN + 0.3 V | p5 Operation §2 | "Be sure that VOUT does not exceed VIN + 0.3 V" | |
 | Operating temperature | −40 to +85 °C | p2 | "Operating Temperature Range TOPR －40～＋85 ℃" | |
 | SOT-23-5 power dissipation | NOT FOUND (only SOT-89-5, 1000 mW, is given) | p2 | — | |
+| Output accuracy (read 2026-12-17, card H4) | ×0.99 to ×1.01 of VOUT(T) at 100 mA | p4 | "VOUT(E) … IOUT=100mA X 0.99 VOUT (T) X 1.01" | pcb/esp32s3_supermini PU2 model (tol 0.01) |
+| Load regulation (read 2026-12-17, card H4) | 10 mV typ, 50 mV max over 1 to 300 mA (*derived*: 0.167 Ω at the max) | p4 | "Load Regulation ∆ VOUT 1mA≤IOUT≤300mA - 10 50 mV" | PU2 r_out_ohm |
+| CE thresholds (read 2026-12-17, card H4) | VCEH 1.5 V min; VCEL 0.3 V max; CE neither pulled up nor down | p4; p5 §3 | "CE “High” Voltage VCEH … 1.5" / "the CE pin is neither pulled down nor pulled up internally" | CE tied to VIN on the board (E1) |
+| Thermal resistance and junction maximum (read 2026-12-17, card H4) | NOT FOUND (thermal shutdown 160 °C typ is the only junction figure) | p2; p4 | "Thermal Shutdown Protection Tsd … 160 ℃" | PU2 carries no thermal block |
 
 ### E1c. BAT60B Silicon Schottky Diode (E1's battery-to-VBUS diode PD1)
 
@@ -592,6 +606,8 @@ the part markings on the fitted units.
 | Forward voltage | 0.24 V typ / 0.30 V max at 10 mA; 0.32 / 0.38 V at 100 mA; 0.40 / 0.50 V at 500 mA | p2 DC Characteristics | "VF 0.2 0.26 0.32 0.36 0.24 0.32 0.4 0.48 0.3 0.38 0.5 0.6 V" (min / typ / max rows at 10 / 100 / 500 / 1000 mA) | |
 | Ratings | VR 10 V; IF 3 A | p1 Maximum Ratings | "Diode reverse voltage2) VR 10 V Forward current IF 3 A" | |
 | Reverse leakage at 5 V | 5 µA typ, 15 µA max | p2 | "VR = 5 V … 5 … 15" | |
+| Power and junction (read 2026-12-17, card H4) | Ptot 1350 mW at TS ≤ 28 °C; Tj 150 °C; RthJS ≤ 90 K/W (junction to soldering point; no RthJA, "refer to Application Note") | p1 Maximum Ratings; p2 | "Total power dissipation TS ≤ 28°C Ptot 1350 mW" / "Junction temperature Tj 150 °C" / "Junction-soldering point1) … ≤ 90" | pcb/esp32s3_supermini PD1 model (p_max_w) |
+| SPICE fit (card H4, *derived*) | is 4.354 µA, n 1.202, rs 0.0988 Ω, fitted to typ VF 0.24 / 0.32 / 0.48 V at 10 / 100 / 1000 mA; 0.409 V at 500 mA against 0.40 V typ | p2 | (arithmetic on the VF row) | PD1 model |
 
 ### E1d. ESP32-S3-SuperMini KiCad footprint (9veedz/esp32s3supermini)
 
@@ -716,6 +732,9 @@ Not the fitted board (owner's photo identification). Not researched.
 | Output noise | 50 µVrms (300 Hz–50 kHz, 40 mA) | p11 | "输出噪声 EN IOUT =40mA，300Hz~50kHz 50 uVrms" | |
 | Operating input | 1.2 to 6.0 V | p1 | "工作电压范围：1.2V ~ 6.0V" | |
 | Absolute maximum | VIN 6.5 V; IOUT 600 mA; SOT-23-5 dissipation 0.60 W | p6 | "输入脚电压 VIN 6.5 V" / "输出脚电流 IOUT 600 mA" / "SOT23-5 0.60" | A 5 V VIN is within limits. |
+| Thermal (read 2026-12-17, card H4) | SOT-23-5 θJA 210 °C/W; junction −40 to +150 °C | p6 | "封装热阻 … θJA 230 210 270 …" (SOT23-3, SOT23-5, …) / "结温范围 TJ -40 ~ +150 ℃" | pcb/gy_pcm5102 U102 / U103 thermal blocks |
+| C33 accuracy, load regulation, quiescent current, CE (read 2026-12-17, card H4) | ×0.99 to ×1.01 at 30 mA; 9 mV typ over 1 to 100 mA (*derived*: 0.091 Ω); ISS 30 typ / 60 max µA; VCEH 1.0 V min; short-circuit 70 mA typ; IOUTMAX 500 mA typ (no current-limit row) | p11 ME6211C33 table | "负载特性 … 1mA≤IOUT≤100mA 9 mV" / "静态电流 ISS … 30 60 μA" / "CE 端“高”电平 VCEH Start up 1.0" / "短路电流 ISHORT … 70 mA" | U102 / U103 models |
+| Marking table | NOT FOUND (the fitted parts are marked LG33; nothing in V30 ties a marking to a part number) | whole document | — | BENCH B-DAC-02 |
 
 ---
 

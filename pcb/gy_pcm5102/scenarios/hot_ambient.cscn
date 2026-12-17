@@ -1,0 +1,27 @@
+# hot_ambient: five minutes at the top of the ambient window, 40 degC (D-040 / D-080, environment() in the generator),
+# with VIN at 5.0 V, where the regulators dissipate the most, and the PCM5102A at its maximum supply draw
+# (LOAD_DVDD heats U101 with 148.5 mW, the datasheet's maximum dissipation). The board thermal grid carries every
+# heat; STRESS-08 judges each junction against its rating minus margin_c (20 K, D-046).
+# Averaged and behavioral throughout: a thermal question, not a ripple one. copper 2 after routing (the full plane mesh,
+# GRAMMAR.md: the long thermal scenarios declare it); before routing (step 2) the line is ignored with a note.
+name = hot_ambient
+duration_s = 300
+start = uic
+copper = 2
+fidelity averaged behavioral
+trace 0.5 VIN D3V3 A3V3
+
+at 0 set ambient_c 40
+at 0 set VIN_SRC.v 5.0
+at 0.001 set VIN_SRC.plugged 1
+
+# D-046: junctions 20 K below their maximum at the hottest ambient. ME6211: 150 C ([REF-018] p6) - 20 = 130 C
+accept max_tj(U102) <= 130
+accept max_tj(U103) <= 130
+# PCM5102A: 130 C operating junction ([REF-005] section 8.3) - 20 = 110 C
+accept max_tj(U101) <= 110
+# the rails hold their [REF-005] section 8.3 windows while hot
+accept min(D3V3) >= 3.1 after 0.005
+accept min(A3V3) >= 3.0 after 0.005
+accept max(D3V3) <= 3.46
+accept max(A3V3) <= 3.46

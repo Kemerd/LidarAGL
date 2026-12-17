@@ -1,0 +1,25 @@
+# brownout: the 5 V rail drops out and returns. D-001 (DECISIONS.md): the rail's worst transient is not measured and
+# the firmware assumes it may brown out and reboot in flight (boot_buffer.c). The rail is lost at 10 ms and comes back
+# at 15 ms. After it returns, 3V3 must come back inside its window without overshooting it and CHIP_PU must rise above
+# the release level again. Whether CHIP_PU falls far enough during a 5 ms drop-out to reset the chip through that pin
+# is reported in the trace, not judged: the chip's own brown-out detector (TRM, SOURCES.md C2) is what resets it there,
+# and the circuit gate does not model the chip. A fault profile: 3V3 falls below its window on purpose (STRESS-04
+# judges only max there).
+name = brownout
+duration_s = 0.06
+profile = fault
+start = uic
+fidelity averaged behavioral
+
+at 0.001 set RAIL_5V.plugged 1
+at 0.010 set RAIL_5V.plugged 0
+at 0.015 set RAIL_5V.plugged 1
+
+# up before the drop-out ([REF-019] Table 5-2 window, judged from 2 ms as in power_up)
+accept min(3V3) >= 3.0 in 0.002 0.010
+# back in the window 1 ms after the rail returns (the same settle as power_up)
+accept min(3V3) >= 3.0 in 0.016 0.06
+# no overshoot above the window on the return ([REF-019] Table 5-2 maximum 3.6 V)
+accept max(3V3) <= 3.6
+# the chip leaves reset again after the return: CHIP_PU above VIH_nRST minimum 0.75 x 3.6 V = 2.7 V ([REF-019] Table 5-4)
+accept min(RESET) >= 2.7 in 0.055 0.06
