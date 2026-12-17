@@ -4,6 +4,12 @@ This sheet settles every OPEN row of the register in one session. Write each rea
 
 Date: ______  Unit: ______  Who: ______
 
+## Before it comes out: in the aircraft
+
+Three readings need the installed unit, the panel and the engine, so take them before the unit is removed:
+B-PWR-02's bus and converter voltages (engine off, running and starting), B-AUD-01's levels into the GMA 245, and
+B-HAR-02's cockpit lengths and shield bonds as fitted. Their cells are below, under their rows.
+
 ## 0. First: pull the flight recorder
 
 Before any test touches the unit, follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 1 and 2: find the port and pull the recorder, so the last flight is saved first.
@@ -21,7 +27,7 @@ Pass range: No design range: this supply is being replaced (D-065). Cut-out: the
 | Part number | — | ______ |
 | Aircraft bus voltage at its input | V | ______ |
 
-Method: Read and photograph the converter's markings and label; find its maker's sheet (input range, output current, output regulation). DMM (0.01 V resolution) at the converter input: engine off on the battery, engine running at cruise power, and the minimum during engine start captured with a scope (single shot, DC-coupled). Its output under the running unit, same three conditions, on the scope as in B-PWR-01. One run each. The voltage readings continue in phase 2.
+Method: Read and photograph the converter's markings and label; find its maker's sheet (input range, output current, output regulation). DMM (0.01 V resolution) at the converter input: engine off on the battery, engine running at cruise power, and the minimum during engine start captured with a scope (single shot, DC-coupled). Its output under the running unit, same three conditions, on the scope as in B-PWR-01. One run each. The voltage readings need the aircraft: take them before the unit comes out.
 
 ### B-PWR-03: USB back-feed
 
@@ -109,7 +115,7 @@ Pass range: No pass range: it settles the harness model; each value goes into th
 | Breakout leg to the button, length | m | ______ |
 | Button's other side: which conductor or ground carries its return | — | ______ |
 
-Method: Unit unpowered. Steel tape (1 mm resolution): each lead from contact to contact along its run as fitted, the cockpit cable from the box to its panel-end breakout and each leg on from there. Read and photograph the print on every jacket and insulation; where nothing is printed, measure a spare end's conductor with a digital caliper (0.01 mm) and count its strands. On a spare end of each cable: shield type, drain wire, twisted pairs or not. DMM continuity: each shield to the panel ground or backshell and to the box `GND` (which ends it is bonded at); the button's second terminal to conductor 2 and to airframe ground. One reading each; photographs in `docs/data/bench/B-HAR-02/<date>/`.
+Method: Unit unpowered. The cockpit cable, its legs and its shield bonds are measured in the aircraft, as fitted, before the unit comes out; the leads inside the box on the bench. Steel tape (1 mm resolution): each lead from contact to contact along its run as fitted, the cockpit cable from the box to its panel-end breakout and each leg on from there. Read and photograph the print on every jacket and insulation; where nothing is printed, measure a spare end's conductor with a digital caliper (0.01 mm) and count its strands. On a spare end of each cable: shield type, drain wire, twisted pairs or not. DMM continuity: each shield to the panel ground or backshell and to the box `GND` (which ends it is bonded at); the button's second terminal to conductor 2 and to airframe ground. One reading each; photographs in `docs/data/bench/B-HAR-02/<date>/`.
 
 ### B-MECH-01: ESP32-S3 Super Mini dimensions and mass
 
@@ -178,7 +184,7 @@ Pass range: At most 3.0 Vrms into the panel; under 200 mVrms already gives full 
 | Harness L level | Vrms | ______ |
 | Harness R level | Vrms | ______ |
 
-Method: Record which GMA 245 pins the harness lands on (MUSIC 1 is J2402-23, -24, -25 [REF-010 p67 Table 4-11], or a mono receiver input). True-RMS DMM or scope at the harness L and R against LO, panel connected and powered: (1) the 1 kHz preview tone from the config menu; (2) the steady tone below 50 ft and (3) a callout, both in bench sim mode (`tools/bench_sim`). Repeat (1) with the panel unplugged to get the loading drop. Scope each for flat-topped (clipped) peaks. Three repeats.
+Method: In the aircraft, before the unit comes out. Record which GMA 245 pins the harness lands on (MUSIC 1 is J2402-23, -24, -25 [REF-010 p67 Table 4-11], or a mono receiver input). True-RMS DMM or scope at the harness L and R against LO, panel connected and powered: (1) the 1 kHz preview tone from the config menu; (2) the steady tone below 50 ft and (3) a callout, both in bench sim mode (`tools/bench_sim`). Repeat (1) with the panel unplugged to get the loading drop. Scope each for flat-topped (clipped) peaks. Three repeats.
 
 ### B-HAR-01: Resets and UART-error discards on flex
 
@@ -229,6 +235,8 @@ Method: Settings as found in B-LID-01, Distance over Serial at 460800. Aim the s
 Then follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 3 to 5: check the image, flash the three regions and confirm the boot.
 
 ### B-LID-03: Corrupt-drain discards on the SF30/C link
+
+A spare Super Mini on the bench, not the aircraft unit; it can run any time in the session.
 
 Design value: one discard per burst of framing errors, within 0.78 s; zero discards on a clean stream. Source: the PC host case T1g on firmware v1.66 (6 framing errors injected, 6 drains discarded, each within 0.776 s).
 
