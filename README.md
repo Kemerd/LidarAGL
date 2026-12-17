@@ -609,10 +609,25 @@ per boot**, so flash wear is negligible. `AGL = measured_range − ground_avg`.
   (a lidar doesn't drift that far on the ground): the box keeps the stored reference and
   computes AGL from the live reading. This is how it recovers gracefully from an
   **in-flight reboot** instead of waking up thinking it's parked.
-- No usable reference (first-ever boot while airborne, or a wiped buffer) → it falls
-  back to a **3 ft** emergency offset **and chirps a calibration-error tone** so you know.
+- When the sensor answers only **"no return"** during the boot fill, the ground is beyond
+  its reach, so the box must be in the air: it boots **armed and quiet** — no chirp, no
+  voice, the callout ladder armed (decision D-076).
+- No usable reference: a box that hears nothing at all from the sensor during the boot
+  fill (a dead or miswired line, or a sensor still starting up) plays the sensor-fault
+  **chirp**, says nothing, and boots armed because its height is unknown. The voice
+  "please reset unit on the ground" plays only when the box has readings that disagree
+  with the stored ground.
 - The **config button** (held at power-on) opens config mode, which wipes the learned
   ground (see [Configuring the unit](#configuring-the-unit)).
+
+### When the sensor goes quiet
+- In the air, sensor data that stops while the tone is off plays the sensor-fault **chirp**.
+- On the ground (parked or taxiing), lost data is written to the flight recorder and not
+  chirped (D-075).
+- A climb that takes the ground out of the sensor's reach is **not a fault**. The track
+  lost high, at 70% of the sensor's ceiling or above while the sensor keeps answering,
+  holds the alert. A line that goes silent, a line sending garbage, or a track lost low
+  still chirps.
 
 ### State machine & callouts
 - **Silent climb-out:** no takeoff callouts. Descent callouts arm only after climbing
