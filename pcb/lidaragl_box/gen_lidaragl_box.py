@@ -24,10 +24,13 @@
      COCKPIT_POWER   conductors 1 (+) and 2 (-): PS1 -> S3 5V / GND (H2)
      COCKPIT_AUDIO   conductors 3 (L), 4 (R), 5 (LO): DAC LROUT / ROUT / AGND (J101) -> AP1
      COCKPIT_BUTTON  conductor 6 (BTN): SW1 -> S3 pad 4 (H1)
-   The six cockpit conductors are ONE shielded cable in the aircraft, its shield bonded at the panel end only (WIRING
-   section 2). A Nihil lead joins exactly two parts, and these six fan out to five, so the cable is declared as the
-   three leads it carries, each with the shared shield's bonding as seen from that lead; the cable itself (one jacket,
-   one shield, one trunk) is a trunk of the system's guides file once an assembly exists (nihil/harness-design).
+   The six cockpit conductors are ONE shielded cable, kept as flown (D-077), its shield bonded at the panel end only
+   (WIRING section 2), declared with the UL 2464 AWG 22 cable of D-078: Alpha Wire 6342, six cores, one foil shield,
+   one PVC jacket (pcb/wires/wire_catalog.json `alpha-6342`, [REF-023]). A Nihil lead joins exactly two parts and
+   every conductor lands on a pin of both; these six land on three parts at each end (S3 H2 / DAC J101 / S3 H1 at the
+   box, PS1 / AP1 / SW1 at the panel), so the one cable is declared as the three legs it carries, every conductor a
+   core of the same catalogued cable (6 of its 6 cores), the same shield and the same jacket on each. The one jacket
+   and one trunk are the system's guides file once an assembly exists (nihil/harness-design).
 
  The buck converter clone (pcb/buck_5v, B-PWR-02) is NOT a member: it is the history of the flown unit, and the design
  supply is the planned USB supply (D-065). It stays a board of its own, a recorded alternative.
@@ -100,20 +103,27 @@ LEAD_LENGTH_M = {           # each lead's length, end to end, m: BENCH B-HAR-02
 }
 WIRE_SF30 = None            # LightWare's own cable cores (LW 000_135, REF-001 p21): gauge unpublished, BENCH B-HAR-02
 WIRE_IN_BOX = None          # the hook-up wire of I2S_LINK and DAC_POWER: unread, BENCH B-HAR-02
-WIRE_COCKPIT = None         # the six-core cockpit cable: unread on the flown unit; D-016 / D-042 set the style only
 SHIELD_TYPE_SF30 = None     # braid / foil / braid+foil / spiral: unread, BENCH B-HAR-02
-SHIELD_TYPE_COCKPIT = None  # unread, BENCH B-HAR-02
+# ---- the cockpit cable, D-078 (UL 2464 shielded, AWG 22 cores): Alpha Wire 6342, 6 x 22 AWG 7x30 tinned copper,
+#      SR-PVC, overall aluminium/polyester foil 100 % with a 24 AWG drain, PVC jacket 6.12 mm, AWM 2464 80 degC 300 V
+#      [REF-023 p1]. The sheet's shield table also lists a 65 % braid its description does not name: the catalog takes
+#      the description, and the reel's print settles it when the cable is bought.
+WIRE_COCKPIT = "alpha-6342"
+SHIELD_TYPE_COCKPIT = "foil"            # [REF-023 p1] "Overall Aluminum/Polyester Shield"
+SHIELD_COVERAGE_COCKPIT = 1.0           # [REF-023 p1] Outer Shield table, 100%
+COCKPIT_JACKET = {"material": "PVC", "od_mm": 6.12, "t_max_c": 80.0}   # [REF-023 p1] Outer Jacket; UL Temperature 80 C
+COCKPIT_SPEC = "UL AWM 2464"            # [REF-023 p1] AWM Compliance
 SHIELD_BONDING_SF30 = None  # "must be earthed" [REF-001 p21 section 7.5]; where the flown unit earths it: B-HAR-02
 
 # =====================================================================================================================
 #  System-wide facts the system netlist needs (SYSTEM.md sections 1 and 5)
 # =====================================================================================================================
-# ---- the ambient window: pcb/DESIGN_STANDARDS.md section 0, "Operating ambient range 0..40 operating" (default taken
-#      2026-12-09). The box rides in the belly housing outdoors (README "Housing"), so section 0's sealing row reads
-#      "sealed". Section 0 states no nominal ambient: that is the owner's decision, not a midpoint.
+# ---- the ambient window, D-080: 0 to 40 degC, sealed, from pcb/DESIGN_STANDARDS.md section 0 ("Operating ambient
+#      range 0..40 operating"), the only sourced figure; a measured belly range replaces it when one exists. Neither
+#      D-080 nor section 0 states a nominal ambient, and environment() needs one: it stays open, never a midpoint.
 AMBIENT_MIN_C = 0.0
 AMBIENT_MAX_C = 40.0
-AMBIENT_NOMINAL_C = None    # owner's decision (DESIGN_STANDARDS section 0 has no row for it)
+AMBIENT_NOMINAL_C = None    # not stated by D-080 or DESIGN_STANDARDS section 0: the owner's figure
 ENCLOSURE = "sealed"
 # ---- where the DAC sits in the S3's frame, {"mount_mm": [x, y], "rot_deg": r, "z_mm": z}: the housing's layout, which
 #      waits on both boards' dimensions (BENCH B-MECH-01, B-MECH-02) and has no drawing yet
@@ -190,11 +200,9 @@ def _missing_facts() -> list[str]:
     for name, v, why in (
         ("WIRE_SF30", WIRE_SF30, "BENCH B-HAR-02: the core gauge of LightWare's cable"),
         ("WIRE_IN_BOX", WIRE_IN_BOX, "BENCH B-HAR-02, or the owner's pick of a wire catalog entry"),
-        ("WIRE_COCKPIT", WIRE_COCKPIT, "BENCH B-HAR-02, or the owner's pick of a cable per D-016 / D-042"),
         ("SHIELD_TYPE_SF30", SHIELD_TYPE_SF30, "BENCH B-HAR-02"),
-        ("SHIELD_TYPE_COCKPIT", SHIELD_TYPE_COCKPIT, "BENCH B-HAR-02"),
         ("SHIELD_BONDING_SF30", SHIELD_BONDING_SF30, "BENCH B-HAR-02"),
-        ("AMBIENT_NOMINAL_C", AMBIENT_NOMINAL_C, "the owner's decision: DESIGN_STANDARDS section 0 states none"),
+        ("AMBIENT_NOMINAL_C", AMBIENT_NOMINAL_C, "the owner's figure: neither D-080 nor DESIGN_STANDARDS section 0 states one"),
         ("DAC_MOUNT", DAC_MOUNT, "the housing layout: BENCH B-MECH-01, B-MECH-02"),
     ):
         if v is None:
@@ -245,8 +253,8 @@ def build(out_dir: str | None = None) -> bp.System:
 
     # ---- the ambient window and the enclosure, once for the system; the DAC placed in the S3's frame for the 3-D view
     sysm.environment(AMBIENT_MIN_C, AMBIENT_MAX_C, AMBIENT_NOMINAL_C, ENCLOSURE,
-                     src="pcb/DESIGN_STANDARDS.md section 0: operating ambient 0..40 degC, sealed outdoors (belly "
-                         "housing, README 'Housing'); nominal: the owner's decision")
+                     src="D-080: pcb/DESIGN_STANDARDS.md section 0, operating ambient 0..40 degC, sealed; nominal: "
+                         "the owner's figure")
     sysm.sim_scene(boards={"esp32s3_supermini": {"mount_mm": [0.0, 0.0], "rot_deg": 0.0},
                            "gy_pcm5102": DAC_MOUNT})
 
@@ -269,23 +277,28 @@ def build(out_dir: str | None = None) -> bp.System:
     sysm.harness("DAC_POWER", "discrete", ends=["H2", "J102"], length_m=LEAD_LENGTH_M["DAC_POWER"],
                  conductors=DAC_POWER_CONDUCTORS,
                  src="interfaces/WIRING.md section 2, DAC VIN -> 3V3 and GND; length and wire: BENCH B-HAR-02")
-    # ---- the cockpit cable: one shield, bonded at the panel end only (WIRING section 2; Garmin terminates every
-    #      shield at the GMA 245 end [REF-010 p78 Figure C-1 note 1]). The panel end is PS1's, AP1's and SW1's.
+    # ---- the cockpit cable (D-077: one cable, as flown), its three legs: one shield, bonded at the panel end only
+    #      (WIRING section 2; Garmin terminates every shield at the GMA 245 end [REF-010 p78 Figure C-1 note 1]). The
+    #      panel end is PS1's, AP1's and SW1's. COCKPIT_BUTTON is one core, so it takes no form (a form needs two).
     sysm.harness("COCKPIT_POWER", "shielded", ends=["PS1", "H2"], length_m=LEAD_LENGTH_M["COCKPIT_POWER"],
-                 conductors=COCKPIT_POWER_CONDUCTORS,
-                 shield={"type": SHIELD_TYPE_COCKPIT, "net": "", "end_bonding": "source"},
+                 conductors=COCKPIT_POWER_CONDUCTORS, spec=COCKPIT_SPEC, form="shielded", jacket=COCKPIT_JACKET,
+                 shield={"type": SHIELD_TYPE_COCKPIT, "coverage": SHIELD_COVERAGE_COCKPIT, "net": "",
+                         "end_bonding": "source"},
                  src="interfaces/WIRING.md section 2 cockpit harness conductors 1-2; shield at the panel end; "
-                     "length and wire: BENCH B-HAR-02")
+                     "cable Alpha Wire 6342 (D-078, [REF-023]); length: BENCH B-HAR-02")
     sysm.harness("COCKPIT_AUDIO", "shielded", ends=["J101", "AP1"], length_m=LEAD_LENGTH_M["COCKPIT_AUDIO"],
-                 conductors=COCKPIT_AUDIO_CONDUCTORS,
-                 shield={"type": SHIELD_TYPE_COCKPIT, "net": "", "end_bonding": "load"},
+                 conductors=COCKPIT_AUDIO_CONDUCTORS, spec=COCKPIT_SPEC, form="shielded", jacket=COCKPIT_JACKET,
+                 shield={"type": SHIELD_TYPE_COCKPIT, "coverage": SHIELD_COVERAGE_COCKPIT, "net": "",
+                         "end_bonding": "load"},
                  src="interfaces/WIRING.md section 2 cockpit harness conductors 3-5; GMA 245 MUSIC input "
-                     "[REF-010 p67 Table 4-11]; shield at the panel end; length and wire: BENCH B-HAR-02")
+                     "[REF-010 p67 Table 4-11]; shield at the panel end; cable Alpha Wire 6342 (D-078, "
+                     "[REF-023]); length: BENCH B-HAR-02")
     sysm.harness("COCKPIT_BUTTON", "shielded", ends=["SW1", "H1"], length_m=LEAD_LENGTH_M["COCKPIT_BUTTON"],
-                 conductors=COCKPIT_BUTTON_CONDUCTORS,
-                 shield={"type": SHIELD_TYPE_COCKPIT, "net": "", "end_bonding": "source"},
+                 conductors=COCKPIT_BUTTON_CONDUCTORS, spec=COCKPIT_SPEC, jacket=COCKPIT_JACKET,
+                 shield={"type": SHIELD_TYPE_COCKPIT, "coverage": SHIELD_COVERAGE_COCKPIT, "net": "",
+                         "end_bonding": "source"},
                  src="interfaces/WIRING.md section 2 cockpit harness conductor 6; shield at the panel end; "
-                     "length and wire: BENCH B-HAR-02")
+                     "cable Alpha Wire 6342 (D-078, [REF-023]); length: BENCH B-HAR-02")
     return sysm
 
 
