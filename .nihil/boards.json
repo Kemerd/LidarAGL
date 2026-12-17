@@ -6,12 +6,12 @@
       "path": "pcb/esp32s3_supermini",
       "summary": "1:1 model of bought ESP32-S3 Super Mini (HW-747 V0.0.2), not to order. Placement RV-009 PASS; route red, 4 open nets (adjacent-pin escape vias under hole-to-hole).",
       "worktree": "swarm/boards",
-      "updated": "2026-12-16T23:27:48.052Z",
-      "results": "pcb/esp32s3_supermini/esp32s3_supermini_results.json",
+      "updated": "2026-12-17T19:20:03.907Z",
+      "results": "pcb/lidaragl_box/lidaragl_box_results.json",
       "verdict": "red",
-      "step": 8,
-      "stepBlock": "route",
-      "error": "esp32s3_supermini: negotiated router exit 1, 4 open nets: ['/GP18', '/U0RXD', '/U0TXD', '/USBD_N']",
+      "step": 2,
+      "stepBlock": "circuit",
+      "error": "lidaragl_box: STRESS-03: C109 v_cap_derated 3.14556 against limit 2 in scenario power_up at t=0.04 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]]",
       "system": "lidaragl_box"
     },
     {
@@ -30,12 +30,13 @@
       "path": "pcb/gy_pcm5102",
       "summary": "1:1 model of the bought GY-PCM5102 I2S DAC breakout (D-067), not to order. Routed 653 tracks / 49 vias, 0 open; final DRC 0/0/0; red because step 2 has no part models.",
       "worktree": "swarm/boards",
-      "results": "pcb/gy_pcm5102/gy_pcm5102_results.json",
+      "results": "pcb/lidaragl_box/lidaragl_box_results.json",
       "verdict": "red",
       "step": 2,
       "stepBlock": "circuit",
-      "updated": "2026-12-16T23:10:55.903Z",
-      "system": "lidaragl_box"
+      "updated": "2026-12-17T19:20:03.907Z",
+      "system": "lidaragl_box",
+      "error": "lidaragl_box: STRESS-03: C109 v_cap_derated 3.14556 against limit 2 in scenario power_up at t=0.04 s (averaged/behavioral) [DER-01: ceramic (X5R) at or below 50 % of v_rated (NASA/GSFC PD-ED-1201); not judged in the first 1 ms after: uic start (the board powers up from zero) [0, 0.001], `at 0.001 set RAIL_5V.plugged 1` [0.001, 0.002]]"
     }
   ]
 }
