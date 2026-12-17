@@ -1,0 +1,22 @@
+# hot_ambient: five minutes at the top of the ambient window, 40 degC (D-040 / D-080, environment() in the generator),
+# with the 5 V rail on and the ESP32-S3 at its largest stated supply draw (LOAD_U1, [REF-019] Table 5-9). The board
+# thermal grid carries every heat. No part of this board carries a thermal block with a sourced junction limit (the
+# ME6217 sheet gives no SOT-23-5 dissipation or thetaJA, [REF-013] p2; the ESP32-S3 sheet gives no thetaJA or junction
+# maximum), so STRESS-08 here reports what dissipates above the floor with no thermal data (NOTES.md).
+# Averaged and behavioral throughout: a thermal question, not a ripple one. copper 2 after routing (the full plane mesh,
+# GRAMMAR.md: the long thermal scenarios declare it); before routing (step 2) the line is ignored with a note.
+name = hot_ambient
+duration_s = 300
+start = uic
+copper = 2
+fidelity averaged behavioral
+trace 0.5 VBUS 3V3
+
+at 0 set ambient_c 40
+at 0.001 set RAIL_5V.plugged 1
+
+# 3V3 holds its [REF-019] Table 5-2 window while hot
+accept min(3V3) >= 3.0 after 0.002
+accept max(3V3) <= 3.6
+# D-046 current derating, 70 % of the ME6217C33 IOUTMAX 800 mA ([REF-013] p4)
+accept max(PU2.i_out) <= 0.56 after 0.002

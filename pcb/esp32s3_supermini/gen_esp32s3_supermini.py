@@ -23,6 +23,14 @@
                18.0 x 23.5 mm outline, 2.54 mm edge-pad pitch, 15.24 mm row spacing, back test-pad grid.
    - [REF-020] Infineon BAT60B datasheet v01_01: SOD-323 Schottky battery diode ratings.
 
+ Circuit models (card H4; pipeline step 2 and the post-route gate of step 12)
+   The power path carries models where every required key has a source: the ME6217C33 regulator PU2 ([REF-013]), the
+   BAT60B diode PD1 ([REF-020]), the capacitors, resistors and the RF supply inductor whose values and voltage ratings
+   [REF-011] prints (sch-2..sch-5). The ESP32-S3 runs ESP-IDF, which does not run hosted, and there is no esp32s3 chip
+   table: the chip is drawn as its supply load from [REF-019] Table 5-9, declared in declare_circuit_world() with the
+   ambient, the 5 V supply and the scenarios (system-wide items, refused by System.add() on a member board; the LidarAGL
+   system imports build() alone). Parts left without a model, and the source each lacks, are in NOTES.md.
+
  Reference designator block: 1..99 (primary board in the future multi-board System; unique across all boards).
 =======================================================================================================================
 """
@@ -118,6 +126,70 @@ FP_L0201 = "Inductor_SMD:L_0201_0603Metric"
 # ---- Reusable passive 2-pin tables
 PINS_2 = [("1", "1", "passive"), ("2", "2", "passive")]
 PINS_DIODE = [("1", "K", "passive"), ("2", "A", "passive")]        # KiCad convention: 1=cathode, 2=anode (LOOK-03)
+
+
+# =====================================================================================================================
+#  Circuit models (card H4). Every number cites its source; a value the sources do not print is absent, never filled.
+# =====================================================================================================================
+def _cap(c_f: float, v_rated: float, tol: float, printed: str, sheet: str) -> dict:
+    """
+    A ceramic capacitor's model from the value, voltage and tolerance the schematic prints beside it ([REF-011]).
+    The dielectric and the DC-bias curve are not printed (no part numbers), so they are absent: STRESS-04 cannot see
+    the capacitance a Class II ceramic loses under bias until the fitted parts are identified.
+    """
+    if not (c_f > 0.0 and v_rated > 0.0 and 0.0 < tol < 1.0):
+        raise ValueError(f"_cap: c {c_f}, v_rated {v_rated}, tol {tol} out of range")
+    return {"kind": "C", "c": c_f, "v_rated": v_rated, "tol": tol, "dist": "uniform",
+            "src": f"[REF-011] DeepBlueMbedded schematic {sheet}: printed '{printed}'; dielectric and dc_bias curve "
+                   f"absent (no part number printed)"}
+
+
+def _res(r_ohm: float, tol: float, printed: str, sheet: str) -> dict:
+    """A resistor's model from the value and tolerance [REF-011] prints; power rating and tempco are not printed."""
+    if not (r_ohm > 0.0 and 0.0 < tol < 1.0):
+        raise ValueError(f"_res: r {r_ohm}, tol {tol} out of range")
+    return {"kind": "R", "r": r_ohm, "tol": tol, "dist": "uniform",
+            "src": f"[REF-011] DeepBlueMbedded schematic {sheet}: printed '{printed}'; p_rated_w and tempco absent "
+                   f"(no part number printed)"}
+
+
+# ---- PU2 ME6217C33M5G, [REF-013] Microne ME6217 V02 (read 2026-12-17):
+#      p4 Electrical Characteristics (VIN = VOUT + 1 V, CIN = CL = 10 uF, Ta 25 C): VOUT(E) x0.99..x1.01 (tol 0.01);
+#         IOUTMAX 800 mA typ at VIN >= VOUT + 1 V (no separate current-limit row: the model limits there; the 350 mA
+#         short-circuit current is the fold-back at VOUT = 0, which this behavioural model does not draw); dropout
+#         VDIF 180 mV max at 300 mA for 3.0 V <= VOUT <= 5.5 V (the max is used); load regulation 50 mV max over
+#         1..300 mA, i.e. r_out = 50 mV / 299 mA = 0.167 ohm (derived, the max); ISS1 130 uA max (no load); VIN 2.0..6.5 V
+#         (v_in_max = 6.5, the upper end of the operating range); CE "high" 1.5 V min (CE is tied to VIN and not mapped).
+#      p2 Absolute Maximum Ratings: VIN 7.0 V; VOUT and VCE Vss - 0.3 .. VIN + 0.3 V (7.3 V with VIN at its maximum);
+#         power dissipation given for SOT-89-5 only (1000 mW): no SOT-23-5 dissipation, no thetaJA, no junction maximum,
+#         so PU2 has NO thermal block (STRESS-08 reports it, NOTES.md).
+#      No PSRR corner is printed (65 dB at 1 kHz only), so psrr_pole_hz is absent.
+_ME6217C33_MODEL = {
+    "kind": "ldo", "v_out": 3.3, "tol": 0.01, "dist": "uniform",
+    "i_limit": 0.8, "v_dropout": 0.18, "v_in_max": 6.5, "i_q": 130e-6, "r_out_ohm": 0.050 / 0.299,
+    "src": "[REF-013] Microne ME6217 V02 p4: VOUT x0.99..x1.01, IOUTMAX 800 mA typ (used as the limit, no "
+           "current-limit row), VDIF 180 mV max at 300 mA (3.0-5.5 V parts), load regulation 50 mV max over 1..300 mA "
+           "(r_out 0.167 ohm derived), ISS1 130 uA max, VIN 2.0..6.5 V; psrr_pole_hz absent (not printed)",
+}
+_ME6217_ABS_MAX = {"VIN": {"min": -0.3, "max": 7.0}, "CE": {"min": -0.3, "max": 7.3}, "VOUT": {"min": -0.3, "max": 7.3}}
+# VIN min -0.3 V: the sheet states VIN's maximum only; -0.3 V is its own VOUT / VCE floor (Vss - 0.3 V), the bound the
+# engine also applies to an LDO input with none declared (regulators.cpp).
+
+# ---- PD1 BAT60B, [REF-020] Infineon BAT60B v01_01 p2 DC Characteristics, typical forward voltage 0.24 / 0.32 / 0.40 /
+#      0.48 V at 10 / 100 / 500 / 1000 mA (pulsed, Ta 25 C). The SPICE junction's is / n / rs are fitted to the 10, 100
+#      and 1000 mA rows (arithmetic on the table, Vt = kT/q at 25 C = 25.69 mV):
+#        rs  = ((0.48 - 0.32) - (0.32 - 0.24)) / (0.9 - 0.09) = 0.0988 ohm
+#        n   = ((0.32 - 0.24) - 0.09 rs) / (ln 10 x Vt) = 1.202
+#        is  = 0.01 / exp((0.24 - 0.01 rs) / (n Vt)) = 4.354e-6 A
+#      check against the row the fit did not use: 0.409 V at 500 mA (table typ 0.40 V). The fitted is (4.4 uA) agrees with
+#      the sheet's reverse current, 5 uA typ at VR = 5 V. p1 Maximum Ratings: IF 3 A, Ptot 1350 mW (TS <= 28 C),
+#      Tj 150 C, VR 10 V (STRESS-01 window of the pin pair: the cathode may sit up to 10 V above the anode).
+_BAT60B_MODEL = {
+    "kind": "diode", "is_a": 4.354e-6, "n": 1.202, "rs": 0.0988, "i_max_a": 3.0, "p_max_w": 1.35,
+    "src": "[REF-020] Infineon BAT60B v01_01 p2 typ VF 0.24/0.32/0.48 V at 10/100/1000 mA (is, n, rs fitted to these "
+           "three rows; 0.409 V at 500 mA against 0.40 typ); p1 IF 3 A, Ptot 1350 mW; reverse current 5 uA typ at 5 V "
+           "matches the fitted is",
+}
 
 
 def _esp32s3_pins() -> list[tuple[str, str, str]]:
@@ -322,9 +394,12 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.part("UR4", "5.1k", "0201-5.1K-5%", FP_R0201, PINS_2, {"1": "CC2", "2": "GND"}, height_mm=0.25, note="USB-C CC2 pull-down [REF-011] sch-2")
     b.part("UR2", "22R", "0201-22R-5%", FP_R0201, PINS_2, {"1": "USB_DN", "2": "USBD_N"}, height_mm=0.25, note="USB D- series resistor [REF-011] sch-2")
     b.part("UR3", "22R", "0201-22R-5%", FP_R0201, PINS_2, {"1": "USB_DP", "2": "USBD_P"}, height_mm=0.25, note="USB D+ series resistor [REF-011] sch-2")
-    b.part("PR1", "100k", "0201-100K-5%", FP_R0201, PINS_2, {"1": "VBUS", "2": "GP3"}, height_mm=0.25, note="VBUS detect divider upper leg to USB_IN/GP3 [REF-011] sch-2/sch-4")
-    b.part("PR2", "100k", "0201-100K-5%", FP_R0201, PINS_2, {"1": "GP3", "2": "GND"}, height_mm=0.25, note="VBUS detect divider lower leg [REF-011] sch-2")
-    b.part("PD1", "BAT60B", "BAT60B", FP_SOD323, PINS_DIODE, {"1": "VBUS", "2": "BAT"}, height_mm=1.0, note="Battery-to-VBUS Schottky diode [REF-011] sch-2 [REF-020]")
+    b.part("PR1", "100k", "0201-100K-5%", FP_R0201, PINS_2, {"1": "VBUS", "2": "GP3"}, height_mm=0.25, note="VBUS detect divider upper leg to USB_IN/GP3 [REF-011] sch-2/sch-4",
+           model=_res(100e3, 0.05, "SMD 0201 100K 5%", "sch-2"))
+    b.part("PR2", "100k", "0201-100K-5%", FP_R0201, PINS_2, {"1": "GP3", "2": "GND"}, height_mm=0.25, note="VBUS detect divider lower leg [REF-011] sch-2",
+           model=_res(100e3, 0.05, "SMD 0201 100K 5%", "sch-2"))
+    b.part("PD1", "BAT60B", "BAT60B", FP_SOD323, PINS_DIODE, {"1": "VBUS", "2": "BAT"}, height_mm=1.0, note="Battery-to-VBUS Schottky diode [REF-011] sch-2 [REF-020]",
+           model=dict(_BAT60B_MODEL))
 
     # =================================================================================================================
     #  Stage 2: 3.3 V LDO regulator (ME6217C33M5G) and decoupling [REF-011] sch-3, [REF-013]
@@ -337,9 +412,12 @@ def build(out_dir: str | None = None) -> bp.Board:
         "PU2", "ME6217C33M5G", "ME6217C33M5G", FP_SOT23_5, me6217_pins,
         {"1": "VBUS", "2": "GND", "3": "VBUS", "5": "3V3"},
         height_mm=1.2, note="3.3 V 800 mA LDO [REF-011] sch-3 [REF-013]",
+        abs_max_v=_ME6217_ABS_MAX, model=dict(_ME6217C33_MODEL),
     )
-    b.part("PC7", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "VBUS", "2": "GND"}, height_mm=0.35, note="LDO input cap [REF-011] sch-3")
-    b.part("PC3", "22uF", "0603-22uF-10V", FP_C0603, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.9, note="LDO output bulk cap [REF-011] sch-3")
+    b.part("PC7", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "VBUS", "2": "GND"}, height_mm=0.35, note="LDO input cap [REF-011] sch-3",
+           model=_cap(1e-6, 10.0, 0.20, "SMD 0201 1uF 10V 20%", "sch-3"))
+    b.part("PC3", "22uF", "0603-22uF-10V", FP_C0603, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.9, note="LDO output bulk cap [REF-011] sch-3",
+           model=_cap(22e-6, 10.0, 0.20, "SMD 0603 22uF 10V 20%", "sch-3"))
 
     # =================================================================================================================
     #  Stage 3: Li-ion battery charger (TP4054), charge LED, PROG resistors [REF-011] sch-5
@@ -353,8 +431,10 @@ def build(out_dir: str | None = None) -> bp.Board:
         {"1": "CHRG_N", "2": "GND", "3": "BAT", "4": "VBUS", "5": "CHRG_PROG"},
         height_mm=1.2, note="Single-cell Li-ion charger, top mark LTH7 in photo [REF-011] sch-5",
     )
-    b.part("PC2", "10uF", "0402-10uF-16V", FP_C0402, PINS_2, {"1": "BAT", "2": "GND"}, height_mm=0.55, note="Charger BAT output cap [REF-011] sch-5")
-    b.part("PR6", "1k", "0201-1K-5%", FP_R0201, PINS_2, {"1": "VBUS", "2": "CHRG_LED_A"}, height_mm=0.25, note="Charge LED current limiter [REF-011] sch-5")
+    b.part("PC2", "10uF", "0402-10uF-16V", FP_C0402, PINS_2, {"1": "BAT", "2": "GND"}, height_mm=0.55, note="Charger BAT output cap [REF-011] sch-5",
+           model=_cap(10e-6, 16.0, 0.10, "SMD 0402 10UF 16V 10%", "sch-5"))
+    b.part("PR6", "1k", "0201-1K-5%", FP_R0201, PINS_2, {"1": "VBUS", "2": "CHRG_LED_A"}, height_mm=0.25, note="Charge LED current limiter [REF-011] sch-5",
+           model=_res(1e3, 0.05, "SMD 0201 1K 5%", "sch-5"))
     b.part("PD4", "Blue LED", "0402-LED-BLUE", FP_LED0402, PINS_DIODE, {"1": "CHRG_N", "2": "CHRG_LED_A"}, height_mm=0.5, note="Blue charge status LED [REF-011] sch-5")
     b.part("PR3", "10k", "0201-10K-5%", FP_R0201, PINS_2, {"1": "CHRG_PROG", "2": "GND"}, height_mm=0.25, note="100 mA charge current set resistor [REF-011] sch-5")
     b.part("PR4", "0R (NC)", "0603-0R-DNP", FP_R0603, PINS_2, {"1": "CHRG_PROG", "2": "CHRG_BOOST"}, height_mm=0.1, in_bom=False, note="DNP BOOST charge-rate jumper [REF-011] sch-5")
@@ -381,6 +461,9 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.part(
         "U1", "ESP32-S3FH4R2", "ESP32-S3FH4R2", FP_MCU, _esp32s3_pins(), u1_nets,
         height_mm=0.85, note="QFN-56 7x7 mm EP 5.6x5.6 mm, 4 MB flash + 2 MB PSRAM [REF-019] Fig 7-2",
+        # supply-pin windows: [REF-019] Table 5-1 "Input power pins" -0.3..3.6 V (STRESS-01 judges them: the pins sit on
+        # the modelled 3V3 / VDD_3V3 nets even though the chip itself has no circuit model)
+        abs_max_v={p: {"min": -0.3, "max": 3.6} for p in ("VDD3P3", "VDD3P3_RTC", "VDD3P3_CPU", "VDDA")},
     )
 
     xtal_pins = [("1", "X1", "passive"), ("2", "GND1", "passive"), ("3", "X2", "passive"), ("4", "GND2", "passive")]
@@ -390,18 +473,31 @@ def build(out_dir: str | None = None) -> bp.Board:
 
     b.part("K1", "BOOT", "SW-3x2x0.6", FP_SW, PINS_2, {"1": "GP0", "2": "GND"}, height_mm=0.6, note="BOOT button pulling GPIO0 low [REF-011] sch-4")
     b.part("K2", "RST", "SW-3x2x0.6", FP_SW, PINS_2, {"1": "RESET", "2": "GND"}, height_mm=0.6, note="RESET button pulling CHIP_PU low [REF-011] sch-4")
-    b.part("R2", "10k", "0201-10K-5%", FP_R0201, PINS_2, {"1": "3V3", "2": "RESET"}, height_mm=0.25, note="CHIP_PU pull-up [REF-011] sch-4")
-    b.part("C2", "1uF", "0201-1uF-16V", FP_C0201, PINS_2, {"1": "RESET", "2": "GND"}, height_mm=0.35, note="CHIP_PU RC power-on reset cap [REF-011] sch-4")
+    # ---- R2 / C2: the CHIP_PU power-on delay (10 kohm x 1 uF); the scenarios check it against [REF-019] Table 2-13
+    b.part("R2", "10k", "0201-10K-5%", FP_R0201, PINS_2, {"1": "3V3", "2": "RESET"}, height_mm=0.25, note="CHIP_PU pull-up [REF-011] sch-4",
+           model=_res(10e3, 0.05, "SMD 0201 10K 5%", "sch-4"))
+    b.part("C2", "1uF", "0201-1uF-16V", FP_C0201, PINS_2, {"1": "RESET", "2": "GND"}, height_mm=0.35, note="CHIP_PU RC power-on reset cap [REF-011] sch-4",
+           model=_cap(1e-6, 16.0, 0.10, "SMD 0201 1uF 16V 10%", "sch-4"))
     b.part("UR26", "499R", "0201-499R-5%", FP_R0201, PINS_2, {"1": "U0TXD", "2": "U0_TXD"}, height_mm=0.25, note="UART0 TX series resistor [REF-011] sch-4")
 
     # ---- MCU supply decoupling and RF VDD3P3 pi-filter [REF-011] sch-4
-    b.part("UC1", "100nF", "0201-100nF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling [REF-011] sch-4")
-    b.part("UC2", "100nF", "0201-100nF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling [REF-011] sch-4")
-    b.part("UC5", "10uF", "0402-10uF-10V", FP_C0402, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.55, note="3V3 bulk decoupling [REF-011] sch-4")
-    b.part("L2", "2.0nH", "0201-2.0nH", FP_L0201, PINS_2, {"1": "VDD_3V3", "2": "3V3"}, height_mm=0.35, note="RF VDD3P3 filter inductor [REF-011] sch-4")
-    b.part("UC12", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "VDD_3V3", "2": "GND"}, height_mm=0.35, note="RF VDD3P3 decoupling [REF-011] sch-4")
-    b.part("UC14", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling beside L2 [REF-011] sch-4")
-    b.part("UC16", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling [REF-011] sch-4")
+    b.part("UC1", "100nF", "0201-100nF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling [REF-011] sch-4",
+           model=_cap(100e-9, 10.0, 0.10, "SMD 0201 100nF 10V 10%", "sch-4"))
+    b.part("UC2", "100nF", "0201-100nF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling [REF-011] sch-4",
+           model=_cap(100e-9, 10.0, 0.10, "SMD 0201 100nF 10V 10%", "sch-4"))
+    b.part("UC5", "10uF", "0402-10uF-10V", FP_C0402, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.55, note="3V3 bulk decoupling [REF-011] sch-4",
+           model=_cap(10e-6, 10.0, 0.20, "SMD 0402 10uF 10V 20%", "sch-4"))
+    # ---- L2: [REF-011] prints the inductance only ("SMD 0201 2.0nH"); DCR, saturation current and tolerance unprinted
+    b.part("L2", "2.0nH", "0201-2.0nH", FP_L0201, PINS_2, {"1": "VDD_3V3", "2": "3V3"}, height_mm=0.35, note="RF VDD3P3 filter inductor [REF-011] sch-4",
+           model={"kind": "L", "l": 2.0e-9,
+                  "src": "[REF-011] DeepBlueMbedded schematic sch-4: printed 'SMD 0201 2.0nH'; dcr, i_sat and tolerance "
+                         "absent (not printed)"})
+    b.part("UC12", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "VDD_3V3", "2": "GND"}, height_mm=0.35, note="RF VDD3P3 decoupling [REF-011] sch-4",
+           model=_cap(1e-6, 10.0, 0.10, "SMD 0201 1UF 10V 10%", "sch-4"))
+    b.part("UC14", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling beside L2 [REF-011] sch-4",
+           model=_cap(1e-6, 10.0, 0.20, "SMD 0201 1UF 10V 20%", "sch-4"))
+    b.part("UC16", "1uF", "0201-1uF-10V", FP_C0201, PINS_2, {"1": "3V3", "2": "GND"}, height_mm=0.35, note="3V3 decoupling [REF-011] sch-4",
+           model=_cap(1e-6, 10.0, 0.20, "SMD 0201 1UF 10V 20%", "sch-4"))
     b.part("UC17", "100nF", "0201-100nF-16V", FP_C0201, PINS_2, {"1": "VDD_SPI", "2": "GND"}, height_mm=0.35, note="VDD_SPI internal flash rail decoupling [REF-011] sch-4")
 
     # =================================================================================================================
@@ -603,8 +699,62 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.silk_text("HW-747 V0.0.2", 9.0, 21.6, side="bottom", h=0.8)
     b.silk_text("ESP32-S3", 9.0, 20.1, side="bottom", h=0.8)
 
+    # =================================================================================================================
+    #  Rail window the circuit gate holds (STRESS-04). A board-local net, so it stays valid inside a System.
+    # =================================================================================================================
+    # 3V3 feeds VDDA, VDD3P3, VDD3P3_RTC and VDD3P3_CPU: [REF-019] Table 5-2 recommended input 3.0 / 3.3 / 3.6 V.
+    # settle_s 2 ms: the scenarios plug the supply in at 1 ms. The chip must see its rails stable for tSTBL = 50 us
+    # ([REF-019] Table 2-13) before CHIP_PU rises; the scenarios check that CHIP_PU is still below the reset level
+    # (VIL_nRST max, 0.25 x VDD, Table 5-4) at 2.05 ms, so a rail inside its window from 2 ms on is inside it whenever
+    # the chip can leave reset.
+    b.net_limits("3V3", min=3.0, max=3.6, settle_s=0.002, net_class="power",
+                 basis="[REF-019] ESP32-S3 datasheet v2.2 Table 5-2: VDDA / VDD3P3 / VDD3P3_RTC / VDD3P3_CPU 3.0..3.6 V; "
+                       "settle 2 ms, the chip held in reset past it (Table 2-13 tSTBL, Table 5-4 VIL_nRST)")
+
     return b
 
 
+def declare_circuit_world(b: bp.Board) -> None:
+    """
+    The standalone board's circuit world: ambient, the 5 V supply, the ESP32-S3's supply load and the scenarios. All of
+    it is system-wide (board_pipeline.SYSTEM_WIDE), so it is declared only when this file runs as the board, never in
+    build(), which the LidarAGL System imports. Every number cites its source beside it.
+    """
+    if b is None:
+        raise ValueError("declare_circuit_world: board instance must not be None")
+
+    # ---- Ambient: D-040 / D-080 (pcb/DESIGN_STANDARDS.md section 0: 0..40 degC operating, the box sealed). No nominal
+    #      ambient is decided (the System, pcb/lidaragl_box, lists AMBIENT_NOMINAL_C as the owner's figure), so the
+    #      nominal is the window's top: every scenario then runs at the hottest decided ambient, never at an invented one.
+    b.environment(0.0, 40.0, 40.0, "sealed",
+                  src="D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal "
+                      "decided, so the window's top (40 C) is taken")
+
+    # ---- The 5 V supply on the 5V pad, which [REF-011] wires straight to USB VBUS (no diode, BENCH B-PWR-03): D-001,
+    #      one regulated 5 V rail feeds the S3 board over the harness. Its window and source impedance are not recorded
+    #      (D-001: the converter's part number is not recorded), so the source is the nominal 5.0 V, ideal; the harness
+    #      is the System's (pcb/lidaragl_box). A USB host on the same net is the same node (VBUS); no USB source model is
+    #      declared because the box runs from the harness rail.
+    b.external_source("RAIL_5V", "dc_source", net="VBUS", gnd="GND", v=5.0, plugged=0,
+                      src="D-001 (DECISIONS.md): one regulated 5 V rail feeds the ESP32-S3 board; window and impedance "
+                          "not recorded, so the nominal 5.0 V and an ideal source")
+
+    # ---- The ESP32-S3 as its supply load: a 0 V source behind r_src on 3V3 (NETLIST_SCHEMA section 4). [REF-019]
+    #      Table 5-9 (3.3 V supply, 25 C), Modem-sleep (Wi-Fi clock-gated: D-002 keeps the radios off) at 240 MHz (the
+    #      firmware's audio lock forces CPU_FREQ_MAX, audio.c), dual core running 128-bit instructions with every
+    #      peripheral clock on: 107.9 mA typ, the largest row of the table. r_src = 3.3 V / 0.1079 A = 30.58 ohm. The
+    #      table is typical only (no maximum is printed) and its note says PSRAM variants such as the fitted FH4R2 may
+    #      draw more, so this load is the sheet's largest stated figure, not a bound. It heats nothing: [REF-019] gives
+    #      no junction-to-ambient resistance and no junction maximum for the chip, so U1 has no thermal block (a source
+    #      may heat only a part that has one).
+    b.external_source("LOAD_U1", "dc_source", net="3V3", gnd="GND", v=0.0, r_src=3.3 / 0.1079,
+                      src="[REF-019] ESP32-S3 datasheet v2.2 Table 5-9: Modem-sleep 240 MHz, dual core 128-bit, all "
+                          "peripheral clocks on, 107.9 mA typ at 3.3 V (largest row; PSRAM variants may draw more)")
+
+    b.scenario_dir(os.path.join(HERE, "scenarios"))
+
+
 if __name__ == "__main__":
-    raise SystemExit(build().run())
+    _board = build()
+    declare_circuit_world(_board)
+    raise SystemExit(_board.run())

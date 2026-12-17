@@ -67,15 +67,65 @@ Created so the project's multi-board `System` and wiring harness (`interfaces/WI
 - **Back-side column order (`J5`):** Follows the actual back silkscreen (`48, 47, 46, 45, 42, 41, 40, 39` top to bottom)
   verified in the owner's photo and `[REF-011]` text (noting that `sch-7` reverses the printed pad labels against the net
   names in that column).
-- **Standalone circuit gate (step 2), checked against the method on 2026-12-16:** No part declares a simulator model, so
-  step 2 records `skipped: "no part declares a model"`, and the method is explicit that a skipped step 2 keeps a full
-  run red (`nihil_guide` `docs/pcb/03-the-14-steps-nihil` table row 2, and `nihil/boards`: verdict `red` "when any gate
-  failed, or step 2 was skipped"). What is true in the earlier claim: `System.add()` refuses a member board that declares
-  `environment()`, `scenario_dir()` or another system-wide item, and a board that declares models must call
-  `environment()` (guide section 2b). What does not follow from it: part models are not system-wide, so they may be
-  declared on the board, and the pipeline runs a System of one board as that board with the system's declarations folded
-  in (`System.merged_board()`), so a standalone run with step 2 is possible without breaking `System.add()`. The red here
-  is therefore a choice (no models written for this bought module), not something the System rule forces.
+- **Standalone circuit gate (step 2):** evaluated since card H4 (2026-12-17); see "Circuit models" below.
+
+## Circuit models (card H4, 2026-12-17)
+
+Models sit only where every required key has a primary source; nothing is filled from memory or from a typical value
+without its table.
+
+| Part | Model | Source |
+|---|---|---|
+| PU2 ME6217C33M5G | `ldo`: 3.3 V ±1 %, limit 800 mA (IOUTMAX), dropout 180 mV max, r_out 0.167 Ω (50 mV max load regulation), Iq 130 µA max, VIN ≤ 6.5 V; abs max VIN 7.0 V. **No thermal block** | `[REF-013]` p2, p4 (no SOT-23-5 dissipation, θJA or junction maximum in the sheet) |
+| PD1 BAT60B | `diode`: is 4.354 µA, n 1.202, rs 0.0988 Ω fitted to the typ VF rows (0.409 V at 500 mA against 0.40 V typ); IF 3 A, Ptot 1.35 W | `[REF-020]` p1-p2 |
+| PC7, PC3, PC2, UC1, UC2, UC5, UC12, UC14, UC16, C2 | `C`: value, voltage rating and tolerance as printed (no dielectric, no DC-bias curve) | `[REF-011]` sch-3, sch-4, sch-5 |
+| PR1, PR2, PR6, R2 | `R`: value and tolerance as printed (no power rating, no tempco) | `[REF-011]` sch-2, sch-4, sch-5 |
+| L2 | `L` 2.0 nH (no DCR, saturation or tolerance) | `[REF-011]` sch-4 |
+| U1 ESP32-S3FH4R2 | no circuit model: ESP-IDF does not run hosted and the engine has no esp32s3 circuit chip table (`nihil chips show esp32s3`: a register kit only). Drawn as its supply load `LOAD_U1`, 107.9 mA at 3.3 V, the largest row of the sheet (typical; PSRAM variants may draw more) | `[REF-019]` Table 5-9 |
+
+The world of the standalone board (ambient 0..40 °C sealed per D-040 / D-080, the 5 V rail per D-001 as an ideal 5.0 V
+source on VBUS, the U1 load, the scenarios) is declared in `declare_circuit_world()`, which only the board's own run
+calls (`System.add()` refuses those items on a member board; `pcb/lidaragl_box` imports `build()` alone). The 3V3 window
+(`net_limits` 3.0..3.6 V, `[REF-019]` Table 5-2) is board-local and stays in `build()`.
+
+Scenarios (`scenarios/MATRIX.txt`): `power_up` (5 V rail plugged at 1 ms; CHIP_PU held below VIL_nRST until tSTBL after
+the rail is judged, and released later, `[REF-019]` Table 2-13 / Table 5-4), `brownout` (the rail lost for 5 ms, D-001),
+`hot_ambient` (300 s at 40 °C). Limits: the `[REF-019]` windows; DER-01 (80 % of a semiconductor's absolute-maximum
+voltage) on PU2's input and PD1's reverse voltage; D-046 (70 % current) on PU2's output and PD1's forward current;
+capacitor voltage derating is the engine's STRESS-03 (50 % for ceramics, as D-046). PC7 (10 V) sits at exactly 50 %
+on the 5.0 V rail: any rail above 5.0 V breaks DER-01 / D-046 on it.
+
+**Parts with no model, and the source each lacks** (`needs_model` findings where they touch a modelled net):
+
+| Part | Missing source |
+|---|---|
+| U1 ESP32-S3FH4R2 | no circuit chip table, firmware not hostable (load drawn instead); no θJA or junction maximum in `[REF-019]` (so it has no thermal block and its heat is not on the board) |
+| TP1 TP4054 charger | the maker datasheet was never fetched (SOURCES.md open item) and the engine has no charger kind |
+| PD4 blue LED, LED1 red LED | maker and part unread: no forward-voltage row |
+| LE1 WS2812 | no datasheet read |
+| USB2 USB-C receptacle | maker and part unread ("SMD TYPE-C 16P"): no contact rating |
+| H1, H2, J3..J6 (edge and back pads) | no current rating (bare pads) |
+| K1, K2 (buttons) | maker and part unread: no contact resistance |
+| WSR1, PR4 (not fitted, NC) | not on the board |
+| UC17 (VDD_SPI) | VDD_SPI is the chip's own flash supply output (`[REF-019]` Table 5-3), which is not modelled, so the net is not simulated |
+| UR1..UR4, UR26, PR3, PR5, CY1, CC12, CC13, L1, UC6, UC7, R1, A1 | signal, clock, RF and charger-programming nets, which no modelled part drives |
+
+What the gate cannot show: the ESP32-S3's behaviour, brown-out detector and self-heating (no chip model, no thermal
+data); PU2's temperature (no thermal data, so STRESS-08 reports it if it dissipates above the floor); the capacitors'
+DC-bias loss; the charger's draw on VBUS; the real 5 V rail's window and impedance (D-001 not recorded; the System's
+harness). Hardware-pending: B-PWR-01 (the regulator's headroom on the real rail), B-PWR-03 (VBUS back-feed).
+
+**Gate results, 2026-12-17** (the board's own generator run as a Nihil job, job 20261217-095424-67028b63, because
+`nihil gate pcb esp32s3_supermini` runs the `lidaragl_box` system: Nihil bug BR-f5c44ad5c6e4): **red at step 1**,
+CUR-01: the POWER net class carries the declared power nets 3V3 and VBUS but has no `current_a`, and a `current_a`
+needs `environment(trace_rise_c=)`, the conductor rise budget that `pcb/DESIGN_STANDARDS.md` section 0 leaves
+undecided (owner decision). The step-2 gate run by hand on the board's netlist (job 20261217-102110-facbdc3d,
+`docs/data/h4_circuit_gate/2026-12-17/`): brownout passes; power_up / hot_ambient failed max(PU2.i_out) 0.8 A > 0.56 A
+at the plug (the LDO charging the 3V3 capacitors at its limit; the check now judges the running load from 2 ms, not
+re-run); STRESS-01 fail (TP1.VCC: no TP4054 datasheet; U1 supply pins: windows added since from `[REF-019]` Table 5-1),
+STRESS-02 / 03 / 04 pass, 05 not evaluated (no rated connector, PTC or source), 08 fail (PU2 dissipates about 0.18 W
+with no thermal data in `[REF-013]`). Step 8's four open nets (BR-a841f0cea236) are unchanged; the stop at step 1
+means the frozen route was not re-run.
 
 ## Placement change after RV-002 (2026-12-16)
 

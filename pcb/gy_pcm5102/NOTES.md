@@ -67,6 +67,52 @@ so the project's multi-board `System` and wiring harness (`interfaces/WIRING.md`
   B.Cu. A solid join is what a breakout's header pad has in practice; it is not a rule change.
 - **I2S net class 0.15 mm clearance:** the stock 4 x 0402 array has 0.15 mm between its own pads, under the 0.20 mm
   default class clearance; 0.15 mm is the board's DRC floor (above JLCPCB's published 0.127 mm), no rule is lowered.
-- **Standalone circuit gate:** no part declares a simulator model, so step 2 is skipped and a full run is red by the
-  method's rule (`nihil_guide` `docs/pcb/03-the-14-steps-nihil`, row 2). Models could be declared on the board without
-  breaking `System.add()`; none are written for this bought module.
+
+## Circuit models (card H4, 2026-12-17)
+
+Step 2 and the post-route gate of step 12 judge the board on Nihil's circuit engine. Models sit only where every
+required key has a primary source; nothing is filled from memory or from a typical value without its table.
+
+| Part | Model | Source |
+|---|---|---|
+| U102, U103 (regulators, marked LG33) | `ldo`: 3.3 V ±1 %, limit 500 mA (IOUTMAX), dropout 120 mV, r_out 0.091 Ω, Iq 60 µA, VIN ≤ 6.0 V; abs max VIN 6.5 V; thermal θJA 210 K/W, Tj 150 °C, margin 20 K | `[REF-018]` ME6211 V30 p1, p6, p11, the part `[REF-015]` names; the marking is unconfirmed (**BENCH B-DAC-02**) |
+| R103 (LED resistor) | `R` 1 kΩ (no tolerance, rating or tempco: unread) | `[REF-015]` image-14 "1K", photo "102" |
+| U101 PCM5102A | no kind in the engine: supply pins drawn as loads, `LOAD_DVDD` 45 mA on D3V3 (heats U101, 148.5 mW = the sheet's maximum dissipation) and `LOAD_AVDD` 32 mA on A3V3; thermal RθJA 91.2, RθJC(top) 25.3 K/W, Tj 130 °C, margin 20 K | `[REF-005]` §8.1, §8.3, §8.4, §8.5 p9-10 (AVDD and CPVDD are given together only, so each rail carries the most its pins can draw) |
+
+The world of the standalone board (ambient 0..40 °C sealed per D-040 / D-080, the VIN supply, the two loads, the
+scenarios) is declared in `declare_circuit_world()`, which only the board's own run calls: `System.add()` refuses those
+items on a member board, and `pcb/lidaragl_box` imports `build()` alone. The rail windows (`net_limits` D3V3 3.1..3.46 V,
+A3V3 3.0..3.46 V, `[REF-005]` §8.3) are board-local and stay in `build()`.
+
+Scenarios (`scenarios/MATRIX.txt`): `power_up_3v3` (the system's feed: VIN from the S3's 3V3, both regulators in
+dropout), `power_up_5v` (top of the module's "3.3V to 5V"), `brownout` (VIN lost for 5 ms, D-001), `hot_ambient` (300 s
+at 40 °C with VIN 5.0 V). Limits: the `[REF-005]` §8.3 windows; DER-01 (80 % of a semiconductor's absolute-maximum
+voltage, `pcb/DESIGN_STANDARDS.md`) on the regulator inputs; D-046 (70 % current, 50 % power, junctions 20 K below their
+maximum) on the regulator output current, dissipation and every junction; capacitor voltage derating is the engine's
+STRESS-03 (50 % for ceramics, the same as D-046).
+
+**Parts with no model, and the source each lacks** (each is a `needs_model` finding of the engine's load report where
+it touches a modelled net):
+
+| Part | Missing source |
+|---|---|
+| C101..C114 (all capacitors) | voltage rating, dielectric and part number: `[REF-015]` and `[REF-005]` Fig. 33 print values only, and the `C` kind requires `v_rated` |
+| D101 (power LED) | maker, part and colour unread: no forward-voltage row |
+| J101, J102 (pad rows) | no current rating (bare plated pads, no part) |
+| JP101..JP105 (solder jumpers, open) | no part; their state on the fitted unit is **BENCH B-DAC-01** |
+| RN101, R101, R102, J103 | on the I2S and output nets, which no modelled part drives (U101 has no model), so not simulated |
+
+What the gate cannot show: the regulators' start-up time and PSRR corner (not printed in `[REF-018]`); the capacitors'
+DC-bias loss and their voltage derating (no ratings known); the DAC's own behaviour (no device kind: only its supply
+current and heat); the real VIN feed impedance (the System's harness and the S3's regulator, `pcb/lidaragl_box`).
+Hardware-pending: B-DAC-02 (regulator marking, A3V3 / D3V3 voltages at VIN = 3.3 V and 5 V on the bench).
+
+**Gate results, 2026-12-17** (the board's own generator run as a Nihil job, job 20261217-095424-7359c3d3, because
+`nihil gate pcb gy_pcm5102` runs the `lidaragl_box` system: Nihil bug BR-f5c44ad5c6e4, workaround in
+`docs/data/h4_circuit_gate/2026-12-17/`): step 2 evaluated, 5/5 runs pass (D3V3 3.176 V / A3V3 3.177 V at VIN 3.3 V,
+3.296 V / 3.297 V at 5 V; Tj U101 59.4 C, U102 55.4 C, U103 56.3 C at 40 C ambient), STRESS-01, 04, 08 pass;
+**red**: STRESS-02, 03, 05 not evaluated, because no part carries a sourced rating they judge (no capacitor voltage
+rating, resistor power rating, connector or source current rating on this module). The pipeline stops there, so step
+12 is not reached; the routed board's final DRC is H2's, unchanged. The post-route gate run by hand on H2's routed board
+(job 20261217-102110-facbdc3d): 5/5 runs pass, STRESS-01 failed on the PCM5102A inputs with no abs_max_v (added since
+from `[REF-005]` §8.1, not re-run).

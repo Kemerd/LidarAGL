@@ -1,0 +1,1508 @@
+{
+ "schema": "hil-stress/1",
+ "board": "gy_pcm5102",
+ "pass": false,
+ "scenarios": [
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 15,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.VIN",
+     "resolved": "U102.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.299997339396082,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 16,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.VIN",
+     "resolved": "U103.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2999986629330387,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 19,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.175165804659891,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 20,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1751658088647026,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 22,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1757808668588536,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 23,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.17578087070011,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 25,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.030796497596741638,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 26,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.043298793566038725,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 28,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102",
+     "resolved": "U102.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.0037806040049640907,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 29,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103",
+     "resolved": "U103.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.005285893220950512,
+     "window": [
+      0.0,
+      0.02
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.02,
+   "name": "power_up_3v3",
+   "pass": true,
+   "profile": "normal",
+   "seed": 1,
+   "start": "uic",
+   "steps": 431.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 15,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.VIN",
+     "resolved": "U102.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.299997339396082,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 16,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.VIN",
+     "resolved": "U103.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2999986629330387,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 19,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.175165804659891,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 20,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1751658088647026,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 22,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1757808668588536,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 23,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.17578087070011,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 25,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.030796497596741638,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 26,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.043298793566038725,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 28,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102",
+     "resolved": "U102.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.0037806040049640907,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 29,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103",
+     "resolved": "U103.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.005285893220950512,
+     "window": [
+      0.0,
+      0.02
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.02,
+   "name": "power_up_3v3",
+   "pass": true,
+   "profile": "normal",
+   "seed": 2,
+   "start": "uic",
+   "steps": 431.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 13,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.VIN",
+     "resolved": "U102.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 4.9999973281881775,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 14,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.VIN",
+     "resolved": "U103.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 4.999998658889612,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 16,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.295914155994876,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 17,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2959141559968157,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 18,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2970934713109155,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 19,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.297093471312459,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 21,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.03197290265757769,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 22,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.044945403266266844,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 23,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102",
+     "resolved": "U102.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.051962915703101444,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 24,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103",
+     "resolved": "U103.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.07300461264370775,
+     "window": [
+      0.0,
+      0.02
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.02,
+   "name": "power_up_5v",
+   "pass": true,
+   "profile": "normal",
+   "seed": 1,
+   "start": "uic",
+   "steps": 446.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 16,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.175165807011443,
+     "window": [
+      0.005,
+      0.01
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 17,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1757808689727414,
+     "window": [
+      0.005,
+      0.01
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 19,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.175165804641268,
+     "window": [
+      0.02,
+      0.025
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 20,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.175780866878648,
+     "window": [
+      0.02,
+      0.025
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 22,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.1751658088647026,
+     "window": [
+      0.0,
+      0.025
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 23,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.17578087070011,
+     "window": [
+      0.0,
+      0.025
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.025,
+   "name": "brownout",
+   "pass": true,
+   "profile": "fault",
+   "seed": 1,
+   "start": "uic",
+   "steps": 577.0,
+   "tick_overruns": 0.0
+  },
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 130.0,
+     "line": 19,
+     "metric": "max_tj",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102",
+     "resolved": "board.U102.Tj",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 55.23909140410016,
+     "window": [
+      0.0,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 130.0,
+     "line": 20,
+     "metric": "max_tj",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103",
+     "resolved": "board.U103.Tj",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 56.079148598313196,
+     "window": [
+      0.0,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 110.0,
+     "line": 22,
+     "metric": "max_tj",
+     "op": "<=",
+     "pass": true,
+     "probe": "U101",
+     "resolved": "board.U101.Tj",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 59.1925153023909,
+     "window": [
+      0.0,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 24,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.2959141559948413,
+     "window": [
+      0.005,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 25,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.2970934713095525,
+     "window": [
+      0.005,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 26,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.2959141559975302,
+     "window": [
+      0.0,
+      300.0
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 27,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000001587068e-05,
+     "value": 3.297093471313446,
+     "window": [
+      0.0,
+      300.0
+     ]
+    }
+   ],
+   "copper": 2,
+   "duration_s": 300.0,
+   "name": "hot_ambient",
+   "pass": true,
+   "profile": "normal",
+   "seed": 1,
+   "start": "uic",
+   "steps": 6000031.0,
+   "tick_overruns": 0.0
+  }
+ ],
+ "rules": [
+  {
+   "id": "STRESS-01",
+   "pass": false,
+   "evaluated": true,
+   "findings": [
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DEMP",
+     "part": "U101",
+     "peak": null,
+     "pin": "DEMP",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FLT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FLT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "SCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "SCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "BCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "BCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DIN",
+     "part": "U101",
+     "peak": null,
+     "pin": "DIN",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "LRCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "LRCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FMT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "XSMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "XSMT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DEMP",
+     "part": "U101",
+     "peak": null,
+     "pin": "DEMP",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FLT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FLT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "SCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "SCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "BCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "BCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DIN",
+     "part": "U101",
+     "peak": null,
+     "pin": "DIN",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "LRCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "LRCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FMT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "XSMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "XSMT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_3v3",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DEMP",
+     "part": "U101",
+     "peak": null,
+     "pin": "DEMP",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FLT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FLT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "SCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "SCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "BCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "BCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DIN",
+     "part": "U101",
+     "peak": null,
+     "pin": "DIN",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "LRCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "LRCK",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FMT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "XSMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "XSMT",
+     "quantity": "abs_max_missing",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DEMP",
+     "part": "U101",
+     "peak": null,
+     "pin": "DEMP",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FLT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FLT",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "SCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "SCK",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "BCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "BCK",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DIN",
+     "part": "U101",
+     "peak": null,
+     "pin": "DIN",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "LRCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "LRCK",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FMT",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "XSMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "XSMT",
+     "quantity": "abs_max_missing",
+     "scenario": "brownout",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DEMP",
+     "part": "U101",
+     "peak": null,
+     "pin": "DEMP",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FLT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FLT",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "SCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "SCK",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "BCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "BCK",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "DIN",
+     "part": "U101",
+     "peak": null,
+     "pin": "DIN",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "LRCK",
+     "part": "U101",
+     "peak": null,
+     "pin": "LRCK",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "FMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "FMT",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    },
+    {
+     "basis": "no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)",
+     "limit": null,
+     "mode": "averaged/behavioral",
+     "net": "XSMT",
+     "part": "U101",
+     "peak": null,
+     "pin": "XSMT",
+     "quantity": "abs_max_missing",
+     "scenario": "hot_ambient",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": true
+    }
+   ]
+  },
+  {
+   "id": "STRESS-02",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-03",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-04",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  },
+  {
+   "id": "STRESS-05",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-06",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-07",
+   "pass": true,
+   "evaluated": false,
+   "findings": []
+  },
+  {
+   "id": "STRESS-08",
+   "pass": true,
+   "evaluated": true,
+   "findings": []
+  }
+ ],
+ "sweeps": [],
+ "fidelity_notes": [
+  "power_up_3v3: copper present but no environment.trace_rise_c: STRESS-08 copper temperature not judged",
+  "power_up_5v: copper present but no environment.trace_rise_c: STRESS-08 copper temperature not judged",
+  "brownout: copper present but no environment.trace_rise_c: STRESS-08 copper temperature not judged",
+  "brownout is a fault profile: trips are allowed, STRESS-05 currents and STRESS-04 minimum / ripple are reported, not judged (the fault drives them on purpose); STRESS-04 maximum is judged",
+  "hot_ambient: copper present but no environment.trace_rise_c: STRESS-08 copper temperature not judged"
+ ],
+ "gate": {
+  "mode": "full",
+  "runs": [
+   {
+    "scenario": "power_up_3v3",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "power_up_3v3",
+    "seed": 2,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "power_up_5v",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "brownout",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   },
+   {
+    "scenario": "hot_ambient",
+    "seed": 1,
+    "exit": 0,
+    "pass": true,
+    "expect": "pass"
+   }
+  ],
+  "failures": [],
+  "simulator": "hil_circuit_run.exe",
+  "first_failure": "STRESS-01: U101.DEMP abs_max_missing 0 against limit None in scenario power_up_3v3 at t=0 s (averaged/behavioral) [no abs_max_v declared on a input pin of a modelled net (NETLIST_SCHEMA.md section 3)]"
+ }
+}

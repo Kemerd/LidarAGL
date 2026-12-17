@@ -1,0 +1,8 @@
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\gy_pcm5102_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\scenarios\power_up_5v.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\scenarios
+[circuit] U102: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] U103: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] power_up_5v netlist fnv1a64=50591b473bad978c tick_s=0.001
+[circuit] power_up_5v seed 1: PASS max(U102.VIN)=5 max(U103.VIN)=5 min(D3V3)=3.29591 max(D3V3)=3.29591 min(A3V3)=3.29709 max(A3V3)=3.29709 max(U102.i_out)=0.0319719 max(U103.i_out)=0.0449443 avg_p(U102)=0.0520078 avg_p(U103)=0.0730445
+[circuit] power_up_5v seed 1 trace fnv1a64=783caadf36efbdfc steps=446
+
+### exit 0

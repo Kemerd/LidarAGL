@@ -1,0 +1,11 @@
+### C:\Users\Donny\AppData\Local\Programs\Nihil-Dev\.tmp\build\engine-clang\circuit\hil_circuit_run.exe L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\gy_pcm5102_netlist.json L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\scenarios\hot_ambient.cscn --seed 1 --out L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\circuit --no-trace --snapshot-dir L:\Dev\LidarAGL\.claude\worktrees\h4\pcb\gy_pcm5102\scenarios
+[circuit] note: scenario statement 'copper = 2' asks for copper fidelity 2 but the netlist has no copper section; ignored
+[circuit] U102: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] U103: model key 'psrr_pole_hz' absent: the set point is immediate
+[circuit] hot_ambient: copper = 2 ignored: the netlist has no copper section (NETLIST_SCHEMA.md section 7)
+[circuit] hot_ambient netlist fnv1a64=50591b473bad978c tick_s=0.001
+[circuit] progress hot_ambient seed 1: t=237.461 of 300 wall=15 steps=4749251
+[circuit] hot_ambient seed 1: PASS max_tj(U102)=55.3717 max_tj(U103)=56.2825 max_tj(U101)=59.3633 min(D3V3)=3.29591 min(A3V3)=3.29709 max(D3V3)=3.29591 max(A3V3)=3.29709
+[circuit] hot_ambient seed 1 trace fnv1a64=6caa6bd12f1725e7 steps=6000031
+
+### exit 0

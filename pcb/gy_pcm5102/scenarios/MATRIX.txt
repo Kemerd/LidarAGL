@@ -1,0 +1,8 @@
+# Scenario matrix of the GY-PCM5102 model (card H4), read by the circuit gate in pipeline steps 2 and 12.
+# Row: <netlist> <scenario.cscn> <seeds> [expect=pass|expect=fail] (engine/circuit/scenarios/GRAMMAR.md, "Matrices").
+# The netlist `-` is the board's generated netlist. Nothing on the board is random; two seeds prove the runs repeat.
+# Every limit in the scenarios is traced to its source on the line above it (REQUIREMENTS / DECISIONS / datasheets).
+-  power_up_3v3.cscn  2
+-  power_up_5v.cscn   1
+-  brownout.cscn      1
+-  hot_ambient.cscn   1

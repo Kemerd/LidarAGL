@@ -26,6 +26,15 @@
                datasheet does not list, so the part number is left open.
    - Owner's back photo drop-2026-12-09-204806-12bd5c.png (read only, never copied into the repository).
 
+ Circuit models (card H4; pipeline step 2 and the post-route gate of step 12)
+   Only parts with a primary source for every required model key carry a model: the two 3.3 V regulators (ME6211C33,
+   the part [REF-015] names, numbers from its maker datasheet [REF-018]) and the LED resistor R103 (value from
+   [REF-015]). The PCM5102A has no model kind in the engine: its supply pins are drawn as two loads on D3V3 / A3V3
+   from its own current table ([REF-005] p9-10), declared in declare_circuit_world() below with the ambient, the VIN
+   supply and the scenarios, because those are system-wide (System.add() refuses them on a member board) and the
+   LidarAGL system (pcb/lidaragl_box) imports build() alone. Parts left without a model, and the source each one lacks,
+   are listed in NOTES.md ("Circuit models").
+
  Coordinates
    Board millimetres, front view, jack at the top: x right (0..17.0), y down (0..32.0). Every placed position below
    is read off Makerguides image-12 (front) or image-17 (back) at one scale, 32 mm / board length in pixels
@@ -101,7 +110,10 @@ def _pcm5102a_pins() -> list[tuple[str, str, str]]:
 
 
 def _ldo_pins() -> list[tuple[str, str, str]]:
-    """'LG33' SOT-23-5 regulator, pinout as the community drawing gives it ([REF-015]) = ME6211 'C' [REF-018]."""
+    """
+    'LG33' SOT-23-5 regulator, pinout as the community drawing gives it ([REF-015]) = ME6211 'C' [REF-018]. Its circuit
+    model, abs-max windows and thermal block are _ME6211C33_MODEL / _ME6211_ABS_MAX / _ME6211_THERMAL below build().
+    """
     return [("1", "VIN", "power_in"), ("2", "VSS", "power_in"), ("3", "CE", "input"),
             ("4", "NC", "no_connect"), ("5", "VOUT", "power_out")]
 
@@ -222,11 +234,25 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
     # =================================================================================================================
     #  Stage DAC: PCM5102A with LDOO / DVDD decoupling and the charge-pump capacitors [REF-015] image-14, [REF-005]
     # =================================================================================================================
+    # ---- U101 has no simulator model (no DAC kind in the engine, NETLIST_SCHEMA section 3.1). Its supply current is
+    #      the load LOAD_DVDD of declare_circuit_world(), which `heats` U101, so the chip's dissipation lands in its
+    #      thermal block: [REF-005] section 8.4 (PW, 20 pins) RthJA 91.2 K/W, RthJC(top) 25.3 K/W; section 8.1 / 8.3
+    #      operating junction -40..130 degC. margin_c 20 K: D-046 (junctions 20 K below their maximum at the hottest
+    #      ambient). Supply-pin windows: section 8.1 AVDD, CPVDD, DVDD -0.3..3.9 V.
     b.part("U101", "PCM5102A", "PCM5102APWR", FP_DAC, _pcm5102a_pins(),
            {"1": "D3V3", "2": "CAPP", "3": "GND", "4": "CAPM", "5": "VNEG", "6": "OUTL", "7": "OUTR",
             "8": "A3V3", "9": "GND", "10": "DEMP", "11": "FLT", "12": "SCK", "13": "BCK", "14": "DIN",
             "15": "LRCK", "16": "FMT", "17": "XSMT", "18": "LDOO", "19": "GND", "20": "D3V3"},
-           height_mm=1.2, note="Top mark PCM5102A / BB 28T / CK20G4 in photo; PW TSSOP-20 [REF-005] p5")
+           height_mm=1.2, note="Top mark PCM5102A / BB 28T / CK20G4 in photo; PW TSSOP-20 [REF-005] p5",
+           # supply pins: section 8.1 AVDD, CPVDD, DVDD -0.3..3.9 V; digital inputs: section 8.1 "Digital input voltage,
+           # DVDD at 3.3 V" -0.3..3.9 V (the post-route gate judges every input once the copper makes its net modelled)
+           abs_max_v={"CPVDD": {"min": -0.3, "max": 3.9}, "AVDD": {"min": -0.3, "max": 3.9},
+                      "DVDD": {"min": -0.3, "max": 3.9},
+                      **{p: {"min": -0.3, "max": 3.9} for p in ("DEMP", "FLT", "SCK", "BCK", "DIN", "LRCK", "FMT", "XSMT")}},
+           thermal={"tj_max_c": 130.0, "rth_ja_k_per_w": 91.2, "rth_jc_k_per_w": 25.3, "margin_c": 20.0,
+                    "src": "[REF-005] TI SLAS859C section 8.4 Thermal Information (PW 20 pins): RthJA 91.2, RthJC(top) "
+                           "25.3 K/W; section 8.3 operating junction -40..130 C; margin_c 20 K per D-046; pad_mm2 and "
+                           "c_j_per_k absent (not in the datasheet)"})
     b.part("C107", "10uF", "0402-10uF", FP_C0402, PINS_2, {"1": "LDOO", "2": "GND"}, height_mm=0.5, note="LDOO decoupling '10' [REF-015], uF per [REF-005] Fig. 33")
     b.part("C108", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "LDOO", "2": "GND"}, height_mm=0.5, note="LDOO decoupling '0.1' [REF-015], uF per [REF-005] Fig. 33")
     b.part("C109", "10uF", "0402-10uF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="DVDD / CPVDD decoupling '10' [REF-015], uF per [REF-005] Fig. 33")
@@ -239,11 +265,17 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
     # =================================================================================================================
     b.part("U102", "LG33 (A3V3)", "LG33-SOT23-5", FP_SOT23_5, _ldo_pins(),
            {"1": joined("VIN"), "2": "GND", "3": joined("VIN"), "5": "A3V3"}, height_mm=1.45,
-           note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open")
+           note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open",
+           abs_max_v=_ME6211_ABS_MAX, model=dict(_ME6211C33_MODEL), thermal=dict(_ME6211_THERMAL))
     b.part("C101", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="A-LDO input '0.1' [REF-015]")
     b.part("C102", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=1.25, note="A-LDO output '10' [REF-015]; the larger cap above the left LG33")
     b.part("C103", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "A3V3", "2": "GND"}, height_mm=0.5, note="A-LDO output '0.1' [REF-015]")
-    b.part("R103", "1k", "0402-1K", FP_R0402, PINS_2, {"1": "A3V3", "2": "LED_A"}, height_mm=0.35, note="LED resistor '1K' [REF-015], marked 102 in photo")
+    # ---- R103: only the resistance is sourced (the drawing's "1K", the photo's "102"); tolerance, power rating and
+    #      tempco of the fitted part are unread, so the model carries none of them (no STRESS-02 rating, not swept)
+    b.part("R103", "1k", "0402-1K", FP_R0402, PINS_2, {"1": "A3V3", "2": "LED_A"}, height_mm=0.35, note="LED resistor '1K' [REF-015], marked 102 in photo",
+           model={"kind": "R", "r": 1000.0,
+                  "src": "[REF-015] Makerguides GY-PCM5102 schematic image-14 value '1K' (photo marking 102); tolerance, "
+                         "power rating and tempco unread (no part number)"})
     b.part("D101", "LED", "0402-LED", FP_LED0402, PINS_LED, {"1": "GND", "2": "LED_A"}, height_mm=0.5, note="Power LED on A3V3 [REF-015]; colour unread")
 
     # =================================================================================================================
@@ -251,7 +283,8 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
     # =================================================================================================================
     b.part("U103", "LG33 (D3V3)", "LG33-SOT23-5", FP_SOT23_5, _ldo_pins(),
            {"1": joined("VIN"), "2": "GND", "3": joined("VIN"), "5": "D3V3"}, height_mm=1.45,
-           note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open")
+           note="Marked LG33; drawing names ME6211C33M5G [REF-015], marking not in [REF-018]: part number open",
+           abs_max_v=_ME6211_ABS_MAX, model=dict(_ME6211C33_MODEL), thermal=dict(_ME6211_THERMAL))
     b.part("C104", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": joined("VIN"), "2": "GND"}, height_mm=0.5, note="D-LDO input '0.1' [REF-015]")
     b.part("C105", "10uF", "0805-10uF", FP_C0805, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=1.25, note="D-LDO output '10' [REF-015]; the larger cap above the right LG33")
     b.part("C106", "0.1uF", "0402-100nF", FP_C0402, PINS_2, {"1": "D3V3", "2": "GND"}, height_mm=0.5, note="D-LDO output '0.1' [REF-015]")
@@ -359,8 +392,101 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
     b.netclass("I2S", track=0.15, clearance=0.15, via=0.6, drill=0.3,
                nets=[x for x in i2s_nets if x != "GND"])
 
+    # =================================================================================================================
+    #  Rail windows the circuit gate holds (STRESS-04). Board-local nets, so they stay valid inside a System.
+    # =================================================================================================================
+    # D3V3 feeds DVDD and CPVDD: [REF-005] section 8.3, 3.3 V DVDD 3.1 / 3.3 / 3.46 V and CPVDD 3.1 / 3.3 / 3.46 V.
+    # A3V3 feeds AVDD: section 8.3, VCOM mode 3.0 / 3.3 / 3.46 V (the board ties no VREF, so VCOM mode).
+    # settle_s 5 ms: the scenarios plug the supply in at 1 ms, and the PCM5102A releases its internal reset no sooner
+    # than 4 ms after the I2S clocks start (section 11.4, Figure 41), which is no sooner than the rail itself, so a rail
+    # inside its window from plug + 4 ms is inside it whenever the DAC can run.
+    b.net_limits("D3V3", min=3.1, max=3.46, settle_s=0.005, net_class="power",
+                 basis="[REF-005] SLAS859C section 8.3: DVDD (3.3 V) and CPVDD 3.1..3.46 V; settle 1 ms plug + 4 ms "
+                       "reset release after the clocks start (section 11.4 Figure 41)")
+    b.net_limits("A3V3", min=3.0, max=3.46, settle_s=0.005, net_class="power",
+                 basis="[REF-005] SLAS859C section 8.3: AVDD (VCOM mode) 3.0..3.46 V; settle as D3V3")
+
     return b
 
 
+# =====================================================================================================================
+#  Circuit models of the two regulators (one declaration, used by U102 and U103)
+# =====================================================================================================================
+# Identity: the community drawing [REF-015] names both regulators ME6211C33M5G; the fitted parts are marked LG33, which
+# the ME6211 datasheet [REF-018] (no marking table) can neither confirm nor rule out: BENCH B-DAC-02. The numbers are
+# that part's maker datasheet, [REF-018] ME6211 V30 (in Chinese), read 2026-12-17:
+#   p11 ME6211C33 table (VIN = VOUT + 1 V, CIN = CL = 1 uF, Ta 25 C): VOUT(E) x0.99..x1.01 of 3.3 V (tol 0.01);
+#       IOUTMAX 500 mA typ (no separate current-limit row: the model limits at IOUTMAX; the 70 mA short-circuit current
+#       is the fold-back at VOUT = 0, which this behavioural model does not draw); dropout VDIF1 120 mV typ at 100 mA
+#       (no maximum printed; the board's loads stay under 100 mA, so the 100 mA row bounds them); load regulation 9 mV
+#       typ over 1..100 mA, i.e. r_out = 9 mV / 99 mA = 0.091 ohm (derived); quiescent current ISS 30 typ / 60 max uA
+#       (the max is used); CE "high" 1.0 V min (CE is tied to VIN on this board and not mapped as an enable).
+#   p1  operating input 1.2..6.0 V (v_in_max = 6.0, the upper end of the operating range, as the example board uses
+#       the recommended range).
+#   p6  absolute maximum: VIN 6.5 V; VOUT and VCE Vss - 0.3 .. VIN + 0.3 V (6.8 V with VIN at its 6.5 V maximum);
+#       SOT-23-5 PD 0.60 W and thetaJA 210 C/W; junction -40..150 C.
+#   No PSRR corner frequency is printed (only 70 dB at 1 kHz / 62 dB at 10 kHz), so psrr_pole_hz is absent.
+_ME6211C33_MODEL = {
+    "kind": "ldo", "v_out": 3.3, "tol": 0.01, "dist": "uniform",
+    "i_limit": 0.5, "v_dropout": 0.12, "v_in_max": 6.0, "i_q": 60e-6, "r_out_ohm": 0.009 / 0.099,
+    "src": "[REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as "
+           "the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA "
+           "(r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); "
+           "identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02)",
+}
+_ME6211_ABS_MAX = {"VIN": {"min": -0.3, "max": 6.5}, "CE": {"min": -0.3, "max": 6.8}, "VOUT": {"min": -0.3, "max": 6.8}}
+# VIN min -0.3 V: the datasheet states VIN's maximum only; -0.3 V is its own VOUT / VCE floor (Vss - 0.3 V), the bound
+# the engine also applies to an LDO input with none declared (regulators.cpp).
+_ME6211_THERMAL = {
+    "tj_max_c": 150.0, "rth_ja_k_per_w": 210.0, "margin_c": 20.0,
+    "src": "[REF-018] ME6211 V30 p6: SOT-23-5 thetaJA 210 C/W, junction -40..150 C; margin_c 20 K per D-046",
+}
+
+
+def declare_circuit_world(b: bp.Board) -> None:
+    """
+    The standalone board's circuit world: ambient, the VIN supply, the PCM5102A's supply loads and the scenarios. All
+    of it is system-wide (board_pipeline.SYSTEM_WIDE), so it is declared only when this file runs as the board, never
+    in build(), which the LidarAGL System imports. Every number cites its source beside it.
+    """
+    if b is None:
+        raise ValueError("declare_circuit_world: board instance must not be None")
+
+    # ---- Ambient: D-040 / D-080 (pcb/DESIGN_STANDARDS.md section 0: 0..40 degC operating, the box sealed). No nominal
+    #      ambient is decided (the System, pcb/lidaragl_box, lists AMBIENT_NOMINAL_C as the owner's figure), so the
+    #      nominal is the window's top: every scenario then runs at the hottest decided ambient, never at an invented one.
+    b.environment(0.0, 40.0, 40.0, "sealed",
+                  src="D-040 / D-080: 0..40 C operating, sealed (pcb/DESIGN_STANDARDS.md section 0); no nominal "
+                      "decided, so the window's top (40 C) is taken")
+
+    # ---- VIN: the system feeds the pad row's VIN from the ESP32-S3 board's 3V3 (interfaces/WIRING.md section 3, DAC
+    #      pin table "VIN -> 3V3"); the community drawing labels the host side "5V" and [REF-015] gives "3.3V to 5V".
+    #      The scenarios run both ends (v is settable). An ideal source: the harness and the S3's regulator are the
+    #      System's (pcb/lidaragl_box), not this board's, so no source resistance is claimed here.
+    b.external_source("VIN_SRC", "dc_source", net="VIN", gnd="GND", v=3.3, plugged=0,
+                      src="interfaces/WIRING.md section 3 DAC pin table (VIN -> 3V3); [REF-015] Operating Conditions "
+                          "'3.3V to 5V' (5.0 V set by the scenarios); ideal: the feed's impedance is the System's")
+
+    # ---- The PCM5102A's supply as two loads, each a 0 V source behind r_src (NETLIST_SCHEMA section 4, `heats`):
+    #      [REF-005] p9-10 at 3.3 V, fS 48 kHz, -1 dBFS (the larger of the two data rows): DVDD 13 mA max, AVDD + CPVDD
+    #      32 mA max. The sheet does not split AVDD from CPVDD, and on this board AVDD sits on A3V3 while CPVDD sits on
+    #      D3V3 with DVDD, so each rail carries the most its pins can draw: D3V3 13 + 32 = 45 mA (r_src = 3.3 / 0.045 =
+    #      73.33 ohm), A3V3 32 mA (r_src = 3.3 / 0.032 = 103.1 ohm). The total drawn from VIN is therefore an upper bound
+    #      (77 mA against the sheet's 45 mA). The heat: LOAD_DVDD heats U101 with 3.3 V x 45 mA = 148.5 mW, which is the
+    #      sheet's own maximum dissipation (p10, DVDD 3.3 V, -1 dBFS: 148.5 mW); LOAD_AVDD heats nothing, so the
+    #      chip's heat is not counted twice. Both are resistive (current falls with the rail), so a rail starting from
+    #      0 V is not driven negative before its regulator is up.
+    b.external_source("LOAD_DVDD", "dc_source", net="D3V3", gnd="GND", v=0.0, r_src=3.3 / 0.045, heats="U101",
+                      src="[REF-005] SLAS859C p9-10 (3.3 V, 48 kHz, -1 dBFS): DVDD 13 mA max + AVDD/CPVDD 32 mA max "
+                          "(CPVDD is on D3V3) = 45 mA at 3.3 V; heat 148.5 mW = the p10 maximum dissipation")
+    b.external_source("LOAD_AVDD", "dc_source", net="A3V3", gnd="GND", v=0.0, r_src=3.3 / 0.032,
+                      src="[REF-005] SLAS859C p10 (3.3 V, 48 kHz, -1 dBFS): AVDD/CPVDD 32 mA max, the most AVDD alone "
+                          "can draw (the sheet gives no split); heats nothing (LOAD_DVDD carries the chip's heat)")
+
+    b.scenario_dir(os.path.join(HERE, "scenarios"))
+
+
 if __name__ == "__main__":
-    raise SystemExit(build().run())
+    _board = build()
+    declare_circuit_world(_board)
+    raise SystemExit(_board.run())

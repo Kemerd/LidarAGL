@@ -1,0 +1,24 @@
+# power_up_5v: cold start from 5.0 V on VIN, the top of the module's stated input range ([REF-015] "3.3V to 5V"; the
+# community drawing labels the host side of VIN "5V"). The regulators are in regulation and dissipate the most here:
+# (5.0 - 3.3) V x the rail's load. Same windows and derating lines as power_up_3v3.
+name = power_up_5v
+duration_s = 0.02
+start = uic
+fidelity averaged behavioral
+
+at 0.0005 set VIN_SRC.v 5.0
+at 0.001 set VIN_SRC.plugged 1
+
+# DER-01: 80 % of the ME6211 VIN absolute maximum 6.5 V ([REF-018] p6) = 5.2 V
+accept max(U102.VIN) <= 5.2
+accept max(U103.VIN) <= 5.2
+# [REF-005] section 8.3 windows, judged from 5 ms (section 11.4 Figure 41)
+accept min(D3V3) >= 3.1 after 0.005
+accept max(D3V3) <= 3.46
+accept min(A3V3) >= 3.0 after 0.005
+accept max(A3V3) <= 3.46
+# D-046: 70 % of IOUTMAX 500 mA ([REF-018] p11) and 50 % of PD 0.60 W ([REF-018] p6)
+accept max(U102.i_out) <= 0.35
+accept max(U103.i_out) <= 0.35
+accept avg_p(U102) <= 0.30
+accept avg_p(U103) <= 0.30
