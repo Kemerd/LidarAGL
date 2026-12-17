@@ -134,6 +134,10 @@ Every number you hear and every state you see comes from the compiled
   sim.js maps each height to the same clip name (`50` -> `fifty.pcm`).
 - No existing firmware source is modified; the `emulator/` directory is invisible
   to the ESP-IDF build (`firmware/esp32s3_lidaragl/main/CMakeLists.txt` uses an explicit source list).
+- The callout lead and the D-069 plan read a sink rate. The box takes it from its range filter; the emulator takes
+  the height's rate over the last 0.1 s (`LEAD_RATE_WINDOW_S` in `sim.js`, 4 of the box's descent polls). A
+  frame-to-frame difference spikes when the screen draws faster than the pointer reports (120-240 Hz displays), and
+  the plan then skipped every rung but the lowest on a steady hand-flown dive.
 - Every word is the firmware's own clip from `firmware/esp32s3_lidaragl/assets/clips/` (16 kHz mono 16-bit,
   trimmed by `tools/wav_to_pcm.py` from the `original_audio/` masters). So each word starts and ends where the
   box's does, and the D-069 voice plan plans with the box's word lengths. The masters carry silence (0.35 s before

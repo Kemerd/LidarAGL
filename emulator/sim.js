@@ -162,11 +162,23 @@ let api = {};            // cwrap'd sim_* functions
 let targetAgl  = 0;      // where the user wants the aircraft (raw -> sm_step)
 let displayAgl = 0;      // eased copy, for smooth drawing
 let lastTs     = 0;      // previous rAF timestamp (ms)
-// The AGL the machine last stepped at — the emulator's model of the
-// tracker's sink rate: (targetAgl - prevStepAgl) / dt is the rate the callout
-// lead (sm_ctx_t.lead_rate_fps) plans with. NaN until the first step, which
-// the C guard turns into 0 (no lead).
-let prevStepAgl = NaN;
+// The emulator's model of the tracker's sink rate, the rate the callout lead and
+// the D-069 voice plan (sm_ctx_t.lead_rate_fps) plan with. On the box the range
+// filter (rf_rate_fps) follows the height at the sensor's poll rate
+// (POLL_MS_DESCENT, 25 ms) and reports a filtered rate. A frame-to-frame
+// difference is not that: a dragged pointer moves the target only when a pointer
+// event lands (often 60-125 Hz) while the page renders at the display's rate
+// (120-240 Hz on many screens), so the difference reads 0 on most frames and
+// several hundred ft/s on the frame the pointer moved. Fed to the plan, that spike
+// skipped every rung but the lowest on a steady hand-flown dive. So the rate is
+// the secant from the newest stepped height at least LEAD_RATE_WINDOW_S old to
+// the height being stepped: exact for a steady descent (the scripted glideslope
+// reads the same rate as before), blind to pointer-event granularity.
+const LEAD_RATE_WINDOW_S = 0.1;  // 4 descent polls of the box
+let simClockS = 0;               // stepped sim time, s (sum of every frame's dt)
+// [simClockS, agl] of the recent steps, oldest first. Empty after a restart:
+// no previous height means no rate, which the C guard turns into 0 (no lead).
+let rateHist = [];
 let profileIdx = 0;      // 0 = SF30/C, 1 = SF30/D
 let cfg        = null;   // cached profile + constant readouts (see readConfig)
 let lastFiredFt = null;  // most recent callout height fired (for the readout)
@@ -548,8 +560,8 @@ function initMachine(state) {
   api.setToneStart(toneStartFt);
   // A restart is a new track: no previous height, so no rate (and no callout
   // lead) until the next frame measures one. Without this, the jump from the
-  // old height to a new start reads as a huge sink rate for one frame.
-  prevStepAgl = NaN;
+  // old height to a new start reads as a huge sink rate.
+  rateHist = [];
   api.setLeadRate(NaN);
 }
 
@@ -1421,7 +1433,7 @@ function startApproach() {
   displayAgl = startFt;                   // snap the glyph; the run glides from here
   initMachine(0 /* ST_GROUND */);         // clean restart (re-applies tone start)...
   api.step(startFt, 0.001);               // ...then seat the machine at altitude
-  prevStepAgl = startFt;                  // the rate measures from the seat height
+  rateHist = [[simClockS, startFt]];      // the rate measures from the seat height
   lastFiredFt = null;
   flareFade   = 1;                        // re-arm the flare fade for the descent
 
@@ -1936,15 +1948,23 @@ function frame(ts) {
   // v1.66's two state-machine inputs, fed the way app_main's logic task feeds
   // them: the per-rung voice busy-times ("low rungs win", D-069), then the
   // callout-lead sink rate. The firmware feeds its tracker's lag-free sink
-  // rate; the emulator's height IS the truth, so the frame-to-frame rate of
-  // targetAgl is what an ideal tracker would report. The first frame has no
-  // previous height (NaN); the C guard turns that into 0 — no lead.
+  // rate; the emulator's height IS the truth, so the rate of targetAgl over the
+  // last LEAD_RATE_WINDOW_S is what an ideal tracker would report. The first
+  // frame has no previous height (NaN); the C guard turns that into 0 — no lead.
   pushVoicePlan();
-  api.setLeadRate((targetAgl - prevStepAgl) / dt);
+  simClockS += dt;
+  // Tracker-model rate (see LEAD_RATE_WINDOW_S): drop history until the oldest
+  // kept step is the newest one at least a window old, then take the secant from
+  // it. With a single step kept (just after a restart) this is the frame rate.
+  while (rateHist.length > 1 && simClockS - rateHist[1][0] >= LEAD_RATE_WINDOW_S) {
+    rateHist.shift();
+  }
+  const rateRef = rateHist[0];
+  api.setLeadRate(rateRef ? (targetAgl - rateRef[1]) / (simClockS - rateRef[0]) : NaN);
 
   // Step the REAL state machine with the raw target altitude.
   api.step(targetAgl, dt);
-  prevStepAgl = targetAgl;
+  rateHist.push([simClockS, targetAgl]);
 
   // Read the decision back out.
   const st       = api.state();
