@@ -1,0 +1,184 @@
+{
+  "checks": [
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 130.0,
+      "line": 19,
+      "metric": "max_tj",
+      "op": "<=",
+      "pass": true,
+      "probe": "U102",
+      "value": 55.371651740868145,
+      "window": [
+        0.0,
+        300.0
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 130.0,
+      "line": 20,
+      "metric": "max_tj",
+      "op": "<=",
+      "pass": true,
+      "probe": "U103",
+      "value": 56.28248145292663,
+      "window": [
+        0.0,
+        300.0
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 110.0,
+      "line": 22,
+      "metric": "max_tj",
+      "op": "<=",
+      "pass": true,
+      "probe": "U101",
+      "value": 59.36327430476928,
+      "window": [
+        0.0,
+        300.0
+      ]
+    },
+    {
+      "after_s": 0.005,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.1,
+      "line": 24,
+      "metric": "min",
+      "op": ">=",
+      "pass": true,
+      "probe": "D3V3",
+      "value": 3.295914156004653,
+      "window": [
+        0.005,
+        300.0
+      ]
+    },
+    {
+      "after_s": 0.005,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.0,
+      "line": 25,
+      "metric": "min",
+      "op": ">=",
+      "pass": true,
+      "probe": "A3V3",
+      "value": 3.2970934713194495,
+      "window": [
+        0.005,
+        300.0
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.46,
+      "line": 26,
+      "metric": "max",
+      "op": "<=",
+      "pass": true,
+      "probe": "D3V3",
+      "value": 3.2959141560046534,
+      "window": [
+        0.0,
+        300.0
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.46,
+      "line": 27,
+      "metric": "max",
+      "op": "<=",
+      "pass": true,
+      "probe": "A3V3",
+      "value": 3.29709347131945,
+      "window": [
+        0.0,
+        300.0
+      ]
+    }
+  ],
+  "fidelity_notes": [
+    "no copper network in this run (copper fidelity 0 or no copper section): trace heat is not modelled, only the pours' conduction is in the grid"
+  ],
+  "heat": {
+    "bench_j": 31.624113807865896,
+    "boards": [
+      {
+        "board": "board",
+        "coupled_j": 83.92965015235336,
+        "deposited_j": 83.92965015065994,
+        "in_j": 83.92965015065994,
+        "out_j": 65.50272520674996,
+        "stored_j": 18.42692494284071,
+        "t_max_c": 56.83579008392621
+      }
+    ],
+    "by_kind": {
+      "R": {
+        "dissipated_j": 3.2628672459408942e-18,
+        "n": 1,
+        "to_grid_j": 3.2628672459408942e-18,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      },
+      "dc_source": {
+        "dissipated_j": 76.06371617934283,
+        "n": 3,
+        "to_grid_j": 44.43960237147693,
+        "to_nothing_j": 31.624113807865896,
+        "to_own_node_j": 0.0
+      },
+      "ldo": {
+        "dissipated_j": 39.490047780876424,
+        "n": 2,
+        "to_grid_j": 39.490047780876424,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      }
+    },
+    "harness_own_node_j": 0.0,
+    "notes": [
+      "no copper network in this run (copper fidelity 0 or no copper section): trace heat is not modelled, only the pours' conduction is in the grid"
+    ],
+    "schema": "hil-heat/1",
+    "unlocated": [],
+    "unlocated_j": 0.0
+  },
+  "metrics": {
+    "duration_s": 300.0,
+    "steps": 6000031,
+    "tick_overruns": 0
+  },
+  "name": "hot_ambient",
+  "pass": true,
+  "schema": "hil-circuit-result/1",
+  "seed": 1,
+  "solver": {
+    "ringing_rate_abstol": true,
+    "vetted_growth": true
+  },
+  "trace_fnv1a64": "6caa6bd12f1725e7"
+}

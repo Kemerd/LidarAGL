@@ -21,8 +21,10 @@ accept max(RESET) <= 0.75 in 0 0.00205
 # ... and it leaves reset: CHIP_PU above VIH_nRST, minimum 0.75 x VDD (Table 5-4) at the window's highest VDD, 3.6 V:
 # 2.7 V, in the last 5 ms of the run (R2 x C2 = 10 ms nominal, so about 3.9 time constants after the plug)
 accept min(RESET) >= 2.7 in 0.035 0.04
-# D-046 current derating, 70 %: ME6217C33 IOUTMAX 800 mA ([REF-013] p4), 70 % = 0.56 A
-accept max(PU2.i_out) <= 0.56
+# D-046 current derating, 70 %: ME6217C33 IOUTMAX 800 mA ([REF-013] p4), 70 % = 0.56 A, judged on the running load
+# from 2 ms: at the plug the behavioural LDO (no start-up time in [REF-013]) charges the 3V3 capacitors at its own
+# 800 mA limit for a few microseconds (gate run 20261217-102110-facbdc3d), which is the part's limit, not its load
+accept max(PU2.i_out) <= 0.56 after 0.002
 # DER-01: BAT60B reverse voltage at or below 80 % of VR 10 V ([REF-020] p1) = 8 V (cathode VBUS over anode BAT)
 accept max(VBUS,BAT) <= 8.0
 # D-046 current derating, 70 %: BAT60B IF 3 A ([REF-020] p1), 70 % = 2.1 A

@@ -461,6 +461,9 @@ def build(out_dir: str | None = None) -> bp.Board:
     b.part(
         "U1", "ESP32-S3FH4R2", "ESP32-S3FH4R2", FP_MCU, _esp32s3_pins(), u1_nets,
         height_mm=0.85, note="QFN-56 7x7 mm EP 5.6x5.6 mm, 4 MB flash + 2 MB PSRAM [REF-019] Fig 7-2",
+        # supply-pin windows: [REF-019] Table 5-1 "Input power pins" -0.3..3.6 V (STRESS-01 judges them: the pins sit on
+        # the modelled 3V3 / VDD_3V3 nets even though the chip itself has no circuit model)
+        abs_max_v={p: {"min": -0.3, "max": 3.6} for p in ("VDD3P3", "VDD3P3_RTC", "VDD3P3_CPU", "VDDA")},
     )
 
     xtal_pins = [("1", "X1", "passive"), ("2", "GND1", "passive"), ("3", "X2", "passive"), ("4", "GND2", "passive")]

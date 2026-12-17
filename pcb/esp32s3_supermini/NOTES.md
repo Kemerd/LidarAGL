@@ -115,6 +115,18 @@ data); PU2's temperature (no thermal data, so STRESS-08 reports it if it dissipa
 DC-bias loss; the charger's draw on VBUS; the real 5 V rail's window and impedance (D-001 not recorded; the System's
 harness). Hardware-pending: B-PWR-01 (the regulator's headroom on the real rail), B-PWR-03 (VBUS back-feed).
 
+**Gate results, 2026-12-17** (the board's own generator run as a Nihil job, job 20261217-095424-67028b63, because
+`nihil gate pcb esp32s3_supermini` runs the `lidaragl_box` system: Nihil bug BR-f5c44ad5c6e4): **red at step 1**,
+CUR-01: the POWER net class carries the declared power nets 3V3 and VBUS but has no `current_a`, and a `current_a`
+needs `environment(trace_rise_c=)`, the conductor rise budget that `pcb/DESIGN_STANDARDS.md` section 0 leaves
+undecided (owner decision). The step-2 gate run by hand on the board's netlist (job 20261217-102110-facbdc3d,
+`docs/data/h4_circuit_gate/2026-12-17/`): brownout passes; power_up / hot_ambient failed max(PU2.i_out) 0.8 A > 0.56 A
+at the plug (the LDO charging the 3V3 capacitors at its limit; the check now judges the running load from 2 ms, not
+re-run); STRESS-01 fail (TP1.VCC: no TP4054 datasheet; U1 supply pins: windows added since from `[REF-019]` Table 5-1),
+STRESS-02 / 03 / 04 pass, 05 not evaluated (no rated connector, PTC or source), 08 fail (PU2 dissipates about 0.18 W
+with no thermal data in `[REF-013]`). Step 8's four open nets (BR-a841f0cea236) are unchanged; the stop at step 1
+means the frozen route was not re-run.
+
 ## Placement change after RV-002 (2026-12-16)
 
 - Two red routes (6 open nets, then 7) were rendered and read. Cause: U1's lower-right pin row (pins 15..28: GP10..GP21,

@@ -244,8 +244,11 @@ def build(out_dir: str | None = None, join: dict[str, str] | None = None) -> bp.
             "8": "A3V3", "9": "GND", "10": "DEMP", "11": "FLT", "12": "SCK", "13": "BCK", "14": "DIN",
             "15": "LRCK", "16": "FMT", "17": "XSMT", "18": "LDOO", "19": "GND", "20": "D3V3"},
            height_mm=1.2, note="Top mark PCM5102A / BB 28T / CK20G4 in photo; PW TSSOP-20 [REF-005] p5",
+           # supply pins: section 8.1 AVDD, CPVDD, DVDD -0.3..3.9 V; digital inputs: section 8.1 "Digital input voltage,
+           # DVDD at 3.3 V" -0.3..3.9 V (the post-route gate judges every input once the copper makes its net modelled)
            abs_max_v={"CPVDD": {"min": -0.3, "max": 3.9}, "AVDD": {"min": -0.3, "max": 3.9},
-                      "DVDD": {"min": -0.3, "max": 3.9}},
+                      "DVDD": {"min": -0.3, "max": 3.9},
+                      **{p: {"min": -0.3, "max": 3.9} for p in ("DEMP", "FLT", "SCK", "BCK", "DIN", "LRCK", "FMT", "XSMT")}},
            thermal={"tj_max_c": 130.0, "rth_ja_k_per_w": 91.2, "rth_jc_k_per_w": 25.3, "margin_c": 20.0,
                     "src": "[REF-005] TI SLAS859C section 8.4 Thermal Information (PW 20 pins): RthJA 91.2, RthJC(top) "
                            "25.3 K/W; section 8.3 operating junction -40..130 C; margin_c 20 K per D-046; pad_mm2 and "

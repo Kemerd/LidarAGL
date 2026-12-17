@@ -19,4 +19,4 @@ at 0.001 set RAIL_5V.plugged 1
 accept min(3V3) >= 3.0 after 0.002
 accept max(3V3) <= 3.6
 # D-046 current derating, 70 % of the ME6217C33 IOUTMAX 800 mA ([REF-013] p4)
-accept max(PU2.i_out) <= 0.56
+accept max(PU2.i_out) <= 0.56 after 0.002

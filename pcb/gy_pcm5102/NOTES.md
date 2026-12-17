@@ -106,3 +106,13 @@ What the gate cannot show: the regulators' start-up time and PSRR corner (not pr
 DC-bias loss and their voltage derating (no ratings known); the DAC's own behaviour (no device kind: only its supply
 current and heat); the real VIN feed impedance (the System's harness and the S3's regulator, `pcb/lidaragl_box`).
 Hardware-pending: B-DAC-02 (regulator marking, A3V3 / D3V3 voltages at VIN = 3.3 V and 5 V on the bench).
+
+**Gate results, 2026-12-17** (the board's own generator run as a Nihil job, job 20261217-095424-7359c3d3, because
+`nihil gate pcb gy_pcm5102` runs the `lidaragl_box` system: Nihil bug BR-f5c44ad5c6e4, workaround in
+`docs/data/h4_circuit_gate/2026-12-17/`): step 2 evaluated, 5/5 runs pass (D3V3 3.176 V / A3V3 3.177 V at VIN 3.3 V,
+3.296 V / 3.297 V at 5 V; Tj U101 59.4 C, U102 55.4 C, U103 56.3 C at 40 C ambient), STRESS-01, 04, 08 pass;
+**red**: STRESS-02, 03, 05 not evaluated, because no part carries a sourced rating they judge (no capacitor voltage
+rating, resistor power rating, connector or source current rating on this module). The pipeline stops there, so step
+12 is not reached; the routed board's final DRC is H2's, unchanged. The post-route gate run by hand on H2's routed board
+(job 20261217-102110-facbdc3d): 5/5 runs pass, STRESS-01 failed on the PCM5102A inputs with no abs_max_v (added since
+from `[REF-005]` §8.1, not re-run).

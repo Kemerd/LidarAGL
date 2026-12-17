@@ -1,0 +1,167 @@
+{
+  "checks": [
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.1,
+      "line": 16,
+      "metric": "min",
+      "op": ">=",
+      "pass": true,
+      "probe": "D3V3",
+      "value": 3.176062732149938,
+      "window": [
+        0.005,
+        0.01
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.0,
+      "line": 17,
+      "metric": "min",
+      "op": ">=",
+      "pass": true,
+      "probe": "A3V3",
+      "value": 3.177199163271469,
+      "window": [
+        0.005,
+        0.01
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.1,
+      "line": 19,
+      "metric": "min",
+      "op": ">=",
+      "pass": true,
+      "probe": "D3V3",
+      "value": 3.176062732149938,
+      "window": [
+        0.02,
+        0.025
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.0,
+      "line": 20,
+      "metric": "min",
+      "op": ">=",
+      "pass": true,
+      "probe": "A3V3",
+      "value": 3.177199163271469,
+      "window": [
+        0.02,
+        0.025
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.46,
+      "line": 22,
+      "metric": "max",
+      "op": "<=",
+      "pass": true,
+      "probe": "D3V3",
+      "value": 3.176062732149939,
+      "window": [
+        0.0,
+        0.025
+      ]
+    },
+    {
+      "after_s": 0.0,
+      "fidelity_ok": true,
+      "fidelity_required": "averaged/behavioral",
+      "fidelity_run": "averaged/behavioral",
+      "limit": 3.46,
+      "line": 23,
+      "metric": "max",
+      "op": "<=",
+      "pass": true,
+      "probe": "A3V3",
+      "value": 3.17719916327147,
+      "window": [
+        0.0,
+        0.025
+      ]
+    }
+  ],
+  "fidelity_notes": [
+    "no copper network in this run (copper fidelity 0 or no copper section): trace heat is not modelled, only the pours' conduction is in the grid"
+  ],
+  "heat": {
+    "bench_j": 0.0018598523219614737,
+    "boards": [
+      {
+        "board": "board",
+        "coupled_j": 0.0027949417984106718,
+        "deposited_j": 0.002794941798410662,
+        "in_j": 0.002794941798410662,
+        "out_j": 4.4881087176613144e-07,
+        "stored_j": 0.002794492987537485,
+        "t_max_c": 40.018339664734725
+      }
+    ],
+    "by_kind": {
+      "R": {
+        "dissipated_j": 4.734873384095608e-21,
+        "n": 1,
+        "to_grid_j": 4.734873384095608e-21,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      },
+      "dc_source": {
+        "dissipated_j": 0.00447339900206212,
+        "n": 3,
+        "to_grid_j": 0.002613546680100646,
+        "to_nothing_j": 0.0018598523219614737,
+        "to_own_node_j": 0.0
+      },
+      "ldo": {
+        "dissipated_j": 0.00018139511831002572,
+        "n": 2,
+        "to_grid_j": 0.00018139511831002572,
+        "to_nothing_j": 0.0,
+        "to_own_node_j": 0.0
+      }
+    },
+    "harness_own_node_j": 0.0,
+    "notes": [
+      "no copper network in this run (copper fidelity 0 or no copper section): trace heat is not modelled, only the pours' conduction is in the grid"
+    ],
+    "schema": "hil-heat/1",
+    "unlocated": [],
+    "unlocated_j": 0.0
+  },
+  "metrics": {
+    "duration_s": 0.025,
+    "steps": 577,
+    "tick_overruns": 0
+  },
+  "name": "brownout",
+  "pass": true,
+  "schema": "hil-circuit-result/1",
+  "seed": 1,
+  "solver": {
+    "ringing_rate_abstol": true,
+    "vetted_growth": true
+  },
+  "trace_fnv1a64": "b63f8bdfadfccda3"
+}

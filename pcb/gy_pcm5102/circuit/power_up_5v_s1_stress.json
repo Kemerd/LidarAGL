@@ -1,0 +1,540 @@
+{
+ "board": "gy_pcm5102",
+ "fidelity_notes": [],
+ "pass": true,
+ "rules": [
+  {
+   "evaluated": true,
+   "findings": [
+    {
+     "basis": "pin rating as the model holds it after build (model.src: [REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA (r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02))",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "U102",
+     "peak": null,
+     "pin": "VIN",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "pin rating as the model holds it after build (model.src: [REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA (r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02))",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "U102",
+     "peak": null,
+     "pin": "CE",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "pin rating as the model holds it after build (model.src: [REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA (r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02))",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "U102",
+     "peak": null,
+     "pin": "VOUT",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "pin rating as the model holds it after build (model.src: [REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA (r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02))",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "U103",
+     "peak": null,
+     "pin": "VIN",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "pin rating as the model holds it after build (model.src: [REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA (r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02))",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "VIN",
+     "part": "U103",
+     "peak": null,
+     "pin": "CE",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "pin rating as the model holds it after build (model.src: [REF-018] Microne ME6211 V30 p11 ME6211C33 table: VOUT 3.3 V x0.99..x1.01, IOUTMAX 500 mA typ (used as the limit, no current-limit row), VDIF1 120 mV typ at 100 mA, load regulation 9 mV typ over 1..100 mA (r_out 0.091 ohm derived), ISS 60 uA max; p1 operating VIN 1.2..6.0 V; psrr_pole_hz absent (not printed); identity per [REF-015], marking LG33 unconfirmed (BENCH B-DAC-02))",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "U103",
+     "peak": null,
+     "pin": "VOUT",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "part without a model: its pin sees the modelled net D3V3",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "U101",
+     "peak": null,
+     "pin": "CPVDD",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "part without a model: its pin sees the modelled net A3V3",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "U101",
+     "peak": null,
+     "pin": "AVDD",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    },
+    {
+     "basis": "part without a model: its pin sees the modelled net D3V3",
+     "limit": -0.3,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "U101",
+     "peak": null,
+     "pin": "DVDD",
+     "quantity": "v_pin_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": 0.0,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-01",
+   "pass": true
+  },
+  {
+   "evaluated": false,
+   "findings": [
+    {
+     "basis": "no part declares p_rated_w, p_max_w, i_max_a, ipp or i_rated",
+     "limit": null,
+     "mode": "",
+     "net": "",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "not_evaluated",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": null,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-02",
+   "pass": true
+  },
+  {
+   "evaluated": false,
+   "findings": [
+    {
+     "basis": "no capacitor declares v_rated",
+     "limit": null,
+     "mode": "",
+     "net": "",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "not_evaluated",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": null,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-03",
+   "pass": true
+  },
+  {
+   "evaluated": true,
+   "findings": [
+    {
+     "basis": "[REF-005] SLAS859C section 8.3: AVDD (VCOM mode) 3.0..3.46 V; settle as D3V3 (start-up overshoot included)",
+     "limit": 3.46,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "rail_max",
+     "scenario": "power_up_5v",
+     "t_s": 0.001000008,
+     "value": 3.29709347131945,
+     "violated": false
+    },
+    {
+     "basis": "[REF-005] SLAS859C section 8.3: AVDD (VCOM mode) 3.0..3.46 V; settle as D3V3 (after settle_s 0.005 s)",
+     "limit": 3.0,
+     "mode": "averaged/behavioral",
+     "net": "A3V3",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "rail_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.005015535999999997,
+     "value": 3.2970934713194495,
+     "violated": false
+    },
+    {
+     "basis": "[REF-005] SLAS859C section 8.3: DVDD (3.3 V) and CPVDD 3.1..3.46 V; settle 1 ms plug + 4 ms reset release after the clocks start (section 11.4 Figure 41) (start-up overshoot included)",
+     "limit": 3.46,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "rail_max",
+     "scenario": "power_up_5v",
+     "t_s": 0.001000008,
+     "value": 3.2959141560046534,
+     "violated": false
+    },
+    {
+     "basis": "[REF-005] SLAS859C section 8.3: DVDD (3.3 V) and CPVDD 3.1..3.46 V; settle 1 ms plug + 4 ms reset release after the clocks start (section 11.4 Figure 41) (after settle_s 0.005 s)",
+     "limit": 3.1,
+     "mode": "averaged/behavioral",
+     "net": "D3V3",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "rail_min",
+     "scenario": "power_up_5v",
+     "t_s": 0.005015535999999997,
+     "value": 3.295914156004653,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-04",
+   "pass": true
+  },
+  {
+   "evaluated": false,
+   "findings": [
+    {
+     "basis": "no eFuse, PTC, rated connector or source with cc_advertise_a on the board",
+     "limit": null,
+     "mode": "",
+     "net": "",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "not_evaluated",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": null,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-05",
+   "pass": true
+  },
+  {
+   "evaluated": false,
+   "findings": [
+    {
+     "basis": "no net declares a bus",
+     "limit": null,
+     "mode": "",
+     "net": "",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "not_evaluated",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": null,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-06",
+   "pass": true
+  },
+  {
+   "evaluated": false,
+   "findings": [
+    {
+     "basis": "the Monte-Carlo sweep runs in hil_circuit_sweep (card E); a scenario run does not evaluate it",
+     "limit": null,
+     "mode": "",
+     "net": "",
+     "part": "",
+     "peak": null,
+     "pin": "",
+     "quantity": "not_evaluated",
+     "scenario": "power_up_5v",
+     "t_s": 0.0,
+     "value": null,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-07",
+   "pass": true
+  },
+  {
+   "evaluated": true,
+   "findings": [
+    {
+     "basis": "tj_max_c 150 minus margin_c 20",
+     "limit": 130.0,
+     "mode": "averaged/behavioral",
+     "net": "",
+     "part": "U102",
+     "peak": null,
+     "pin": "",
+     "quantity": "tj",
+     "scenario": "power_up_5v",
+     "t_s": 0.02,
+     "value": 40.02565984498215,
+     "violated": false
+    },
+    {
+     "basis": "tj_max_c 150 minus margin_c 20",
+     "limit": 130.0,
+     "mode": "averaged/behavioral",
+     "net": "",
+     "part": "U103",
+     "peak": null,
+     "pin": "",
+     "quantity": "tj",
+     "scenario": "power_up_5v",
+     "t_s": 0.02,
+     "value": 40.03761615253667,
+     "violated": false
+    }
+   ],
+   "id": "STRESS-08",
+   "pass": true
+  }
+ ],
+ "scenarios": [
+  {
+   "checks": [
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 13,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.VIN",
+     "resolved": "U102.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 5.2,
+     "line": 14,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.VIN",
+     "resolved": "U103.VIN",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 5.0,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.1,
+     "line": 16,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.295914156004653,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 17,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "D3V3",
+     "resolved": "D3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2959141560046534,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.0,
+     "line": 18,
+     "metric": "min",
+     "op": ">=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.2970934713194495,
+     "window": [
+      0.005,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 3.46,
+     "line": 19,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "A3V3",
+     "resolved": "A3V3",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 3.29709347131945,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 21,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102.i_out",
+     "resolved": "U102.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.03197188136951291,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.35,
+     "line": 22,
+     "metric": "max",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103.i_out",
+     "resolved": "U103.i_out",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.04494431686714596,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 23,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U102",
+     "resolved": "U102.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.05200775856785383,
+     "window": [
+      0.0,
+      0.02
+     ]
+    },
+    {
+     "fidelity_ok": true,
+     "fidelity_required": "averaged/behavioral",
+     "fidelity_run": "averaged/behavioral",
+     "limit": 0.3,
+     "line": 24,
+     "metric": "avg_p",
+     "op": "<=",
+     "pass": true,
+     "probe": "U103",
+     "resolved": "U103.P",
+     "step_max_s": 5.000000000000143e-05,
+     "value": 0.07304446639173416,
+     "window": [
+      0.0,
+      0.02
+     ]
+    }
+   ],
+   "copper": null,
+   "duration_s": 0.02,
+   "name": "power_up_5v",
+   "pass": true,
+   "profile": "normal",
+   "seed": 1,
+   "start": "uic",
+   "steps": 446.0,
+   "tick_overruns": 0.0
+  }
+ ],
+ "schema": "hil-stress/1",
+ "sweeps": []
+}
