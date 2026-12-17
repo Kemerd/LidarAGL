@@ -20,6 +20,11 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
+| Q-057 | 2026-12-16 | Should the planned cockpit harness split power and the button off the audio cable, or keep the single 6-conductor shielded cable you fly now? | Split: audio cable + separate power/button cable (recommended); Keep the single 6-conductor cable | The planned harness declaration and the cabling gate's verdict (card H3) | 2026-12-20T06:00:00Z | open |
+| Q-058 | 2026-12-16 | Which cable should the planned harness be declared with? | UL 2464 shielded, AWG 22 cores (recommended); I'll name the cable | The wire and shield types of the system's leads (card H3); the lengths still wait on bench row B-HAR-02 | 2026-12-20T06:00:00Z | open |
+| Q-059 | 2026-12-16 | What ambient temperature range should the box be designed for? | Use 0 to 40 °C from the design standards (recommended); I'll give the belly range | The system's ambient fact (card H3) | 2026-12-20T06:00:00Z | open |
+| Q-060 | 2026-12-16 | When the box restarts in flight and its sensor sees nothing but 'no return' for the first second, should it boot armed and quiet instead of saying 'please reset unit on the ground'? | Boot armed and quiet on 'no return' only (recommended); Keep today's behaviour | Firmware card FW3, fixes before the next flash (one-flash rule) | 2026-12-18T06:00:00Z | open |
+| Q-061 | 2026-12-16 | Should the sensor-fault chirp stay quiet on the ground when the data loss comes from electrical noise on the sensor line? | Chirp in the air only (recommended); Chirp everywhere, as now | Firmware card FW3 | 2026-12-18T06:00:00Z | open |
 
 ## Closed
 
@@ -262,3 +267,77 @@ Options:
 - `poh` **I'll give my POH numbers**: Reply with pattern altitude, approach speed and sink rate, rotation speed, flare and go-around heights; the sim waits for them
 
 Refs: T3
+
+### Q-057: Cockpit harness: one cable or split
+
+The cabling check compares your harness with your cabling rules (`cabling` in .nihil/project.json). The cable as flown breaks three of them:
+- **F1, F2:** the power and button shields are bonded at the panel end, which is their source end. The rules say the load end.
+- **F3:** power runs in the same jacket and shield as the audio. The rules say keep power bundles apart from signal.
+
+The audio pair already conforms: it is shielded and bonded at the GMA 245, its load end.
+
+Splitting matches Garmin's own example of a separate cable per music input. Keeping the single cable means a waiver for F1 to F3, signed with your name and a reason. Only you can sign one.
+
+Options:
+
+- `split` **Split: audio cable + separate power/button cable** (default): Conforms to your cabling rules; two cables through the firewall/belly instead of one
+- `keep` **Keep the single 6-conductor cable**: As flown; needs your waiver of F1-F3 with your reason, typed in your answer
+
+Refs: H3, `interfaces/WIRING.md`, D-065
+
+### Q-058: Cable for the planned harness
+
+The system refuses to build until each lead has a wire type, a shield type and a length. The lengths come from the flown unit: new bench row B-HAR-02, measured with a tape. The cable type for the **planned** harness is your choice. My recommendation is a UL 2464-style jacketed, foil-and-drain shielded multi-conductor with AWG 22 cores, after D-016 and D-042. Its catalog row comes from the maker's datasheet.
+
+Options:
+
+- `ul2464` **UL 2464 shielded, AWG 22 cores** (default): Jacketed and shielded multi-conductor, the product-clean look your cabling rules ask for
+- `other` **I'll name the cable**: Type the maker and part number in your answer
+
+Refs: H3, D-016, D-042
+
+### Q-059: Ambient temperature for the box
+
+The system declaration needs a nominal ambient temperature. The only figure in the project is the design standards' **0 to 40 °C, sealed** (`pcb/DESIGN_STANDARDS.md` §0). The box rides in the Glasair's belly, which is unheated, so the real range is likely wider. I have no source for it, so I won't invent one.
+
+Options:
+
+- `std` **Use 0 to 40 °C from the design standards** (default): Has a source in the project; may be narrower than the belly sees
+- `own` **I'll give the belly range**: Type the minimum and maximum in °C in your answer
+
+Refs: H3, `pcb/DESIGN_STANDARDS.md`
+
+### Q-060: Restart in flight with the sensor out of range
+
+The new flight-scenario catalogue found this, and it's the strongest candidate yet for your **cut-outs**.
+
+**What happens now:**
+- The box restarts in flight, from a brown-out or a supply glitch.
+- Above ~330 ft the SF30 returns only its 'no return' value during the 1 s ground fill at boot.
+- The firmware reads that as a parked box with a bad calibration. It logs `SENSOR SILENT`, plays two chirps and the ~4 s 'please reset unit on the ground', and starts in GROUND.
+- In the sim the voice played at 469 ft after a 600 ft reset. In one brown-out at 150 ft it ran from 19 ft through touchdown, and **no callout below 200 ft played**.
+
+**The fix I recommend:** a box sitting on the ground always sees the ground, at mount height. A stream of 'no return' values therefore means 'airborne above range', not 'parked'. So:
+- boot armed and quiet on 'no return' only;
+- keep the sensor-fault alert for a really silent line, where no bytes arrive at all;
+- keep 'please reset' only for readings that disagree with the stored ground.
+
+Options:
+
+- `arm` **Boot armed and quiet on 'no return' only** (default): A restart above the sensor's range comes back calling the approach; a dead (silent) sensor still alerts
+- `keep` **Keep today's behaviour**: Any restart without a ground reading boots parked with the 'please reset' voice
+
+Refs: T2, `docs/data/twin_catalogue/2026-12-16/results.md`
+
+### Q-061: Sensor chirp from line noise on the ground
+
+Since v1.66 a read that carries a UART framing error is thrown away (F1). In the taxi scenarios, a noisy line on the ground made the 'sensor not working' chirp repeat 11 to 13 times in 3 minutes while the sensor itself was fine.
+
+In the air, the same loss means missing callouts, so the alert there is right. On the ground it is just noise in your headset while you taxi.
+
+Options:
+
+- `air` **Chirp in the air only** (default): Ground (parked/taxi) data loss from line noise is logged in the recorder but not chirped
+- `always` **Chirp everywhere, as now**: Every stale-data stretch chirps, ground included
+
+Refs: T2, `docs/data/twin_catalogue/2026-12-16/results.md`

@@ -1,0 +1,68 @@
+# =====================================================================================================================
+#  agl_common.txt - everything the two LidarAGL params files share (agl.txt: sleep off, agl_sleep1.txt: sleep on)
+#
+#  Every number has its source beside it: a [REF-nnn] row of CITATION.md, a BENCH register row, a firmware line, or a
+#  decision. A number nobody has is written as three numbers, low nominal high: seed 1 flies it low, seed 2 nominal,
+#  seed 3 high (plant.c, "Seeds"), and it is an open bench item in sim/twin/README.md.
+#  The loader refuses unknown keys and keys defined twice; the plant refuses keys it does not read.
+# =====================================================================================================================
+
+dt_s = 0.01                        # one 10 ms tone block per step (the judge's block, plant.c)
+trace.decimate = 10                # one trace row per 100 ms
+
+# ---- the firmware (fw.variant is set by the file that includes this one) ---------------------------------------------
+fw.prior_ground_boot_s = 10        # a unit that has flown before: its NVS comes from a 10 s boot parked on the ramp
+                                   #   (10 s covers boot, GROUND_FILL_MS 1000 and the boot-buffer write, config.h)
+
+# ---- the aircraft (Glasair III), integrated at 1 ms ------------------------------------------------------------------
+ac.step_s = 0.001
+ac.accel_fps2 = 16 24 32           # NO SOURCE: vertical acceleration limit (round-out, push-over, go-around).
+                                   #   0.5 g to 1 g; 1 g is the firmware's own flight rig (host_tests/test_flight.c:60)
+ac.td_fpm = 60 180 300             # NO SOURCE: touchdown sink of a flared landing; 180 ft/min is the firmware rig's
+                                   #   3 ft/s flare (host_tests/test_flight.c:790)
+
+# ---- the SF30/C and its line -----------------------------------------------------------------------------------------
+sensor.rate_hz = 78                # [REF-001] p27 Table 6, rate code 8 (app_main.c SF30_RATE_CODE_ACTIVE)
+sensor.baud = 460800               # [REF-003] and config.h SF30C_BAUD (the fitted unit's setting: B-LID-01, open)
+sensor.mount_ft = 3.0              # config.h MOUNT_OFFSET_FALLBACK_FT (the real belly height is not measured)
+sensor.accuracy_cm = 5             # [REF-001] p8 Table 2, +-5 cm
+sensor.max_cm = 10000              # [REF-001] p8 Table 2, 0.2-100 m on natural targets
+sensor.lost_cm = 16000             # [REF-003] and config.h SF30_LOST_SIGNAL_CM; the guide says "230" ([REF-001] p31):
+                                   #   B-LID-02 open, so the catalogue also flies 230 (scenario lost_whole_approach_230)
+sensor.lost_confirm_n = 1 3 250    # [REF-001] p16 Table 3: 1 to 250; 3 is the Studio README value (B-LID-01, open)
+sensor.pre_mode = 1                # config.h:90 "the sensor emits erroneous distances before it reports lost signal"
+sensor.err_lo_cm = 0               # NO SOURCE for the erroneous values: spread over the whole rated range, as the
+sensor.err_hi_cm = 10000           #   firmware's rig does (host_tests/test_flight.c:117, junk_span_cm 10000)
+sensor.ragged_ft = 0 20 40         # NO SOURCE: width of the band below the reach where returns thin out (app_main.c:1153
+                                   #   "real returns thin out ... well before it"); 40 = RANGE_CEILING_NEAR_FT (config.h)
+sensor.startup_s = 0.1 1.0 3.0     # NO SOURCE: silence after power is applied (SOURCES A3 "start-up time NOT FOUND")
+surface.reach_ft = 328             # [REF-001] p8 Table 2: 100 m = 328 ft (sensor_profile.c SF30C max_range_ft)
+
+# ---- line faults (the scenarios switch them on) ------------------------------------------------------------------------
+garbage.pairs_hz = 5 20 78         # NO SOURCE: inserted distance pairs per second while garbage is on (78 = one per frame)
+garbage.corrupt_p = 0.01 0.05 0.2  # NO SOURCE: share of real bytes corrupted while garbage is on
+garbage.frame_err_p = 0 0.5 1      # NO SOURCE: share of corrupted bytes that carry a framing error
+garbage.lo_cm = 0                  # inserted distances span the rated range (plausible distances, [REF-001] p8)
+garbage.hi_cm = 10000
+sleep.corrupt_p = 0 0.02 0.1       # NO SOURCE: bytes corrupted by a light-sleep wake edge (the v1.59 taxi phantom)
+brownout.sensor_restart = 0 1 1    # NO SOURCE: whether the SF30/C restarts in a dip that resets the ESP32-S3 (one rail,
+                                   #   D-001; the ESP's brown-out level is 2.7 V on its 3.3 V rail, [REF-006])
+
+# ---- the judge -----------------------------------------------------------------------------------------------------------
+judge.logic_tick_ms = 20           # app_main.c:863 logic task tick (T_late, T1's derivation)
+judge.i2s_buf_frames = 240         # IDF I2S_CHANNEL_DEFAULT_CONFIG dma_frame_num (fwhost README; T_late)
+judge.i2s_dma_bufs = 6             # IDF I2S_CHANNEL_DEFAULT_CONFIG dma_desc_num (the DMA queue depth)
+judge.voice_thr = 64               # derived: the separated voice stream's rounding error is at most
+                                   #   (PAN_NEAR + PAN_FAR) x 0.5 / (PAN_NEAR^2 - PAN_FAR^2) = 7 counts (STEREO_PAN 0.9);
+                                   #   64 counts (-54 dBFS) is 9 times that
+judge.quiet_s = 0.04               # a new word needs 40 ms of silence before it (shorter than any gap between clips
+                                   #   would hide nothing: back-to-back clips are found at the end of the one before)
+judge.ncc_min = 0.6                # least clip match that names a word; every word's match is in the run summary and
+                                   #   the words are cross-checked against the recorder (metric detector_mismatch)
+judge.lag_back_s = 0.1             # search the clip start up to 100 ms before the rise ...
+judge.lag_ahead_s = 0.05           # ... and 50 ms after it
+judge.id_window_s = 0.125          # the first 125 ms of a clip find its start; the whole clip then decides which
+judge.trunc_frac = 0.5             # a word ends early where the stream leaves the clip by more than half its level
+judge.tone_audible_dbfs = -60      # derived: 20 dB under TONE_FLOOR_DB (config.h, the quietest tone the firmware
+                                   #   schedules) and 10 dB over the separated tone stream's rounding floor (-70 dBFS)
+judge.pitch_tol = 0.02             # margin on F_AT_TONE_START..F_AT_GROUND for the 30 ms autocorrelation estimate

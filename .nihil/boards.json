@@ -11,7 +11,8 @@
       "verdict": "red",
       "step": 8,
       "stepBlock": "route",
-      "error": "esp32s3_supermini: negotiated router exit 1, 4 open nets: ['/GP18', '/U0RXD', '/U0TXD', '/USBD_N']"
+      "error": "esp32s3_supermini: negotiated router exit 1, 4 open nets: ['/GP18', '/U0RXD', '/U0TXD', '/USBD_N']",
+      "system": "lidaragl_box"
     },
     {
       "name": "buck_5v",
@@ -33,7 +34,8 @@
       "verdict": "red",
       "step": 2,
       "stepBlock": "circuit",
-      "updated": "2026-12-16T23:10:55.903Z"
+      "updated": "2026-12-16T23:10:55.903Z",
+      "system": "lidaragl_box"
     }
   ]
 }

@@ -22,3 +22,4 @@ are gzipped or digested (one row per run). Videos are listed with their archive 
 
 | Folder | What it is | State |
 |---|---|---|
+| `twin_catalogue/2026-12-16/` | firmware v1.66 flown through the T2 scenario catalogue (19 scenarios x 3 seeds x sleep off/on): verdicts, trace hashes, findings | CURRENT |

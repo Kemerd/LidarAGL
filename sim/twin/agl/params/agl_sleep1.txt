@@ -1,0 +1,5 @@
+# =====================================================================================================================
+#  agl_sleep1.txt - LidarAGL on the twin: light sleep ON (SLEEP_MODE_ENABLE=1), the second variant
+# =====================================================================================================================
+include = agl_common.txt
+fw.variant = 1                     # agl_fw_sleep1.dll (sim/twin/agl/plant/plant.cmake)
