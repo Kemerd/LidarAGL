@@ -4,7 +4,7 @@ The unit is flashed only on the bench, out of the aircraft. The flash and the se
 
 ## Before you start
 
-- The image's evidence page, `docs/data/builds/<date>_<version>/README.md` (the current one is `docs/data/builds/2026-12-16_v1.66/README.md`), and its files from `.archive/builds/<date>_<version>/`.
+- The image's evidence page, `docs/data/builds/<date>_<version>/README.md` (the current one is `docs/data/builds/2026-12-17_v1.67/README.md`), and its files from `.archive/builds/<date>_<version>/`.
 - A shell with the ESP-IDF Python environment active, which has `esptool` and `pyserial`.
 - The harness 5 V supply and the USB-C cable are never connected at the same time: harness supply off first, then USB-C in (B-PWR-03).
 
