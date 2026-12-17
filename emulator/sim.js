@@ -148,6 +148,11 @@ let api = {};            // cwrap'd sim_* functions
 let targetAgl  = 0;      // where the user wants the aircraft (raw -> sm_step)
 let displayAgl = 0;      // eased copy, for smooth drawing
 let lastTs     = 0;      // previous rAF timestamp (ms)
+// The AGL the machine last stepped at — the emulator's model of the
+// tracker's sink rate: (targetAgl - prevStepAgl) / dt is the rate the callout
+// lead (sm_ctx_t.lead_rate_fps) plans with. NaN until the first step, which
+// the C guard turns into 0 (no lead).
+let prevStepAgl = NaN;
 let profileIdx = 0;      // 0 = SF30/C, 1 = SF30/D
 let cfg        = null;   // cached profile + constant readouts (see readConfig)
 let lastFiredFt = null;  // most recent callout height fired (for the readout)
@@ -279,6 +284,12 @@ async function main() {
     init:          M.cwrap('sim_init',           null,  [num]),
     initialState:  M.cwrap('sim_initial_state',  num,   [num, num]),
     step:          M.cwrap('sim_step',           null,  [num, num]),
+    // v1.66's two state-machine inputs (D-069): the callout-lead sink rate, the
+    // per-rung voice busy-times its skip decision plans with, and the rung
+    // whose number it skipped. See sim_glue.c and app_main.c's logic task.
+    setLeadRate:   M.cwrap('sim_set_lead_rate',  null,  [num]),
+    setVoiceTime:  M.cwrap('sim_set_voice_time', null,  [num, num, num]),
+    skippedIndex:  M.cwrap('sim_skipped_index',  num,   []),
 
     state:         M.cwrap('sim_state',          num,   []),
     firedHeightFt: M.cwrap('sim_fired_height_ft',num,   []),
@@ -521,6 +532,11 @@ function applyVoiceVolume(db) {
 function initMachine(state) {
   api.init(state);
   api.setToneStart(toneStartFt);
+  // A restart is a new track: no previous height, so no rate (and no callout
+  // lead) until the next frame measures one. Without this, the jump from the
+  // old height to a new start reads as a huge sink rate for one frame.
+  prevStepAgl = NaN;
+  api.setLeadRate(NaN);
 }
 
 /**
@@ -1391,6 +1407,7 @@ function startApproach() {
   displayAgl = startFt;                   // snap the glyph; the run glides from here
   initMachine(0 /* ST_GROUND */);         // clean restart (re-applies tone start)...
   api.step(startFt, 0.001);               // ...then seat the machine at altitude
+  prevStepAgl = startFt;                  // the rate measures from the seat height
   lastFiredFt = null;
   flareFade   = 1;                        // re-arm the flare fade for the descent
 
@@ -1670,6 +1687,62 @@ function playGearCheckAfter(ft) {
   setTimeout(() => { if (audioUnlocked) playVoicePiece('check_gear'); }, gap);
 }
 
+/* ---- "Low rungs win" voice plan (D-069) -----------------------------------
+ *  v1.66's sm_step() decides which rung's NUMBER to skip by weighing, rung by
+ *  rung, how long the voice is busy (app_main.c's build_voice_plan). The
+ *  emulator mirrors that plan from the DECODED clips it actually plays and
+ *  pushes it into the state machine every frame, so a config-menu commit or a
+ *  profile switch takes effect at once.                                        */
+
+/**
+ * One render block in seconds: AUDIO_FRAME_LEN (128) samples at SAMPLE_RATE
+ * (16000 Hz). This is the gap the firmware's audio task leaves before the next
+ * queued clip can start — a clip only begins on the block after the previous
+ * one ends — and clip_voice_s() adds exactly it on top of a clip's samples.
+ */
+const VOICE_BLOCK_S = 128 / 16000;
+
+/**
+ * Seconds the voice is busy for one queued clip: the clip's own duration plus
+ * one render block, mirroring app_main.c's clip_voice_s(). A missing clip (not
+ * decoded yet, or the rung not voiced) is 0 — "unknown", which never skips.
+ *
+ * @param {AudioBuffer?} buf  The decoded clip, or nothing.
+ * @returns {number} Busy seconds (>= 0).
+ */
+function clipVoiceS(buf) {
+  return buf ? buf.duration + VOICE_BLOCK_S : 0;
+}
+
+/**
+ * Push the per-rung voice busy-times into the state machine, mirroring
+ * app_main.c's build_voice_plan() line for line: a rung's number is voiced
+ * when it is at/below the start-altitude cap or is the gear-check rung, and
+ * the gear-check rung always adds its "check gear" tail. Nothing is voiced
+ * when the audio mode has callouts off (commitConfigMenu forces gearCheckFt to
+ * 0 in that case, so the tail gate agrees). Out-of-range indices are ignored
+ * by the C side (SM_MAX_CALLOUTS guard in sim_set_voice_time).
+ */
+function pushVoicePlan() {
+  if (!cfg || !cfg.callouts) return;
+  for (let i = 0; i < cfg.callouts.length; i++) {
+    const ft = cfg.callouts[i];
+    // The gear-check rung: within half a foot of the chosen check altitude.
+    const gear = gearCheckFt > 0 && Math.abs(ft - gearCheckFt) < 0.5;
+    // The rung's NUMBER: its own clip when voiced (at/below the cap, or the
+    // gear rung — which is always spoken), else 0 ("not voiced").
+    const number = (modeCallouts && (ft <= startAltFt || gear))
+      ? clipVoiceS(calloutBuffers.get(ft))
+      : 0;
+    // The TAIL: "check gear" always follows the gear-check rung's crossing,
+    // number skipped or not (app_main's speak_descent_callout path).
+    const tail = (modeCallouts && gear)
+      ? clipVoiceS(configBuffers.get('check_gear'))
+      : 0;
+    api.setVoiceTime(i, number, tail);
+  }
+}
+
 /**
  * Schedule a config-menu prompt piece at a time, returning when it ends. Plays
  * through the master node so the live volume offset trims it (the menu prompts
@@ -1822,8 +1895,18 @@ function frame(ts) {
   // firmware sees the freshly-integrated glideslope/flare altitude this frame.
   stepApproach(dt);
 
+  // v1.66's two state-machine inputs, fed the way app_main's logic task feeds
+  // them: the per-rung voice busy-times ("low rungs win", D-069), then the
+  // callout-lead sink rate. The firmware feeds its tracker's lag-free sink
+  // rate; the emulator's height IS the truth, so the frame-to-frame rate of
+  // targetAgl is what an ideal tracker would report. The first frame has no
+  // previous height (NaN); the C guard turns that into 0 — no lead.
+  pushVoicePlan();
+  api.setLeadRate((targetAgl - prevStepAgl) / dt);
+
   // Step the REAL state machine with the raw target altitude.
   api.step(targetAgl, dt);
+  prevStepAgl = targetAgl;
 
   // Read the decision back out.
   const st       = api.state();

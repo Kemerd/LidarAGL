@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+=======================================================================================================================
+ gen_lidaragl_box.py - the LidarAGL box as one Nihil system: the cloned boards, the off-board endpoints, the harness
+=======================================================================================================================
+ Interpreter: KiCad 10's bundled python (run via `nihil gate pcb lidaragl_box [place|reroute]`); the netlist alone via
+              Nihil's netlist_from_board.py (stdlib python), which calls build() and runs no step.
+ Run:         nihil gate pcb lidaragl_box
+
+ What it declares
+   Boards (D-067: the bought modules modelled 1:1 as boards; refs unique across the system, a hundreds block each):
+     esp32s3_supermini   ESP32-S3 Super Mini (HW-747 V0.0.2), refs 1..99, the PRIMARY board (its frame is the scene's)
+     gy_pcm5102          GY-PCM5102 I2S DAC breakout, refs 101..199, its pad row J102 joined to the S3's nets below
+   Off-board endpoints (System.part, no footprint, no body: nothing is drawn without its dimensions, B-MECH-01/02):
+     LID1  LightWare SF30/C lidar, the seven cores of its own cable [REF-001 p21 section 7.5 Table 4]
+     AP1   Garmin GMA 245 audio panel, its stereo MUSIC input L / R / LO [REF-010 p67 Table 4-11]
+     SW1   the cockpit config button, momentary, active-low to GND (interfaces/WIRING.md section 2)
+     PS1   the planned filtered USB 5 V supply (D-065; D-001: "one regulated 5 V rail")
+   Leads (interfaces/WIRING.md section 2, "Cockpit harness"; each a harness between two parts, NETLIST_SCHEMA 9):
+     SF30_LEAD       LID1 -> S3 edge pads 8 / 9 / GND / 5V (H2), the three unused cores capped (WIRING section 2)
+     I2S_LINK        S3 pads 5 / 6 / 7 (H1) -> DAC BCK / LRCK / DIN (J102)
+     DAC_POWER       S3 pads 3V3 / GND (H2) -> DAC VIN / GND (J102): WIRING section 2's DAC pin table
+     COCKPIT_POWER   conductors 1 (+) and 2 (-): PS1 -> S3 5V / GND (H2)
+     COCKPIT_AUDIO   conductors 3 (L), 4 (R), 5 (LO): DAC LROUT / ROUT / AGND (J101) -> AP1
+     COCKPIT_BUTTON  conductor 6 (BTN): SW1 -> S3 pad 4 (H1)
+   The six cockpit conductors are ONE shielded cable in the aircraft, its shield bonded at the panel end only (WIRING
+   section 2). A Nihil lead joins exactly two parts, and these six fan out to five, so the cable is declared as the
+   three leads it carries, each with the shared shield's bonding as seen from that lead; the cable itself (one jacket,
+   one shield, one trunk) is a trunk of the system's guides file once an assembly exists (nihil/harness-design).
+
+ The buck converter clone (pcb/buck_5v, B-PWR-02) is NOT a member: it is the history of the flown unit, and the design
+ supply is the planned USB supply (D-065). It stays a board of its own, a recorded alternative.
+
+ What is still unknown, so the generator refuses to build on a guess
+   Every lead needs its length and its wire (NETLIST_SCHEMA 9: R(T), heating, coupling) and a shielded one its shield
+   type. None of them is recorded for the flown unit, and the planned harness's cable is not picked yet: the
+   LEAD_* / WIRE_* / SHIELD_* names below hold None and point at BENCH B-HAR-02. The system netlist also needs the
+   nominal ambient (DESIGN_STANDARDS section 0 states none) and the DAC's place in the housing (BENCH B-MECH-01/02).
+   build() names every missing fact and stops; nothing is estimated. Fill a value from its bench row or the owner's
+   decision, cite it, and run again.
+
+ Sources: CITATION.md REF-001 (SF30/C guide), REF-005 (PCM5102A), REF-010 (GMA 245 installation manual), REF-011 and
+          REF-014 (Super Mini pads), REF-015 (GY-PCM5102 drawing); interfaces/WIRING.md sections 2 and 3; DECISIONS.md
+          D-001, D-016, D-042, D-065, D-067; docs/bench/BENCH_REGISTER.md B-HAR-02, B-DAC-03, B-AUD-01.
+=======================================================================================================================
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+# ---- Windows console safety: UTF-8 output regardless of the system code page
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    except (AttributeError, ValueError):
+        pass
+
+# ---- every path from __file__, never from the current working directory: the member boards' generators sit in their
+#      own folders beside this one (pcb/esp32s3_supermini, pcb/gy_pcm5102)
+HERE = os.path.dirname(os.path.abspath(__file__))
+PCB = os.path.dirname(HERE)
+for _board_dir in ("esp32s3_supermini", "gy_pcm5102"):
+    _p = os.path.join(PCB, _board_dir)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import board_pipeline as bp  # noqa: E402  (injected onto sys.path by `nihil gate pcb` / the netlist tool)
+import gen_esp32s3_supermini  # noqa: E402  (the S3 clone, refs 1..99)
+import gen_gy_pcm5102  # noqa: E402  (the DAC clone, refs 101..199)
+
+REV = "A"
+
+# =====================================================================================================================
+#  How the DAC's bottom pad row is wired into the S3's nets (interfaces/WIRING.md section 2, "PCM5102A DAC -> ESP32-S3")
+#  A harness conductor carries ONE net, so a DAC pad wired to an S3 pad carries the S3's net name (SYSTEM.md section 1).
+# =====================================================================================================================
+DAC_JOIN = {
+    "BCK_IN": "GP5",     # BCK  -> GPIO 5 (PIN_I2S_BCK)
+    "LRCK_IN": "GP6",    # LRCK -> GPIO 6 (PIN_I2S_LRCK)
+    "DIN_IN": "GP7",     # DIN  -> GPIO 7 (PIN_I2S_DIN, the S3's I2S DOUT)
+    "VIN": "3V3",        # VIN  -> 3V3: the pin table's feed (WIRING section 3 says the 5 V rail feeds the DAC; the
+                         #         pin table is the as-built wiring, B-DAC-02 measures what that rail does)
+    "SCK_IN": "GND",     # SCK  -> GND: the strap that puts the PCM5102A on its internal PLL; its form (a wire or a
+                         #         bridge, and to which GND) is unread, so it is a join, not a lead (BENCH B-HAR-01)
+}
+
+# =====================================================================================================================
+#  Lead facts nobody has recorded. Each stays None until BENCH B-HAR-02 is measured (the flown unit) or the owner picks
+#  the planned harness's wire from pcb/wires/wire_catalog.json (an entry added from its sheet first). Never a guess.
+# =====================================================================================================================
+LEAD_LENGTH_M = {           # each lead's length, end to end, m: BENCH B-HAR-02
+    "SF30_LEAD": None,
+    "I2S_LINK": None,
+    "DAC_POWER": None,
+    "COCKPIT_POWER": None,
+    "COCKPIT_AUDIO": None,
+    "COCKPIT_BUTTON": None,
+}
+WIRE_SF30 = None            # LightWare's own cable cores (LW 000_135, REF-001 p21): gauge unpublished, BENCH B-HAR-02
+WIRE_IN_BOX = None          # the hook-up wire of I2S_LINK and DAC_POWER: unread, BENCH B-HAR-02
+WIRE_COCKPIT = None         # the six-core cockpit cable: unread on the flown unit; D-016 / D-042 set the style only
+SHIELD_TYPE_SF30 = None     # braid / foil / braid+foil / spiral: unread, BENCH B-HAR-02
+SHIELD_TYPE_COCKPIT = None  # unread, BENCH B-HAR-02
+SHIELD_BONDING_SF30 = None  # "must be earthed" [REF-001 p21 section 7.5]; where the flown unit earths it: B-HAR-02
+
+# =====================================================================================================================
+#  System-wide facts the system netlist needs (SYSTEM.md sections 1 and 5)
+# =====================================================================================================================
+# ---- the ambient window: pcb/DESIGN_STANDARDS.md section 0, "Operating ambient range 0..40 operating" (default taken
+#      2026-12-09). The box rides in the belly housing outdoors (README "Housing"), so section 0's sealing row reads
+#      "sealed". Section 0 states no nominal ambient: that is the owner's decision, not a midpoint.
+AMBIENT_MIN_C = 0.0
+AMBIENT_MAX_C = 40.0
+AMBIENT_NOMINAL_C = None    # owner's decision (DESIGN_STANDARDS section 0 has no row for it)
+ENCLOSURE = "sealed"
+# ---- where the DAC sits in the S3's frame, {"mount_mm": [x, y], "rot_deg": r, "z_mm": z}: the housing's layout, which
+#      waits on both boards' dimensions (BENCH B-MECH-01, B-MECH-02) and has no drawing yet
+DAC_MOUNT = None
+
+# =====================================================================================================================
+#  Off-board endpoints: pins as their makers number them, nets as WIRING section 2 lands them
+# =====================================================================================================================
+# ---- SF30/C cable cores, numbered and named by LightWare [REF-001 p21 section 7.5 Table 4]
+LID1_PINS = [
+    ("1", "ALARM", "output"), ("2", "SYNC", "output"), ("3", "TXD", "output"), ("4", "RXD", "input"),
+    ("5", "ANALOG", "output"), ("6", "GND", "power_in"), ("7", "VIN", "power_in"),
+]
+LID1_NETS = {"3": "GP8", "4": "GP9", "6": "GND", "7": "VBUS"}      # 1, 2, 5 capped off unused (WIRING section 2)
+
+# ---- GMA 245 stereo MUSIC input: left, right and its LO reference [REF-010 p67 Table 4-11]. Which input (MUSIC 1 at
+#      J2402-23/-24/-25 or MUSIC 2 at -26/-27/-28) the unit lands on is unread (BENCH B-AUD-01), so the pins go by role.
+AP1_PINS = [("L", "MUSIC_L", "passive"), ("R", "MUSIC_R", "passive"), ("LO", "MUSIC_LO", "passive")]
+# ---- LO lands on the DAC's AGND pad, which the clone draws on GND [REF-015]; WIRING section 2 says AGND is a separate
+#      net. Which is true of the fitted board: BENCH B-DAC-03
+AP1_NETS = {"L": "LOUT", "R": "ROUT", "LO": "GND"}
+
+# ---- the cockpit config button: one side to GPIO 4, the other to GND (WIRING section 2, "Config button")
+SW1_PINS = [("1", "1", "passive"), ("2", "2", "passive")]
+SW1_NETS = {"1": "GP4", "2": "GND"}
+
+# ---- the planned filtered USB 5 V supply: its + and - only (D-065; no part number chosen yet)
+PS1_PINS = [("1", "+", "passive"), ("2", "-", "passive")]
+PS1_NETS = {"1": "VBUS", "2": "GND"}
+
+# =====================================================================================================================
+#  The conductors of every lead (interfaces/WIRING.md section 2). Ends name real pads of the cloned boards:
+#    S3 H1 (left edge, rot 180): 1 = GPIO7, 2 = GPIO6, 3 = GPIO5, 4 = GPIO4     (gen_esp32s3_supermini.py, h1_pins)
+#    S3 H2 (right edge):         1 = 5V, 2 = GND, 3 = 3V3, 8 = GPIO9, 9 = GPIO8  (gen_esp32s3_supermini.py, h2_pins)
+#    DAC J101 (left row):        1 = LROUT, 2 = AGND, 3 = ROUT, 4 = AGND        (gen_gy_pcm5102.py, j101_pins)
+#    DAC J102 (bottom row):      2 = BCK, 3 = DIN, 4 = LRCK, 5 = GND, 6 = VIN    (gen_gy_pcm5102.py, j102_pins)
+#  Colours: the SF30's are LightWare's [REF-001 Table 4]; the others are not recorded and left out.
+# =====================================================================================================================
+SF30_CONDUCTORS = [
+    {"id": "3", "net": "GP8", "color": "yellow", "ends": {"LID1": "3", "H2": "9"}, "wire": WIRE_SF30},  # TXD -> S3 RX
+    {"id": "4", "net": "GP9", "color": "orange", "ends": {"LID1": "4", "H2": "8"}, "wire": WIRE_SF30},  # RXD <- S3 TX
+    {"id": "6", "net": "GND", "color": "black", "ends": {"LID1": "6", "H2": "2"}, "wire": WIRE_SF30},
+    {"id": "7", "net": "VBUS", "color": "red", "ends": {"LID1": "7", "H2": "1"}, "wire": WIRE_SF30},
+    {"id": "1", "net": "", "color": "green", "wire": WIRE_SF30},     # Alarm: capped off
+    {"id": "2", "net": "", "color": "white", "wire": WIRE_SF30},     # Sync: capped off
+    {"id": "5", "net": "", "color": "blue", "wire": WIRE_SF30},      # Analog: capped off
+]
+I2S_CONDUCTORS = [
+    {"id": "BCK", "net": "GP5", "ends": {"H1": "3", "J102": "2"}, "wire": WIRE_IN_BOX},
+    {"id": "LRCK", "net": "GP6", "ends": {"H1": "2", "J102": "4"}, "wire": WIRE_IN_BOX},
+    {"id": "DIN", "net": "GP7", "ends": {"H1": "1", "J102": "3"}, "wire": WIRE_IN_BOX},
+]
+DAC_POWER_CONDUCTORS = [
+    {"id": "VIN", "net": "3V3", "ends": {"H2": "3", "J102": "6"}, "wire": WIRE_IN_BOX},
+    {"id": "GND", "net": "GND", "ends": {"H2": "2", "J102": "5"}, "wire": WIRE_IN_BOX},
+]
+COCKPIT_POWER_CONDUCTORS = [
+    {"id": "1", "net": "VBUS", "ends": {"PS1": "1", "H2": "1"}, "wire": WIRE_COCKPIT},    # conductor 1, +
+    {"id": "2", "net": "GND", "ends": {"PS1": "2", "H2": "2"}, "wire": WIRE_COCKPIT},     # conductor 2, -
+]
+COCKPIT_AUDIO_CONDUCTORS = [
+    {"id": "3", "net": "LOUT", "ends": {"J101": "1", "AP1": "L"}, "wire": WIRE_COCKPIT},  # conductor 3, L
+    {"id": "4", "net": "ROUT", "ends": {"J101": "3", "AP1": "R"}, "wire": WIRE_COCKPIT},  # conductor 4, R
+    {"id": "5", "net": "GND", "ends": {"J101": "2", "AP1": "LO"}, "wire": WIRE_COCKPIT},  # conductor 5, LO (both AGND)
+]
+COCKPIT_BUTTON_CONDUCTORS = [
+    {"id": "6", "net": "GP4", "ends": {"SW1": "1", "H1": "4"}, "wire": WIRE_COCKPIT},     # conductor 6, BTN
+]
+
+
+def _missing_facts() -> list[str]:
+    """Every lead fact still None, each with where it will come from. Empty when the leads can be declared."""
+    missing = [f"LEAD_LENGTH_M[{name!r}] (BENCH B-HAR-02)" for name, v in LEAD_LENGTH_M.items() if v is None]
+    for name, v, why in (
+        ("WIRE_SF30", WIRE_SF30, "BENCH B-HAR-02: the core gauge of LightWare's cable"),
+        ("WIRE_IN_BOX", WIRE_IN_BOX, "BENCH B-HAR-02, or the owner's pick of a wire catalog entry"),
+        ("WIRE_COCKPIT", WIRE_COCKPIT, "BENCH B-HAR-02, or the owner's pick of a cable per D-016 / D-042"),
+        ("SHIELD_TYPE_SF30", SHIELD_TYPE_SF30, "BENCH B-HAR-02"),
+        ("SHIELD_TYPE_COCKPIT", SHIELD_TYPE_COCKPIT, "BENCH B-HAR-02"),
+        ("SHIELD_BONDING_SF30", SHIELD_BONDING_SF30, "BENCH B-HAR-02"),
+        ("AMBIENT_NOMINAL_C", AMBIENT_NOMINAL_C, "the owner's decision: DESIGN_STANDARDS section 0 states none"),
+        ("DAC_MOUNT", DAC_MOUNT, "the housing layout: BENCH B-MECH-01, B-MECH-02"),
+    ):
+        if v is None:
+            missing.append(f"{name} ({why})")
+    return missing
+
+
+def build(out_dir: str | None = None) -> bp.System:
+    """
+    Construct and return the LidarAGL box System: the S3 (primary) and the DAC, the four off-board endpoints and the
+    six leads. Refuses, naming every missing fact, while a lead's length, wire or shield is unknown.
+    """
+    target_dir = HERE if out_dir is None else str(out_dir)
+    if not target_dir.strip():
+        raise ValueError("build: out_dir must be a non-empty path string")
+
+    # ---- the leads cannot be declared on a guess: stop before anything is built, with the whole list
+    missing = _missing_facts()
+    if missing:
+        raise bp.PipelineError(
+            "lidaragl_box: the system is declared but cannot be built until these facts are recorded "
+            "(docs/bench/BENCH_REGISTER.md):\n  " + "\n  ".join(missing))
+
+    sysm = bp.System("lidaragl_box",
+                     "LidarAGL box: ESP32-S3 Super Mini + GY-PCM5102 DAC, the SF30/C, the cockpit button, the GMA 245 "
+                     "and the planned USB 5 V supply, joined by the harness of interfaces/WIRING.md",
+                     REV, target_dir)
+
+    # =================================================================================================================
+    #  Boards: the S3 frames the scene; the DAC's pad row takes the S3's net names (DAC_JOIN)
+    # =================================================================================================================
+    s3 = gen_esp32s3_supermini.build(target_dir)
+    dac = gen_gy_pcm5102.build(target_dir, join=DAC_JOIN)
+    sysm.add(s3, primary=True)
+    sysm.add(dac)
+
+    # =================================================================================================================
+    #  Off-board endpoints (no footprint, no body: the bodies wait on their dimensions)
+    # =================================================================================================================
+    sysm.part("LID1", "SF30/C", "SF30/C", "", LID1_PINS, LID1_NETS, code="", in_bom=False,
+              note="LightWare SF30/C microLiDAR on its own 7-core cable LW 000_135 [REF-001 p21 section 7.5]")
+    sysm.part("AP1", "GMA 245", "GMA 245", "", AP1_PINS, AP1_NETS, code="", in_bom=False,
+              note="Garmin GMA 245 stereo MUSIC input [REF-010 p67 Table 4-11]; which input: BENCH B-AUD-01")
+    sysm.part("SW1", "CONFIG", "", "", SW1_PINS, SW1_NETS, code="", in_bom=False,
+              note="Cockpit config button, active-low to GND (interfaces/WIRING.md section 2)")
+    sysm.part("PS1", "5V USB supply", "", "", PS1_PINS, PS1_NETS, code="", in_bom=False,
+              note="Planned filtered USB 5 V supply (D-065, D-001); no part number chosen")
+
+    # ---- the ambient window and the enclosure, once for the system; the DAC placed in the S3's frame for the 3-D view
+    sysm.environment(AMBIENT_MIN_C, AMBIENT_MAX_C, AMBIENT_NOMINAL_C, ENCLOSURE,
+                     src="pcb/DESIGN_STANDARDS.md section 0: operating ambient 0..40 degC, sealed outdoors (belly "
+                         "housing, README 'Housing'); nominal: the owner's decision")
+    sysm.sim_scene(boards={"esp32s3_supermini": {"mount_mm": [0.0, 0.0], "rot_deg": 0.0},
+                           "gy_pcm5102": DAC_MOUNT})
+
+    # ---- the line outputs are analogue: the cabling policy shields analogue leads (WIRING section 2 "Line level";
+    #      the PCM5102A's 2.1 Vrms output [REF-005])
+    sysm.net_limits("LOUT", net_class="analog")
+    sysm.net_limits("ROUT", net_class="analog")
+
+    # =================================================================================================================
+    #  Leads. The source end comes first (the cabling policy's `source` end is a harness's first end).
+    # =================================================================================================================
+    sysm.harness("SF30_LEAD", "shielded", ends=["LID1", "H2"], length_m=LEAD_LENGTH_M["SF30_LEAD"],
+                 conductors=SF30_CONDUCTORS,
+                 shield={"type": SHIELD_TYPE_SF30, "net": "", "end_bonding": SHIELD_BONDING_SF30},
+                 src="LightWare cable LW 000_135, cores and colours [REF-001 p21 section 7.5 Table 4]; landing pads "
+                     "interfaces/WIRING.md section 2; length, wire, shield: BENCH B-HAR-02")
+    sysm.harness("I2S_LINK", "discrete", ends=["H1", "J102"], length_m=LEAD_LENGTH_M["I2S_LINK"],
+                 conductors=I2S_CONDUCTORS,
+                 src="interfaces/WIRING.md section 2, PCM5102A DAC -> ESP32-S3; length and wire: BENCH B-HAR-02")
+    sysm.harness("DAC_POWER", "discrete", ends=["H2", "J102"], length_m=LEAD_LENGTH_M["DAC_POWER"],
+                 conductors=DAC_POWER_CONDUCTORS,
+                 src="interfaces/WIRING.md section 2, DAC VIN -> 3V3 and GND; length and wire: BENCH B-HAR-02")
+    # ---- the cockpit cable: one shield, bonded at the panel end only (WIRING section 2; Garmin terminates every
+    #      shield at the GMA 245 end [REF-010 p78 Figure C-1 note 1]). The panel end is PS1's, AP1's and SW1's.
+    sysm.harness("COCKPIT_POWER", "shielded", ends=["PS1", "H2"], length_m=LEAD_LENGTH_M["COCKPIT_POWER"],
+                 conductors=COCKPIT_POWER_CONDUCTORS,
+                 shield={"type": SHIELD_TYPE_COCKPIT, "net": "", "end_bonding": "source"},
+                 src="interfaces/WIRING.md section 2 cockpit harness conductors 1-2; shield at the panel end; "
+                     "length and wire: BENCH B-HAR-02")
+    sysm.harness("COCKPIT_AUDIO", "shielded", ends=["J101", "AP1"], length_m=LEAD_LENGTH_M["COCKPIT_AUDIO"],
+                 conductors=COCKPIT_AUDIO_CONDUCTORS,
+                 shield={"type": SHIELD_TYPE_COCKPIT, "net": "", "end_bonding": "load"},
+                 src="interfaces/WIRING.md section 2 cockpit harness conductors 3-5; GMA 245 MUSIC input "
+                     "[REF-010 p67 Table 4-11]; shield at the panel end; length and wire: BENCH B-HAR-02")
+    sysm.harness("COCKPIT_BUTTON", "shielded", ends=["SW1", "H1"], length_m=LEAD_LENGTH_M["COCKPIT_BUTTON"],
+                 conductors=COCKPIT_BUTTON_CONDUCTORS,
+                 shield={"type": SHIELD_TYPE_COCKPIT, "net": "", "end_bonding": "source"},
+                 src="interfaces/WIRING.md section 2 cockpit harness conductor 6; shield at the panel end; "
+                     "length and wire: BENCH B-HAR-02")
+    return sysm
+
+
+if __name__ == "__main__":
+    # ---- a refusal from build() is a PipelineError (a SystemExit): the run ends red with its message, no traceback
+    raise SystemExit(build().run())

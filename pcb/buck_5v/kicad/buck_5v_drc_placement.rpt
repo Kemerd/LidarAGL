@@ -1,0 +1,26 @@
+** Drc report for buck_5v.kicad_pcb **
+** Created on 2026-12-16T14:41:15 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 2 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(17.5000 mm, 0.0000 mm): Segment on Edge.Cuts
+    @(16.3000 mm, 9.1000 mm): Reference field of J204
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 12.3000 mm): Segment on Edge.Cuts
+    @(1.2000 mm, 9.1000 mm): Reference field of J202
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

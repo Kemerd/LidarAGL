@@ -1,0 +1,21 @@
+{
+  "review_before": "route",
+  "grid": 0.1,
+  "margin": 0.0,
+  "title": 0.6,
+  "title_stroke": 0.15,
+  "overlap_ok": 1.5,
+  "exceptions": {},
+  "stages": [
+    {
+      "name": "PADS",
+      "job": "four plated corner pads IN+, IN-, OUT+, OUT- (the regulator and its parts are unread, not modelled)",
+      "parts": ["J201", "J202", "J203", "J204"],
+      "kind": "partial",
+      "in": [],
+      "out": [],
+      "box": false,
+      "note": "the pads sit in the four corners; a box round them would frame the whole board"
+    }
+  ]
+}

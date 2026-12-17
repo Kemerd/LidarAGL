@@ -1,0 +1,2 @@
+(sym_lib_table (version 7)
+ (lib (name "esp32s3_supermini_lib")(type "KiCad")(uri "${KIPRJMOD}/esp32s3_supermini.kicad_sym")(options "")(descr "esp32s3_supermini symbols")))

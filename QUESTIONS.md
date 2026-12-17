@@ -20,6 +20,9 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
+| Q-057 | 2026-12-16 | Should the planned cockpit harness split power and the button off the audio cable, or keep the single 6-conductor shielded cable you fly now? | Split: audio cable + separate power/button cable (recommended); Keep the single 6-conductor cable | The planned harness declaration and the cabling gate's verdict (card H3) | 2026-12-20T06:00:00Z | open |
+| Q-058 | 2026-12-16 | Which cable should the planned harness be declared with? | UL 2464 shielded, AWG 22 cores (recommended); I'll name the cable | The wire and shield types of the system's leads (card H3); the lengths still wait on bench row B-HAR-02 | 2026-12-20T06:00:00Z | open |
+| Q-059 | 2026-12-16 | What ambient temperature range should the box be designed for? | Use 0 to 40 °C from the design standards (recommended); I'll give the belly range | The system's ambient fact (card H3) | 2026-12-20T06:00:00Z | open |
 
 ## Closed
 
@@ -262,3 +265,42 @@ Options:
 - `poh` **I'll give my POH numbers**: Reply with pattern altitude, approach speed and sink rate, rotation speed, flare and go-around heights; the sim waits for them
 
 Refs: T3
+
+### Q-057: Cockpit harness: one cable or split
+
+The cabling check compares your harness with your cabling rules (`cabling` in .nihil/project.json). The cable as flown breaks three of them:
+- **F1, F2:** the power and button shields are bonded at the panel end, which is their source end. The rules say the load end.
+- **F3:** power runs in the same jacket and shield as the audio. The rules say keep power bundles apart from signal.
+
+The audio pair already conforms: it is shielded and bonded at the GMA 245, its load end.
+
+Splitting matches Garmin's own example of a separate cable per music input. Keeping the single cable means a waiver for F1 to F3, signed with your name and a reason. Only you can sign one.
+
+Options:
+
+- `split` **Split: audio cable + separate power/button cable** (default): Conforms to your cabling rules; two cables through the firewall/belly instead of one
+- `keep` **Keep the single 6-conductor cable**: As flown; needs your waiver of F1-F3 with your reason, typed in your answer
+
+Refs: H3, `interfaces/WIRING.md`, D-065
+
+### Q-058: Cable for the planned harness
+
+The system refuses to build until each lead has a wire type, a shield type and a length. The lengths come from the flown unit: new bench row B-HAR-02, measured with a tape. The cable type for the **planned** harness is your choice. My recommendation is a UL 2464-style jacketed, foil-and-drain shielded multi-conductor with AWG 22 cores, after D-016 and D-042. Its catalog row comes from the maker's datasheet.
+
+Options:
+
+- `ul2464` **UL 2464 shielded, AWG 22 cores** (default): Jacketed and shielded multi-conductor, the product-clean look your cabling rules ask for
+- `other` **I'll name the cable**: Type the maker and part number in your answer
+
+Refs: H3, D-016, D-042
+
+### Q-059: Ambient temperature for the box
+
+The system declaration needs a nominal ambient temperature. The only figure in the project is the design standards' **0 to 40 °C, sealed** (`pcb/DESIGN_STANDARDS.md` §0). The box rides in the Glasair's belly, which is unheated, so the real range is likely wider. I have no source for it, so I won't invent one.
+
+Options:
+
+- `std` **Use 0 to 40 °C from the design standards** (default): Has a source in the project; may be narrower than the belly sees
+- `own` **I'll give the belly range**: Type the minimum and maximum in °C in your answer
+
+Refs: H3, `pcb/DESIGN_STANDARDS.md`

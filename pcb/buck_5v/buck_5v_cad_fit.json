@@ -1,0 +1,95 @@
+{
+ "board": "buck_5v",
+ "rev": "BUCK-5V",
+ "frame": "x right, y up, seen from the top (F.Cu) side, mm",
+ "thickness_mm": 1.6,
+ "copper_layers": 2,
+ "outline": [
+  [
+   0.0,
+   -0.0
+  ],
+  [
+   17.5,
+   -0.0
+  ],
+  [
+   17.5,
+   -12.3
+  ],
+  [
+   0.0,
+   -12.3
+  ]
+ ],
+ "cutouts": [],
+ "holes": [],
+ "max_height_top_mm": 0.1,
+ "max_height_bottom_mm": 0.0,
+ "bodies": [
+  {
+   "ref": "J201",
+   "side": "top",
+   "x": 1.2,
+   "y_up": -1.2,
+   "rot_deg": 0.0,
+   "box_mm": [
+    0.155,
+    -2.245,
+    2.245,
+    -0.155
+   ],
+   "height_mm": 0.1,
+   "value": "IN+",
+   "mpn": "PAD-IN+"
+  },
+  {
+   "ref": "J202",
+   "side": "top",
+   "x": 1.2,
+   "y_up": -11.1,
+   "rot_deg": 0.0,
+   "box_mm": [
+    0.155,
+    -12.145,
+    2.245,
+    -10.055
+   ],
+   "height_mm": 0.1,
+   "value": "IN-",
+   "mpn": "PAD-IN-"
+  },
+  {
+   "ref": "J203",
+   "side": "top",
+   "x": 16.3,
+   "y_up": -1.2,
+   "rot_deg": 0.0,
+   "box_mm": [
+    15.255,
+    -2.245,
+    17.345,
+    -0.155
+   ],
+   "height_mm": 0.1,
+   "value": "OUT+",
+   "mpn": "PAD-OUT+"
+  },
+  {
+   "ref": "J204",
+   "side": "top",
+   "x": 16.3,
+   "y_up": -11.1,
+   "rot_deg": 0.0,
+   "box_mm": [
+    15.255,
+    -12.145,
+    17.345,
+    -10.055
+   ],
+   "height_mm": 0.1,
+   "value": "OUT-",
+   "mpn": "PAD-OUT-"
+  }
+ ]
+}

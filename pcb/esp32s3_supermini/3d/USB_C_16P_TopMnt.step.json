@@ -1,0 +1,6 @@
+{
+  "source": "KiCad 10.0 3dmodels/Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step",
+  "fetched": "2026-12-09",
+  "licence": "CC-BY-SA 4.0 with KiCad 3D library design exception",
+  "basis": "KiCad standard library 16-pin horizontal top-mount USB-C receptacle body (8.94 x 7.35 mm shell matching the bought board)"
+}

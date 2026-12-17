@@ -37,6 +37,8 @@
 #include "config.h"          /* ARM_FT, TONE_START_FT, FLARE_BAND_*, ...         */
 
 #include <emscripten.h>      /* EMSCRIPTEN_KEEPALIVE                              */
+#include <math.h>            /* isfinite() — the lead-rate guard, as app_main.c   */
+#include <string.h>          /* memcpy() — re-seed the voice plan on sim_init()   */
 
 /* ===========================================================================
  *  Module-static simulator state.
@@ -56,6 +58,16 @@ static const sensor_profile_t *g_profile = &SF30C_PROFILE;  /* active profile   
  *  updates BOTH this (so the getter/tape reflect it) and the two firmware paths it
  *  drives — the SM tone gate (g_ctx.tone_start_ft) and the audio math schedule.      */
 static float s_tone_start_ft = TONE_START_FT;
+
+/*  The "low rungs win" voice plan (D-069): the seconds the voice is busy for
+ *  each rung's NUMBER and for the paired clip that always follows it. sm_step()
+ *  weighs these when it decides which rung's number to skip so the lowest rung
+ *  stays on time. JS pushes the plan through sim_set_voice_time() (mirroring
+ *  app_main's build_voice_plan); sim_init() re-seeds g_ctx from it so a restart
+ *  keeps the plan. Zero at start: "unknown" times never skip — the historical
+ *  behaviour. */
+static float s_voice_number_s[SM_MAX_CALLOUTS];
+static float s_voice_tail_s[SM_MAX_CALLOUTS];
 
 /* ===========================================================================
  *  Lifecycle / profile selection
@@ -83,6 +95,12 @@ EMSCRIPTEN_KEEPALIVE
 void sim_init(int initial)
 {
     sm_init(&g_ctx, (sm_state_t)initial);
+
+    /*  sm_init() zeroes the context, voice times included; hand the plan back so
+     *  a restart (profile switch, config commit, calibrate) keeps what JS has
+     *  pushed — the same memcpy apply_voice_plan() performs on the box.          */
+    memcpy(g_ctx.voice_number_s, s_voice_number_s, sizeof g_ctx.voice_number_s);
+    memcpy(g_ctx.voice_tail_s,   s_voice_tail_s,   sizeof g_ctx.voice_tail_s);
 }
 
 /**
@@ -112,6 +130,84 @@ EMSCRIPTEN_KEEPALIVE
 void sim_step(float agl_ft, float dt_s)
 {
     sm_step(&g_ctx, agl_ft, dt_s, g_profile, &g_out);
+}
+
+/* ===========================================================================
+ *  Callout lead + "low rungs win" — v1.66's two state-machine inputs.
+ *
+ *  sm_step() reads sm_ctx_t.lead_rate_fps to LEAD a descending rung (the rung
+ *  fires when AGL + rate x CALLOUT_LEAD_S crosses it, so the number is spoken
+ *  high enough to be heard AT the rung) and sm_ctx_t.voice_number_s /
+ *  voice_tail_s to decide which rung's NUMBER to SKIP when saying every due
+ *  rung would make the lowest one late (D-069). app_main's logic task feeds
+ *  both every tick; the emulator feeds them here from sim.js's frame().
+ * ===========================================================================*/
+
+/**
+ * @brief Feed the callout-lead vertical rate (ft/s, + climbing) to the SM.
+ *
+ * @details v1.66's sm_step() leads a descending rung by rate x CALLOUT_LEAD_S
+ *          from sm_ctx_t.lead_rate_fps, so the rung's number is spoken while
+ *          the aircraft is still high enough for it to be heard AT the rung.
+ *          The firmware feeds its tracker's lag-free sink rate here (app_main's
+ *          logic_task); the emulator feeds the rate of the height it is about
+ *          to step (sim.js's frame()). Same guard as app_main: a non-finite
+ *          rate simply means no lead, so it is stored as 0.0f — sm_init's
+ *          default, the historical behaviour.
+ *
+ * @param fps  Vertical rate in feet per second (+ climbing).
+ */
+EMSCRIPTEN_KEEPALIVE
+void sim_set_lead_rate(float fps)
+{
+    g_ctx.lead_rate_fps = isfinite(fps) ? fps : 0.0f;
+}
+
+/**
+ * @brief Set one rung's voice busy-times — the "low rungs win" plan (D-069).
+ *
+ * @details sm_step() looks ahead along the lower rungs and skips a rung's
+ *          NUMBER when saying it would make the lowest rung late; the
+ *          description of how long the voice is busy per rung is exactly
+ *          sm_ctx_t.voice_number_s / voice_tail_s, which app_main's
+ *          build_voice_plan() fills at boot from the clip lengths. JS pushes
+ *          the plan here (sim.js's pushVoicePlan) from the clips it actually
+ *          plays. Each value is guarded to 0.0f when non-finite or negative;
+ *          0 means "not voiced / unknown", which never skips. Out-of-range
+ *          indices are ignored.
+ *
+ * @param idx       Callout index into the profile's ladder.
+ * @param number_s  Seconds the voice spends on rung @p idx's number.
+ * @param tail_s    Seconds of the paired clip that always follows the rung's
+ *                  crossing ("check gear"); 0 when the rung has none.
+ */
+EMSCRIPTEN_KEEPALIVE
+void sim_set_voice_time(int idx, float number_s, float tail_s)
+{
+    if (idx < 0 || idx >= SM_MAX_CALLOUTS) {
+        return;
+    }
+    s_voice_number_s[idx] = (isfinite(number_s) && number_s >= 0.0f) ? number_s : 0.0f;
+    s_voice_tail_s[idx]   = (isfinite(tail_s)   && tail_s   >= 0.0f) ? tail_s   : 0.0f;
+    g_ctx.voice_number_s[idx] = s_voice_number_s[idx];
+    g_ctx.voice_tail_s[idx]   = s_voice_tail_s[idx];
+}
+
+/**
+ * @brief Index of the rung whose NUMBER was skipped this tick, or -1.
+ *
+ * @details Surfaces sm_out_t.skipped_callout — the D-069 skip that keeps the
+ *          lowest rung on time by passing a higher rung's number in silence.
+ *          The skipped rung stays in crossed_mask, so its paired "check gear"
+ *          plays either way (app_main's speak path), and the number itself is
+ *          simply not fired — the audio layer needs no change to honour it.
+ *
+ * @return Profile callout index skipped, or -1 when nothing was skipped.
+ */
+EMSCRIPTEN_KEEPALIVE
+int sim_skipped_index(void)
+{
+    return g_out.skipped_callout;
 }
 
 /* ===========================================================================

@@ -1,0 +1,2 @@
+(sym_lib_table (version 7)
+ (lib (name "gy_pcm5102_lib")(type "KiCad")(uri "${KIPRJMOD}/gy_pcm5102.kicad_sym")(options "")(descr "gy_pcm5102 symbols")))
