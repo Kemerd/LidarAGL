@@ -49,6 +49,17 @@ static void push_n(range_filter_t *f, float cm, int n)
     }
 }
 
+/*  Feed @p n samples of a REAL level at @p cm: the reading moves by the wire's
+ *  1 cm resolution (cm-1, cm, cm+1, ...), as any measured surface does inside
+ *  the SF30/C's +-5 cm accuracy. Since v1.68 a level that never moves at all is
+ *  one frozen wire code, and may not break a track (config.h RF_BREAK_S).      */
+static void push_level(range_filter_t *f, float cm, int n)
+{
+    for (int i = 0; i < n; ++i) {
+        rf_push_cm(f, cm + (float)(i % 3) - 1.0f);
+    }
+}
+
 /*  Feed a drain that RAMPS linearly from the previous poll's value to this
  *  one's: sample j of n reads cm_from + (cm_to - cm_from) * (j+1)/n, so the
  *  last sample is "now". This is the continuous stream a moving aircraft
@@ -272,7 +283,7 @@ static void test_reacquire_real_step(void)
     float ft    = 0.0f;
     float t     = 0.0f;
     for (int i = 0; i < 8 && !fresh; ++i) {
-        push_n(&f, cm150, 58);
+        push_level(&f, cm150, 58);
         ft = fin(&f, 0.75f, &fresh);
         broke = rf_track_broken(&f);
         t += 0.75f;
@@ -284,6 +295,45 @@ static void test_reacquire_real_step(void)
     ASSERT_TRUE(!rf_break_reentry(&f),
                 "...never as a re-entry (the returns never stopped)");
     ASSERT_NEAR(ft, 150.0f, 1.5f,   "re-acquired output is the new level");
+}
+
+/* ---------------------------------------------------------------------------
+ *  v1.68: ONE FROZEN WIRE CODE never breaks a track, however long it lasts.
+ *
+ *  The twin's stuck_pattern sends 1219 cm for 15 s while the aircraft cruises
+ *  far above the sensor's reach; v1.67 adopted it as a 37 ft break after
+ *  RF_BREAK_S and sounded the tone for the rest of the 15 s. The same exact
+ *  value, held for 10 s, must leave the output where it was; the real level
+ *  (moving by its centimetres) is then taken as before.
+ * ------------------------------------------------------------------------- */
+static void test_frozen_code_never_breaks(void)
+{
+    range_filter_t f;
+    rf_init(&f, SF30C_PROFILE.max_range_ft);
+    settle_on_ground(&f, 6);
+    float ground_ft = fin(&f, 0.1f, NULL);
+
+    /* 10 s of one exact code at 40 ft: never adopted. */
+    const float cm40 = 1219.0f;
+    bool  fresh = false;
+    bool  broke = false;
+    float ft    = ground_ft;
+    for (int i = 0; i < 40; ++i) {
+        push_n(&f, cm40, 19);
+        ft = fin(&f, 0.25f, &fresh);
+        broke = broke || rf_track_broken(&f);
+    }
+    ASSERT_TRUE(!broke, "a frozen code is never adopted as a track break");
+    ASSERT_TRUE(fabsf(ft - 40.0f) > 20.0f, "...and the output never jumps to it");
+
+    /* The same level, now measured (moving by 1 cm), is a real step: taken. */
+    fresh = false;
+    for (int i = 0; i < 8 && !fresh; ++i) {
+        push_level(&f, cm40, 58);
+        ft = fin(&f, 0.75f, &fresh);
+    }
+    ASSERT_TRUE(fresh, "the measured level is re-acquired");
+    ASSERT_NEAR(ft, 40.0f, 1.5f, "...at its height");
 }
 
 /* ---------------------------------------------------------------------------
@@ -340,7 +390,7 @@ static void test_gate_live_after_reacquire(void)
     bool fresh = false;
     float ft = 0.0f;
     for (int i = 0; i < 8 && !fresh; ++i) {
-        push_n(&f, cm150, 58);
+        push_level(&f, cm150, 58);
         ft = fin(&f, 0.75f, &fresh);
     }
     ASSERT_TRUE(fresh, "precondition: level re-acquired at 150 ft");
@@ -1343,6 +1393,43 @@ static void test_tracking_dark_threshold_exact(void)
                 "tracking (exact): the RANGE_NOTRACK_POLLS'th drain goes dark");
 }
 
+/*  v1.68: a drain the UART condemned makes the line SUSPECT, which keeps the
+ *  box awake. Asleep, every wake edge corrupted the next drain and the box read
+ *  no clean drain for a whole flight (twin, sleep on). The hold lasts exactly
+ *  RANGE_NOTRACK_POLLS clean drains and does not touch the tracking verdict.  */
+static void test_condemned_drain_holds_awake(void)
+{
+    range_filter_t f;
+    rf_init(&f, SF30C_PROFILE.max_range_ft);
+
+    /* A clean lock: nothing suspect. */
+    for (int i = 0; i < 8; ++i) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.05f, NULL);
+    }
+    ASSERT_TRUE(!rf_line_suspect(&f), "suspect: a clean line is not suspect");
+
+    /* One condemned drain makes it suspect. */
+    mixed_drain(&f, 0, 20, 3000.0f);
+    rf_drain_abort(&f);
+    (void)fin(&f, 0.05f, NULL);
+    ASSERT_TRUE(rf_line_suspect(&f), "suspect: a condemned drain makes the line suspect");
+    ASSERT_TRUE(rf_tracking(&f),     "suspect: ...and leaves the tracking verdict alone");
+
+    /* It holds through RANGE_NOTRACK_POLLS - 1 clean drains, clears on the last. */
+    bool held = true;
+    for (uint32_t i = 1; i < RANGE_NOTRACK_POLLS; ++i) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.05f, NULL);
+        held = held && rf_line_suspect(&f);
+    }
+    ASSERT_TRUE(held, "suspect: held until RANGE_NOTRACK_POLLS clean drains");
+    mixed_drain(&f, 0, 20, 3000.0f);
+    (void)fin(&f, 0.05f, NULL);
+    ASSERT_TRUE(!rf_line_suspect(&f), "suspect: cleared by the last of them");
+    ASSERT_TRUE(!rf_line_suspect(NULL), "suspect: NULL filter is not suspect");
+}
+
 /*  A rejected value still proves the sensor is SEEING something. Conflating
  *  "the gate rejected it" with "the sensor is blind" would relax the box during
  *  exactly the noisy, ambiguous stretch where it most needs to be watching.   */
@@ -1914,8 +2001,9 @@ static void test_reentry_descending_vs_stationary(void)
                 "re-entry: a descending return confirms within ~0.3 s");
     ASSERT_TRUE(reentry, "re-entry: flagged as a flyable descending RE-ENTRY");
 
-    /* (b) A stationary stuck pattern at 200 ft while blind: held until
-     *     RF_BREAK_S, then adopted silently — never a re-entry.              */
+    /* (b) A stationary stuck pattern at 200 ft while blind: one frozen code,
+     *     so since v1.68 it is never adopted at all (config.h RF_BREAK_S), and
+     *     not one word is spoken. v1.67 adopted it silently after RF_BREAK_S. */
     pat_ctx_t s = { 328.0f, 450.0f, 30.0f, 33.3f, 1 };
     trig_init(&r, ST_GROUND, 0.75f, false);
     float t_stuck = -1.0f, t_adopt = -1.0f;
@@ -1936,11 +2024,9 @@ static void test_reentry_descending_vs_stationary(void)
             stuck_reentry = rf_break_reentry(&r.f);
         }
     }
-    /*  The persistence clock runs from the pattern's first sample, alongside
-     *  the coast; allow one 50 ms poll of granularity.                      */
-    ASSERT_TRUE(t_adopt > 0.0f && t_adopt - t_stuck >= RF_BREAK_S - 0.05f,
-                "stuck pattern: held for RF_BREAK_S before adoption");
-    ASSERT_TRUE(!stuck_reentry, "stuck pattern: adopted as a SILENT break, never a re-entry");
+    ASSERT_TRUE(t_stuck > 0.0f, "stuck pattern: the climb reached the pattern");
+    ASSERT_TRUE(t_adopt < 0.0f, "stuck pattern: one frozen code is never adopted");
+    ASSERT_TRUE(!stuck_reentry, "stuck pattern: never a re-entry");
     ASSERT_TRUE(r.n_spoken == spoke_before, "stuck pattern: not one word spoken");
 }
 
@@ -2296,6 +2382,7 @@ int main(void)
     test_minority_garbage();
     test_rejects_garbage_drain();
     test_reacquire_real_step();
+    test_frozen_code_never_breaks();
     test_reacquire_needs_timed_evidence();
     test_gate_live_after_reacquire();
     test_legit_descent_passes();
@@ -2314,6 +2401,7 @@ int main(void)
     test_out_of_range_erroneous_no_phantom();
     test_tracking_verdict();
     test_tracking_dark_threshold_exact();
+    test_condemned_drain_holds_awake();
     test_tracking_counts_rejected_returns();
     test_cadence_invariance();
     test_coast_bridges_short_gap();

@@ -182,6 +182,8 @@ esp_err_t i2s_channel_enable(i2s_chan_handle_t handle);
 esp_err_t i2s_channel_disable(i2s_chan_handle_t handle);
 esp_err_t i2s_channel_write(i2s_chan_handle_t handle, const void *src, size_t size,
                             size_t *bytes_written, uint32_t timeout_ms);
+esp_err_t i2s_channel_preload_data(i2s_chan_handle_t tx_handle, const void *src, size_t size,
+                                   size_t *bytes_loaded);
 
 #ifdef __cplusplus
 }

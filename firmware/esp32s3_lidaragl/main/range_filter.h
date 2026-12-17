@@ -186,10 +186,18 @@ typedef struct {
     uint32_t c_void;        /**< No-return samples since its first member.     */
     float    c_age_s;       /**< Time since its last member (s).               */
     float    c_span_s;      /**< Time since its first member (s).              */
+    float    c_z0;          /**< Its first member's raw value (ft).            */
+    bool     c_varied;      /**< A member differed from c_z0: the candidate is */
+                            /**< a measurement, not one frozen wire code (see  */
+                            /**< RF_BREAK_S in config.h).                      */
 
     /* --- Verdicts. ------------------------------------------------------------ */
     bool     tracking;      /**< The sensor sees something (see rf_tracking).  */
     uint32_t notrack_polls; /**< Consecutive drains with nothing usable.       */
+    bool     drain_condemned; /**< This drain was thrown away by the UART      */
+                              /**< (rf_drain_abort), seen at the next finalize.*/
+    uint32_t suspect_polls;   /**< Clean drains still owed after the last      */
+                              /**< condemned one (see rf_line_suspect).        */
     uint32_t lost_bits;     /**< Last RANGE_LOST_VOTE_SAMPLES samples, newest  */
                             /**< in bit 0: 1 = no return, 0 = a return.        */
     uint32_t lost_bits_n;   /**< How many samples the history holds.           */
@@ -295,6 +303,22 @@ bool rf_break_reentry(const range_filter_t *f);
  *          stays awake through it. Drives the power/poll policy.
  */
 bool rf_tracking(const range_filter_t *f);
+
+/**
+ * @brief   Has the UART condemned a drain within the last RANGE_NOTRACK_POLLS
+ *          drains? (v1.68)
+ *
+ * @details The light-sleep wake edge corrupts the first bytes on the line, and
+ *          the read path then throws the whole drain away. A box that slept on
+ *          a GROUND or dark verdict read no clean drain for the whole flight
+ *          (twin, sleep on): stale on the ramp, never saw the take-off, missed
+ *          the approach. While this is true the logic task must not sleep: an
+ *          awake UART reads clean drains, and RANGE_NOTRACK_POLLS clean ones
+ *          clear it.
+ * @param   f  Filter (NULL -> false).
+ * @return  True while the line is suspect.
+ */
+bool rf_line_suspect(const range_filter_t *f);
 
 /**
  * @brief Whether a lost track is waiting to be re-established while real

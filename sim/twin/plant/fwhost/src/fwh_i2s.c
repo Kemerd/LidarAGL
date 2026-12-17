@@ -357,6 +357,69 @@ esp_err_t i2s_channel_disable(i2s_chan_handle_t handle)
     return ESP_OK;
 }
 
+/**
+ * @brief  i2s_channel_preload_data(), as ESP-IDF 6.0 i2s_common.c: only in the
+ *         READY state; the first call after a disable (curr_ptr NULL) resets the
+ *         message queue and starts at desc[0]; it loads buffer after buffer and
+ *         stops at the end of the last one, so @p bytes_loaded falls short of
+ *         @p size once the whole ring is loaded. The write path then takes a
+ *         fresh buffer (rw_pos == buf_size), as on the chip.
+ */
+esp_err_t i2s_channel_preload_data(i2s_chan_handle_t tx_handle, const void *src, size_t size,
+                                   size_t *bytes_loaded)
+{
+    if (!chan_ok(tx_handle) || bytes_loaded == NULL || (src == NULL && size > 0u)) {
+        ESP_LOGE(TAG, "%s(%d): invalid argument: null pointer", __func__, __LINE__);
+        return ESP_ERR_INVALID_ARG;
+    }
+    *bytes_loaded = 0;
+    if (tx_handle->state != I2S_CHAN_STATE_READY) {
+        ESP_LOGE(TAG, "%s(%d): data can only be preloaded when the channel is READY", __func__, __LINE__);
+        return ESP_ERR_INVALID_STATE;
+    }
+    xSemaphoreTake(tx_handle->mutex, portMAX_DELAY);
+    /* The preload starts from the first descriptor. */
+    if (tx_handle->curr_ptr == NULL) {
+        fwh_queue_reset(tx_handle->msg_queue);
+        tx_handle->curr_ptr = tx_handle->bufs[0];
+        tx_handle->rw_pos   = 0;
+    }
+    /* Which descriptor curr_ptr is (the ring is small; a scan is exact). */
+    uint32_t idx = 0;
+    while (idx < tx_handle->desc_num && tx_handle->bufs[idx] != tx_handle->curr_ptr) {
+        idx++;
+    }
+    const uint8_t *data   = (const uint8_t *)src;
+    size_t         remain = size;
+    while (remain > 0u && idx < tx_handle->desc_num) {
+        size_t can = tx_handle->buf_size - tx_handle->rw_pos;
+        if (can > remain) {
+            can = remain;
+        }
+        /* Every descriptor already loaded: nothing more fits. */
+        if (can == 0u) {
+            break;
+        }
+        memcpy(tx_handle->curr_ptr + tx_handle->rw_pos, data, can);
+        data              += can;
+        remain            -= can;
+        *bytes_loaded     += can;
+        tx_handle->rw_pos += (uint32_t)can;
+        /* At the end of a buffer: on to the next, unless it is desc[0] again. */
+        if (tx_handle->rw_pos == tx_handle->buf_size) {
+            if (idx + 1u < tx_handle->desc_num) {
+                idx++;
+                tx_handle->curr_ptr = tx_handle->bufs[idx];
+                tx_handle->rw_pos   = 0;
+            } else {
+                break;
+            }
+        }
+    }
+    xSemaphoreGive(tx_handle->mutex);
+    return ESP_OK;
+}
+
 esp_err_t i2s_channel_write(i2s_chan_handle_t handle, const void *src, size_t size,
                             size_t *bytes_written, uint32_t timeout_ms)
 {

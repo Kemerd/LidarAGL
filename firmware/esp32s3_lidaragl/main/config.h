@@ -46,9 +46,9 @@
 #define DEMO_MODE 0                 /* compiled OUT unless the build defines it */
 #endif
 #if DEMO_MODE
-#define FIRMWARE_VERSION "v1.67-DEMO"
+#define FIRMWARE_VERSION "v1.68-DEMO"
 #else
-#define FIRMWARE_VERSION "v1.67"
+#define FIRMWARE_VERSION "v1.68"
 #endif
 
 /* ---- Sensor model identifiers ------------------------------------------- */
@@ -244,6 +244,15 @@
  *      from its first sample, alongside the coast) never moves the output at
  *      all. (v1.63 needed 1.5 s at the slow cadences but only 12 polls =
  *      0.3 s at the fast one; the time rule is now the same at every cadence.)
+ *  v1.68: a break also needs a candidate that MOVED — at least one member
+ *  differing from its first raw value. RF_BREAK_S alone let a stuck pattern
+ *  through once it had persisted (twin stuck_pattern: 1219 cm at 1000 ft true
+ *  became a 37 ft track and 15 s of tone; T2 finding 5, which the repeated
+ *  lost value 230 cm also hit). One frozen wire code is the one shape no
+ *  surface has: the SF30/C's own +-5 cm accuracy ([REF-001] p8 Table 2) moves
+ *  a real level by centimetres within RF_BREAK_S. First lock (SEARCH) and a
+ *  resume near the held value are not breaks, so a noiseless parked return
+ *  still locks and stays locked.
  *  A break is a RE-ENTRY for the late-rung window (see CALLOUT_LATE_TOL_*)
  *  only when the candidate is descending, the aircraft could physically have
  *  flown from its last MEASURED position to the new level in the elapsed time,

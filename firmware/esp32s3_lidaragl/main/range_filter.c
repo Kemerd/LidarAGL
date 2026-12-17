@@ -332,6 +332,7 @@ static void cand_drop(range_filter_t *f)
     f->c_void   = 0;
     f->c_age_s  = 0.0f;
     f->c_span_s = 0.0f;
+    f->c_varied = false;
 }
 
 /*  Start a new candidate on sample @p z. Its noise prior is the main track's
@@ -345,6 +346,10 @@ static void cand_seed(range_filter_t *f, float z)
     f->c_void   = 0;
     f->c_age_s  = 0.0f;
     f->c_span_s = 0.0f;
+    /*  Remember the first raw value: a candidate whose every member is this
+     *  same value is one frozen wire code, never a surface (see RF_BREAK_S). */
+    f->c_z0     = z;
+    f->c_varied = false;
 }
 
 /* ===========================================================================
@@ -479,7 +484,10 @@ static void rf_try_confirm(range_filter_t *f, rf_drain_stats_t *st)
                     reach = RANGE_REACQUIRE_JUMP_CAP_FT;
                 }
                 if (!(jump <= reach)) {                      /* NaN -> break   */
-                    if (f->c_span_s < RF_BREAK_S) {
+                    /*  A break also needs a candidate that MOVED: one frozen
+                     *  code (a stuck pattern, a repeated lost value) passes
+                     *  every other test, so it is never adopted here.      */
+                    if (f->c_span_s < RF_BREAK_S || !f->c_varied) {
                         return;
                     }
                     brk = true;
@@ -503,7 +511,9 @@ static void rf_try_confirm(range_filter_t *f, rf_drain_stats_t *st)
                 reach = RANGE_REACQUIRE_JUMP_CAP_FT;
             }
             if (!(jump <= reach)) {                          /* NaN -> break   */
-                if (f->c_span_s < RF_BREAK_S) {
+                /*  ...and a candidate that MOVED: a frozen code never breaks
+                 *  a track (see RF_BREAK_S).                                */
+                if (f->c_span_s < RF_BREAK_S || !f->c_varied) {
                     return;
                 }
                 brk = true;
@@ -627,6 +637,10 @@ static void rf_process_sample(range_filter_t *f, float h, float z,
         f->cand    = cp;
         f->c_age_s = 0.0f;
         count_up(&f->c_n);
+        /* Any member off the first value proves the candidate is a measurement. */
+        if (z != f->c_z0) {
+            f->c_varied = true;
+        }
         /*  A coherent competing surface: the live track must stop predicting
          *  (see RF_CONTRADICT_MEMBERS). Set before the confirmation check,
          *  which may adopt the candidate and clear it again.                */
@@ -739,6 +753,11 @@ bool rf_tracking(const range_filter_t *f)
     return f->tracking || !f->have_out;
 }
 
+bool rf_line_suspect(const range_filter_t *f)
+{
+    return (f != NULL) && (f->suspect_polls > 0u);
+}
+
 void rf_push_cm(range_filter_t *f, float cm)
 {
     if (f == NULL) {
@@ -789,6 +808,8 @@ void rf_drain_abort(range_filter_t *f)
     f->drain_n     = 0;
     f->drain_head  = 0;
     f->drain_total = 0;
+    /* Remembered for the tracking verdict at the next finalize (see there). */
+    f->drain_condemned = true;
 }
 
 bool rf_finalize(range_filter_t *f, float dt_s, float *range_ft, bool *fresh_valid)
@@ -872,6 +893,15 @@ bool rf_finalize(range_filter_t *f, float dt_s, float *range_ft, bool *fresh_val
             f->tracking = false;
         }
     }
+
+    /* --- Line suspect (see rf_line_suspect) -----------------------------------
+     *  A condemned drain re-arms the hold; each clean drain pays one back.   */
+    if (f->drain_condemned) {
+        f->suspect_polls = (uint32_t)RANGE_NOTRACK_POLLS;
+    } else if (f->suspect_polls > 0u) {
+        f->suspect_polls--;
+    }
+    f->drain_condemned = false;
 
     /* --- Sliding lost-signal vote over the last RANGE_LOST_VOTE_SAMPLES ------ */
     uint32_t win_n    = f->lost_bits_n;

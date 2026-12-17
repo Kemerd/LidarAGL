@@ -6,7 +6,7 @@
 | Command | `python -I sim/twin/agl/tools/run_catalogue.py --out .nihil/build/scenario-runs/agl/t5_d082 --jobs 8`, then `python -I sim/twin/agl/tools/compare_catalogue.py --new .nihil/build/scenario-runs/agl/t5_d082/results.json --prev docs/data/twin_catalogue/2026-12-17_v1.67/runs.csv --out <this folder>` |
 | Branch and commit | `swarm/t5`, the commit that adds this folder |
 | Date | 2026-12-17 |
-| State | CURRENT |
+| State | SUPERSEDED by `docs/data/twin_catalogue/2026-12-17_v1.68/` (firmware v1.68, card FW4) |
 | How to reproduce | `nihil --project <worktree> build module --cc clang --standalone`, then the two commands above. `compare_catalogue.py` exits 0 only when every run matched and every trace hash is identical |
 
 Every run's `.agl.json` records `"fw_version": "v1.67"` (114 of 114). The 114 trace hashes are identical to T4's: the box flew the same flights, only the verdicts were judged again.

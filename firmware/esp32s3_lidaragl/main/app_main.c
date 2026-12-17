@@ -1295,6 +1295,17 @@ static void logic_task(void *arg)
         if (sm.armed && agl <= sm.tone_start_ft) {
             sleep_allowed = false;
         }
+
+        /*  v1.68: never sleep on a suspect line. The light-sleep wake edge
+         *  corrupts the first bytes and the read path condemns the drain, so a
+         *  box that slept on GROUND or a dark verdict read no clean drain for a
+         *  whole flight (twin, sleep on, seeds with wake-edge corruption):
+         *  stale on the ramp, the take-off unseen, the approach silent. Awake,
+         *  it reads clean drains, and rf_line_suspect clears after
+         *  RANGE_NOTRACK_POLLS of them.                                        */
+        if (s.line_suspect) {
+            sleep_allowed = false;
+        }
         if (!sleep_allowed && sleep_allowed_prev) {
             audio_resume();
         }

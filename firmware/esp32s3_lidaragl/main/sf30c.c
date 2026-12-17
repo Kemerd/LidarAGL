@@ -569,6 +569,9 @@ void sensor_task(void *arg)
                  *  The logic task's power policy keys off THIS rather than off
                  *  altitude (see rf_tracking / the sleep block in logic_task). */
                 .tracking    = rf_tracking(&s_rf),
+                /*  A condemned drain (often the light-sleep wake edge) keeps
+                 *  the box awake until clean drains return (rf_line_suspect). */
+                .line_suspect = rf_line_suspect(&s_rf),
                 /*  Track lost, awaiting confirmation: the logic task polls fast
                  *  in this window so an approach re-entering range is believed
                  *  within a fraction of a second (see sm_poll_period_ms).     */

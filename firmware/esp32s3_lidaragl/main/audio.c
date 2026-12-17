@@ -40,6 +40,7 @@
 #include "esp_timer.h"     /* paces the flight recorder's 1 Hz audio snapshot           */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/queue.h"  /* s_wake: the suspended audio task's wake signal      */
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -51,6 +52,53 @@ static const char *TAG = "audio";
 
 static i2s_chan_handle_t s_tx = NULL;
 static bool              s_running = false;
+
+/*  Wake signal for the SUSPENDED audio task (v1.68). Suspended, the task used to
+ *  poll every 20 ms; at the 100 Hz tick that is 2 ticks, under the 3-tick
+ *  tickless-idle threshold, so the box never once light-slept (twin F2: 0 light
+ *  sleeps in every sleep-on run). It now blocks on this one-slot queue for up to
+ *  AUDIO_SUSPENDED_IDLE_MS, and every request that needs it sooner (resume, a
+ *  callout, the sensor alert) posts a token, so it reacts at once instead of on
+ *  the next 20 ms poll. A full slot already means "wake", so a failed post is
+ *  harmless.                                                                    */
+static QueueHandle_t s_wake = NULL;
+#define AUDIO_SUSPENDED_IDLE_MS 500u   /* longest suspended wait: feeds the 10 s TWDT,
+                                        * keeps the ~1 Hz recorder snapshot         */
+
+/*  Post the wake token (non-blocking; any task). */
+static void audio_wake(void)
+{
+    if (s_wake != NULL) {
+        uint8_t token = 1u;
+        (void)xQueueSend(s_wake, &token, 0);
+    }
+}
+
+/*  Fill the whole TX DMA ring with silence before the channel is enabled again
+ *  (v1.68). i2s_channel_enable() restarts the DMA at desc[0] with the buffers'
+ *  old contents, and auto_clear only clears a buffer once it has PLAYED, so the
+ *  ring still held the last ~0.1 s rendered before the suspend and it was heard
+ *  on every resume (twin finding 7: an "unidentified sound" at "sensor data live
+ *  again"). i2s_channel_preload_data() writes from desc[0] while the channel is
+ *  READY and reports fewer bytes than offered once every buffer is loaded.      */
+static void audio_preload_silence(void)
+{
+    static const uint8_t zeros[512] = { 0 };
+    /* Bounded: a ring is a few KiB; 64 x 512 B = 32 KiB is far beyond any ring
+     * this firmware configures, so a driver that kept accepting cannot hang us. */
+    for (int i = 0; i < 64; ++i) {
+        size_t loaded = 0;
+        esp_err_t err = i2s_channel_preload_data(s_tx, zeros, sizeof zeros, &loaded);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "silence preload failed (%s): resume may replay old audio",
+                     esp_err_to_name(err));
+            return;
+        }
+        if (loaded < sizeof zeros) {
+            return;   /* every buffer now holds silence */
+        }
+    }
+}
 
 /*  NO_LIGHT_SLEEP power-management lock. The SoC's automatic light-sleep gates the
  *  I2S bit clock, which freezes the DMA mid-stream and produces a constant train of
@@ -293,6 +341,14 @@ void audio_init(const audio_config_t *cfg)
 {
     if (cfg) {
         s_cfg = *cfg;
+    }
+
+    /* The suspended task's wake signal (see s_wake). Without it the task falls
+     * back to the old 20 ms poll: correct, it just never lets the box sleep.
+     * audio_init runs once per boot, like the channel's own creation below.    */
+    s_wake = xQueueCreate(1, sizeof(uint8_t));
+    if (s_wake == NULL) {
+        ESP_LOGE(TAG, "wake queue allocation failed: suspended audio polls at 20 ms");
     }
 
     build_lut();
@@ -575,6 +631,7 @@ void audio_request_callout(callout_id_t id)
     }
 
     if (xQueueSend(q_callouts, &id, 0) == pdTRUE) {
+        audio_wake();   /* a suspended task drains (discards) it promptly, as before */
         return;
     }
 
@@ -829,6 +886,7 @@ void audio_request_sensor_alert(void)
      * coalesces into it — the logic task rate-limits the alert anyway, and two
      * chirps in a row carry no more information than one.                      */
     s_alert_req = true;
+    audio_wake();   /* a suspended channel comes up for the chirp at once */
 }
 
 /*  True for the spoken ALTITUDE numbers (the ids up to CO_SIX_HUNDRED), false
@@ -866,6 +924,7 @@ void audio_suspend(void)
 void audio_resume(void)
 {
     s_suspend_req = false;
+    audio_wake();   /* the suspended task resumes now, not on its next timeout */
 }
 
 /* ---------------------------------------------------------------------------
@@ -1178,6 +1237,7 @@ void audio_task(void *arg)
                 esp_pm_lock_acquire(s_pm_freq_lock);
             }
             ESP_LOGD(TAG, "PM locks acquired (audio resumed)");
+            audio_preload_silence();   /* no stale DMA audio on resume (finding 7) */
             i2s_channel_enable(s_tx);
             s_running = true;
             flightlog_event(FLOG_EV_AUDIO_RESUME, 0, 0);
@@ -1300,9 +1360,16 @@ void audio_task(void *arg)
             }
         }
 
-        /* If the channel is suspended (light-sleep window), idle briefly. */
+        /* If the channel is suspended (light-sleep window), block until a request
+         * wakes it or AUDIO_SUSPENDED_IDLE_MS passes: long enough for tickless
+         * idle to light-sleep the SoC (see s_wake).                            */
         if (!s_running) {
-            vTaskDelay(pdMS_TO_TICKS(20));
+            if (s_wake != NULL) {
+                uint8_t token;
+                (void)xQueueReceive(s_wake, &token, pdMS_TO_TICKS(AUDIO_SUSPENDED_IDLE_MS));
+            } else {
+                vTaskDelay(pdMS_TO_TICKS(20));
+            }
             continue;
         }
 
