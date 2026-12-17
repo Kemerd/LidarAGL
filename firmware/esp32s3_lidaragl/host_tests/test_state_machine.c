@@ -1341,6 +1341,118 @@ static void test_low_rungs_win(const sensor_profile_t *p)
     }
 }
 
+/* ===========================================================================
+ *  LOW RUNGS WIN (D-069): the plan's bookkeeping, at its exact boundary.
+ *
+ *  The twin (2026-12-16 catalogue, finding 2) saw "twenty" skipped with the
+ *  voice idle in five steep or flared descents. These checks pin what the plan
+ *  itself charges, so any hidden extra cost (a render block or a tail counted
+ *  twice, a voice clock that runs slow, a stale busy time) shows up as a moved
+ *  boundary:
+ *
+ *    with the voice idle when "twenty" comes due (x = 20 exactly) and nothing
+ *    voiced between it and "ten", "ten" comes due 10 / v later and may start
+ *    CALLOUT_LATE_TOL_LO_FT / v after that, so "twenty" (say20 seconds, its
+ *    samples plus one render block) is spoken exactly when
+ *
+ *        say20 <= (10 + CALLOUT_LATE_TOL_LO_FT) / v
+ *
+ *  Flown 2 % either side of that rate it must flip from spoken to skipped,
+ *  "ten" must be spoken both times, and the voice clock must hold exactly the
+ *  words queued, run down by the real dt.
+ * ========================================================================= */
+static void test_voice_plan_boundary(const sensor_profile_t *p)
+{
+    if (p != &SF30C_PROFILE) {
+        return;                          /* the clip set is the SF30/C ladder's */
+    }
+    char msg[200];
+    int i50 = rung_index(p, 50.0f), i40 = rung_index(p, 40.0f), i30 = rung_index(p, 30.0f);
+    int i20 = rung_index(p, 20.0f), i10 = rung_index(p, 10.0f);
+    ASSERT_TRUE(i50 >= 0 && i40 >= 0 && i30 >= 0 && i20 >= 0 && i10 >= 0,
+                "[SF30/C] ladder has 50 40 30 20 10");
+    if (i50 < 0 || i40 < 0 || i30 < 0 || i20 < 0 || i10 < 0) {
+        return;
+    }
+
+    const float FACTORS[2] = { 0.98f, 1.02f };   /* just slower, just faster  */
+    for (int f = 0; f < 2; ++f) {
+        sm_ctx_t c;
+        sm_init(&c, ST_ARMED);
+        bool loaded = load_voice_plan(&c, p, 0.0f);
+        ASSERT_TRUE(loaded, "[SF30/C] boundary: real clip lengths loaded");
+        if (!loaded) {
+            return;
+        }
+        /*  Nothing voiced from 50 to 30: their crossings commit no voice time,
+         *  so the voice is idle when "twenty" comes due.                     */
+        c.voice_number_s[i50] = 0.0f;
+        c.voice_number_s[i40] = 0.0f;
+        c.voice_number_s[i30] = 0.0f;
+        float say20 = c.voice_number_s[i20];
+        float v     = FACTORS[f] * (10.0f + CALLOUT_LATE_TOL_LO_FT) / say20;   /* ft/s */
+        float lead  = v * CALLOUT_LEAD_S;                  /* < CALLOUT_LEAD_MAX_FT */
+
+        /*  Start so the lead-compensated height reaches 20 ft (a hair below)
+         *  on a step: the rung then fires with nothing of its budget spent. */
+        const int K = 120;
+        float agl = 20.0f + lead + (float)K * v * DT - 0.01f;
+        sm_out_t out;
+        for (int i = 0; i < 4; ++i) {                      /* seed the anchor  */
+            c.lead_rate_fps = -v;
+            sm_step(&c, agl, DT, p, &out);
+        }
+        int   twenty = 0;                 /* 1 spoken, -1 skipped, 0 not yet   */
+        bool  ten_spoken = false, clock_ok = true;
+        float busy_after20 = -1.0f;
+        float t = 0.0f, t20 = -1.0f;
+        for (int i = 0; i < 400 && agl > 0.0f; ++i) {
+            agl -= v * DT;
+            t   += DT;
+            float busy_before = c.voice_busy_s;
+            c.lead_rate_fps = -v;
+            sm_step(&c, agl, DT, p, &out);
+            /*  The clock runs down by exactly dt and grows only by what was
+             *  queued this step (the fired number; no tails on this ladder). */
+            float queued = (out.fired_callout >= 0) ? c.voice_number_s[out.fired_callout] : 0.0f;
+            float expect = fmaxf(busy_before - DT, 0.0f) + queued;
+            if (fabsf(c.voice_busy_s - expect) > 1e-5f) {
+                clock_ok = false;
+                printf("  t=%.3f s: voice clock %.6f s, expected %.6f s\n", (double)t,
+                       (double)c.voice_busy_s, (double)expect);
+            }
+            if (out.fired_callout == i20) {
+                twenty = 1;
+                t20 = t;
+                busy_after20 = c.voice_busy_s;
+            } else if (out.skipped_callout == i20) {
+                twenty = -1;
+                t20 = t;
+                busy_after20 = c.voice_busy_s;
+            }
+            if (out.fired_callout == i10) {
+                ten_spoken = true;
+            }
+        }
+        bool want_spoken = (f == 0);
+        snprintf(msg, sizeof msg, "[SF30/C] voice idle, %.0f fpm (%.0f%% of the boundary "
+                 "%.2f ft/s): twenty %s", (double)(v * 60.0f), (double)(FACTORS[f] * 100.0f),
+                 (double)((10.0f + CALLOUT_LATE_TOL_LO_FT) / say20),
+                 want_spoken ? "spoken (it fits before ten's deadline)" : "skipped (ten would be late)");
+        ASSERT_TRUE(twenty == (want_spoken ? 1 : -1), msg);
+        snprintf(msg, sizeof msg, "[SF30/C] %.0f fpm: twenty decided with the voice idle "
+                 "(clock after it %.3f s, its word %.3f s)", (double)(v * 60.0f),
+                 (double)busy_after20, (double)say20);
+        ASSERT_TRUE(t20 >= 0.0f &&
+                    fabsf(busy_after20 - (want_spoken ? say20 : 0.0f)) < 1e-5f, msg);
+        snprintf(msg, sizeof msg, "[SF30/C] %.0f fpm: ten spoken", (double)(v * 60.0f));
+        ASSERT_TRUE(ten_spoken, msg);
+        snprintf(msg, sizeof msg, "[SF30/C] %.0f fpm: voice clock = words queued, run down "
+                 "by dt (no block or tail counted twice)", (double)(v * 60.0f));
+        ASSERT_TRUE(clock_ok, msg);
+    }
+}
+
 int main(void)
 {
     const sensor_profile_t *profiles[2] = { &SF30C_PROFILE, &SF30D_PROFILE };
@@ -1369,6 +1481,7 @@ int main(void)
         test_positive_rate(p);
         test_vertical_rate(p);
         test_low_rungs_win(p);
+        test_voice_plan_boundary(p);
     }
     printf("-- profile-specific high callouts --\n");
     test_high_callouts_profile_specific();
