@@ -5,3 +5,5 @@
 *.stl binary
 *.3mf binary
 *.dwf binary
+# Firmware images, flash dumps and recorder fixtures are binary
+*.bin binary

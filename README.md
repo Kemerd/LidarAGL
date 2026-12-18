@@ -528,12 +528,36 @@ python tools/wav_to_pcm.py firmware/esp32s3_lidaragl/assets/original_audio/*.wav
 #    ...or synthesize them with TTS:
 python tools/gen_clips.py                                  # needs: pip install pyttsx3
 
-# 2. Build & flash.
+# 2. Build & flash (a bench board of your own; for the aircraft unit see below).
 cd firmware/esp32s3_lidaragl
 idf.py set-target esp32s3
 idf.py build
 idf.py -p <PORT> flash monitor
 ```
+
+### Flashing the aircraft unit (back up first)
+
+The unit's flash holds evidence: the flight recorder (`flightlog`, `0x1D0000`) and the saved settings (`nvs`,
+`0x9000`: audio mode, volumes, callout start altitude, positive rate, the learned ground reference). It is read off
+whole before anything is written, and it is never erased.
+
+1. Power the unit as few times as possible before the pull: every power-up opens a new recorder session in the ring,
+   and enough of them overwrite the oldest flights.
+2. Unplug the cockpit cable first. The Super Mini's `5V` pad is USB VBUS with no diode, so a USB host plugged in
+   while the harness supply is on back-feeds it (bench row B-PWR-03).
+3. Plug in USB-C and run `firmware\esp32s3_lidaragl\flash_esp32.bat` (pick the port, or pass it: `flash_esp32.bat
+   COM7`). It first runs `python tools/flightlog/flightlog.py backup --port <PORT>`: one esptool session reads the
+   whole 4 MB into `docs/data/flight_logs/<YYYY-MM-DD_HHMMSS>/` with the unit's own partition table, the firmware it
+   held, `config.txt` (its settings) and every recorder session decoded. If the backup fails, nothing is flashed.
+   Then it checks the SHA-256 of the released v1.68 files in `docs/data/builds/2026-12-17_v1.68/` against their
+   evidence page and writes exactly those three regions (`0x0` bootloader, `0x8000` partition table, `0x10000` app).
+4. Commit the new `docs/data/flight_logs/<stamp>/` folder; the script prints its path.
+
+`flash_esp32.bat --build` backs up the same way, then builds this tree with `idf.py` (DEMO_MODE=0) and flashes that
+instead; that image is built with `sdkconfig.defaults`, not the flown sdkconfig, so it is not the released image.
+`flash_esp32.bat --no-backup` skips the backup after you type YES, and is only for a blank new board. A saved image
+decodes again with no device: `python tools/flightlog/flightlog.py backup --from-image <flash_full.bin> --out-root
+.tmp/redecode`.
 
 **Sensor protocol:** the fitted SF30/C only speaks the legacy 2-byte "Distance over
 Serial" stream, so `config.h` ships `#define SF30C_MODE SF30C_ASCII` and that is what

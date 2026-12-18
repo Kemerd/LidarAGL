@@ -10,9 +10,9 @@ Three readings need the installed unit, the panel and the engine, so take them b
 B-PWR-02's bus and converter voltages (engine off, running and starting), B-AUD-01's levels into the GMA 245, and
 B-HAR-02's cockpit lengths and shield bonds as fitted. Their cells are below, under their rows.
 
-## 0. First: pull the flight recorder
+## 0. First: back up the unit (flight recorder and settings)
 
-Before any test touches the unit, follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 1 and 2: find the port and pull the recorder, so the last flight is saved first.
+Before any test touches the unit, follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 1 and 2: unplug the cockpit cable, plug USB-C in, and back up the whole flash with `python tools/flightlog/flightlog.py backup` (or let `flash_esp32.bat` do it), so the last flight and the saved settings are kept first. Commit the new `docs/data/flight_logs/<stamp>/` folder. Until then, power the unit as few times as possible: every power-up opens a new recorder session in the ring.
 
 ## 1. Unpowered, box open
 
@@ -232,7 +232,7 @@ Method: Settings as found in B-LID-01, Distance over Serial at 460800. Aim the s
 
 ## 4. Flash and confirm
 
-Then follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 3 to 5: check the image, flash the three regions and confirm the boot.
+Then follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 3 and 4: `flash_esp32.bat` backs the unit up again (the bench tests above added sessions), checks the released image and flashes the three regions; then confirm the boot.
 
 ### B-LID-03: Corrupt-drain discards on the SF30/C link
 

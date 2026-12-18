@@ -23,8 +23,12 @@ the file against the hashes before flashing.
 | `partition-table.bin` | `0x8000` | 3,072 | `4f192d2e455194c8fc1e978cdb7d284d4b31417ebf8b8bbb595fc34b83779bb1` |
 | `LidarAGL.bin` | `0x10000` | 1,103,584 | `d5d466ba85fc5c69defe615a8af69a7ab4f31b46715bda068bd4ed1d4b40d243` |
 
-The files, with `LidarAGL.elf`, `flash_args` and the sdkconfig used, are kept in the project archive at
-`.archive/builds/2026-12-17_v1.68/` (not in git). The partition table is byte-identical to v1.67's.
+The three files and `flash_args` are in this folder, copied from the project archive
+`.archive/builds/2026-12-17_v1.68/` after each SHA-256 above was checked against the copy; `LidarAGL.elf` and the
+sdkconfig used stay in the archive (not in git). `flash_args` is kept as the build wrote it, so its paths name the
+build tree (`bootloader/bootloader.bin`, `partition_table/partition-table.bin`); the files here sit side by side.
+`firmware/esp32s3_lidaragl/flash_esp32.bat` checks these hashes and writes exactly these files, after it has backed
+up the unit. The partition table is byte-identical to v1.67's.
 
 ## Size
 
