@@ -58,7 +58,7 @@ time at the CRUISE cadence.
 | T2 catalogue, all runs | 113/114 | **113/114**, no pass->fail (`compare.md`) |
 | ...sleep off | 57/57 | 57/57 |
 | ...numbers heard, sleep off / sleep on | 263 / 263 | 269 / 270 |
-| T3 sortie | 10/24 | 10/24, same failing lines, every metric identical, v1.65 hashes identical (`sortie_runs.csv`) |
+| T3 sortie | 10/24 | 10/24, same failing lines, every metric identical, v1.65 hashes identical (`sortie_runs.csv`); superseded by `../2026-12-18_v1.69_sortie_ga150/` (case B go-around from 150 ft: v1.69 12/12) |
 | `why/` approaches silent (the 114 tree-firmware runs of 228) | 45/348 | 42/348: only `why_garbage_pattern` changed, 3/9 -> 0/9 silent, numbers 25 -> 42 (v1.65: 47); the other 42 silent approaches are the hypotheses that silence both builds by design (tone only, short reach, start altitude) |
 | `realistic/` approaches silent | 0/135, 550 numbers | 0/135, 550 numbers, every metric identical in all 90 runs |
 

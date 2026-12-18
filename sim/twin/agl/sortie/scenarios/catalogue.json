@@ -1,6 +1,6 @@
 {
   "schema": "nihil-scenarios/1",
-  "title": "LidarAGL: one Glasair III sortie (GLASAIR_III_PROFILE.md), v1.67 and v1.65 as flown",
+  "title": "LidarAGL: one Glasair III sortie (GLASAIR_III_PROFILE.md), v1.69 and v1.65 as flown",
   "defaults": {
     "host": "twin",
     "params": "agl.txt",
@@ -18,8 +18,8 @@
     {
       "id": "sortie_A_concrete",
       "family": "sortie",
-      "title": "Glasair III sortie, final at 2000 ft/min, over concrete, v1.67 (this tree), light sleep off",
-      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 2000 ft/min (PROFILE Sink rates, Normal approach), flare from 20 ft. Surface concrete: the SF30/C's rated 100 m (328 ft) on natural targets ([REF-001] p8 Table 2). Firmware v1.67 (this tree), light sleep off.",
+      "title": "Glasair III sortie, final at 2000 ft/min, over concrete, v1.69 (this tree), light sleep off",
+      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 2000 ft/min (PROFILE Sink rates, Normal approach), flare from 20 ft. Surface concrete: the SF30/C's rated 100 m (328 ft) on natural targets ([REF-001] p8 Table 2). Firmware v1.69 (this tree), light sleep off.",
       "params": "agl.txt",
       "run_s": 1300,
       "tier": "regression",
@@ -27,7 +27,7 @@
         "sortie",
         "case-A",
         "concrete",
-        "v1.67"
+        "v1.69"
       ],
       "environment": {
         "plant": {
@@ -301,7 +301,7 @@
           "op": ">=",
           "limit": 23,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 100 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -605,7 +605,7 @@
           "op": ">=",
           "limit": 23,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 100 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -626,8 +626,8 @@
     {
       "id": "sortie_A_grass",
       "family": "sortie",
-      "title": "Glasair III sortie, final at 2000 ft/min, over grass, v1.67 (this tree), light sleep off",
-      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 2000 ft/min (PROFILE Sink rates, Normal approach), flare from 20 ft. Surface grass: returns only from ~250 ft (config.h:430, the v1.62 flight; host_tests/test_flight.c:665-668). Firmware v1.67 (this tree), light sleep off.",
+      "title": "Glasair III sortie, final at 2000 ft/min, over grass, v1.69 (this tree), light sleep off",
+      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 2000 ft/min (PROFILE Sink rates, Normal approach), flare from 20 ft. Surface grass: returns only from ~250 ft (config.h:430, the v1.62 flight; host_tests/test_flight.c:665-668). Firmware v1.69 (this tree), light sleep off.",
       "params": "agl.txt",
       "run_s": 1300,
       "tier": "regression",
@@ -635,7 +635,7 @@
         "sortie",
         "case-A",
         "grass",
-        "v1.67"
+        "v1.69"
       ],
       "environment": {
         "plant": {
@@ -910,7 +910,7 @@
           "op": ">=",
           "limit": 19,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 100 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -1215,7 +1215,7 @@
           "op": ">=",
           "limit": 19,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 100 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -1236,8 +1236,8 @@
     {
       "id": "sortie_B_concrete",
       "family": "sortie",
-      "title": "Glasair III sortie, final at 3750 ft/min, over concrete, v1.67 (this tree), light sleep off",
-      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface concrete: the SF30/C's rated 100 m (328 ft) on natural targets ([REF-001] p8 Table 2). Firmware v1.67 (this tree), light sleep off.",
+      "title": "Glasair III sortie, final at 3750 ft/min, over concrete, v1.69 (this tree), light sleep off",
+      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 150 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface concrete: the SF30/C's rated 100 m (328 ft) on natural targets ([REF-001] p8 Table 2). Firmware v1.69 (this tree), light sleep off.",
       "params": "agl.txt",
       "run_s": 1300,
       "tier": "regression",
@@ -1245,7 +1245,7 @@
         "sortie",
         "case-B",
         "concrete",
-        "v1.67"
+        "v1.69"
       ],
       "environment": {
         "plant": {
@@ -1335,7 +1335,7 @@
           "ac.p20.c": 0,
           "ac.p21.kind": 3,
           "ac.p21.a": 3750,
-          "ac.p21.b": 100,
+          "ac.p21.b": 150,
           "ac.p21.c": 0,
           "ac.p22.kind": 2,
           "ac.p22.a": 0,
@@ -1519,7 +1519,7 @@
           "op": ">=",
           "limit": 23,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 150 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -1541,7 +1541,7 @@
       "id": "sortie_B_concrete_v165",
       "family": "sortie",
       "title": "Glasair III sortie, final at 3750 ft/min, over concrete, v1.65 as flown (tag pre-nihil), light sleep off",
-      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface concrete: the SF30/C's rated 100 m (328 ft) on natural targets ([REF-001] p8 Table 2). Firmware v1.65 as flown (tag pre-nihil), light sleep off.",
+      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 150 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface concrete: the SF30/C's rated 100 m (328 ft) on natural targets ([REF-001] p8 Table 2). Firmware v1.65 as flown (tag pre-nihil), light sleep off.",
       "params": "agl_v165.txt",
       "run_s": 1300,
       "tier": "regression",
@@ -1639,7 +1639,7 @@
           "ac.p20.c": 0,
           "ac.p21.kind": 3,
           "ac.p21.a": 3750,
-          "ac.p21.b": 100,
+          "ac.p21.b": 150,
           "ac.p21.c": 0,
           "ac.p22.kind": 2,
           "ac.p22.a": 0,
@@ -1823,7 +1823,7 @@
           "op": ">=",
           "limit": 23,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 150 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -1844,8 +1844,8 @@
     {
       "id": "sortie_B_grass",
       "family": "sortie",
-      "title": "Glasair III sortie, final at 3750 ft/min, over grass, v1.67 (this tree), light sleep off",
-      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface grass: returns only from ~250 ft (config.h:430, the v1.62 flight; host_tests/test_flight.c:665-668). Firmware v1.67 (this tree), light sleep off.",
+      "title": "Glasair III sortie, final at 3750 ft/min, over grass, v1.69 (this tree), light sleep off",
+      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 150 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface grass: returns only from ~250 ft (config.h:430, the v1.62 flight; host_tests/test_flight.c:665-668). Firmware v1.69 (this tree), light sleep off.",
       "params": "agl.txt",
       "run_s": 1300,
       "tier": "regression",
@@ -1853,7 +1853,7 @@
         "sortie",
         "case-B",
         "grass",
-        "v1.67"
+        "v1.69"
       ],
       "environment": {
         "plant": {
@@ -1943,7 +1943,7 @@
           "ac.p20.c": 0,
           "ac.p21.kind": 3,
           "ac.p21.a": 3750,
-          "ac.p21.b": 100,
+          "ac.p21.b": 150,
           "ac.p21.c": 0,
           "ac.p22.kind": 2,
           "ac.p22.a": 0,
@@ -2128,7 +2128,7 @@
           "op": ">=",
           "limit": 19,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 150 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",
@@ -2150,7 +2150,7 @@
       "id": "sortie_B_grass_v165",
       "family": "sortie",
       "title": "Glasair III sortie, final at 3750 ft/min, over grass, v1.65 as flown (tag pre-nihil), light sleep off",
-      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 100 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface grass: returns only from ~250 ft (config.h:430, the v1.62 flight; host_tests/test_flight.c:665-668). Firmware v1.65 as flown (tag pre-nihil), light sleep off.",
+      "description": "docs/aircraft/GLASAIR_III_PROFILE.md 'The sortie' steps 1-9 in order: ramp power-up, taxi a few metres, take-off and climb at Vy to the pattern, full pattern and full-stop landing, taxi back; take-off, pattern, touch-and-go; pattern, go-around at 150 ft; pattern, full-stop landing, taxi back and park. Final sink 3750 ft/min (PROFILE Sink rates, Gear down at idle (3500 to 4000; 3750 mid-range)), flare from 20 ft. Surface grass: returns only from ~250 ft (config.h:430, the v1.62 flight; host_tests/test_flight.c:665-668). Firmware v1.65 as flown (tag pre-nihil), light sleep off.",
       "params": "agl_v165.txt",
       "run_s": 1300,
       "tier": "regression",
@@ -2248,7 +2248,7 @@
           "ac.p20.c": 0,
           "ac.p21.kind": 3,
           "ac.p21.a": 3750,
-          "ac.p21.b": 100,
+          "ac.p21.b": 150,
           "ac.p21.c": 0,
           "ac.p22.kind": 2,
           "ac.p22.a": 0,
@@ -2433,7 +2433,7 @@
           "op": ">=",
           "limit": 19,
           "kind": "derived",
-          "source": "three approaches to the ground and one to 100 ft cross the ladder with the sensor clean"
+          "source": "three approaches to the ground and one go-around from 150 ft cross the ladder with the sensor clean"
         },
         {
           "metric": "touchdowns",

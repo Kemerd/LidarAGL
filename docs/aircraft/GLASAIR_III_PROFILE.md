@@ -49,5 +49,7 @@ This is the profile the full-sortie simulation of the LidarAGL flies (card T3). 
 
 - Pattern altitude 1000 ft above ground: simulation's choice
 - Flare starts at 20 ft: simulation's choice
-- Go-around starts at 100 ft: simulation's choice
+- Go-around starts at 100 ft from a 2000 ft/min final, 150 ft from a 3750 ft/min final: simulation's choice. At
+  3750 ft/min the softest pull-up the simulation flies (0.5 g, 16 ft/s²) loses 122 ft, so a go-around begun at
+  100 ft would meet the runway.
 - Touch-and-go ground roll about 5 s: simulation's choice

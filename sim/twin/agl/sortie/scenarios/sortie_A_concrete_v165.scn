@@ -23,7 +23,7 @@
 # panics == 0: requirement, no panic reset
 # log_overflow == 0: derived, the verdict saw every word and crossing
 # frame_errors_unseen == 0: requirement, sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)
-# rungs_owed >= 23: derived, three approaches to the ground and one to 100 ft cross the ladder with the sensor clean
+# rungs_owed >= 23: derived, three approaches to the ground and one go-around from 100 ft cross the ladder with the sensor clean
 # touchdowns == 3: derived, PROFILE The sortie: full stop, touch-and-go, full stop
 # tone_band_blocks >= 1: derived, the approaches pass 100-20 ft armed with clean data
 name = sortie_A_concrete_v165
