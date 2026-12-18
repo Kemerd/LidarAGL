@@ -9,8 +9,8 @@ REM       docs\data\flight_logs\<YYYY-MM-DD_HHMMSS>\ : the image, the decoded
 REM       flight recorder, the saved settings and the firmware it held. The
 REM       recorder and the settings are evidence. If the backup fails, NOTHING
 REM       is flashed. Reading reboots the unit (harmless on the ground).
-REM    2. FLASH. By default the RELEASED v1.68 files in
-REM       docs\data\builds\2026-12-17_v1.68\ : their SHA-256 is checked against
+REM    2. FLASH. By default the RELEASED v1.69 files in
+REM       docs\data\builds\2026-12-17_v1.69\ : their SHA-256 is checked against
 REM       that folder's README, then exactly those three files are written at
 REM       the offsets in its flash_args. The flash is NEVER erased (nvs at
 REM       0x9000 and flightlog at 0x1D0000 stay as they are).
@@ -21,7 +21,7 @@ REM    the flown sdkconfig (docs\data\flown_config\2026-12-09\README.md); that
 REM    image would not be the one the evidence page describes.
 REM
 REM  Usage:
-REM    flash_esp32.bat                 -> port picker, backup, flash released v1.68
+REM    flash_esp32.bat                 -> port picker, backup, flash released v1.69
 REM    flash_esp32.bat COM7            -> same on COM7, no picker
 REM    flash_esp32.bat --build [COM7]  -> backup, then build this tree and flash it
 REM                                       with idf.py (DEMO_MODE=0 pinned)
@@ -54,11 +54,11 @@ set "IDF_PY=C:\Espressif\tools\python\v6.0.1\venv\Scripts\python.exe"
 set "FLIGHTLOG=%HERE%..\..\tools\flightlog\flightlog.py"
 
 REM --- The released image: folder, and SHA-256 of each file from its README.
-REM --- (docs\data\builds\2026-12-17_v1.68\README.md, "Files" table) ----------
-set "REL=%HERE%..\..\docs\data\builds\2026-12-17_v1.68"
-set "SHA_BOOT=2ac13cf6c11aa4dc819407c20cffe358138820aae10cd8a8a19c90d08e96c07e"
+REM --- (docs\data\builds\2026-12-17_v1.69\README.md, "Files" table) ----------
+set "REL=%HERE%..\..\docs\data\builds\2026-12-17_v1.69"
+set "SHA_BOOT=530c328cc1df2b741dcb3b72ad8f207eb85014b3ce231942aecd6732b6836c19"
 set "SHA_PT=4f192d2e455194c8fc1e978cdb7d284d4b31417ebf8b8bbb595fc34b83779bb1"
-set "SHA_APP=d5d466ba85fc5c69defe615a8af69a7ab4f31b46715bda068bd4ed1d4b40d243"
+set "SHA_APP=da60535b4ba1d4a6936ddea3474e81c3a3397a0bbb36903fab63fe82d37c726f"
 
 REM ----------------------------------------------------------------------------
 REM  Arguments: --build, --no-backup, and at most one port (COMx).
@@ -155,19 +155,19 @@ if not "!CONFIRM!"=="YES" (
 if "%MODE%"=="build" goto build_flash
 
 REM ============================================================================
-REM  2a. FLASH THE RELEASED v1.68 FILES (default)
+REM  2a. FLASH THE RELEASED v1.69 FILES (default)
 REM ============================================================================
 echo.
-echo  Step 2: checking the released v1.68 files against their evidence page
+echo  Step 2: checking the released v1.69 files against their evidence page
 echo  ----------------------------------------------
 call :check_sha "%REL%\bootloader.bin" %SHA_BOOT% || goto sha_failed
 call :check_sha "%REL%\partition-table.bin" %SHA_PT% || goto sha_failed
 call :check_sha "%REL%\LidarAGL.bin" %SHA_APP% || goto sha_failed
 
 echo.
-echo  Step 3: writing v1.68 to %PORT% ^(three regions, no erase^)
+echo  Step 3: writing v1.69 to %PORT% ^(three regions, no erase^)
 echo  ----------------------------------------------
-REM  Offsets and flash settings from docs\data\builds\2026-12-17_v1.68\flash_args.
+REM  Offsets and flash settings from docs\data\builds\2026-12-17_v1.69\flash_args.
 "%IDF_PY%" -m esptool --chip esp32s3 -p %PORT% -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 4MB 0x0 "%REL%\bootloader.bin" 0x8000 "%REL%\partition-table.bin" 0x10000 "%REL%\LidarAGL.bin"
 set "RC=%ERRORLEVEL%"
 echo.
@@ -177,7 +177,7 @@ goto flash_result
 :sha_failed
 echo.
 echo  **** A RELEASED FILE DOES NOT MATCH ITS SHA-256 - NOTHING FLASHED ****
-echo  Re-copy docs\data\builds\2026-12-17_v1.68\ from git; never flash a file that does not match.
+echo  Re-copy docs\data\builds\2026-12-17_v1.69\ from git; never flash a file that does not match.
 set "RC=1"
 goto finish
 

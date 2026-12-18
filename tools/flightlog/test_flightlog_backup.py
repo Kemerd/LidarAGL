@@ -156,7 +156,7 @@ def main():
 
         # ---- The known-image table reads every evidence README.
         labels = [k["label"] for k in flightlog.known_images(REPO)]
-        for want in ("v1.65 as flown", "v1.67", "v1.68"):
+        for want in ("v1.65 as flown", "v1.67", "v1.68", "v1.69"):
             expect(want in labels, f"known_images has {want} (found {labels})")
 
         # ---- A good image: backup --from-image.

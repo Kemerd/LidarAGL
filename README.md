@@ -105,8 +105,8 @@ Run every scenario with:
 python -I sim/twin/agl/tools/run_catalogue.py --build [--only <regex>] [--seeds 1,2,3] [--jobs 8] [--out <dir>]
 ```
 
-Through CI it is `nihil gate ci --group twin_agl`. The latest results, firmware v1.68, are in
-[docs/data/twin_catalogue/2026-12-17_v1.68/](docs/data/twin_catalogue/2026-12-17_v1.68/), and the
+Through CI it is `nihil gate ci --group twin_agl`. The latest results, firmware v1.69, are in
+[docs/data/twin_catalogue/2026-12-17_v1.69/](docs/data/twin_catalogue/2026-12-17_v1.69/), and the
 flights that fail there are kept as findings for the firmware and the bench, not hidden. Full details are in
 [sim/twin/README.md](sim/twin/README.md).
 
@@ -549,7 +549,7 @@ whole before anything is written, and it is never erased.
    COM7`). It first runs `python tools/flightlog/flightlog.py backup --port <PORT>`: one esptool session reads the
    whole 4 MB into `docs/data/flight_logs/<YYYY-MM-DD_HHMMSS>/` with the unit's own partition table, the firmware it
    held, `config.txt` (its settings) and every recorder session decoded. If the backup fails, nothing is flashed.
-   Then it checks the SHA-256 of the released v1.68 files in `docs/data/builds/2026-12-17_v1.68/` against their
+   Then it checks the SHA-256 of the released v1.69 files in `docs/data/builds/2026-12-17_v1.69/` against their
    evidence page and writes exactly those three regions (`0x0` bootloader, `0x8000` partition table, `0x10000` app).
 4. Commit the new `docs/data/flight_logs/<stamp>/` folder; the script prints its path.
 

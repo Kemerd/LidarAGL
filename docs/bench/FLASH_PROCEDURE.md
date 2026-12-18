@@ -4,7 +4,7 @@ The unit is flashed only on the bench, out of the aircraft. The flash and the se
 
 ## Before you start
 
-- The image's evidence page and its files, both in git: `docs/data/builds/<date>_<version>/` (the current one is `docs/data/builds/2026-12-17_v1.68/`).
+- The image's evidence page and its files, both in git: `docs/data/builds/<date>_<version>/` (the current one is `docs/data/builds/2026-12-17_v1.69/`).
 - The ESP-IDF 6.0.1 install (its Python has `esptool` and `pyserial`); `flash_esp32.bat` uses it directly.
 - The harness 5 V supply and the USB-C cable are never connected at the same time: unplug the cockpit cable first, then USB-C in (B-PWR-03).
 - Power the unit as few times as possible before the backup: every power-up opens a new recorder session in the ring.
@@ -29,7 +29,7 @@ It reads the whole flash in one esptool session (the unit reboots, harmless on t
 firmware\esp32s3_lidaragl\flash_esp32.bat COMx
 ```
 
-After the backup it hashes `bootloader.bin`, `partition-table.bin` and `LidarAGL.bin` in `docs/data/builds/2026-12-17_v1.68/` against the evidence page, stops on any mismatch, and writes exactly those files:
+After the backup it hashes `bootloader.bin`, `partition-table.bin` and `LidarAGL.bin` in `docs/data/builds/2026-12-17_v1.69/` against the evidence page, stops on any mismatch, and writes exactly those files:
 
 ```
 python -m esptool --chip esp32s3 -p COMx -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 4MB 0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 LidarAGL.bin

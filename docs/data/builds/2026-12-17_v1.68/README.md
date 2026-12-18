@@ -1,7 +1,8 @@
 # Build evidence: LidarAGL v1.68 (2026-12-17)
 
-This is the image built for the aircraft unit from the commit below. It replaces v1.67 as the image to flash. Check
-the file against the hashes before flashing.
+This is the image built for the aircraft unit from the commit below. It replaced v1.67 as the image to flash, and is
+itself SUPERSEDED by v1.69 (`docs/data/builds/2026-12-17_v1.69/`, card FW5): under steady line garbage v1.68 condemned
+every drain at its slow poll and went blind for the flight. Do not flash this image.
 
 ## Source and configuration
 

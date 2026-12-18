@@ -6,7 +6,7 @@
 | Command | `python -I sim/twin/agl/tools/run_catalogue.py --out .nihil/build/scenario-runs/agl/fw4_v168c --jobs 8`, then `python -I sim/twin/agl/tools/compare_catalogue.py --new .nihil/build/scenario-runs/agl/fw4_v168c/results.json --prev docs/data/twin_catalogue/2026-12-17_v1.67_d082/runs.csv --out <this folder>` |
 | Branch and commit | `swarm/fw4`, the commit that adds this folder |
 | Date | 2026-12-17 |
-| State | CURRENT |
+| State | SUPERSEDED by `docs/data/twin_catalogue/2026-12-17_v1.69/` (firmware v1.69, card FW5: line garbage locked v1.68 blind) |
 | How to reproduce | `nihil --project <worktree> build module --cc clang`, then the two commands above. Host tests: `nihil firmware test esp32s3_lidaragl` (8/8 suites pass) |
 
 Every trace hash differs from v1.67's (the firmware changed, and its boot banner says v1.68); `compare_catalogue.py`
