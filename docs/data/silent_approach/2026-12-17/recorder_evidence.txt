@@ -1,0 +1,182 @@
+##### why_posrate_lost_230_v165_s2  (python -I tools/flightlog/flightlog.py decode why_posrate_lost_230_v165_s2.flightlog.bin --sessions 0)
+=== SESSION #1: 9.5 min, reset reason POWERON
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #1, resuming at sector 0 (seq 1)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.65
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [panned, callouts=1 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: ON
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=2.99 ft  boot_agl=0.0 ft  airborne=0 calib_err=0
+     0:01.820  I (2640) app: initial state = 0
+     0:01.820  I (2640) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: YES   tone sounded: YES
+   rungs FIRED by the logic (18): 300@306ft, 200@206ft, 100@106ft, 50@56ft, 40@46ft, 30@36ft, 20@26ft, 10@16ft, 300@305ft, 200@206ft, 100@106ft, 200@207ft, 100@107ft, 50@57ft, 40@47ft, 30@37ft, 20@27ft, 10@17ft
+   callouts taken by audio (19): positive rate, 300, 200, 100, 50, 40, 20, 10, positive rate, 300, 200, 100, positive rate, 200, 100, 50, 40, 20, 10
+--- console lines (re-anchor, positive rate, stale, calibration):
+   52.6200  I (53440) app: positive rate (climb confirmed, state=1)
+   64.5800  W (65400) app: range track BROKEN -> re-anchored at 4.5 ft AGL (gap is not flown motion; no rungs spoken across it)
+  172.5800  W (173400) app: range track BROKEN -> re-anchored at 305.8 ft AGL (gap is not flown motion; no rungs spoken across it)
+  189.9000  I (190720) app: positive rate (climb confirmed, state=2)
+  201.6000  W (202420) app: range track BROKEN -> re-anchored at 4.5 ft AGL (gap is not flown motion; no rungs spoken across it)
+  309.6000  W (310420) app: range track BROKEN -> re-anchored at 305.4 ft AGL (gap is not flown motion; no rungs spoken across it)
+  319.2600  I (320080) app: positive rate (climb confirmed, state=2)
+  328.6600  W (329480) app: range track BROKEN -> re-anchored at 4.5 ft AGL (gap is not flown motion; no rungs spoken across it)
+  436.8200  W (437640) app: range track BROKEN -> re-anchored at 299.8 ft AGL (gap is not flown motion; no rungs spoken across it)
+
+##### why_posrate_lost_230_s2  (python -I tools/flightlog/flightlog.py decode why_posrate_lost_230_s2.flightlog.bin --sessions 0)
+=== SESSION #1: 9.5 min, reset reason POWERON
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #1, resuming at sector 0 (seq 1)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.68
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [panned, callouts=1 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: ON
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=2.99 ft  boot_agl=0.0 ft  airborne=0 calib_err=0
+     0:01.820  I (2640) app: initial state = 0
+     0:01.820  I (2640) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: YES   tone sounded: YES
+   rungs FIRED by the logic (14): 300@306ft, 200@206ft, 100@106ft, 50@56ft, 30@36ft, 10@16ft, 300@307ft, 200@206ft, 100@106ft, 200@206ft, 100@106ft, 50@56ft, 30@36ft, 10@16ft
+   callouts taken by audio (16): positive rate, 300, 200, 100, 50, 30, 10, positive rate, 300, 200, 100, 200, 100, 50, 30, 10
+--- console lines (re-anchor, positive rate, stale, calibration):
+   52.6200  I (53440) app: positive rate (climb confirmed, state=1)
+   64.8800  W (65700) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  172.5200  W (173340) app: range track BROKEN -> re-anchored at 307.6 ft AGL (gap is not flown motion; no rungs spoken across it)
+  189.9200  I (190740) app: positive rate (climb confirmed, state=2)
+  201.9200  W (202740) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  309.5600  W (310380) app: range track BROKEN -> re-anchored at 306.5 ft AGL (gap is not flown motion; no rungs spoken across it)
+  328.9200  W (329740) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  436.5600  W (437380) app: range track BROKEN -> re-anchored at 308.3 ft AGL (gap is not flown motion; no rungs spoken across it)
+
+##### why_brownout_150_v165_s3  (python -I tools/flightlog/flightlog.py decode why_brownout_150_v165_s3.flightlog.bin --sessions 0)
+=== SESSION #1: 2.8 min, reset reason POWERON
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #1, resuming at sector 0 (seq 1)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.65
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [panned, callouts=1 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: OFF
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=3.00 ft  boot_agl=0.0 ft  airborne=0 calib_err=1
+     0:01.820  W (2640) app: SENSOR SILENT at boot: no LiDAR data during the ground fill (dead/miswired sensor, or wrong serial config?)
+     0:02.800  W (3620) app: calibration error; using 3.00 ft ground ref, not persisted (chirp + voice)
+     0:05.890  I (6710) app: initial state = 0
+     0:05.890  I (6710) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: YES   tone sounded: no
+   rungs FIRED by the logic (1): 200@206ft
+   callouts taken by audio (1): 200
+=== SESSION #2: 6.7 min, reset reason BROWNOUT
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #2, resuming at sector 8 (seq 9)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.65
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [panned, callouts=1 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: OFF
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=3.00 ft  boot_agl=0.0 ft  airborne=0 calib_err=1
+     0:01.820  W (2640) app: SENSOR SILENT at boot: no LiDAR data during the ground fill (dead/miswired sensor, or wrong serial config?)
+     0:02.800  W (3620) app: calibration error; using 3.00 ft ground ref, not persisted (chirp + voice)
+     0:05.890  I (6710) app: initial state = 0
+     0:05.890  I (6710) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: YES   tone sounded: YES
+   rungs FIRED by the logic (10): 300@300ft, 200@206ft, 100@106ft, 200@207ft, 100@107ft, 50@57ft, 40@47ft, 30@37ft, 20@27ft, 10@16ft
+   callouts taken by audio (9): 300, 200, 100, 200, 100, 50, 40, 20, 10
+--- console lines (re-anchor, positive rate, stale, calibration):
+    2.8000  W (3620) app: calibration error; using 3.00 ft ground ref, not persisted (chirp + voice)
+   61.1900  W (62010) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  162.6500  W (163470) app: range track BROKEN -> re-anchored at 297.8 ft AGL (gap is not flown motion; no rungs spoken across it)
+  169.8700  W (3620) app: calibration error; using 3.00 ft ground ref, not persisted (chirp + voice)
+  188.4200  W (22170) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  289.8200  W (123570) app: range track BROKEN -> re-anchored at 300.1 ft AGL (gap is not flown motion; no rungs spoken across it)
+  306.0400  W (139790) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  407.0400  W (240790) app: range track BROKEN -> re-anchored at 296.6 ft AGL (gap is not flown motion; no rungs spoken across it)
+
+##### why_cfg_tone_only_v165_s2  (python -I tools/flightlog/flightlog.py decode why_cfg_tone_only_v165_s2.flightlog.bin --sessions 0)
+=== SESSION #1: 9.5 min, reset reason POWERON
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #1, resuming at sector 0 (seq 1)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.65
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [mono-dup, callouts=0 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: OFF
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=2.99 ft  boot_agl=0.0 ft  airborne=0 calib_err=0
+     0:01.820  I (2640) app: initial state = 0
+     0:01.820  I (2640) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: YES   tone sounded: YES
+   rungs FIRED by the logic (19): 300@298ft, 200@206ft, 100@106ft, 50@56ft, 40@46ft, 30@36ft, 20@26ft, 10@16ft, 300@297ft, 200@206ft, 100@106ft, 300@298ft, 200@206ft, 100@106ft, 50@56ft, 40@46ft, 30@36ft, 20@26ft, 10@16ft
+   callouts taken by audio (19): 300(NOT PLAYED), 200(NOT PLAYED), 100(NOT PLAYED), 50(NOT PLAYED), 40(NOT PLAYED), 30(NOT PLAYED), 20(NOT PLAYED), 10(NOT PLAYED), 300(NOT PLAYED), 200(NOT PLAYED), 100(NOT PLAYED), 300(NOT PLAYED), 200(NOT PLAYED), 100(NOT PLAYED), 50(NOT PLAYED), 40(NOT PLAYED), 30(NOT PLAYED), 20(NOT PLAYED), 10(NOT PLAYED)
+--- console lines (re-anchor, positive rate, stale, calibration):
+   65.3200  W (66140) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  172.8200  W (173640) app: range RE-ENTRY -> re-anchored at 297.6 ft AGL (late rung: 0, passed mask 0x0001)
+  202.3600  W (203180) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  309.8600  W (310680) app: range RE-ENTRY -> re-anchored at 296.7 ft AGL (late rung: 0, passed mask 0x0001)
+  329.3800  W (330200) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  436.8800  W (437700) app: range RE-ENTRY -> re-anchored at 298.0 ft AGL (late rung: 0, passed mask 0x0001)
+
+##### why_reach_60_v165_s2  (python -I tools/flightlog/flightlog.py decode why_reach_60_v165_s2.flightlog.bin --sessions 0)
+=== SESSION #1: 9.5 min, reset reason POWERON
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #1, resuming at sector 0 (seq 1)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.65
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [panned, callouts=1 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: OFF
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=2.99 ft  boot_agl=0.0 ft  airborne=0 calib_err=0
+     0:01.820  I (2640) app: initial state = 0
+     0:01.820  I (2640) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: no   tone sounded: no
+   rungs FIRED by the logic (0): none
+   callouts taken by audio (0): none
+--- console lines (re-anchor, positive rate, stale, calibration):
+   54.1200  W (54940) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  180.6200  W (181440) app: range RE-ENTRY -> re-anchored at 37.3 ft AGL (late rung: -1, passed mask 0x0000)
+  191.1800  W (192000) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  444.6800  W (445500) app: range RE-ENTRY -> re-anchored at 37.8 ft AGL (late rung: -1, passed mask 0x0000)
+
+##### why_base_v165_s2  (python -I tools/flightlog/flightlog.py decode why_base_v165_s2.flightlog.bin --sessions 0)
+=== SESSION #1: 9.5 min, reset reason POWERON
+     0:00.000  I (0) flog: flight recorder: 2240 KB, 560 sectors, session #1, resuming at sector 0 (seq 1)
+     0:00.000  I (0) app: LidarAGL boot — firmware v1.65
+     0:00.820  I (1640) app: active profile: SF30/C (cruise 318 ft, 8 callouts)
+     0:00.820  I (1640) audio: PM locks: no-light-sleep=HELD (ESP_OK)  cpu-freq-max=HELD (ESP_OK)
+     0:00.820  I (1640) audio: I2S up: 16000 Hz 16-bit stereo-HW [panned, callouts=1 tone=1] (BCK=5 WS=6 DIN=7, no MCLK)
+     0:00.820  I (1640) app: callout start-altitude cap: 300 ft
+     0:00.820  I (1640) app: gear-check altitude: 0 ft (OFF) | positive-rate: OFF
+     0:00.820  I (1640) app: vario blip: sink-rate OFF, climb-rate OFF
+     0:00.820  I (1640) app: tone-start altitude: 100 ft
+     0:00.820  I (1640) app: volume offsets: tone +0 dB, voice 0 dB
+     0:01.820  I (2640) app: ground_ref=2.99 ft  boot_agl=0.0 ft  airborne=0 calib_err=0
+     0:01.820  I (2640) app: initial state = 0
+     0:01.820  I (2640) app: power management: 240/40 MHz, light-sleep OFF (SLEEP_MODE_ENABLE=0)
+   ladder armed at some point: YES   tone sounded: YES
+   rungs FIRED by the logic (19): 300@298ft, 200@206ft, 100@106ft, 50@56ft, 40@46ft, 30@36ft, 20@26ft, 10@16ft, 300@297ft, 200@206ft, 100@106ft, 300@298ft, 200@206ft, 100@106ft, 50@56ft, 40@46ft, 30@36ft, 20@26ft, 10@16ft
+   callouts taken by audio (17): 300, 200, 100, 50, 40, 20, 10, 300, 200, 100, 300, 200, 100, 50, 40, 20, 10
+--- console lines (re-anchor, positive rate, stale, calibration):
+   65.3200  W (66140) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  172.8200  W (173640) app: range RE-ENTRY -> re-anchored at 297.6 ft AGL (late rung: 0, passed mask 0x0001)
+  202.3600  W (203180) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  309.8600  W (310680) app: range RE-ENTRY -> re-anchored at 296.7 ft AGL (late rung: 0, passed mask 0x0001)
+  329.3800  W (330200) app: sensor data stale >1000 ms (lost signal / silent sensor) -> tone muted
+  436.8800  W (437700) app: range RE-ENTRY -> re-anchored at 298.0 ft AGL (late rung: 0, passed mask 0x0001)
+

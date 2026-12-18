@@ -1,0 +1,35 @@
+== mainbody_v2_1.stl: 181804 triangles, bbox [-40.   -35.88 -62.99] .. [40.24 35.88 24.  ] mm
+   face n=(+0.1219 +0.0000 -0.9925)  area   2946.4 mm2  angle to z  7.00 deg  offset 57.67..57.67 mm
+   face n=(+0.0000 +0.0000 +1.0000)  area   2036.9 mm2  angle to z  0.00 deg  offset -49.00..24.00 mm
+   face n=(-0.1219 +0.0000 +0.9925)  area    659.5 mm2  angle to z  7.00 deg  offset -55.67..-55.67 mm
+   face n=(+0.0001 +1.0000 -0.0001)  area    328.9 mm2  angle to z 90.00 deg  offset -28.34..35.88 mm
+   face n=(-0.0001 -1.0000 -0.0001)  area    324.9 mm2  angle to z 90.00 deg  offset -28.35..35.88 mm
+   face n=(-1.0000 +0.0001 +0.0002)  area    156.1 mm2  angle to z 89.99 deg  offset -28.36..31.75 mm
+== LenseCompressor_v2.stl: 3594 triangles, bbox [-28.25 -28.25 -57.95] .. [ 28.25  28.25 -29.5 ] mm
+   face n=(+0.1219 -0.0000 -0.9925)  area   1267.4 mm2  angle to z  7.00 deg  offset 54.07..54.07 mm
+   face n=(+0.0000 +0.0000 +1.0000)  area   1258.0 mm2  angle to z  0.00 deg  offset -51.00..-29.50 mm
+   face n=(+0.4020 -0.9156 -0.0000)  area     58.5 mm2  angle to z 90.00 deg  offset -19.43..28.25 mm
+   face n=(+0.4020 +0.9156 -0.0000)  area     58.5 mm2  angle to z 90.00 deg  offset -19.43..28.25 mm
+   face n=(+0.7840 +0.6207 -0.0000)  area     58.1 mm2  angle to z 90.00 deg  offset -24.49..28.25 mm
+   face n=(+0.7840 -0.6207 -0.0000)  area     58.1 mm2  angle to z 90.00 deg  offset -24.49..28.25 mm
+== GasketFor2in_v2.stl: 2966 triangles, bbox [-28.46 -28.31 -59.57] .. [ 28.29  28.31 -51.43] mm
+   face n=(-0.1219 -0.0000 +0.9925)  area    650.8 mm2  angle to z  7.00 deg  offset -54.47..-54.47 mm
+   face n=(+0.1219 -0.0000 -0.9925)  area    650.5 mm2  angle to z  7.00 deg  offset 54.67..55.67 mm
+   face n=(+1.0000 +0.0000 +0.0000)  area      2.4 mm2  angle to z 90.00 deg  offset 27.95..27.95 mm
+   face n=(-0.3990 -0.9156 -0.0490)  area      1.9 mm2  angle to z 87.19 deg  offset -22.85..31.09 mm
+   face n=(-0.0193 -0.9998 -0.0024)  area      1.9 mm2  angle to z 89.86 deg  offset -25.27..28.44 mm
+   face n=(-0.3334 -0.9419 -0.0409)  area      1.9 mm2  angle to z 87.65 deg  offset -23.27..30.63 mm
+== BodyCompressionNut.stl: 32014 triangles, bbox [-38.1  -43.99 -33.51] .. [ 38.1   43.99 -23.98] mm
+   face n=(+0.0000 +0.0000 +1.0000)  area   1865.4 mm2  angle to z  0.00 deg  offset -23.98..-23.98 mm
+   face n=(+0.0000 +0.0000 -1.0000)  area   1865.3 mm2  angle to z  0.00 deg  offset 33.51..33.51 mm
+   face n=(+0.5000 +0.8660 +0.0000)  area    423.4 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+   face n=(-0.5000 -0.8660 +0.0000)  area    423.0 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+   face n=(-0.5000 +0.8660 -0.0000)  area    422.9 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+   face n=(-1.0000 -0.0000 +0.0000)  area    422.0 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+== CapNut_v2.stl: 32904 triangles, bbox [-38.1  -43.99  47.47] .. [38.1  43.99 61.  ] mm
+   face n=(+0.0000 +0.0000 -1.0000)  area   5010.5 mm2  angle to z  0.00 deg  offset -59.00..-47.47 mm
+   face n=(+0.0000 +0.0000 +1.0000)  area   5010.5 mm2  angle to z  0.00 deg  offset 59.00..61.00 mm
+   face n=(-1.0000 -0.0000 +0.0000)  area    671.4 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+   face n=(+1.0000 +0.0000 -0.0000)  area    670.8 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+   face n=(+0.5000 +0.8660 +0.0000)  area    511.3 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm
+   face n=(-0.5000 -0.8660 +0.0000)  area    511.0 mm2  angle to z 90.00 deg  offset -30.75..38.10 mm

@@ -1,0 +1,27 @@
+ok   level, untilted: forward component                         got     0.000000 want     0.000000
+ok   level, untilted: down component                            got     1.000000 want     1.000000
+ok   bank 30: down = cos 30                                     got     0.866025 want     0.866025
+ok   bank 30, 200 ft: slant = 200 / cos 30                      got   230.940108 want   230.940108
+ok   bank 30, flat: cos incidence = cos 30                      got     0.866025 want     0.866025
+ok   pitch -10, 150 ft: slant = 150 / cos 10                    got   152.313992 want   152.313992
+ok   pitch -10, 150 ft: spot 150 tan 10 behind                  got -1026.449047 want -1026.449047
+ok   pitch +8, 100 ft: spot 100 tan 8 ahead                     got    14.054083 want    14.054083
+ok   pitch -10 + mount forward 5 = net -5: down = cos 5         got     0.996195 want     0.996195
+ok   pitch -10 + mount forward 5: forward = -sin 5              got    -0.087156 want    -0.087156
+ok   bank 20 right, mount 20 right: straight down again         got     1.000000 want     1.000000
+ok   bank 20 right, mount 20 left: 40 deg off the vertical      got     0.766044 want     0.766044
+ok   block: inside it stands 50 ft                              got    50.000000 want    50.000000
+ok   block: past it the ground is level                         got     0.000000 want     0.000000
+ok   step: 20 ft down inside it                                 got   -20.000000 want   -20.000000
+ok   rolling: a quarter wavelength in is the crest              got    10.000000 want    10.000000
+ok   dark: the reflectance inside it                            got     0.250000 want     0.250000
+ok   straight down over the tree line at 200 ft: 150 ft         got   150.000000 want   150.000000
+ok   straight down over the cut at 200 ft: 220 ft               got   220.000000 want   220.000000
+ok   45 deg forward from 140 ft: the face at x = -1500          got -1500.000000 want -1500.000000
+ok   ... 100 ft ahead and 100 ft down: slant 100 / sin 45       got   141.421356 want   141.421356
+ok   ... incidence on the face = cos 45                         got     0.709930 want     0.707107
+ok   canopy: its top                                            got    40.000000 want    40.000000
+ok   canopy: which feature                                      got     1.000000 want     1.000000
+ok   canopy skipped: the ground beneath                         got     0.000000 want     0.000000
+ok   beyond the search: no hit
+[geometry] 26/26 checks passed

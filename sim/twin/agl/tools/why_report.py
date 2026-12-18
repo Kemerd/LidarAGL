@@ -63,7 +63,19 @@ def segments(rows):
             s[3] = "go-around" if nxt == "climb" and (segs[i + 1][1] - s[2]) < 2.0 and \
                 not any(r["on_ground"] > 0.5 for r in rows if s[2] <= r["t"] <= segs[i + 1][1]) else "land"
         out.append(tuple(s))
-    return [s for s in out if s[2] - s[1] >= 3.0]
+
+    # A segment is a real climb or approach only when it spans the ladder: from above 250 ft down below 150 ft (an
+    # approach, the go-around at 100 ft included), or from below 150 ft up above 250 ft (a climb). Gusts in level
+    # flight make short excursions past the speed threshold; they are not segments.
+    def h_at(t):
+        best = min(rows, key=lambda r: abs(r["t"] - t))
+        return best["agl"]
+
+    def spans(s):
+        h0, h1 = h_at(s[1]), h_at(s[2])
+        return (h0 > 250.0 and h1 < 150.0) if s[0] == "approach" else (h0 < 150.0 and h1 > 250.0)
+
+    return [s for s in out if s[2] - s[1] >= 3.0 and spans(s)]
 
 
 def read_trace(path):

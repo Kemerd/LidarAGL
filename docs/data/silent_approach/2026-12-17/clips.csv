@@ -1,0 +1,8 @@
+clip,seconds,where it sounds in v1.65
+calibration_error.pcm,1.05,"the sensor-failure alert (audio.c start_clip(callout_chirp())): in flight when data is stale > 1 s and the tone is not active, i.e. on every climb through the sensor's reach; at boot on a silent sensor or a calibration error"
+please_reset_unit_on_the_ground.pcm,2.05,"boot only, after the calibration-error alert (app_main.c step 6)"
+positive_rate.pcm,0.88,in flight when positive rate is saved ON and a confirmed climb follows a ground boot or 3 s at <= 10 ft; also the config menu's level-6 title
+check_gear.pcm,0.74,with the gear-check rung saved (OFF by default); the config menu's level-5 title
+climb_rate.pcm,0.75,config menu only (level 7 option)
+sink_rate.pcm,0.80,config menu only (level 7 option)
+one_hundred.pcm,0.87,a callout (for comparison)
