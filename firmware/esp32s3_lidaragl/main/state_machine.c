@@ -453,7 +453,8 @@ uint32_t poll_profile_to_ms(poll_profile_t pp)
 }
 
 uint32_t sm_poll_period_ms(poll_profile_t pp, bool armed, bool tracking,
-                           bool reacquiring, float agl_ft, float tone_start_ft)
+                           bool reacquiring, bool line_condemning, float agl_ft,
+                           float tone_start_ft)
 {
     uint32_t ms = poll_profile_to_ms(pp);
 
@@ -480,6 +481,24 @@ uint32_t sm_poll_period_ms(poll_profile_t pp, bool armed, bool tracking,
      *  real, and then the candidates must form a constant-velocity track.    */
     if (reacquiring && tracking && armed && ms > POLL_MS_ARMED) {
         ms = POLL_MS_ARMED;
+    }
+
+    /* --- A line the UART keeps condemning: short drains (v1.69). ----------
+     *  Applied last, over the dark relax above, armed or not. "Dark" here is
+     *  not the sensor saying nothing: it is every drain thrown away, and the
+     *  chance that a drain survives falls geometrically with its length (see
+     *  POLL_MS_LINE_CONDEMNING). Relaxing on that verdict locked the box blind
+     *  for the whole flight under steady line errors (twin
+     *  why_garbage_pattern seed 3: every 500 ms CRUISE drain condemned from
+     *  the onset, 0 numbers on 3 approaches). Short drains let clean ones
+     *  through; what they carry then faces the same filter as always (gate,
+     *  M-of-N confirmation, RF_BREAK_S with a candidate that moved), so this
+     *  changes how often the box looks, never what it believes. A clean line
+     *  clears it after RANGE_NOTRACK_POLLS clean drains and the ordinary
+     *  cadence returns; one condemned drain alone (a wake edge) never sets it
+     *  (rf_line_condemning).                                                 */
+    if (line_condemning && ms > POLL_MS_LINE_CONDEMNING) {
+        ms = POLL_MS_LINE_CONDEMNING;
     }
     return ms;
 }

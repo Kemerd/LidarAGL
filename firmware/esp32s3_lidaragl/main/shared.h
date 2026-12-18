@@ -51,6 +51,10 @@ typedef struct {
     bool     line_suspect;/**< The UART condemned a drain within the last        */
                          /**< RANGE_NOTRACK_POLLS drains (rf_line_suspect()):   */
                          /**< the box must stay awake to read clean ones.       */
+    bool     line_condemning;/**< A drain was condemned while the line was   */
+                         /**< still suspect from an earlier one                 */
+                         /**< (rf_line_condemning()): poll short, stay awake   */
+                         /**< (v1.69).                                          */
     bool     reacquiring;/**< The filter's track is lost and a new one awaits    */
                          /**< confirmation (rf_reacquiring()): poll fast.        */
     float    rate_fps;   /**< Tracker range rate, ft/s (+ climbing), for the     */

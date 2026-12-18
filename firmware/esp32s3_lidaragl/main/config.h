@@ -46,9 +46,9 @@
 #define DEMO_MODE 0                 /* compiled OUT unless the build defines it */
 #endif
 #if DEMO_MODE
-#define FIRMWARE_VERSION "v1.68-DEMO"
+#define FIRMWARE_VERSION "v1.69-DEMO"
 #else
-#define FIRMWARE_VERSION "v1.68"
+#define FIRMWARE_VERSION "v1.69"
 #endif
 
 /* ---- Sensor model identifiers ------------------------------------------- */
@@ -273,6 +273,19 @@
  *  conclude blindness costs a little power; slow to notice recovery costs
  *  callouts on an approach.                                                    */
 #define RANGE_NOTRACK_POLLS      8u   /* useless drains before "sensor is dark" */
+
+/*  v1.69: a CONDEMNING line (rf_line_condemning: a drain condemned while the
+ *  line was still suspect) clears only after this long with no condemned
+ *  drain, as well as the RANGE_NOTRACK_POLLS clean drains that clear the
+ *  suspicion, and the box stays awake until it has (logic_task sleep gate).
+ *  It polls at POLL_MS_LINE_CONDEMNING meanwhile, where RANGE_NOTRACK_POLLS
+ *  clean drains pass in 8 x 25 ms = 0.2 s; counted in drains alone, the
+ *  sleep-on box went back to sleep 0.2 s after a wake-edge glitch instead of
+ *  v1.68's 8 x 500 ms = 4 s at the CRUISE cadence, the next wake edge
+ *  condemned again, and it slept ~1.2-1.8x as often and re-entered one
+ *  approach 1 s late (twin garbage_cruise_sleep1 seed 3, 300 rung lost; FW5).
+ *  This is v1.68's awake time at the CRUISE cadence, in seconds.             */
+#define RANGE_CONDEMNING_CLEAR_S ((float)RANGE_NOTRACK_POLLS * (float)POLL_MS_CRUISE / 1000.0f)
 
 /*  Sliding lost-signal vote over the last RANGE_LOST_VOTE_SAMPLES raw samples
  *  (~0.4 s at 78 Hz). "The stream is real" — most recent samples are returns —
@@ -515,6 +528,45 @@
 #define POLL_MS_ARMED     50          /* ~20 Hz                                  */
 #define POLL_MS_CRUISE    500         /* ~2 Hz watch for descent, light-sleep    */
 #define POLL_MS_DESCENT   25          /* ~40 Hz, crisp callouts                  */
+
+/*  v1.69: the poll while the UART keeps CONDEMNING drains (rf_line_condemning).
+ *  The read path throws a whole drain away on any framing/parity/overflow
+ *  event (sf30c.c uart_errors_pending, since v1.66: the event tells THAT a byte
+ *  was bad, never WHICH), so the poll period IS the discard granularity, and a
+ *  drain survives only if every byte in it is clean:
+ *      P(drain clean) = (1 - p)^B,   B = 2 bytes x 78 frames/s x T_poll
+ *  ([REF-001] p27 Table 6: rate code 8 = 78 Hz; 2 bytes per legacy reading).
+ *  At the twin's worst line corner (garbage.corrupt_p 0.2 x frame_err_p 1,
+ *  sim/twin/agl/params/agl_common.txt, NO SOURCE triple) p = 0.2:
+ *      T = 500 ms (CRUISE): B = 78  -> 0.8^78  = 2.8e-8 (no drain ever survives)
+ *      T = 750 ms (GROUND): B = 117 -> 0.8^117 = 4.5e-12
+ *      T =  50 ms (ARMED):  B = 7.8 -> 0.8^7.8 = 0.18
+ *      T =  25 ms:          B = 3.9 -> 0.8^3.9 = 0.42
+ *      T =  20 ms:          B = 3.1 -> 0.8^3.1 = 0.50
+ *  (25 ms is pdMS_TO_TICKS(25) = 2 ticks = 20 ms at the 100 Hz FreeRTOS tick,
+ *  so the box actually drains every 20 ms: the twin's recorder shows dt 20 ms
+ *  and 10875 of 22285 drains condemned, 49 %, in that corner.)
+ *  A box that relaxed to a slow poll because it read nothing therefore read
+ *  nothing BECAUSE of the slow poll: dark -> 500 ms -> every drain condemned
+ *  -> dark, for the rest of the flight (twin why_garbage_pattern seed 3 on
+ *  v1.68: 891 of 891 recorded drains condemned after the onset, the track
+ *  LOST for 447 s, 0 numbers on 3 approaches; v1.65 never saw the events and
+ *  spoke).
+ *  So a condemning line is never polled slower than this: the shortest
+ *  cadence the box already flies (POLL_MS_DESCENT), where about half of the
+ *  drains survive that corner and a clean drain follows within
+ *  RF_CANDIDATE_GAP_S (7 polls of 20 ms) with probability 1 - 0.5^7 = 0.99,
+ *  so a candidate can collect members.
+ *  "Condemning" is a drain condemned while the line is still suspect from an
+ *  earlier one (two within RANGE_NOTRACK_POLLS clean drains), not the bare
+ *  suspect flag: a single light-sleep wake edge condemns one drain and the
+ *  drains after it are clean, and that case keeps v1.68's hold exactly (awake
+ *  for RANGE_NOTRACK_POLLS clean drains at the state's own cadence). Keyed
+ *  on the bare flag, the hold shrank to 8 x 25 ms = 0.2 s, the sleep-on
+ *  catalogue runs slept ~5x as often (light_sleeps e.g. 231 -> 1095) and 11
+ *  seed-3 sleep-on runs lost a rung (twin, first FW5 attempt). It clears
+ *  after RANGE_CONDEMNING_CLEAR_S of clean line, not after 0.2 s.          */
+#define POLL_MS_LINE_CONDEMNING  POLL_MS_DESCENT
 
 /* ---- Audio: sample rate & tone band (fixed for both sensors) ------------- */
 /*  The flare physics of the Glasair III do not change with which sensor is

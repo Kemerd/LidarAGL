@@ -1302,8 +1302,12 @@ static void logic_task(void *arg)
          *  whole flight (twin, sleep on, seeds with wake-edge corruption):
          *  stale on the ramp, the take-off unseen, the approach silent. Awake,
          *  it reads clean drains, and rf_line_suspect clears after
-         *  RANGE_NOTRACK_POLLS of them.                                        */
-        if (s.line_suspect) {
+         *  RANGE_NOTRACK_POLLS of them.
+         *  v1.69: nor on a condemning line (rf_line_condemning), which polls
+         *  short and so pays those drains back in 0.2 s; it holds the box
+         *  awake for RANGE_CONDEMNING_CLEAR_S of clean line, v1.68's awake
+         *  time at the CRUISE cadence.                                         */
+        if (s.line_suspect || s.line_condemning) {
             sleep_allowed = false;
         }
         if (!sleep_allowed && sleep_allowed_prev) {
@@ -1407,7 +1411,8 @@ static void logic_task(void *arg)
          *  never confirm the lower level the approach surface returned from.
          *  The policy is PURE so the sortie tests fly this exact cadence.     */
         g_poll_period_ms = sm_poll_period_ms(out.poll, sm.armed, !sensor_dark,
-                                             s.reacquiring, agl, sm.tone_start_ft);
+                                             s.reacquiring, s.line_condemning, agl,
+                                             sm.tone_start_ft);
 
         /* Bench real-sensor debug: keep the sensor draining briskly. GROUND/CRUISE
          * normally relax the poll to ~750 ms, which makes the live readout look

@@ -1430,6 +1430,72 @@ static void test_condemned_drain_holds_awake(void)
     ASSERT_TRUE(!rf_line_suspect(NULL), "suspect: NULL filter is not suspect");
 }
 
+/*  v1.69: condemned AGAIN while still suspect = a CONDEMNING line (the logic
+ *  task then polls short, POLL_MS_LINE_CONDEMNING, and stays awake). One
+ *  condemned drain with clean ones after it (a light-sleep wake edge) is
+ *  suspect only, so v1.68's awake hold keeps its length. It clears only when
+ *  the suspicion has AND RANGE_CONDEMNING_CLEAR_S of clean line has passed:
+ *  at 25 ms the drain count alone would clear it in 0.2 s.                  */
+static void test_repeated_condemnation_is_condemning(void)
+{
+    range_filter_t f;
+    rf_init(&f, SF30C_PROFILE.max_range_ft);
+    for (int i = 0; i < 8; ++i) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.05f, NULL);
+    }
+
+    /* A wake edge: one condemned drain, then a clean line. */
+    rf_drain_abort(&f);
+    (void)fin(&f, 0.5f, NULL);
+    bool ever = rf_line_condemning(&f);
+    for (uint32_t i = 0; i < RANGE_NOTRACK_POLLS; ++i) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.05f, NULL);
+        ever = ever || rf_line_condemning(&f);
+    }
+    ASSERT_TRUE(!ever && !rf_line_suspect(&f),
+                "condemning: one condemned drain then clean ones never is");
+
+    /* Steady errors: the second condemned drain inside the hold sets it... */
+    rf_drain_abort(&f);
+    (void)fin(&f, 0.5f, NULL);
+    ASSERT_TRUE(!rf_line_condemning(&f), "condemning: not on the first condemned drain");
+    for (uint32_t i = 1; i < RANGE_NOTRACK_POLLS; ++i) {   /* hold not yet paid */
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.05f, NULL);
+    }
+    rf_drain_abort(&f);
+    (void)fin(&f, 0.5f, NULL);
+    ASSERT_TRUE(rf_line_condemning(&f), "condemning: set by a second one inside the hold");
+
+    /* ...holds through clean 25 ms drains past the suspicion's end... */
+    bool  held = true;
+    float t    = 0.0f;
+    for (uint32_t i = 0; i < RANGE_NOTRACK_POLLS; ++i) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.025f, NULL);
+        t += 0.025f;
+        held = held && rf_line_condemning(&f);
+    }
+    ASSERT_TRUE(held && !rf_line_suspect(&f),
+                "condemning: held after the suspicion cleared (0.2 s of clean drains)");
+    /* ...until RANGE_CONDEMNING_CLEAR_S of clean line, then clears. */
+    while (t + 0.025f < RANGE_CONDEMNING_CLEAR_S - 0.01f) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.025f, NULL);
+        t += 0.025f;
+        held = held && rf_line_condemning(&f);
+    }
+    ASSERT_TRUE(held, "condemning: held until RANGE_CONDEMNING_CLEAR_S of clean line");
+    for (int i = 0; i < 2; ++i) {
+        mixed_drain(&f, 0, 20, 3000.0f);
+        (void)fin(&f, 0.025f, NULL);
+    }
+    ASSERT_TRUE(!rf_line_condemning(&f), "condemning: cleared after it");
+    ASSERT_TRUE(!rf_line_condemning(NULL), "condemning: NULL filter is not");
+}
+
 /*  A rejected value still proves the sensor is SEEING something. Conflating
  *  "the gate rejected it" with "the sensor is blind" would relax the box during
  *  exactly the noisy, ambiguous stretch where it most needs to be watching.   */
@@ -1556,7 +1622,30 @@ typedef struct {
     int    n_reentries;
     float  last_out;            /* last published range                       */
     bool   last_fresh;
+
+    /*  The sensor line (off unless line_from_t > 0). From line_from_t on, each
+     *  real byte carries a framing error with probability line_fe_p, and one
+     *  junk distance pair (uniform over the rated 0..10000 cm, no flag) follows
+     *  every frame: the twin's sf30_wire.c garbage model. A drain holding ANY
+     *  flagged byte is condemned whole (rf_drain_abort), exactly as sf30c.c
+     *  does on a UART_FRAME_ERR event.                                       */
+    float    line_from_t;
+    float    line_fe_p;
+    uint32_t line_rng;
+    int      n_drains;          /* drains read while the line was bad          */
+    int      n_condemned;       /* ...of which condemned                       */
 } trig_t;
+
+/*  Deterministic uniform [0,1) for the line model (xorshift32). */
+static float trig_line_u(trig_t *r)
+{
+    uint32_t x = r->line_rng;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    r->line_rng = x;
+    return (float)(x >> 8) / 16777216.0f;
+}
 
 static void trig_init(trig_t *r, sm_state_t st, float dt, bool fixed_dt)
 {
@@ -1588,6 +1677,8 @@ static void trig_poll(trig_t *r, traj_fn traj, const void *ctx)
     if (n > RANGE_DRAIN_MEDIAN_N) n = RANGE_DRAIN_MEDIAN_N;
 
     float agl_true = 0.0f;
+    bool  line_bad  = r->line_from_t > 0.0f && r->t >= r->line_from_t;
+    bool  condemned = false;
     for (int j = 0; j < n; ++j) {
         float ts = r->t + r->dt * (float)(j + 1) / (float)n;
         float rng = traj(ts, &agl_true, ctx);
@@ -1595,6 +1686,23 @@ static void trig_poll(trig_t *r, traj_fn traj, const void *ctx)
             rf_push_cm(&r->f, CM_SENTINEL);
         } else {
             rf_push_cm(&r->f, (float)(int)(rng / CM_TO_FT + 0.5f));
+        }
+        if (line_bad) {
+            /* The frame's two bytes, each flagged with probability fe_p... */
+            for (int b = 0; b < 2; ++b) {
+                if (trig_line_u(r) < r->line_fe_p) {
+                    condemned = true;
+                }
+            }
+            /* ...and a junk pair in the idle gap after it. */
+            rf_push_cm(&r->f, (float)(int)(trig_line_u(r) * 10000.0f));
+        }
+    }
+    if (line_bad) {
+        r->n_drains++;
+        if (condemned) {
+            r->n_condemned++;
+            rf_drain_abort(&r->f);
         }
     }
     float prev_agl_true = 0.0f;
@@ -1624,7 +1732,8 @@ static void trig_poll(trig_t *r, traj_fn traj, const void *ctx)
     r->t += r->dt;
     if (!r->fixed_dt) {
         r->dt = (float)sm_poll_period_ms(o.poll, r->sm.armed, rf_tracking(&r->f),
-                                         rf_reacquiring(&r->f), agl,
+                                         rf_reacquiring(&r->f),
+                                         rf_line_condemning(&r->f), agl,
                                          r->sm.tone_start_ft) / 1000.0f;
     }
 }
@@ -2083,6 +2192,68 @@ static void fly_reentry_approach(float reach, trig_t *r)
     }
 }
 
+/* ---------------------------------------------------------------------------
+ *  A CONDEMNING line must not blind the box for the flight (v1.69).
+ *
+ *  The twin's why_garbage_pattern seed 3 on v1.68: line garbage from the
+ *  cruise on (20 % of real bytes flagged with a framing error, one junk pair
+ *  per frame, sim/twin/agl/params/agl_common.txt). The box was LOST above the
+ *  reach and dark, so it polled at CRUISE 500 ms; a 500 ms drain holds ~78
+ *  real bytes and survives only if none is flagged, 0.8^78 = 2.8e-8, so every
+ *  drain was condemned, the box stayed dark, the poll stayed slow, and the
+ *  three approaches were silent (0 numbers; v1.65, which never saw the
+ *  events, spoke 47 in its 9). Here the same flight: climb out past the
+ *  328 ft reach to 1000 ft, the line goes bad in the cruise, and a 2000 fpm
+ *  final. With the condemning-line poll (POLL_MS_LINE_CONDEMNING) drains are
+ *  short enough to get through, and the approach must speak every rung from
+ *  200 down, once each, where it is heard (within 10 ft), in order. Before
+ *  v1.69 it spoke nothing.
+ * ------------------------------------------------------------------------- */
+static void test_condemning_line_does_not_blind_the_approach(void)
+{
+    pat_ctx_t c = { 328.0f, 1000.0f, 30.0f, 33.3f, 0 };
+    trig_t r;
+    trig_init(&r, ST_GROUND, 0.75f, false);
+    r.line_from_t = 2.0f + 1000.0f / 25.0f + 10.0f;   /* 10 s into the cruise */
+    r.line_fe_p   = 0.2f;
+    r.line_rng    = 0x2545F491u;
+    int spoke_before_line = -1;
+    while (r.t < 110.0f) {
+        if (spoke_before_line < 0 && r.t >= r.line_from_t) {
+            spoke_before_line = r.n_spoken;
+        }
+        trig_poll(&r, traj_pattern, &c);
+    }
+
+    char msg[144];
+    snprintf(msg, sizeof msg, "condemning line: drains were condemned (%d of %d)",
+             r.n_condemned, r.n_drains);
+    ASSERT_TRUE(r.n_condemned > 0 && r.n_condemned < r.n_drains, msg);
+
+    /* Only the approach's words: the climb out may have spoken nothing else. */
+    const float *said  = &r.spoken[spoke_before_line];
+    const float *heard = &r.spoken_true[spoke_before_line];
+    int n = r.n_spoken - spoke_before_line;
+    snprintf(msg, sizeof msg, "condemning line: the approach spoke (%d words)", n);
+    ASSERT_TRUE(n > 0, msg);
+    assert_ladder_ok(said, n, "condemning line");
+
+    const float low[] = { 200.0f, 100.0f, 50.0f, 40.0f, 30.0f, 20.0f, 10.0f };
+    for (size_t k = 0; k < sizeof low / sizeof low[0]; ++k) {
+        int   hits = 0;
+        float at   = 0.0f;
+        for (int i = 0; i < n; ++i) {
+            if (fabsf(said[i] - low[k]) < 0.5f) {
+                ++hits;
+                at = heard[i];
+            }
+        }
+        snprintf(msg, sizeof msg, "condemning line: %.0f spoken once, near %.0f (%d, heard %.1f)",
+                 (double)low[k], (double)low[k], hits, (double)at);
+        ASSERT_TRUE(hits == 1 && fabsf(at - low[k]) < 10.0f, msg);
+    }
+}
+
 static void test_late_rung_window_end_to_end(void)
 {
     char  msg[112];
@@ -2402,6 +2573,7 @@ int main(void)
     test_tracking_verdict();
     test_tracking_dark_threshold_exact();
     test_condemned_drain_holds_awake();
+    test_repeated_condemnation_is_condemning();
     test_tracking_counts_rejected_returns();
     test_cadence_invariance();
     test_coast_bridges_short_gap();
@@ -2412,6 +2584,7 @@ int main(void)
     test_reentry_descending_vs_stationary();
     test_trees_do_not_spend_rungs();
     test_late_rung_window_end_to_end();
+    test_condemning_line_does_not_blind_the_approach();
     test_reentry_must_be_reachable();
     test_beyond_reach();
     test_sample_counts();

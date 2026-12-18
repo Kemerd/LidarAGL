@@ -287,6 +287,13 @@ uint32_t poll_profile_to_ms(poll_profile_t pp);
  *              into view on the approach, and at 4000 fpm a 500 ms poll lets
  *              the aircraft fall ~33 ft between looks — the new track must be
  *              confirmed in a fraction of a second, not seconds.
+ *            - A CONDEMNING line (the UART condemned a drain while the line
+ *              was still suspect from an earlier one, rf_line_condemning())
+ *              is never polled slower than POLL_MS_LINE_CONDEMNING, armed or
+ *              not, over the dark relax: a drain survives only if all its
+ *              bytes are clean, so a slow poll under steady line errors
+ *              condemns every drain and the box stays "dark" for the flight
+ *              (v1.69, config.h).
  *
  *          PURE and shared by the firmware (logic_task) and the host sortie
  *          tests, so the tests fly exactly the cadence the aircraft does. The
@@ -299,11 +306,14 @@ uint32_t poll_profile_to_ms(poll_profile_t pp);
  *                       (rf_tracking(), carried in range_sample_t).
  * @param reacquiring    Whether the filter's track is lost and awaiting
  *                       confirmation (rf_reacquiring()).
+ * @param line_condemning Whether the UART keeps condemning drains
+ *                       (rf_line_condemning(), carried in range_sample_t).
  * @param agl_ft         AGL handed to sm_step this tick.
  * @param tone_start_ft  Top of the live tone band (sm.tone_start_ft).
  * @return               Milliseconds between sensor reads.
  */
 uint32_t sm_poll_period_ms(poll_profile_t pp, bool armed, bool tracking,
-                           bool reacquiring, float agl_ft, float tone_start_ft);
+                           bool reacquiring, bool line_condemning, float agl_ft,
+                           float tone_start_ft);
 
 #endif /* LIDARAGL_STATE_MACHINE_H */

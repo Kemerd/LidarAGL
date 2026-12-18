@@ -198,6 +198,9 @@ typedef struct {
                               /**< (rf_drain_abort), seen at the next finalize.*/
     uint32_t suspect_polls;   /**< Clean drains still owed after the last      */
                               /**< condemned one (see rf_line_suspect).        */
+    bool     line_condemning; /**< A drain was condemned while suspect_polls  */
+                              /**< was still owed (see rf_line_condemning).    */
+    float    clean_s;         /**< Time since the last condemned drain (s).    */
     uint32_t lost_bits;     /**< Last RANGE_LOST_VOTE_SAMPLES samples, newest  */
                             /**< in bit 0: 1 = no return, 0 = a return.        */
     uint32_t lost_bits_n;   /**< How many samples the history holds.           */
@@ -319,6 +322,26 @@ bool rf_tracking(const range_filter_t *f);
  * @return  True while the line is suspect.
  */
 bool rf_line_suspect(const range_filter_t *f);
+
+/**
+ * @brief   Is the UART condemning drains again and again? (v1.69)
+ *
+ * @details True once a drain is condemned while the line is still suspect
+ *          from an earlier condemned drain (two within RANGE_NOTRACK_POLLS
+ *          clean drains), and until the line is clean again: the suspicion
+ *          cleared AND RANGE_CONDEMNING_CLEAR_S without a condemned drain. A
+ *          single wake-edge glitch condemns one drain and the drains
+ *          after it are clean, so it never sets this. Steady line errors do,
+ *          and then a slow poll is the failure: the whole drain is thrown away
+ *          on any flagged byte, so the longer the drain the surer its loss
+ *          (config.h POLL_MS_LINE_CONDEMNING; twin why_garbage_pattern seed 3:
+ *          every 500 ms drain condemned, 3 approaches silent on v1.68). The
+ *          logic task polls short while this holds (sm_poll_period_ms) and
+ *          does not sleep.
+ * @param   f  Filter (NULL -> false).
+ * @return  True while the line keeps condemning drains.
+ */
+bool rf_line_condemning(const range_filter_t *f);
 
 /**
  * @brief Whether a lost track is waiting to be re-established while real

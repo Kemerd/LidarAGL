@@ -1,0 +1,91 @@
+scenario,build,seed,verdict,trace,boots,alerts,please_reset,posrate,posrate_where,numbers_total,other_words,echo_frames,audio_fault_buffers,ap1_end,ap1_numbers,ap1_tone_s,ap1_other,ap2_end,ap2_numbers,ap2_tone_s,ap2_other,ap3_end,ap3_numbers,ap3_tone_s,ap3_other,climb1_words,climb2_words,climb3_words
+real_flat,v1.69,1,FAIL,bd475dc27afc3e67,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 30 10,3.0,,-,-,-
+real_flat,v1.69,2,PASS,2f8ded412b2a96d8,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 30 10,3.2,,-,-,-
+real_flat,v1.69,3,PASS,0116f8579fe837f6,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_flat,v1.65,1,FAIL,efec8bcc2df4cea7,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 40 20 10,3.0,,ALERT@354,ALERT@354,ALERT@354
+real_flat,v1.65,2,FAIL,f72009be67dbf827,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 40 20 10,3.2,,ALERT@342,ALERT@368,ALERT@339
+real_flat,v1.65,3,FAIL,cc4e3120172d5979,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@323,ALERT@328
+real_trees,v1.69,1,FAIL,7ae895ac2cd2d62a,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.0,,go-around,200 100,2.2,,land,200 100 50 30 10,3.0,,-,-,-
+real_trees,v1.69,2,PASS,dc214a387d977d26,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.2,,go-around,200 100,1.6,,land,200 100 50 30 10,3.2,,-,-,-
+real_trees,v1.69,3,FAIL,15d1237186a16b58,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_trees,v1.65,1,FAIL,d38ee2b56906120b,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.0,,go-around,200 100,2.2,,land,200 100 50 40 20 10,3.0,,ALERT@354,ALERT@354,ALERT@354
+real_trees,v1.65,2,FAIL,741f9656177d15cd,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.2,,go-around,200 100,1.6,,land,200 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@339
+real_trees,v1.65,3,FAIL,e34a42644a53f217,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@323,ALERT@343
+real_trees_solid,v1.69,1,FAIL,e01e982f5fe95d8c,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.0,,go-around,200 100,2.2,,land,200 100 50 30 10,3.0,,-,-,-
+real_trees_solid,v1.69,2,FAIL,5647a2709e88dfb5,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.2,,go-around,200 100,1.6,,land,200 100 50 30 10,3.2,,-,-,-
+real_trees_solid,v1.69,3,FAIL,70cd508a76da98f1,1,1,0,0,,13,,0,0,land,200 200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_trees_solid,v1.65,1,FAIL,f6f0b6d8ec5131a1,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.0,,go-around,200 100,2.2,,land,200 100 50 40 20 10,3.0,,ALERT@354,ALERT@355,ALERT@354
+real_trees_solid,v1.65,2,FAIL,5e1733e7366236ba,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.2,,go-around,200 100,1.6,,land,200 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@339
+real_trees_solid,v1.65,3,FAIL,ddf7960d72f179ac,1,5,0,0,,15,please reset on ground,0,0,land,200 200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@323,ALERT@330
+real_road_fence_berm,v1.69,1,FAIL,9449ed02113095bc,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 30 10,3.0,,-,-,-
+real_road_fence_berm,v1.69,2,PASS,c06191730f95a54c,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 30 10,3.2,,-,-,-
+real_road_fence_berm,v1.69,3,PASS,9f2b56d8186af4ee,1,1,0,0,,13,,0,0,land,200 100 50 30 10,3.4,,go-around,300 200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_road_fence_berm,v1.65,1,FAIL,dfce0a76b2fe9296,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 40 20 10,3.0,,ALERT@354,ALERT@354,ALERT@354
+real_road_fence_berm,v1.65,2,FAIL,e47de4f763835180,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@340
+real_road_fence_berm,v1.65,3,FAIL,c301fb0f6f4d49b7,1,5,0,0,,15,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,300 200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@311,ALERT@330
+real_rolling,v1.69,1,PASS,cbf4840fc87e0526,1,0,0,0,,14,,0,0,land,200 100 50 30 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 30 10,3.0,,-,-,-
+real_rolling,v1.69,2,FAIL,631535a0766df882,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 30 10,3.2,,-,-,-
+real_rolling,v1.69,3,FAIL,5e519a94a4b975c4,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_rolling,v1.65,1,FAIL,a4fa9683f174cbc0,1,3,0,0,,16,,0,0,land,200 100 50 40 20 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 40 20 10,3.0,,ALERT@354,ALERT@354,ALERT@354
+real_rolling,v1.65,2,FAIL,83c0f5a4335a745e,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@339
+real_rolling,v1.65,3,FAIL,bc51522c40857142,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@324,ALERT@328
+real_valley,v1.69,1,FAIL,e29009071e97b76e,1,0,0,0,,12,,0,0,land,300 100 50 30 10,3.0,,go-around,300 100,2.3,,land,300 100 50 30 10,3.0,,-,-,-
+real_valley,v1.69,2,FAIL,d87391d3c999bb69,1,0,0,0,,12,,0,0,land,300 100 50 30 10,3.2,,go-around,300 100,1.6,,land,300 100 50 30 10,3.2,,-,-,-
+real_valley,v1.69,3,FAIL,69fab138ffb5864b,1,1,0,0,,13,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,300 200 100 50 30 10,3.5,,-,-,-
+real_valley,v1.65,1,FAIL,0334999e243e6877,1,3,0,0,,14,,0,0,land,300 100 50 40 20 10,3.0,,go-around,300 100,2.3,,land,300 100 50 40 20 10,3.0,,ALERT@354,ALERT@354,ALERT@354
+real_valley,v1.65,2,FAIL,778c2f504917efe1,1,3,0,0,,14,,0,0,land,300 100 50 40 20 10,3.2,,go-around,300 100,1.6,,land,300 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@339
+real_valley,v1.65,3,FAIL,606ec7e3217d499a,1,5,0,0,,15,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,300 200 100 50 40 20 10,3.5,,ALERT@313,ALERT@303,ALERT@328
+real_rising,v1.69,1,FAIL,83686f4a330af33b,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 30 10,3.0,,-,-,-
+real_rising,v1.69,2,FAIL,e3d8a51bcb234412,1,0,0,0,,15,,0,0,land,300 200 100 50 30 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 30 10,3.2,,-,-,-
+real_rising,v1.69,3,PASS,e9b2fc1d7ef64ef9,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_rising,v1.65,1,FAIL,73f6077cf0260e5c,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.0,,go-around,300 200 100,2.2,,land,300 200 100 50 40 20 10,3.0,,ALERT@354,ALERT@355,ALERT@354
+real_rising,v1.65,2,FAIL,ceaf873d21bfbd27,1,3,0,0,,17,,0,0,land,300 200 100 50 40 20 10,3.2,,go-around,300 200 100,1.6,,land,300 200 100 50 40 20 10,3.2,,ALERT@342,ALERT@365,ALERT@351
+real_rising,v1.65,3,FAIL,3d374d64878f15bc,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@311,ALERT@328
+real_mixed,v1.69,1,FAIL,5f36da1e80ac3bcd,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.0,,go-around,200 100,2.2,,land,200 100 50 30 10,3.0,,-,-,-
+real_mixed,v1.69,2,FAIL,20437aec30114acb,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.2,,go-around,200 100,1.6,,land,200 100 50 30 10,3.2,,-,-,-
+real_mixed,v1.69,3,FAIL,c2df24482bf7f70d,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_mixed,v1.65,1,FAIL,46eec136b35a2592,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.0,,go-around,200 100,2.2,,land,200 100 50 40 20 10,3.0,,ALERT@354,ALERT@354,ALERT@354
+real_mixed,v1.65,2,FAIL,19e08f25810ae616,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.2,,go-around,200 100,1.6,,land,200 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@339
+real_mixed,v1.65,3,FAIL,b71c9fe3adfd4acf,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.6,,ALERT@313,ALERT@311,ALERT@342
+real_fast_mixed,v1.69,1,FAIL,6d22c4df7520f6ea,1,0,0,0,,10,,0,0,land,300 100 50 30 10,3.0,,go-around,100,2.3,,land,100 50 30 10,3.1,,-,-,-
+real_fast_mixed,v1.69,2,FAIL,586c5ced47fe2a79,1,3,0,0,,10,,0,0,land,100 50 30 10,3.2,ALERT@171,go-around,100,1.6,ALERT@169,land,300 100 50 30 10,3.2,ALERT@170,-,-,-
+real_fast_mixed,v1.69,3,FAIL,dcf18b15ead871aa,1,4,0,0,,9,,0,0,land,100 50 30 10,3.4,ALERT@171,go-around,100,1.0,ALERT@172,land,100 50 30 10,3.5,ALERT@164,-,-,-
+real_fast_mixed,v1.65,1,FAIL,d5e0cb4dc932658c,1,6,0,0,,12,,0,0,land,300 100 50 40 20 10,3.0,ALERT@177,go-around,100,2.3,ALERT@176,land,100 50 40 20 10,3.1,ALERT@176,ALERT@354,ALERT@353,ALERT@354
+real_fast_mixed,v1.65,2,FAIL,b05a955bd161e7b8,1,6,0,0,,12,,0,0,land,100 50 40 20 10,3.2,ALERT@171,go-around,100,1.6,ALERT@169,land,300 100 50 40 20 10,3.2,ALERT@170,ALERT@338,ALERT@339,ALERT@334
+real_fast_mixed,v1.65,3,FAIL,cd2aa9b6fc2e5d8c,1,8,0,0,,11,please reset on ground,0,0,land,100 50 40 20 10,3.4,ALERT@171,go-around,100,1.0,ALERT@172,land,100 50 40 20 10,3.5,ALERT@164,ALERT@310,ALERT@303,ALERT@325
+real_steep_mixed,v1.69,1,FAIL,79e1eb88136e6ab7,1,0,0,0,,10,,0,0,land,200 100 10,1.4,,go-around,200 100 40 10,2.1,,land,200 100 10,1.5,,-,-,-
+real_steep_mixed,v1.69,2,PASS,351926802b180302,1,0,0,0,,12,,0,0,land,200 100 10,1.5,,go-around,200 100 50 30 20,2.7,,land,200 100 40 10,1.5,,-,-,-
+real_steep_mixed,v1.69,3,PASS,bc2a98483f214bae,1,1,0,0,,12,,0,0,land,200 100 40 10,1.6,,go-around,200 100 50 40,2.1,,land,200 100 40 10,1.6,,-,-,-
+real_steep_mixed,v1.65,1,FAIL,4f494e5fa48dce39,1,3,0,0,,13,,0,0,land,200 100 40 10,1.4,,go-around,200 100 50 30 10,2.1,,land,200 100 50 10,1.5,,ALERT@354,ALERT@354,ALERT@355
+real_steep_mixed,v1.65,2,FAIL,1b307eb0faf7ee68,1,3,0,0,,14,,0,0,land,200 100 50 10,1.5,,go-around,200 100 50 40 30 20,2.7,,land,200 100 50 10,1.5,,ALERT@342,ALERT@367,ALERT@343
+real_steep_mixed,v1.65,3,FAIL,4f25600c2a38c459,1,5,0,0,,13,please reset on ground,0,0,land,200 100 50 10,1.6,,go-around,200 100 50 40,2.1,,land,200 100 50 20 10,1.6,,ALERT@313,ALERT@332,ALERT@312
+real_low_turn_mixed,v1.69,1,FAIL,0e6c0d3893662b2b,1,0,0,0,,12,,0,0,land,200 100 50 30 10,2.9,,go-around,200 100,2.2,,land,200 100 50 30 10,2.9,,-,-,-
+real_low_turn_mixed,v1.69,2,PASS,41577cc3f649180e,1,0,0,0,,12,,0,0,land,200 100 50 30 10,3.2,,go-around,200 100,1.6,,land,200 100 50 30 10,3.2,,-,-,-
+real_low_turn_mixed,v1.69,3,FAIL,4e7917a997423646,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_low_turn_mixed,v1.65,1,FAIL,b9f65e90d63dd10d,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,2.9,,go-around,200 100,2.2,,land,200 100 50 40 20 10,2.9,,ALERT@354,ALERT@354,ALERT@354
+real_low_turn_mixed,v1.65,2,FAIL,09c3012714a592e6,1,3,0,0,,14,,0,0,land,200 100 50 40 20 10,3.2,,go-around,200 100,1.6,,land,200 100 50 40 20 10,3.2,,ALERT@342,ALERT@367,ALERT@339
+real_low_turn_mixed,v1.65,3,FAIL,a4f8ecd27ff53362,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@321,ALERT@340
+real_rough_mixed,v1.69,1,FAIL,b1c79b99602dade8,1,0,0,0,,12,,0,0,land,200 100 50 30 10,2.8,,go-around,200 100,2.4,,land,200 100 50 30 10,3.1,,-,-,
+real_rough_mixed,v1.69,2,FAIL,6902112f284e25eb,1,0,0,0,,13,,0,0,land,200 100 50 30 10,3.2,,go-around,300 200 100,1.7,,land,200 100 50 30 10,3.2,,-,-,-
+real_rough_mixed,v1.69,3,FAIL,cd586059048dffd8,1,1,0,0,,12,,0,0,land,200 100 50 30 10,3.4,,go-around,200 100,1.0,,land,200 100 50 30 10,3.5,,-,-,-
+real_rough_mixed,v1.65,1,FAIL,b8f7fc1a76c8c460,1,3,0,0,,13,,0,0,land,200 100 50 40 20 10,2.8,,go-around,200 100,2.4,,land,200 100 50 30 10,3.1,,ALERT@359,ALERT@347,
+real_rough_mixed,v1.65,2,FAIL,ab877550a2b06caf,1,3,0,0,,15,,0,0,land,200 100 50 40 20 10,3.2,,go-around,300 200 100,1.7,,land,200 100 50 40 20 10,3.2,,ALERT@343,ALERT@367,ALERT@332
+real_rough_mixed,v1.65,3,FAIL,66f4d621ac41dd2a,1,5,0,0,,14,please reset on ground,0,0,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.0,,land,200 100 50 40 20 10,3.5,,ALERT@308,ALERT@309,ALERT@344
+real_audio_clock,v1.69,1,FAIL,5f36da1e80ac3bcd,1,0,0,0,,12,,0,495,land,200 100 50 30 10,3.0,,go-around,200 100,2.2,,land,200 100 50 30 10,3.0,,-,-,-
+real_audio_clock,v1.69,2,FAIL,1276e71a74a4c6dc,1,0,0,0,,11,?,0,761,land,200 100 50 30 10,3.2,,go-around,200 100,0.9,,land,200 100 50 30,2.6,?@227 ?@8,-,-,-
+real_audio_clock,v1.69,3,FAIL,c2df24482bf7f70d,1,1,0,0,,12,,0,641,land,200 100 50 30 10,3.4,,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,,-,-,-
+real_audio_clock,v1.65,1,FAIL,7f62ec8343453e53,1,3,0,0,,14,?,0,495,land,200 100 50 40 20 10,3.0,,go-around,200 100,2.2,,land,200 100 50 40 20 10,3.0,,ALERT@354 ?@362,ALERT@354,ALERT@354
+real_audio_clock,v1.65,2,FAIL,ea9944acebc632c6,1,3,0,0,,13,?,0,761,land,200 100 50 40 20 10,3.2,,go-around,200 100,0.9,,land,200 100 50 40 10,2.6,?@227 ?@8,ALERT@342,ALERT@367,ALERT@339
+real_audio_clock,v1.65,3,FAIL,b71c9fe3adfd4acf,1,5,0,0,,14,please reset on ground,0,641,land,200 100 50 40 20 10,3.4,,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.6,,ALERT@313,ALERT@311,ALERT@342
+real_audio_data,v1.69,1,FAIL,8f9bfe75e5dffc14,1,0,0,0,,12,?,0,299,land,200 100 50 30 10,3.0,,go-around,200 100,2.2,?@428,land,200 100 50 30 10,3.0,?@483,?@955,?@77 ?@249 ?@857,?@89 ?@959
+real_audio_data,v1.69,2,FAIL,5aa869eb1282e447,1,0,0,0,,11,?,0,787,land,200 100 50 30 10,3.2,,go-around,200,1.6,?@616 ?@210 ?@105,land,200 100 50 30 10,3.2,?@952 ?@867 ?@532 ?@71,?@6 ?@583,?@839 ?@910,?@120 ?@149 ?@297 ?@853
+real_audio_data,v1.69,3,FAIL,8889484bd2bbad28,1,1,0,0,,12,?,0,549,land,200 100 50 30 10,3.4,?@885 ?@441,go-around,200 100,1.1,,land,200 100 50 30 10,3.5,?@962 ?@456,-,?@96,?@676 ?@926
+real_audio_data,v1.65,1,FAIL,2e70b386fe0447f4,1,3,0,0,,14,?,0,299,land,200 100 50 40 20 10,3.0,,go-around,200 100,2.2,?@428,land,200 100 50 40 20 10,3.0,?@483,ALERT@354 ?@955,?@77 ?@249 ALERT@354 ?@857,?@89 ALERT@354 ?@959
+real_audio_data,v1.65,2,FAIL,f7590a8069e3fa1d,1,3,0,0,,13,?,0,787,land,200 100 50 40 20 10,3.2,,go-around,200,1.6,?@616 ?@210 ?@105,land,200 100 50 40 20 10,3.2,?@952 ?@867 ?@532 ?@71,?@6 ALERT@342 ?@583,ALERT@367 ?@839 ?@910,?@120 ?@149 ?@297 ALERT@339 ?@853
+real_audio_data,v1.65,3,FAIL,260fb24f67105870,1,5,0,0,,14,? please reset on ground,0,549,land,200 100 50 40 20 10,3.4,?@885 ?@441,go-around,200 100,1.1,,land,200 100 50 40 20 10,3.6,?@962 ?@456,ALERT@313,?@96 ALERT@311,ALERT@342 ?@676 ?@926
+real_power_vib,v1.69,1,FAIL,3a125a4439e1ea59,7,0,0,0,,9,,0,0,land,100 50 30 10,3.0,,go-around,100,2.2,,land,100 50 30 10,3.0,,-,-,-
+real_power_vib,v1.69,2,PASS,a7cf9092d572c826,8,0,0,0,,9,,0,0,land,100 50 30 10,3.2,,go-around,100,1.6,,land,100 50 30 10,3.2,,-,-,-
+real_power_vib,v1.69,3,PASS,5c08de73e33243cd,3,3,0,0,,12,,0,0,land,200 100 50 30 10,3.4,ALERT@440,go-around,200 100,1.1,ALERT@686,land,200 100 50 30 10,3.6,,-,-,-
+real_power_vib,v1.65,1,FAIL,05bb70a20230b82a,7,14,0,0,,11,please reset on ground,0,0,land,100 50 40 20 10,2.7,,go-around,100,1.6,,land,100 50 40 20 10,2.7,ALERT@748 ALERT@714 ALERT@648 ALERT@613 please reset on ground@578,ALERT@354,ALERT@354,ALERT@342 ALERT@360 please reset on ground@377 ALERT@808 ALERT@826 please reset on ground@843
+real_power_vib,v1.65,2,FAIL,86ea1f2e570657c6,8,17,0,0,,11,please reset on ground,0,0,land,100 50 30 20 10,2.6,ALERT@721 ALERT@687 please reset on ground@652 ALERT@442 ALERT@406 please reset on ground@371,go-around,100,1.2,ALERT@623 ALERT@589 please reset on ground@554,land,100 50 40 20 10,3.1,,ALERT@342 ALERT@878 ALERT@905 please reset on ground@931,ALERT@342,ALERT@368
+real_power_vib,v1.65,3,FAIL,470b3603cf0a0ff7,3,9,0,0,,12,please reset on ground,0,0,land,100 50 40 20 10,3.4,ALERT@440 ALERT@406 please reset on ground@372,go-around,100,1.1,ALERT@686 ALERT@651 please reset on ground@617,land,200 100 50 40 20 10,3.5,,ALERT@313,ALERT@321,ALERT@309

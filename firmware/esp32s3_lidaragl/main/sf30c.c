@@ -572,6 +572,10 @@ void sensor_task(void *arg)
                 /*  A condemned drain (often the light-sleep wake edge) keeps
                  *  the box awake until clean drains return (rf_line_suspect). */
                 .line_suspect = rf_line_suspect(&s_rf),
+                /*  ...and condemns again before the line comes clean: steady
+                 *  line errors, so the logic task polls short enough for some
+                 *  drains to survive (v1.69, rf_line_condemning).             */
+                .line_condemning = rf_line_condemning(&s_rf),
                 /*  Track lost, awaiting confirmation: the logic task polls fast
                  *  in this window so an approach re-entering range is believed
                  *  within a fraction of a second (see sm_poll_period_ms).     */

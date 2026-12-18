@@ -758,6 +758,11 @@ bool rf_line_suspect(const range_filter_t *f)
     return (f != NULL) && (f->suspect_polls > 0u);
 }
 
+bool rf_line_condemning(const range_filter_t *f)
+{
+    return (f != NULL) && f->line_condemning;
+}
+
 void rf_push_cm(range_filter_t *f, float cm)
 {
     if (f == NULL) {
@@ -894,12 +899,26 @@ bool rf_finalize(range_filter_t *f, float dt_s, float *range_ft, bool *fresh_val
         }
     }
 
-    /* --- Line suspect (see rf_line_suspect) -----------------------------------
-     *  A condemned drain re-arms the hold; each clean drain pays one back.   */
+    /* --- Line suspect / condemning (see rf_line_suspect, rf_line_condemning) --
+     *  A condemned drain re-arms the hold; each clean drain pays one back.
+     *  Condemned again while the hold is still owed: the line is condemning
+     *  (steady errors, not one wake edge), until the hold is fully paid AND
+     *  the line has been clean for RANGE_CONDEMNING_CLEAR_S (at the short
+     *  condemning poll the drain count alone passes in 0.2 s).              */
     if (f->drain_condemned) {
+        if (f->suspect_polls > 0u) {
+            f->line_condemning = true;
+        }
         f->suspect_polls = (uint32_t)RANGE_NOTRACK_POLLS;
-    } else if (f->suspect_polls > 0u) {
-        f->suspect_polls--;
+        f->clean_s       = 0.0f;
+    } else {
+        if (f->suspect_polls > 0u) {
+            f->suspect_polls--;
+        }
+        f->clean_s = clock_add(f->clean_s, dt_s);
+        if (f->suspect_polls == 0u && f->clean_s >= RANGE_CONDEMNING_CLEAR_S) {
+            f->line_condemning = false;
+        }
     }
     f->drain_condemned = false;
 

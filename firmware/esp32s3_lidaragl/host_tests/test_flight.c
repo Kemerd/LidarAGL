@@ -254,8 +254,8 @@ static void flight_poll(flight_t *fl, float true_agl_ft, float noise_ft)
      *  pass every sortie while flying silent in the aircraft.                */
     fl->t += fl->dt;
     fl->dt = (float)sm_poll_period_ms(out.poll, fl->sm.armed, rf_tracking(&fl->f),
-                                      rf_reacquiring(&fl->f), agl,
-                                      fl->sm.tone_start_ft) / 1000.0f;
+                                      rf_reacquiring(&fl->f), rf_line_condemning(&fl->f),
+                                      agl, fl->sm.tone_start_ft) / 1000.0f;
 }
 
 /**
@@ -981,7 +981,8 @@ static void mx_poll(mx_t *m, float target_rate)
     m->was_armed = m->sm.armed;
 
     uint32_t ms = sm_poll_period_ms(o.poll, m->sm.armed, rf_tracking(&m->f),
-                                    rf_reacquiring(&m->f), agl, m->sm.tone_start_ft);
+                                    rf_reacquiring(&m->f), rf_line_condemning(&m->f),
+                                    agl, m->sm.tone_start_ft);
     m->dt = (float)((ms / 10u) ? (ms / 10u) : 1u) * 0.010f;   /* 100 Hz tick */
 }
 
