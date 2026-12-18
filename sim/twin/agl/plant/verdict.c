@@ -796,12 +796,15 @@ void agl_verdict(tw_plant *pl)
     }
     fprintf(f, "],\n");
     fprintf(f, "  \"wire\": {\"frames\": %llu, \"returns\": %llu, \"erroneous\": %llu, \"lost\": %llu, \"silent\": %llu, "
-               "\"garbage_pairs\": %llu, \"corrupted\": %llu, \"dropped\": %llu, \"sleep_corrupted\": %llu}\n}\n",
+               "\"garbage_pairs\": %llu, \"corrupted\": %llu, \"dropped\": %llu, \"sleep_corrupted\": %llu, "
+               "\"window_echo\": %llu, \"audio_fault_buffers\": %lld}\n}\n",
             (unsigned long long)pl->wire.frames, (unsigned long long)pl->wire.frames_return,
             (unsigned long long)pl->wire.frames_err, (unsigned long long)pl->wire.frames_lost,
             (unsigned long long)pl->wire.frames_silent, (unsigned long long)pl->wire.garb_pairs,
             (unsigned long long)pl->wire.corrupted, (unsigned long long)pl->wire.dropped,
-            (unsigned long long)pl->wire.sleep_corrupted);
+            (unsigned long long)pl->wire.sleep_corrupted,
+            (unsigned long long)pl->wire.frames_echo,    /* card WHY1: readings that carried the window's reflection */
+            (long long)pl->afault.buffers_hit);          /* card SIM2: I2S buffers the audio path's fault muted or garbled */
     fclose(f);
 
     /* ---- the recorder image itself, for tools/flightlog/flightlog.py decode (asked by recorder.dump) -------------- */

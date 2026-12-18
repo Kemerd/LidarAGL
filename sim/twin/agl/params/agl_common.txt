@@ -51,6 +51,32 @@ sleep.corrupt_p = 0 0.02 0.1       # NO SOURCE: bytes corrupted by a light-sleep
 brownout.sensor_restart = 0 1 1    # NO SOURCE: whether the SF30/C restarts in a dip that resets the ESP32-S3 (one rail,
                                    #   D-001; the ESP's brown-out level is 2.7 V on its 3.3 V rail, [REF-006])
 
+# ---- the flight in three dimensions (card SIM2): read always, flown only when a scenario sets geo.enable 1 ---------
+#  Off, the sensor is the vertical beam over one flat surface (above) and none of these numbers is used.
+geo.final_kt = 84                  # docs/aircraft/GLASAIR_III_PROFILE.md Pattern procedure, Final (D-073)
+geo.pattern_kt = 110               # PROFILE Pattern procedure, Downwind (the level legs fly the pattern's speed)
+geo.climb_kt = 113                 # PROFILE Speeds, Vy (take-off climb, go-around, climb after a touch-and-go)
+geo.wind_kt = -10 0 15             # NO SOURCE: headwind component on final and in the climb, kt (- = tailwind)
+geo.aoa_deg = 3 6 9                # NO SOURCE: angle of attack on final at 84 kt (no Glasair III AoA in any source);
+                                   #   other speeds scale it by (84 / V)^2 (lift at constant weight, C_L linear in AoA)
+geo.mount_pitch_deg = -5 0 5       # NO SOURCE: the beam's fore-aft tilt in the airframe: the skin's slope at the hole
+                                   #   and the wing's incidence (the housing axis is perpendicular to the skin it
+                                   #   clamps: cad/lidaragl_housing nut faces flat to the body axis, card WHY1)
+geo.mount_roll_deg = 0 3 6         # NO SOURCE: the beam's lateral tilt (the skin's slope across the wing, dihedral)
+geo.bank_deg = 15 25 35            # NO SOURCE: bank in the base-to-final turn
+geo.turn_end_ft = 300 500 700      # NO SOURCE: true height where the turn to final is rolled out (the profile's
+                                   #   pattern turns level at 1000 ft; a descending turn rolls out lower)
+geo.roll_dps = 5 10 15             # NO SOURCE: roll rate into and out of the turn
+geo.turb_deg = 0 1.5 3             # NO SOURCE: attitude turbulence (pitch and roll), 1 sigma
+geo.turb_tau_s = 0.5 1 2           # NO SOURCE: its correlation time
+geo.gust_ft = 0 1.5 3              # NO SOURCE: vertical gust displacement of the flight path, 1 sigma (faded out
+                                   #   below 20 ft)
+geo.gust_tau_s = 1 2 4             # NO SOURCE: its correlation time
+
+# ---- the audio path (card SIM2): used only when a scenario sets audio.fault_kind --------------------------------------
+audio.recover_ms = 1 20 100        # NO SOURCE: the PCM5102A's power-up sequence after its clocks return from a fault
+                                   #   ([REF-005] p33 11.5.2 says it runs; no duration is given)
+
 # ---- the judge -----------------------------------------------------------------------------------------------------------
 judge.logic_tick_ms = 20           # app_main.c:863 logic task tick (T_late, T1's derivation)
 judge.i2s_buf_frames = 240         # IDF I2S_CHANNEL_DEFAULT_CONFIG dma_frame_num (fwhost README; T_late)

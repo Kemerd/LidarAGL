@@ -22,6 +22,12 @@ sim/twin/agl/
   sortie/scenarios/catalogue.json  the T3 sortie (tools/make_sortie.py): one Glasair III flight, v1.66 and v1.65
   sortie/params/                   the sortie's params: each includes the matching file in params/
   tools/sortie_report.py           a sortie run folder -> graphs, per-approach rung tables, approach audio
+  plant/geometry.c, geometry.h     the 3-D beam (card SIM2): attitude + mount -> beam, ray cast to the terrain, Lambert
+  plant/tests/test_geometry.c      self-check of the geometry (built with the module: test_agl_geometry.exe)
+  realistic/                       "realistic approaches" (tools/make_realistic.py): the 3-D flight over terrain,
+                                   both builds (this tree, v1.65 as flown); params/ includes the shared files
+  why/                             card WHY1's hypotheses (tools/make_why.py): the silent approaches of the flown v1.65
+  tools/why_report.py              a run folder -> per-approach numbers, per-climb words, alerts (runs.csv, summary.csv)
 sim/rigs/agl.json, agl_sleep1.json        the two rigs (plant agl, 19 scenarios each)
 sim/sessions/agl_nominal_flare*.json      a session per build for the viewer
 .nihil/extensions/agl-catalogue/          the CI tests extension (group twin_agl)
@@ -152,3 +158,58 @@ Unsourced numbers, flown at three values each. Every one is an open bench item:
 | `sleep.corrupt_p` | 0 / 0.02 / 0.1 | bytes corrupted by a light-sleep wake edge | sleep1 builds |
 | `brownout.sensor_restart` | 0 / 1 / 1 | whether the SF30/C restarts in a dip that resets the ESP32-S3 | `brownout_*` |
 | `sensor.mount_ft` | 3.0 ft | the measured belly height of the sensor (MOUNT_OFFSET_FALLBACK_FT stands in) | every height |
+| `geo.wind_kt` | -10 / 0 / 15 kt | the headwind component on the owner's finals (- = tailwind) | `realistic/`, `why_real_*` |
+| `geo.aoa_deg` | 3 / 6 / 9 deg | the Glasair III's angle of attack on final at 84 kt (no source has it) | every 3-D flight |
+| `geo.mount_pitch_deg`, `geo.mount_roll_deg` | -5 / 0 / 5, 0 / 3 / 6 deg | the skin's slope at the housing's hole and the wing's incidence (the housing axis is perpendicular to the skin) | every 3-D flight |
+| `geo.bank_deg`, `geo.turn_end_ft`, `geo.roll_dps` | 15 / 25 / 35 deg, 300 / 500 / 700 ft, 5 / 10 / 15 deg/s | how the owner flies the turn to final | every 3-D flight |
+| `geo.turb_deg`, `geo.turb_tau_s`, `geo.gust_ft`, `geo.gust_tau_s` | 0 / 1.5 / 3 deg, 0.5 / 1 / 2 s, 0 / 1.5 / 3 ft, 1 / 2 / 4 s | turbulence on the owner's approaches (flight data: an IMU log) | every 3-D flight |
+| `audio.recover_ms` | 1 / 20 / 100 ms | the PCM5102A's power-up sequence after a clock fault ([REF-005] p33 says it runs, not how long) | `audio.fault_kind 1` |
+
+## The 3-D flight (card SIM2)
+
+The original sensor model is a vertical beam over one flat floor: range = wheel height + mount. Real flight is not
+that, so the plant can fly the beam in three dimensions instead. A scenario switches it on with `geo.enable 1` (before
+the first step). Off, nothing below is read and every run is the original model: the catalogue's and the sortie's
+trace hashes did not move when it was added (`docs/data/silent_approach/2026-12-17/compare_*`).
+
+What it models (`plant/geometry.c`, `plant/plant.c` "The flight in three dimensions"):
+
+| Piece | Model | Source |
+|---|---|---|
+| Along-track motion | groundspeed = the phase's airspeed less the headwind (final and climbs fly into the wind, the level legs take the airspeed); a final starts its position at the planned touchdown point's distance (the straight path at the phase's sink), so terrain features sit at the same place before the runway on every approach; the spot does not move on the ground | airspeeds `geo.final_kt` 84, `geo.pattern_kt` 110, `geo.climb_kt` 113: docs/aircraft/GLASAIR_III_PROFILE.md (D-073); wind NO SOURCE |
+| Pitch | flight-path angle (true vertical speed over the airspeed) + angle of attack + turbulence; the angle of attack scales from the final's with (84 / V)^2; level on the ground. So the airframe is nose-down on a 2000 ft/min final (path about -13 deg) and rotates nose-up through the flare and the go-around | lift L = 1/2 rho V^2 S C_L at constant weight, C_L linear in AoA (derived); AoA NO SOURCE |
+| Bank | rolled into `geo.bank_deg` while descending above `geo.turn_end_ft`, wings level otherwise, at `geo.roll_dps` | NO SOURCE |
+| Turbulence | pitch and roll: two first-order random processes (`geo.turb_deg`, `geo.turb_tau_s`); vertical gusts: a displacement of the flight path (`geo.gust_ft`, `geo.gust_tau_s`; a first-order random process smoothed by a lag of the same time constant, so the path's vertical speed stays bounded) added to the TRUE height (the judge sees it too), faded out below 20 ft and absent on the ground; the pitch takes the phase program's vertical speed, not the gust's | NO SOURCE |
+| The beam | down the housing axis, tilted in the airframe by `geo.mount_pitch_deg` (forward +) and `geo.mount_roll_deg` (right +); a right bank turns the belly, and the beam, to the left | the housing axis is perpendicular to the skin it clamps (cad/lidaragl_housing, card WHY1); the tilts NO SOURCE |
+| Range | the slant range along the beam to the terrain (a ray march and bisection): h / cos(tilt) over flat ground. The firmware does no tilt correction (AGL = range - ground reference), so a tilted beam reads HIGH and the callouts come late in true height | geometry |
+| Reach | the rated reach x sqrt(reflectance x cos incidence): Lambert's cosine law in the lidar range equation, P ~ rho cos(i) / R^2 | [REF-001] p8 (100 m on 70 % albedo); Lambert (derived) |
+| Terrain | flat runway-level ground plus up to four features under the approach, `terrain.f<N>.kind/x0/x1/h/a/p` (x in ft from the planned touchdown point, negative before it): 1 block (a berm, a fence, a solid tree line), 2 canopy (top h, depth a, a gap to the ground with chance p; last-return mode sees through foliage, [REF-001] p22), 3 rolling (amplitude h, wavelength a), 4 step (the ground h ft up or down), 5 dark (reflectance p) | every height and position NO SOURCE (make_realistic.py TERRAINS) |
+
+Faults from vibration (each off until a scenario sets it):
+
+| Key | Model | Source |
+|---|---|---|
+| `audio.fault_kind` 1, `audio.good_mean_s`, `audio.bad_mean_s` | an intermittent I2S clock (BCK/LRCK): a two-state process (good, broken) with exponential holding times; while broken and for `audio.recover_ms` after, the DAC's output is bipolar zero | [REF-005] p15 9.3.2.1 (LRCK/BCK invalid > 4 LRCK: outputs forced to bipolar zero until resync), p28 11.2 (clock error: attenuate, then hard mute), p33 11.5.2 (clock error or halt: standby; power-up sequence when the clocks return); the rates NO SOURCE |
+| `audio.fault_kind` 2 | an intermittent I2S data line (DIN): the clocks run, every sample played while broken is garbled | the rates NO SOURCE |
+| `vib.brownout_hz` | brown-out resets at random while airborne (a loose supply lead) | NO SOURCE |
+| `fault.byte_loss`, `fault.garbage` (existing) | bytes lost or corrupted on the sensor line | the T2 catalogue's line faults |
+| `window.echo_p`, `window.echo_cm`, `window.echo_first` | the housing's diffuse scatter read as a distance when the ground gives no return (last-return mode), or also over a ground farther than 5 m (first-return mode) | [REF-001] p22 (window reflections, first/last pulse, 5 m separation), p19 (a recess: false short readings); the housing tilts its window 7.0 deg so the mirror reflection misses the receiver (cad/lidaragl_housing) |
+| `cfg.posrate`, `cfg.audio_mode`, `cfg.start_alt_ft`, `cfg.gear_check_ft` | the pilot's saved settings written into the NVS the ramp boot leaves (config.h NVS_KEY_*, the same keys in v1.65 and this tree) | config.h |
+
+What the 3-D flight does not model: yaw and the cross-track offset of the spot (the terrain varies along the track
+only), the sensor's position on the airframe relative to the wheels as the airframe pitches, terrain off the approach
+path (the climbs and the pattern fly over flat ground), the wind's change with height, the aircraft's own response to
+a gust (the gust moves the path, the phase program does not react).
+
+Run the realistic family (both builds, seeds 1-3) and the geometry self-check:
+
+```
+python -I sim/twin/agl/tools/make_realistic.py
+nihil scenarios generate sim/twin/agl/realistic/scenarios/catalogue.json
+python -I sim/twin/agl/tools/run_catalogue.py --folder sim/twin/agl/realistic --out <run dir> --jobs 8
+python -I sim/twin/agl/tools/why_report.py --run <run dir> --out <results dir>
+.nihil\build\module\test_agl_geometry.exe
+```
+Each run of a 3-D flight also writes `<stem>.geo.csv` beside its trace (every 100 ms: true height, along-track
+position, pitch, roll, bank, slant range, reach, whether the beam met the terrain, the spot's position, the gust); it
+is not part of the trace or its hash.

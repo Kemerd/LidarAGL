@@ -13,9 +13,11 @@
  *     listener   the I2S output taken apart into words and tone (judge.h)
  *     verdict    every word, the tone, the alert and the flight recorder judged against the truth (verdict.c)
  *
- * What it does not model (stated, never filled in): the aircraft's pitch and the slant it adds to the range, terrain
- * other than one flat surface with a reach, the sensor's commands from the box (bytes the box sends are counted and
- * dropped), the supply's own waveform, the audio panel and headset after the DAC.
+ * What it does not model (stated, never filled in): the aircraft's attitude as a flown quantity (a beam tilt is a
+ * number a scenario sets, sensor.tilt_deg, at a time; card WHY1), terrain other than one flat surface with a reach, the
+ * sensor's commands from the box (bytes the box sends are counted and dropped, so the #S return-mode command lands
+ * only as the scenario's window.echo_first says), the window's optics beyond a reflection of a set chance and
+ * distance (window.echo_*), the supply's own waveform, the audio panel and headset after the DAC.
  */
 #ifndef AGL_PLANT_H
 #define AGL_PLANT_H
@@ -25,6 +27,7 @@
 
 #include "agl_fw_api.h"
 #include "aircraft.h"
+#include "geometry.h"
 #include "hil_twin/params.h"
 #include "hil_twin/plant_if.h"
 #include "hil_twin/rng.h"
@@ -99,6 +102,63 @@ typedef struct {
 /** @brief Corner-ranged parameter: the seed picks low, nominal or high. */
 typedef struct { double lo, nom, hi; } agl_corner_t;
 
+/**
+ * @brief The flight in three dimensions (card SIM2): kinematics, attitude, the beam on the airframe, the terrain.
+ * @details Off (enable 0) the plant never reads it and every run is the vertical beam over a flat surface. On, the
+ *          sensor's reading is the slant range along the beam to the terrain (geometry.h) and the truth's height
+ *          carries the vertical gusts. Every parameter is in params/agl_common.txt with its source or as a NO SOURCE
+ *          triple; a scenario may override any of them (geo.*, terrain.f<N>.*).
+ */
+typedef struct {
+    int    enable;            /**< 1: the 3-D flight is flown (set before the first step)                    */
+    /* ---- parameters ---------------------------------------------------------------------------------------- */
+    double final_kt;          /**< airspeed on final, kt (PROFILE Pattern procedure, Final)                 */
+    double pattern_kt;        /**< airspeed on the level legs, kt (PROFILE Downwind)                          */
+    double climb_kt;          /**< airspeed in a climb, kt (PROFILE Vy)                                        */
+    double wind_kt;           /**< headwind component on final and in the climb, kt (- tailwind)             */
+    double aoa_deg;           /**< angle of attack on final, deg                                               */
+    double mount_pitch_deg;   /**< the beam's tilt in the airframe, forward +, deg                             */
+    double mount_roll_deg;    /**< ... to the right +, deg                                                     */
+    double bank_deg;          /**< bank in the turn to final, deg                                              */
+    double turn_end_ft;       /**< true height where the turn to final is rolled out, ft                       */
+    double roll_dps;          /**< roll rate into and out of the turn, deg/s                                   */
+    double turb_deg;          /**< attitude turbulence (pitch and roll), 1 sigma, deg                          */
+    double turb_tau_s;        /**< its correlation time, s                                                     */
+    double gust_ft;           /**< vertical gust displacement of the flight path, 1 sigma, ft                  */
+    double gust_tau_s;        /**< its correlation time, s                                                     */
+    agl_terrain_t terrain;    /**< what stands under the approach (x < 0 before the touchdown point)          */
+    /* ---- state ---------------------------------------------------------------------------------------------- */
+    double t;                 /**< time the state is at, s                                                     */
+    double x_ft;              /**< along-track position from the current approach's touchdown point, ft      */
+    int    phase;             /**< aircraft phase index last seen (a new DESCEND restarts x)                  */
+    double bank;              /**< current bank, deg                                                           */
+    double tp, tr;            /**< current pitch and roll turbulence, deg                                      */
+    double gust, gust_raw;    /**< current vertical gust displacement, ft, and the unsmoothed process under it */
+    double pitch, roll;       /**< attitude at the last reading, deg                                           */
+    double spot_x, range_ft, reach_ft; /**< the last reading's spot, slant range and reach                    */
+    int    hit;               /**< the last reading met the terrain within the search                         */
+    tw_rng rng_turb, rng_gust, rng_canopy;
+    FILE  *log;               /**< <stem>.geo.csv: the beam every 100 ms (not part of the trace or its hash) */
+} agl_flight_t;
+
+/**
+ * @brief Vibration on the audio path (card SIM2): an intermittent I2S clock or data line, as a two-state process.
+ * @details kind 1: a clock fault: the PCM5102A forces its outputs to bipolar zero until it resynchronises
+ *          ([REF-005] p15 9.3.2.1) and restarts from standby when the clocks return ([REF-005] p33 11.5.2), after
+ *          recover_ms. kind 2: a data (DIN) fault: the samples it receives are garbled. 0: off.
+ */
+typedef struct {
+    int    kind;              /**< 0 off, 1 clock fault (mute), 2 data fault (garble)                          */
+    double good_mean_s;       /**< mean time the line is good, s                                               */
+    double bad_mean_s;        /**< mean time it is broken, s                                                   */
+    double recover_ms;        /**< the DAC's restart after its clocks return, ms                               */
+    int    bad;               /**< the line is broken now                                                      */
+    double mute_until;        /**< plant time the DAC stays muted until, s                                     */
+    double t_next;            /**< plant time of the next state change, s                                      */
+    int64_t buffers_hit;      /**< I2S buffers the fault touched                                               */
+    tw_rng rng;
+} agl_audio_fault_t;
+
 /** @brief The plant. */
 typedef struct tw_plant {
     double   t, dt;
@@ -118,6 +178,12 @@ typedef struct tw_plant {
     int                  box_on;     /**< the box has power                         */
     double               fw_t0;      /**< plant time of the box's power-on, s       */
     double               prior_boot_s;/**< a ramp boot before the run, for NVS     */
+    /* The pilot's saved settings, written into the NVS the ramp boot leaves (card WHY1; config.h NVS_KEY_*, the
+     * same keys in v1.65 and this tree). -1: not set, the unit keeps the menu defaults (key absent). */
+    int                  cfg_posrate;      /**< "posrate" u8: positive-rate callout 0/1              */
+    int                  cfg_audio_mode;   /**< "audiocfg" u8: AUDIO_MODE_* 0..3 (3 = tone only)       */
+    int                  cfg_start_alt_ft; /**< "startalt" u16: callout start-altitude cap, ft         */
+    int                  cfg_gear_check_ft;/**< "gearchk" u16: gear-check altitude, ft (0 off)         */
     int                  in_prior;   /**< 1 while that ramp boot runs               */
     int                  box_ready;  /**< current boot is past "running"            */
     agl_boot_t           boots[AGL_MAX_BOOTS];
@@ -132,6 +198,10 @@ typedef struct tw_plant {
 
     /* ---- the world -------------------------------------------------------------- */
     agl_ac_t     ac;
+    agl_flight_t fl;                 /**< the 3-D flight (card SIM2), off unless geo.enable          */
+    agl_audio_fault_t afault;        /**< the audio path's fault (card SIM2), off unless audio.fault_kind */
+    double       vib_brownout_hz;    /**< random brown-outs per second while airborne (card SIM2), 0 off */
+    tw_rng       rng_vib;
     agl_wire_t   wire;
     agl_wire_t   wire_prior;         /**< the ramp boot's sensor                     */
     float       *hist_h, *hist_v;    /**< truth at every aircraft step               */

@@ -31,6 +31,33 @@
  *            - unplugged / unpowered: no bytes at all; when power returns the
  *              sensor is silent for its start-up delay first.
  *
+ *          The flight in three dimensions and the housing (cards SIM2, WHY1; all
+ *          off unless a scenario sets them, so a run that does not set them is
+ *          unchanged):
+ *            - the beam's geometry: with a range callback set (the plant's 3-D
+ *              flight, geometry.h) the reading is the slant range along the beam
+ *              fixed to the banked, pitched airframe to the terrain under it, and
+ *              the reach there is the rated reach x sqrt(reflectance x cos
+ *              incidence) (Lambert); without it, the vertical beam over a flat
+ *              surface: range = height + mount, reach = reach_ft;
+ *            - window echo: light from the outgoing pulse scattered back into
+ *              the receiver by the housing ([REF-001] p22: "a glass window ...
+ *              will reflect some laser energy back toward the receiver,
+ *              potentially resulting in false readings"; p19: a recess causes
+ *              "false readings in short-range distances (side lobes)"). The flown
+ *              housing tilts its acrylic window 7.0 deg to the beam (cad/
+ *              lidaragl_housing: lens seat, gasket and compressor face normals
+ *              (0.122, 0, -0.993) against the body axis), so the MIRROR reflection
+ *              returns 14 deg off axis onto the unit's wall by design; what is
+ *              left is diffuse scatter (dirt, scratches, water, insects on the
+ *              acrylic, the wall that mirror light lands on). With a chance echo_p
+ *              per reading the sensor reports that scatter, at echo_cm, instead
+ *              of what it would otherwise send: in last-return mode only when the
+ *              ground gives no return (the housing is then the farthest target),
+ *              in first-return mode also when the ground is farther than the
+ *              pulse separation the sensor resolves (about 5 m, [REF-001] p22:
+ *              nearer targets merge into one return).
+ *
  *          The host pulls bytes one at a time (fwhost_world_t.uart_rx_next)
  *          and has no way to be told "nothing yet, ask again": a "false" ends
  *          the wire for good. While the sensor is silent the line therefore
@@ -74,6 +101,11 @@ typedef struct {
     double   garb_hi_cm;      /**< inserted distances, high, cm               */
     double   sleep_corrupt_p; /**< chance a byte arriving in light sleep is corrupted */
 
+    /* ---- the housing's window (card WHY1; 0 = absent) ------------------------ */
+    double   echo_p;          /**< chance a reading reports the window's reflection */
+    int      echo_cm;         /**< the distance that reflection reads as, cm   */
+    int      echo_first;      /**< 1: first-return mode, 0: last-return mode   */
+
     /* ---- environment and faults (settable) -------------------------------- */
     double   reach_ft;        /**< range beyond which the surface returns nothing */
     int      blind;           /**< 1: no return at all                         */
@@ -87,6 +119,9 @@ typedef struct {
     /* ---- generator state ------------------------------------------------------ */
     agl_height_fn height;
     void         *height_ctx;
+    /** Card SIM2: the 3-D beam. When set, called (with height_ctx) instead of height for every reading: returns 1
+     *  with the slant range to the terrain and the reach there, or 0 when the beam meets nothing within the search. */
+    int (*range)(void *ctx, double t_s, double *range_ft, double *reach_ft);
     double        t_origin_ns;/**< plant ns of frame 0 (the last power-up)      */
     int64_t       k_next;     /**< next frame index from the origin            */
     int           fail_run;   /**< consecutive no-return readings               */
@@ -96,7 +131,7 @@ typedef struct {
     int           q_head, q_len;
     uint64_t      last_out_ns;/**< latest start handed out (plant ns)            */
 
-    tw_rng rng_noise, rng_lost, rng_garb, rng_loss, rng_ragged, rng_sleep;
+    tw_rng rng_noise, rng_lost, rng_garb, rng_loss, rng_ragged, rng_sleep, rng_echo;
 
     /* ---- truth of what was put on the wire (for the judge) -------------------- */
     double t_last_return;     /**< plant time of the last real return frame, s  */
@@ -105,6 +140,7 @@ typedef struct {
     int    dark_injected;     /**< the current dark run began under an injected fault */
     uint64_t frames, frames_return, frames_err, frames_lost, frames_silent;
     uint64_t garb_pairs, corrupted, dropped, filler, sleep_corrupted;
+    uint64_t frames_echo;     /**< readings that carried the window's reflection */
 
     /** Called for every frame slot with the plant time and what it carried:
      *  1 return, 0 no return or silent; injected says a fault caused it. */

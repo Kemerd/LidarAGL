@@ -13,6 +13,11 @@
 /** @brief Largest value the 14-bit "Distance over Serial" field can carry. */
 #define WIRE_MAX_CODE 16383
 
+/** @brief Nearest separation at which the sensor tells two targets apart, ft: "objects must be separated by
+ *         approximately five meters or more for separate return signals to be recognized" ([REF-001] p22, 8.1);
+ *         5 m = 16.4 ft. A window echo and a ground nearer than this merge into one return (the ground's). */
+#define PULSE_SEP_FT (5.0 / 0.3048)
+
 /* Stream ids: one independent noise stream per source (CODING_RULES). */
 enum {
     STREAM_NOISE  = 101,
@@ -20,7 +25,8 @@ enum {
     STREAM_GARB   = 103,
     STREAM_LOSS   = 104,
     STREAM_RAGGED = 105,
-    STREAM_SLEEP  = 106
+    STREAM_SLEEP  = 106,
+    STREAM_ECHO   = 107    /* the window echo (card WHY1): its own stream, so the others draw as before */
 };
 
 /** @brief One 8N1 symbol at @p baud, rounded up to whole ns as the host does. */
@@ -41,6 +47,7 @@ void agl_wire_reset(agl_wire_t *w, uint64_t seed)
     tw_rng_seed(&w->rng_loss, seed, STREAM_LOSS);
     tw_rng_seed(&w->rng_ragged, seed, STREAM_RAGGED);
     tw_rng_seed(&w->rng_sleep, seed, STREAM_SLEEP);
+    tw_rng_seed(&w->rng_echo, seed, STREAM_ECHO);
     w->t_origin_ns   = 0.0;
     w->k_next        = 0;
     w->fail_run      = 0;
@@ -140,19 +147,47 @@ static void gen_frame(agl_wire_t *w)
     }
 
     /* ---- the reading ------------------------------------------------------- */
-    double h        = w->height(w->height_ctx, t_s);
-    double range_ft = h + w->mount_ft;
-    int has_return  = !w->blind && range_ft * FT_TO_CM <= (double)w->max_cm && range_ft <= w->reach_ft;
-    if (has_return && w->ragged_ft > 0.0 && range_ft > w->reach_ft - w->ragged_ft) {
+    double range_ft = 0.0, reach_ft = 0.0;
+    int surface = 1;
+    if (w->range != NULL) {
+        /* The 3-D flight (card SIM2): the slant range along the beam to the terrain, and the reach there. */
+        surface = w->range(w->height_ctx, t_s, &range_ft, &reach_ft);
+    } else {
+        /* The vertical beam over one flat surface (the original plant, unchanged). */
+        double h = w->height(w->height_ctx, t_s);
+        range_ft = h + w->mount_ft;
+        reach_ft = w->reach_ft;
+    }
+    int has_return  = surface && !w->blind && range_ft * FT_TO_CM <= (double)w->max_cm && range_ft <= reach_ft;
+    if (has_return && w->ragged_ft > 0.0 && range_ft > reach_ft - w->ragged_ft) {
         /* Returns thin out toward the surface's reach: the chance of a miss
          * rises linearly across the band. */
-        double p_fail = (range_ft - (w->reach_ft - w->ragged_ft)) / w->ragged_ft;
+        double p_fail = (range_ft - (reach_ft - w->ragged_ft)) / w->ragged_ft;
         if (tw_rng_uniform(&w->rng_ragged) < p_fail) {
             has_return = 0;
         }
     }
+
+    /* ---- the window's own reflection (card WHY1) ----------------------------
+     * Last-return mode reports the farthest target, so the window shows only when the ground gives nothing; in
+     * first-return mode the window also wins over a ground farther than the pulse separation (a nearer ground merges
+     * with it into one return). Drawn only when the echo is switched on and could show, so runs without it draw
+     * exactly the numbers they always drew. */
+    int echo = 0;
+    if (w->echo_p > 0.0) {
+        int could_show = !has_return || (w->echo_first && range_ft > PULSE_SEP_FT);
+        if (could_show && tw_rng_uniform(&w->rng_echo) < w->echo_p) {
+            echo = 1;
+        }
+    }
     int cm;
-    if (has_return) {
+    if (echo) {
+        /* The sensor measured something (its window): a reading, not a failure, so the lost-signal count restarts. */
+        cm = w->echo_cm;
+        w->fail_run = 0;
+        w->frames_echo++;
+        has_return = 0;            /* not the ground: the box sees no real return in this frame */
+    } else if (has_return) {
         double e = (2.0 * tw_rng_uniform(&w->rng_noise) - 1.0) * w->accuracy_cm;
         cm = (int)lround(range_ft * FT_TO_CM + e);
         w->fail_run     = 0;

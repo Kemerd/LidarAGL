@@ -1,0 +1,5 @@
+# =====================================================================================================================
+#  realistic/params/agl.txt - the realistic scenarios fly the shared build file unchanged: sim/twin/agl/params/agl.txt
+#  (a scenario reads its params from the folder beside its scenarios folder, so this file only includes that one)
+# =====================================================================================================================
+include = ../../params/agl.txt

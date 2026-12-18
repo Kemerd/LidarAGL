@@ -17,6 +17,7 @@
 #include "plant.h"
 
 #include <math.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,6 +26,10 @@
 
 #define AGL_COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 #define FPM 60.0
+/** @brief Feet per second in one knot (the international nautical mile, 1852 m, per hour). */
+#define KT_FPS (1852.0 / 0.3048 / 3600.0)
+/** @brief Degrees per radian. */
+#define RAD_DEG (180.0 / 3.14159265358979323846)
 
 /* =====================================================================================================================
  *  The lists
@@ -82,6 +87,42 @@ static const tw_plant_item k_settable[] = {
     { "fault.brownout_at_ft", "ft", "fault", "> 0: brown-out reset when descending through this" },
     { "fault.brownouts_n", "1", "fault", "brown-outs in the height-triggered series (default 1)" },
     { "fault.brownout_every_s", "s", "fault", "spacing of the series" },
+    /* Cards WHY1 and SIM2: the 3-D flight, the terrain, the housing's window, the audio path, vibration and the saved
+     * settings. Every one is off until a scenario sets it, so the catalogue's runs are unchanged. */
+    { "geo.enable", "1", "env", "1: fly the 3-D flight (beam on the airframe over the terrain); before the first step only" },
+    { "geo.final_kt", "kt", "env", "airspeed on final (params: PROFILE)" },
+    { "geo.pattern_kt", "kt", "env", "airspeed on the level legs (params: PROFILE)" },
+    { "geo.climb_kt", "kt", "env", "airspeed in a climb (params: PROFILE Vy)" },
+    { "geo.wind_kt", "kt", "env", "headwind on final and in the climb, - tailwind (params: NO SOURCE triple)" },
+    { "geo.aoa_deg", "deg", "env", "angle of attack on final (params: NO SOURCE triple)" },
+    { "geo.mount_pitch_deg", "deg", "env", "the beam's tilt in the airframe, forward + (params: NO SOURCE triple)" },
+    { "geo.mount_roll_deg", "deg", "env", "the beam's tilt in the airframe, right + (params: NO SOURCE triple)" },
+    { "geo.bank_deg", "deg", "env", "bank in the turn to final (params: NO SOURCE triple)" },
+    { "geo.turn_end_ft", "ft", "env", "true height where the turn to final is rolled out (params: NO SOURCE triple)" },
+    { "geo.roll_dps", "deg/s", "env", "roll rate (params: NO SOURCE triple)" },
+    { "geo.turb_deg", "deg", "env", "attitude turbulence, 1 sigma (params: NO SOURCE triple)" },
+    { "geo.turb_tau_s", "s", "env", "its correlation time (params: NO SOURCE triple)" },
+    { "geo.gust_ft", "ft", "env", "vertical gust displacement of the path, 1 sigma (params: NO SOURCE triple)" },
+    { "geo.gust_tau_s", "s", "env", "its correlation time (params: NO SOURCE triple)" },
+#define TF6(n)                                                                                                       \
+    { "terrain.f" #n ".kind", "code", "env", "feature " #n ": 0 none, 1 block, 2 canopy, 3 rolling, 4 step, 5 dark" }, \
+    { "terrain.f" #n ".x0", "ft", "env", "feature " #n ": start, ft from the touchdown point (- before it)" },        \
+    { "terrain.f" #n ".x1", "ft", "env", "feature " #n ": end, ft from the touchdown point" },                        \
+    { "terrain.f" #n ".h", "ft", "env", "feature " #n ": height (block, canopy top, step) or amplitude (rolling)" },  \
+    { "terrain.f" #n ".a", "ft", "env", "feature " #n ": canopy depth or rolling wavelength" },                       \
+    { "terrain.f" #n ".p", "1", "env", "feature " #n ": canopy gap chance or dark reflectance" }
+    TF6(0), TF6(1), TF6(2), TF6(3),
+    { "audio.fault_kind", "code", "fault", "audio path fault: 0 off, 1 I2S clock (DAC mutes), 2 I2S data (garbled)" },
+    { "audio.good_mean_s", "s", "fault", "mean time the audio line is good between faults" },
+    { "audio.bad_mean_s", "s", "fault", "mean time the audio line is broken" },
+    { "vib.brownout_hz", "1/s", "fault", "random brown-out resets per second while airborne (a loose supply lead)" },
+    { "window.echo_p", "1", "env", "chance a reading reports the acrylic window's reflection (0: no echo)" },
+    { "window.echo_cm", "cm", "env", "the distance the window's reflection reads as" },
+    { "window.echo_first", "1", "env", "1: the sensor runs first-return (window beats a ground beyond 5 m); 0: last-return" },
+    { "cfg.posrate", "1", "env", "positive-rate callout saved ON (1) or OFF (0) in NVS (before the first step only)" },
+    { "cfg.audio_mode", "code", "env", "saved audio mode AUDIO_MODE_* 0..3, 3 = tone only (before the first step only)" },
+    { "cfg.start_alt_ft", "ft", "env", "saved callout start-altitude cap (before the first step only)" },
+    { "cfg.gear_check_ft", "ft", "env", "saved gear-check altitude, 0 off (before the first step only)" },
 };
 
 int tw_plant_list(int kind, int i, const tw_plant_item **item)
@@ -204,12 +245,32 @@ static void on_ac_step(void *ctx, const agl_ac_t *ac, double h_prev)
         }
         pl->cap_hist = cap;
     }
-    pl->hist_h[pl->n_hist] = (float)ac->h;
-    pl->hist_v[pl->n_hist] = (float)ac->v;
+    /* ---- vertical gusts (card SIM2, 3-D flight only): a displacement of the flight path, faded out below 20 ft (the
+     *      flare holds the path) and absent on the ground. A first-order random process (correlation time gust_tau_s)
+     *      smoothed by a first-order lag of the same time constant, so the path stays smooth (its vertical speed is
+     *      bounded, about gust_ft / gust_tau_s); the input's sigma is gust_ft x sqrt(2), which gives the output sigma
+     *      gust_ft. Off, the logged truth is the aircraft's own height, exactly as before. -------------------------- */
+    double h_log = ac->h, v_log = ac->v;
+    if (pl->fl.enable && pl->fl.gust_ft > 0.0 && pl->fl.gust_tau_s > 0.0) {
+        double kf = exp(-ac->step_s / pl->fl.gust_tau_s);
+        pl->fl.gust_raw = pl->fl.gust_raw * kf +
+                          pl->fl.gust_ft * sqrt(2.0) * sqrt(1.0 - kf * kf) * tw_rng_normal(&pl->fl.rng_gust);
+        pl->fl.gust = pl->fl.gust * kf + (1.0 - kf) * pl->fl.gust_raw;
+        double fade = ac->on_ground ? 0.0 : (ac->h >= 20.0 ? 1.0 : ac->h / 20.0);
+        double off = pl->fl.gust * fade;
+        h_log = ac->h + off;
+        if (h_log < 0.0) {
+            h_log = 0.0;
+        }
+        h_prev = (pl->n_hist > 0) ? (double)pl->hist_h[pl->n_hist - 1] : h_prev;
+        v_log = (h_log - h_prev) / ac->step_s;
+    }
+    pl->hist_h[pl->n_hist] = (float)h_log;
+    pl->hist_v[pl->n_hist] = (float)v_log;
     pl->n_hist++;
 
     const agl_fw_consts_t *k = pl->k;
-    double t = ac->t, h = ac->h;
+    double t = ac->t, h = h_log;
     int ready = pl->box_on && pl->box_ready && pl->n_boots > 0 &&
                 (t - pl->boots[pl->n_boots - 1].t_running) >= pl->t_acq_s;
     int live = sensor_live(pl, t);
@@ -290,6 +351,149 @@ static double ground_height(void *ctx, double t_s)
 {
     (void)ctx; (void)t_s;
     return 0.0;
+}
+
+/* =====================================================================================================================
+ *  The flight in three dimensions (card SIM2; geometry.h). Called only when a scenario sets geo.enable 1.
+ * ===================================================================================================================== */
+
+/** @brief The phase the aircraft is flying now (HOLD after the program ends). */
+static int phase_kind(const agl_ac_t *ac)
+{
+    return (ac->cur >= 0 && ac->cur < ac->n_ph) ? ac->ph[ac->cur].kind : AGL_PH_HOLD;
+}
+
+/** @brief Airspeed of a phase in the air, kt: final on a descent, Vy in a climb, the pattern's speed level. */
+static double phase_airspeed_kt(const agl_flight_t *g, int kind)
+{
+    if (kind == AGL_PH_DESCEND) return g->final_kt;
+    if (kind == AGL_PH_CLIMB)   return g->climb_kt;
+    return g->pattern_kt;
+}
+
+/**
+ * @brief Advance the 3-D flight's state to plant time t: the along-track position, the bank and the attitude
+ *        turbulence. A new DESCEND phase restarts the along-track position at the planned touchdown point's distance
+ *        (the straight path at the phase's sink and the final's groundspeed), so the terrain's features sit at the
+ *        same place before the runway on every approach.
+ */
+static void flight_to(tw_plant *pl, double t)
+{
+    agl_flight_t *g = &pl->fl;
+    const agl_ac_t *ac = &pl->ac;
+    /* ---- a new phase: a final starts its approach geometry ---------------------------------------------------- */
+    if (ac->cur != g->phase) {
+        g->phase = ac->cur;
+        if (phase_kind(ac) == AGL_PH_DESCEND) {
+            double sink = ac->ph[ac->cur].a / FPM;                       /* ft/s, the phase's commanded sink  */
+            double vg = (g->final_kt - g->wind_kt) * KT_FPS;            /* groundspeed on final              */
+            g->x_ft = (sink > 0.0) ? -vg * agl_h_at(pl, t) / sink : 0.0;
+        }
+    }
+    /* ---- integrate in steps of at most 10 ms ------------------------------------------------------------------- */
+    while (g->t < t) {
+        double dt = t - g->t;
+        if (dt > 0.01) {
+            dt = 0.01;
+        }
+        int kind = phase_kind(ac);
+        int air = !ac->on_ground;
+        /* Groundspeed: the phase's airspeed less the headwind on final and in the climb (into the wind); the level
+         * legs fly all headings, so they take the airspeed. On the ground the spot does not move along the approach. */
+        double vg = 0.0;
+        if (air) {
+            double wind = (kind == AGL_PH_DESCEND || kind == AGL_PH_CLIMB) ? g->wind_kt : 0.0;
+            vg = (phase_airspeed_kt(g, kind) - wind) * KT_FPS;
+        }
+        g->x_ft += vg * dt;
+        /* Bank: rolled into the turn to final while descending above turn_end_ft, wings level otherwise, at the roll
+         * rate. */
+        double target = (air && kind == AGL_PH_DESCEND && agl_h_at(pl, g->t) > g->turn_end_ft) ? g->bank_deg : 0.0;
+        double step = g->roll_dps * dt;
+        if (g->bank < target) {
+            g->bank = (g->bank + step > target) ? target : g->bank + step;
+        } else if (g->bank > target) {
+            g->bank = (g->bank - step < target) ? target : g->bank - step;
+        }
+        /* Attitude turbulence: two first-order random processes (pitch, roll), in the air only. */
+        if (air && g->turb_deg > 0.0 && g->turb_tau_s > 0.0) {
+            double kf = exp(-dt / g->turb_tau_s), q = g->turb_deg * sqrt(1.0 - kf * kf);
+            g->tp = g->tp * kf + q * tw_rng_normal(&g->rng_turb);
+            g->tr = g->tr * kf + q * tw_rng_normal(&g->rng_turb);
+        } else if (!air) {
+            g->tp = g->tr = 0.0;
+        }
+        g->t += dt;
+    }
+}
+
+/**
+ * @brief The sensor's reading in the 3-D flight: the slant range along the beam to the terrain, and the reach there.
+ * @details Attitude: pitch = flight-path angle (true vertical speed over the phase's airspeed) + angle of attack +
+ *          turbulence, on the ground level; the angle of attack scales from the final's with (V_final / V)^2 (lift
+ *          L = 1/2 rho V^2 S C_L at constant weight, C_L linear in the angle of attack). Roll = bank + turbulence.
+ *          The reach is the rated reach x sqrt(reflectance x cos incidence) (geometry.h, Lambert). A canopy return
+ *          comes from a random depth into the leaves, or through a gap from the ground beneath.
+ */
+static int wire_range(void *ctx, double t, double *range_ft, double *reach_ft)
+{
+    tw_plant *pl = (tw_plant *)ctx;
+    agl_flight_t *g = &pl->fl;
+    agl_ac_advance(&pl->ac, t);
+    flight_to(pl, t);
+    /* The flight path's angle comes from the phase program's own vertical speed (the aircraft is at most one plant
+     * step, 10 ms, past t): the gusts move the path, the attitude's turbulence is its own process. */
+    double h = agl_h_at(pl, t), v = pl->ac.v;
+    /* ---- attitude ------------------------------------------------------------------------------------------------ */
+    if (pl->ac.on_ground) {
+        g->pitch = 0.0;
+        g->roll  = 0.0;
+    } else {
+        double v_kt = phase_airspeed_kt(g, phase_kind(&pl->ac));
+        double gamma = atan2(v, v_kt * KT_FPS) * RAD_DEG;
+        double aoa = g->aoa_deg * (g->final_kt / v_kt) * (g->final_kt / v_kt);
+        g->pitch = gamma + aoa + g->tp;
+        g->roll  = g->bank + g->tr;
+    }
+    /* ---- the beam and the terrain ---------------------------------------------------------------------------------- */
+    double fwd, down;
+    agl_geo_beam(g->pitch, g->roll, g->mount_pitch_deg, g->mount_roll_deg, &fwd, &down);
+    double s_max = (double)pl->wire.max_cm / 30.48 + 50.0;      /* past the rated range: the reach decides */
+    agl_hit_t hit;
+    g->hit = agl_geo_cast(&g->terrain, g->x_ft, h + pl->wire.mount_ft, fwd, down, s_max, 0, &hit);
+    if (g->hit && hit.canopy >= 0) {
+        const agl_feature_t *f = &g->terrain.f[hit.canopy];
+        if (tw_rng_uniform(&g->rng_canopy) < f->p) {
+            /* Through a gap in the leaves to the ground beneath. */
+            g->hit = agl_geo_cast(&g->terrain, g->x_ft, h + pl->wire.mount_ft, fwd, down, s_max, 1, &hit);
+        } else {
+            /* From somewhere in the canopy's depth. */
+            hit.s_ft += tw_rng_uniform(&g->rng_canopy) * f->a / down;
+        }
+    }
+    if (!g->hit) {
+        g->range_ft = -1.0;
+        g->reach_ft = 0.0;
+        return 0;
+    }
+    g->spot_x   = hit.x_ft;
+    g->range_ft = hit.s_ft;
+    g->reach_ft = pl->wire.reach_ft * sqrt(hit.refl * hit.cos_inc);
+    *range_ft = g->range_ft;
+    *reach_ft = g->reach_ft;
+    return 1;
+}
+
+/** @brief The ramp boot's reading in the 3-D flight: parked level, the mount's tilt over the flat ramp. */
+static int wire_range_parked(void *ctx, double t, double *range_ft, double *reach_ft)
+{
+    tw_plant *pl = (tw_plant *)ctx;
+    (void)t;
+    double fwd, down;
+    agl_geo_beam(0.0, 0.0, pl->fl.mount_pitch_deg, pl->fl.mount_roll_deg, &fwd, &down);
+    *range_ft = pl->wire_prior.mount_ft / down;
+    *reach_ft = pl->wire_prior.reach_ft * sqrt(down);
+    return 1;
 }
 
 /** @brief Line observer: dark runs and the last frame that was not a clean return. */
@@ -416,6 +620,49 @@ static void wav_close(tw_plant *pl)
     pl->wav = NULL;
 }
 
+/** @brief An exponential waiting time of the given mean, s (the audio fault's two-state process). */
+static double exp_wait(tw_rng *r, double mean_s)
+{
+    return -mean_s * log(1.0 - tw_rng_uniform(r));
+}
+
+/**
+ * @brief The audio path's fault (card SIM2) on one I2S buffer that starts playing at plant time t: copies @p lr into
+ *        @p out as the DAC turns it into sound. A two-state process, good for good_mean_s on average and broken for
+ *        bad_mean_s, decides when the line is broken.
+ *          kind 1, an I2S clock (BCK/LRCK) fault: with LRCK and BCK invalid for more than 4 LRCK periods the PCM5102A
+ *            forces its outputs to bipolar zero until it resynchronises ([REF-005] p15 9.3.2.1); a clock error or
+ *            halt puts it in standby, and it runs its power-up sequence when the clocks return ([REF-005] p33
+ *            11.5.2). The buffer is silent while the line is broken and for recover_ms after (the power-up
+ *            sequence's length is not in the datasheet: NO SOURCE, params audio.recover_ms).
+ *          kind 2, an I2S data (DIN) fault: the clocks run, the bits do not arrive whole: every sample of a buffer
+ *            played while the line is broken is garbled (its bits replaced at random).
+ *        The firmware does not know: it believes it played the buffer.
+ */
+static void audio_fault(tw_plant *pl, double t, const int16_t *lr, size_t frames, int16_t *out)
+{
+    agl_audio_fault_t *a = &pl->afault;
+    if (a->t_next <= 0.0) {
+        a->t_next = t + exp_wait(&a->rng, a->good_mean_s);       /* the first fault, from the first buffer on */
+    }
+    while (t >= a->t_next) {
+        a->bad = !a->bad;
+        double hold = exp_wait(&a->rng, a->bad ? a->bad_mean_s : a->good_mean_s);
+        if (a->bad && a->kind == 1) {
+            a->mute_until = a->t_next + hold + a->recover_ms / 1000.0;   /* broken, then the DAC's restart */
+        }
+        a->t_next += hold;
+    }
+    int mute = (a->kind == 1) && (a->bad || t < a->mute_until);
+    int garble = (a->kind == 2) && a->bad;
+    for (size_t i = 0; i < 2u * frames; ++i) {
+        out[i] = mute ? (int16_t)0 : garble ? (int16_t)(tw_rng_next(&a->rng) & 0xFFFFu) : lr[i];
+    }
+    if (mute || garble) {
+        a->buffers_hit++;
+    }
+}
+
 static void cb_i2s_out(void *ctx, uint64_t t_us, const int16_t *lr, size_t frames, uint32_t sample_rate)
 {
     tw_plant *pl = (tw_plant *)ctx;
@@ -423,6 +670,12 @@ static void cb_i2s_out(void *ctx, uint64_t t_us, const int16_t *lr, size_t frame
         return;
     }
     double t = pl->fw_t0 + (double)t_us / 1e6;
+    /* The audio path's fault (card SIM2): what reaches the pilot, not what the firmware wrote. */
+    static int16_t s_heard[2 * 8192];
+    if (pl->afault.kind != 0 && pl->afault.good_mean_s > 0.0 && pl->afault.bad_mean_s > 0.0 && frames <= 8192u) {
+        audio_fault(pl, t, lr, frames, s_heard);
+        lr = s_heard;
+    }
     int64_t s0 = (int64_t)llround(t * pl->judge.fs);
     agl_judge_audio(&pl->judge, s0, lr, frames);
     /* The recording takes the same samples at the same places: silence before, overlap skipped. */
@@ -613,12 +866,80 @@ static uint8_t *ramp_boot(tw_plant *pl, size_t *len, char *err, size_t errlen)
     return img;
 }
 
+/**
+ * @brief Put one u8/u16 setting into an NVS image (fwhost.h fwhost_nvs_export format: "FWNVS1\0\0", u32 count, then
+ *        per item ns[16] key[16] u8 type u32 len data), replacing an item of the same namespace and key.
+ * @param img   the image (freed here), or NULL for an empty store
+ * @param len   its length in, the new length out
+ * @param type  nvs_type_t: 0x01 u8, 0x02 u16 (fwhost fwh_storage.c, the IDF's values)
+ * @return the new image (malloc'd), or NULL when out of memory or the image is malformed
+ */
+static uint8_t *nvs_put(uint8_t *img, size_t *len, const char *key, uint8_t type, uint32_t value)
+{
+    static const uint8_t magic[8] = { 'F', 'W', 'N', 'V', 'S', '1', 0, 0 };
+    static const char ns[16] = "lidaragl";          /* config.h NVS_NAMESPACE, the same in v1.65 and this tree */
+    char k16[16] = { 0 };
+    snprintf(k16, sizeof k16, "%s", key);
+    uint32_t n = (type == 0x02u) ? 2u : 1u;
+    /* ---- an absent store is an empty image ---------------------------------------------------------------------- */
+    size_t in_len = (img != NULL) ? *len : 0u;
+    if (img != NULL && (in_len < 12u || memcmp(img, magic, 8) != 0)) {
+        free(img);
+        return NULL;
+    }
+    uint8_t *out = (uint8_t *)malloc(in_len + 12u + 37u + n);
+    if (out == NULL) {
+        free(img);
+        return NULL;
+    }
+    /* ---- copy every item but the one being replaced ---------------------------------------------------------------- */
+    uint32_t count = 0, in_count = 0;
+    size_t p = 12u, q = 12u;
+    if (img != NULL) {
+        memcpy(&in_count, img + 8, 4);
+    }
+    for (uint32_t i = 0; i < in_count; ++i) {
+        uint32_t l;
+        if (in_len - p < 37u) break;
+        memcpy(&l, img + p + 33, 4);
+        if (in_len - p - 37u < l) break;
+        int same = memcmp(img + p, ns, 16) == 0 && strncmp((const char *)img + p + 16, k16, 16) == 0;
+        if (!same) {
+            memcpy(out + q, img + p, 37u + l);
+            q += 37u + l;
+            count++;
+        }
+        p += 37u + l;
+    }
+    /* ---- the new item, little endian like the host's own export ----------------------------------------------------- */
+    memcpy(out + q, ns, 16);  q += 16;
+    memcpy(out + q, k16, 16); q += 16;
+    out[q++] = type;
+    memcpy(out + q, &n, 4);   q += 4;
+    out[q++] = (uint8_t)(value & 0xFFu);
+    if (n == 2u) {
+        out[q++] = (uint8_t)((value >> 8) & 0xFFu);
+    }
+    count++;
+    memcpy(out, magic, 8);
+    memcpy(out + 8, &count, 4);
+    free(img);
+    *len = q;
+    return out;
+}
+
 /** @brief Power the box (and the sensor on the same rail) at plant time t. */
 static int box_power_on(tw_plant *pl, double t)
 {
     char err[256] = { 0 };
     size_t nvs_len = 0;
     uint8_t *nvs = ramp_boot(pl, &nvs_len, err, sizeof err);
+    /* The pilot's saved settings (card WHY1): the config menu's keys, as a unit that had them set would carry them.
+     * Nothing is written for a setting a scenario left alone, so its NVS is the ramp boot's, byte for byte. */
+    if (pl->cfg_posrate >= 0)       nvs = nvs_put(nvs, &nvs_len, "posrate", 0x01u, (uint32_t)pl->cfg_posrate);
+    if (pl->cfg_audio_mode >= 0)    nvs = nvs_put(nvs, &nvs_len, "audiocfg", 0x01u, (uint32_t)pl->cfg_audio_mode);
+    if (pl->cfg_start_alt_ft >= 0)  nvs = nvs_put(nvs, &nvs_len, "startalt", 0x02u, (uint32_t)pl->cfg_start_alt_ft);
+    if (pl->cfg_gear_check_ft >= 0) nvs = nvs_put(nvs, &nvs_len, "gearchk", 0x02u, (uint32_t)pl->cfg_gear_check_ft);
     fwhost_world_t w = world_of(pl);
     pl->fw_t0 = t;
     pl->host  = pl->fw->create(&w);
@@ -668,6 +989,7 @@ int tw_plant_create(tw_plant *pl, tw_params *p, uint64_t seed, const char *trace
     pl->dark_since = -1.0;
     pl->above_arm_since = -1.0;
     pl->ground_since = -1.0;
+    pl->cfg_posrate = pl->cfg_audio_mode = pl->cfg_start_alt_ft = pl->cfg_gear_check_ft = -1;   /* card WHY1: unset */
 
     /* ---- run and firmware ------------------------------------------------------------ */
     double v, dec;
@@ -751,6 +1073,37 @@ int tw_plant_create(tw_plant *pl, tw_params *p, uint64_t seed, const char *trace
     }
     pl->sensor_restarts = (int)restart;
 
+    /* ---- the 3-D flight, the audio path and vibration (card SIM2): read always, flown only when a scenario sets
+     *      geo.enable, audio.fault_kind or vib.brownout_hz (params/agl_common.txt has every number's source) ---------- */
+    agl_flight_t *g = &pl->fl;
+    if (rd_corner(p, "geo.final_kt", seed, &g->final_kt, err, errlen) ||
+        rd_corner(p, "geo.pattern_kt", seed, &g->pattern_kt, err, errlen) ||
+        rd_corner(p, "geo.climb_kt", seed, &g->climb_kt, err, errlen) ||
+        rd_corner(p, "geo.wind_kt", seed, &g->wind_kt, err, errlen) ||
+        rd_corner(p, "geo.aoa_deg", seed, &g->aoa_deg, err, errlen) ||
+        rd_corner(p, "geo.mount_pitch_deg", seed, &g->mount_pitch_deg, err, errlen) ||
+        rd_corner(p, "geo.mount_roll_deg", seed, &g->mount_roll_deg, err, errlen) ||
+        rd_corner(p, "geo.bank_deg", seed, &g->bank_deg, err, errlen) ||
+        rd_corner(p, "geo.turn_end_ft", seed, &g->turn_end_ft, err, errlen) ||
+        rd_corner(p, "geo.roll_dps", seed, &g->roll_dps, err, errlen) ||
+        rd_corner(p, "geo.turb_deg", seed, &g->turb_deg, err, errlen) ||
+        rd_corner(p, "geo.turb_tau_s", seed, &g->turb_tau_s, err, errlen) ||
+        rd_corner(p, "geo.gust_ft", seed, &g->gust_ft, err, errlen) ||
+        rd_corner(p, "geo.gust_tau_s", seed, &g->gust_tau_s, err, errlen) ||
+        rd_corner(p, "audio.recover_ms", seed, &pl->afault.recover_ms, err, errlen)) {
+        return -1;
+    }
+    if (!(g->final_kt > 0.0 && g->pattern_kt > 0.0 && g->climb_kt > 0.0) || g->final_kt - g->wind_kt <= 0.0) {
+        snprintf(err, errlen, "params: geo.*_kt must be > 0 and the headwind below the final's airspeed");
+        return -1;
+    }
+    g->phase = -1;                                     /* the first phase seen is a new one */
+    tw_rng_seed(&g->rng_turb, seed, 201);              /* each noise source its own stream (CODING_RULES) */
+    tw_rng_seed(&g->rng_gust, seed, 202);
+    tw_rng_seed(&g->rng_canopy, seed, 203);
+    tw_rng_seed(&pl->afault.rng, seed, 204);
+    tw_rng_seed(&pl->rng_vib, seed, 205);
+
     /* The ramp boot's sensor: the same unit, parked (height 0), its own noise streams. */
     pl->wire_prior = *w;
     pl->wire_prior.on_frame = NULL;
@@ -823,6 +1176,10 @@ void tw_plant_destroy(tw_plant *pl)
     }
     tw_trace_close(&pl->trace);
     wav_close(pl);
+    if (pl->fl.log != NULL) {
+        fclose(pl->fl.log);
+        pl->fl.log = NULL;
+    }
     if (pl->console) {
         fclose(pl->console);
         pl->console = NULL;
@@ -886,6 +1243,12 @@ static void triggers(tw_plant *pl)
         pl->brownouts_done++;
         brownout(pl);
         pl->next_brownout = t + pl->brownout_every_s;
+    }
+    /* Vibration on the supply lead (card SIM2): resets at random, vib_brownout_hz per second on average, in the air
+     * only (the engine's vibration, not the ramp). Drawn only when switched on. */
+    if (pl->vib_brownout_hz > 0.0 && pl->box_on && !pl->ac.on_ground &&
+        tw_rng_uniform(&pl->rng_vib) < pl->vib_brownout_hz * pl->dt) {
+        brownout(pl);
     }
 }
 
@@ -978,6 +1341,23 @@ int tw_plant_step(tw_plant *pl)
     for (int i = 0; i < 15; ++i) {
         if (!isfinite(row[i])) {
             return -2;
+        }
+    }
+    /* ---- the 3-D flight's beam, every 100 ms, beside the trace (card SIM2; not in the trace or its hash) --------- */
+    if (pl->fl.enable && pl->trace_path[0]) {
+        agl_flight_t *g = &pl->fl;
+        if (g->log == NULL && pl->steps == 1) {
+            char gpath[1100];
+            size_t L = strlen(pl->trace_path);
+            snprintf(gpath, sizeof gpath, "%.*s.geo.csv", (int)(L > 4 ? L - 4 : L), pl->trace_path);
+            g->log = fopen(gpath, "w");
+            if (g->log != NULL) {
+                fprintf(g->log, "t_s,agl_ft,x_ft,pitch_deg,roll_deg,bank_deg,slant_ft,reach_ft,hit,spot_x_ft,gust_ft\n");
+            }
+        }
+        if (g->log != NULL && pl->steps % 10 == 0) {
+            fprintf(g->log, "%.2f,%.2f,%.1f,%.2f,%.2f,%.2f,%.2f,%.1f,%d,%.1f,%.2f\n", pl->t, agl_h_at(pl, pl->t), g->x_ft,
+                    g->pitch, g->roll, g->bank, g->range_ft, g->reach_ft, g->hit, g->spot_x, g->gust);
         }
     }
     return 0;
@@ -1108,6 +1488,77 @@ int tw_plant_set_scalar(tw_plant *pl, const char *name, double value)
     }
     if (strcmp(name, "fault.brownouts_n") == 0 && value >= 1.0 && value == floor(value)) { pl->brownout_n = (int)value; return 0; }
     if (strcmp(name, "fault.brownout_every_s") == 0 && value >= 0.0) { pl->brownout_every_s = value; return 0; }
+    /* ---- card SIM2: the 3-D flight (enable before the first step; its numbers at any time) ------------------------- */
+    agl_flight_t *g = &pl->fl;
+    if (strcmp(name, "geo.enable") == 0 && (value == 0.0 || value == 1.0) && pl->steps == 0) {
+        g->enable = (int)value;
+        w->range = g->enable ? wire_range : NULL;
+        pl->wire_prior.range = g->enable ? wire_range_parked : NULL;
+        return 0;
+    }
+    {
+        static const struct { const char *key; size_t off; double lo, hi; } k_geo[] = {
+            { "geo.final_kt", offsetof(agl_flight_t, final_kt), 40.0, 250.0 },
+            { "geo.pattern_kt", offsetof(agl_flight_t, pattern_kt), 40.0, 250.0 },
+            { "geo.climb_kt", offsetof(agl_flight_t, climb_kt), 40.0, 250.0 },
+            { "geo.wind_kt", offsetof(agl_flight_t, wind_kt), -60.0, 60.0 },
+            { "geo.aoa_deg", offsetof(agl_flight_t, aoa_deg), -5.0, 20.0 },
+            { "geo.mount_pitch_deg", offsetof(agl_flight_t, mount_pitch_deg), -60.0, 60.0 },
+            { "geo.mount_roll_deg", offsetof(agl_flight_t, mount_roll_deg), -60.0, 60.0 },
+            { "geo.bank_deg", offsetof(agl_flight_t, bank_deg), -75.0, 75.0 },
+            { "geo.turn_end_ft", offsetof(agl_flight_t, turn_end_ft), 0.0, 5000.0 },
+            { "geo.roll_dps", offsetof(agl_flight_t, roll_dps), 0.1, 90.0 },
+            { "geo.turb_deg", offsetof(agl_flight_t, turb_deg), 0.0, 20.0 },
+            { "geo.turb_tau_s", offsetof(agl_flight_t, turb_tau_s), 0.01, 60.0 },
+            { "geo.gust_ft", offsetof(agl_flight_t, gust_ft), 0.0, 50.0 },
+            { "geo.gust_tau_s", offsetof(agl_flight_t, gust_tau_s), 0.01, 60.0 },
+        };
+        for (size_t i = 0; i < sizeof k_geo / sizeof k_geo[0]; ++i) {
+            if (strcmp(name, k_geo[i].key) == 0) {
+                if (value < k_geo[i].lo || value > k_geo[i].hi) {
+                    return -1;
+                }
+                *(double *)((char *)g + k_geo[i].off) = value;
+                return 0;
+            }
+        }
+    }
+    {
+        /* terrain.f<N>.<field>: the features under the approach (geometry.h) */
+        int fi = -1, used = 0;
+        char fld[8] = { 0 };
+        if (sscanf(name, "terrain.f%d.%7[a-z0-9]%n", &fi, fld, &used) == 2 && name[used] == '\0' && fi >= 0 &&
+            fi < AGL_GEO_MAX_FEAT) {
+            agl_feature_t *f = &g->terrain.f[fi];
+            if (strcmp(fld, "kind") == 0 && value >= 0.0 && value <= 5.0 && value == floor(value)) { f->kind = (int)value; return 0; }
+            if (strcmp(fld, "x0") == 0) { f->x0 = value; return 0; }
+            if (strcmp(fld, "x1") == 0) { f->x1 = value; return 0; }
+            if (strcmp(fld, "h") == 0) { f->h = value; return 0; }
+            if (strcmp(fld, "a") == 0 && value >= 0.0) { f->a = value; return 0; }
+            if (strcmp(fld, "p") == 0 && value >= 0.0 && value <= 1.0) { f->p = value; return 0; }
+            return -1;
+        }
+    }
+    /* ---- card SIM2: the audio path's fault and the supply lead's vibration (any time) ------------------------------ */
+    if (strcmp(name, "audio.fault_kind") == 0 && (value == 0.0 || value == 1.0 || value == 2.0)) {
+        pl->afault.kind = (int)value;
+        tw_plant_emit(&pl->sink, pl->t, "inject", name, value);
+        return 0;
+    }
+    if (strcmp(name, "audio.good_mean_s") == 0 && value > 0.0) { pl->afault.good_mean_s = value; return 0; }
+    if (strcmp(name, "audio.bad_mean_s") == 0 && value > 0.0) { pl->afault.bad_mean_s = value; return 0; }
+    if (strcmp(name, "vib.brownout_hz") == 0 && value >= 0.0 && value <= 10.0) { pl->vib_brownout_hz = value; return 0; }
+    /* ---- card WHY1: the housing's window (any time) ------------------------------------------------------------------ */
+    if (strcmp(name, "window.echo_p") == 0 && value >= 0.0 && value <= 1.0) { w->echo_p = value; return 0; }
+    if (strcmp(name, "window.echo_cm") == 0 && value >= 0.0 && value <= 16383.0) { w->echo_cm = (int)value; return 0; }
+    if (strcmp(name, "window.echo_first") == 0 && (value == 0.0 || value == 1.0)) { w->echo_first = (int)value; return 0; }
+    /* ---- card WHY1: the saved settings, read by the box at power-on (before the first step only) ------------------- */
+    if (pl->steps == 0 && value == floor(value)) {
+        if (strcmp(name, "cfg.posrate") == 0 && (value == 0.0 || value == 1.0)) { pl->cfg_posrate = (int)value; return 0; }
+        if (strcmp(name, "cfg.audio_mode") == 0 && value >= 0.0 && value <= 3.0) { pl->cfg_audio_mode = (int)value; return 0; }
+        if (strcmp(name, "cfg.start_alt_ft") == 0 && value >= 0.0 && value <= 65535.0) { pl->cfg_start_alt_ft = (int)value; return 0; }
+        if (strcmp(name, "cfg.gear_check_ft") == 0 && value >= 0.0 && value <= 65535.0) { pl->cfg_gear_check_ft = (int)value; return 0; }
+    }
     return -1;
 }
 

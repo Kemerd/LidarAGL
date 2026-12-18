@@ -133,6 +133,16 @@ else()
   message(STATUS "plant ${HIL_PLANT_NAME}: v1.65 image from ${_v165_tag} (${_v165_sha}) staged at ${_v165_stage}")
 endif()
 
+# ---- the 3-D beam geometry's self-check (card SIM2): slant range, spot position, incidence, terrain lookup. Built
+#      with the module beside the runner; run .nihil/build/module/test_agl_geometry(.exe): exit 0 = every check holds.
+add_executable(test_agl_geometry "${HIL_PLANT_DIR}/tests/test_geometry.c" "${HIL_PLANT_DIR}/geometry.c")
+set_target_properties(test_agl_geometry PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON
+                      RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:${HIL_PLANT_TARGET}>")
+if(UNIX)
+  target_link_libraries(test_agl_geometry PRIVATE m)
+endif()
+add_dependencies(${HIL_PLANT_TARGET} test_agl_geometry)
+
 # ---- the plant reads the table's layout and the host's types, never the firmware's internals
 target_include_directories(${HIL_PLANT_TARGET} PRIVATE "${_agl_dll}" "${_agl_fwhost}/include")
 message(STATUS "plant ${HIL_PLANT_NAME}: firmware host from ${_agl_fwhost}, firmware from ${_agl_main}")
