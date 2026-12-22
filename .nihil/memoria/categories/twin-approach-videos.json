@@ -1,0 +1,10 @@
+{
+  "schema": "nihil-memoria-category/1",
+  "id": "twin-approach-videos",
+  "name": "Twin approach videos",
+  "description": "Videos of the LidarAGL firmware flying approaches in the Nihil twin, every frame drawn from a flown run's own trace and callout records: the aircraft's true height, the box's AGL data and state, and each word it spoke at its recorded time.",
+  "made": {
+    "by": "nihil_media",
+    "date": "2026-12-17T19:04:45.055Z"
+  }
+}

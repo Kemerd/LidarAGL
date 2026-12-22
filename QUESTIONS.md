@@ -20,7 +20,6 @@ and a row goes into `DECISIONS.md`.
 
 | Id | Asked | Question | Options (recommended first) | Blocks | Default by | Status |
 |---|---|---|---|---|---|---|
-| Q-062 | 2026-12-16 | When v1.67 skips "twenty" so "ten" isn't late, which rule should decide whether that skip was right? | Your 5 ft tolerance governs (recommended); The judge's looser line governs | The last unexplained simulated-flight red before the v1.67 flash (card T4) | 2026-12-19T06:00:00Z | open |
 
 ## Closed
 
@@ -87,6 +86,11 @@ and a row goes into `DECISIONS.md`.
 | Q-057 | 2026-12-16 | Should the planned cockpit harness split power and the button off the audio cable, or keep the single 6-conductor shielded cable you fly now? | Keep the single 6-conductor cable | D-077 | 2026-12-16 |
 | Q-058 | 2026-12-16 | Which cable should the planned harness be declared with? | UL 2464 shielded, AWG 22 cores | D-078 | 2026-12-16 |
 | Q-059 | 2026-12-16 | What ambient temperature range should the box be designed for? | delegated to the agent | D-079 | 2026-12-16 |
+| Q-062 | 2026-12-16 | When v1.67 skips "twenty" so "ten" isn't late, which rule should decide whether that skip was right? | delegated to the agent | D-081 | 2026-12-16 |
+| Q-063 | 2026-12-17 | How hot may the boards' copper run above the board? | delegated to the agent | D-083 | 2026-12-17 |
+| Q-064 | 2026-12-17 | The box model has every module and lead connected like the old build (Super Mini, GY-PCM5102, SF30, button, GMA 245, 5 V supply), but Nihil will not build it until each lead has a length and a wire. Where should those come from? | u just make up a length its rly small cus it all fits in there each wire is less than a few inch maybe 1 inch lmao | D-085 | 2026-12-17 |
+| Q-065 | 2026-12-17 | The bought GY-PCM5102 DAC board passes its circuit runs, but Nihil also wants each capacitor voltage rating, resistor power rating and header current rating, and nobody publishes those for this module (its caps are unmarked). How should the model get them? | iudk look online | D-086 | 2026-12-17 |
+| Q-066 | 2026-12-18 | How should the box take new firmware and give up its logs in the field? | USB-C flash drive in the box's port | D-089 | 2026-12-18 |
 
 ## Question details
 
@@ -351,3 +355,46 @@ Options:
 
 - `fw5ft` **Your 5 ft tolerance governs** (default): The judge adopts the firmware's rule (a word is late once the aircraft is 5 ft past its height when it is heard). The run turns green with no firmware change.
 - `judge` **The judge's looser line governs**: The firmware is changed to say "twenty" in this case, so "ten" gets less margin. This needs a firmware change, re-testing and another image before the flash.
+
+### Q-063: Copper temperature rise budget
+
+DESIGN_STANDARDS section 0, row *Conductor temperature rise budget*, is still empty. CUR-01 sizes every power net from it (IPC-2152 / IPC-2221B fit), so:
+- the ESP32-S3 Super Mini clone now stops at step 1 of its gate (its POWER nets carry `current_a`, which needs the budget);
+- the box system will stop on the same check once its members are gated.
+The post-route thermal simulation of the real copper stays the check that counts either way.
+
+Options:
+
+- `10` **10 °C above the board** (default): Usual conservative budget; on these small, low-current boards it costs only trace width.
+- `20` **20 °C above the board**: Narrower power traces pass; hotter copper inside a closed box decided up to 40 °C ambient.
+- `30` **30 °C above the board**: Loosest common figure; only worth it where board space forces thin traces, not the case on these clones.
+
+Refs: `pcb/DESIGN_STANDARDS.md`, H4, D-046
+
+### Q-064: Box harness facts
+
+Missing: the length of the 6 leads (SF30, I2S link, DAC power, cockpit power, cockpit audio, button), the in-box hook-up wire gauge, the SF30 cable shield type and bonding, a nominal cabin temperature, and where the DAC sits relative to the S3. None of these change the firmware: the twin already flies the real v1.67 firmware without them. They only let the system-level harness, EMC and 3-D checks run.
+
+Options:
+
+- `type` **I will type rough lengths now** (default): Answer with Other: e.g. SF30 1.5 m, I2S 0.08 m, DAC power 0.08 m, cockpit power 1 m, audio 1 m, button 1 m, in-box wire 26 AWG, cabin 25 C. Marked as owner estimates, replaced at the bench.
+- `bench` **Wait for the bench session**: I measure the flown unit (B-HAR-02, B-MECH-01/02); the system stays unbuilt until then.
+
+### Q-065: GY-PCM5102 part ratings
+
+Only the stress checks STRESS-02/03/05 need these. They cannot change anything you do: you cannot swap parts on a bought module. They only say whether the module runs its own parts near their limits. Firmware work does not depend on them.
+
+Options:
+
+- `worst` **Assume the weakest common rating for each package** (default): 0402 caps 6.3 V, 0805 caps 10 V, 0402 resistors 1/16 W, 2.54 mm header pins 1 A; marked as assumptions. If a cap then fails derating on 3.3 V, that is reported as a known risk of the module, not a fix.
+- `bench` **Leave them red until a measurement**: The DAC board stays red on those three checks.
+
+### Q-066: How should the box take new firmware without coming out of the wing?
+
+Whatever is chosen needs one last USB-cable flash to install (do it with v1.69, so this is the last trip home). Both use a small permanent updater kept separate from the main firmware: it is never overwritten in the field, checks the new image's hash before writing, and if the new firmware fails to start the box falls back to the updater, so a bad file cannot brick it. Logs are always copied off before anything is written. Cost either way: the flight recorder shrinks from about 2.2 MB to about 1.2 MB to make room. Facts: the Super Mini's USB-C VBUS is tied straight to the box's 5 V (B-PWR-03), so a plugged-in drive does get power; the S3 has Wi-Fi, now compiled out.
+
+Options:
+
+- `wifi` **Phone over Wi-Fi (recommended)** (default): On the ground, hold the config button at power-up: the box starts its own Wi-Fi network for 10 min. Your phone opens a page, downloads the logs, uploads the new .bin. Radio off at every other time. Nothing to reach on the unit, no new wiring. Needs the wing and housing not to block 2.4 GHz (fiberglass passes it; metal would not).
+- `usb_drive` **USB-C flash drive in the box's port**: Your idea: plug a FAT32 USB-C drive in, power up; the box copies its logs to the drive, then flashes firmware.bin if one is there. Only works if you can reach the Super Mini's USB-C socket with the unit installed.
+- `both` **Both**: Wi-Fi first, drive as a backup. Most flash used, most code to prove.
