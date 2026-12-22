@@ -29,7 +29,10 @@ the highest version suffix; older revisions are kept as the owner kept them.
 ## As an assembly
 
 `nihil build cad lidaragl_housing` reads the latest revision of each mesh where the owner drew it: all of them share
-one model frame, so no part is moved. The lens (thickness not recorded), the masses (print material and infill not
+one model frame, so no part is moved. The lens is the 2 in disc the owner fitted with the
+gasket (their word, 2026-12-22), drawn to fill the gasket's pocket: 50.8 mm across, 1.0 mm deep. The full-size 54.5 mm
+disc has 1.60 mm between the body's seat and the lens compressor, which is where 1/16 in sheet (1.59 mm) fits. Neither
+thickness has been measured on a real disc. The masses (print material and infill not
 recorded) and the boards' places inside (BENCH B-MECH-01, B-MECH-02) are left out, not estimated. The SF30/C is LightWare's own
 model, where the housing was drawn around it; its files are git-ignored (`cad/bodies/BODY_BASIS.md`, section 3), and a
 machine without them builds the housing without the sensor. Thread fit and

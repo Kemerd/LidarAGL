@@ -1,7 +1,7 @@
 {
  "assembly": {
   "title": "LidarAGL housing",
-  "summary": "the one-hole belly housing as the owner drew it, with the LightWare SF30/C lidar in its place",
+  "summary": "the one-hole belly housing as the owner drew it, with the 2 in lens and the LightWare SF30/C in place",
   "system": "lidaragl_box",
   "contains": [],
   "build_base": "main_body"
@@ -13,7 +13,7 @@
  ],
  "notes": [
   "the owner's meshes, unmoved",
-  "no lens body: its thickness is not recorded",
+  "lens: the 2 in disc, drawn 1.0 mm thick from its gasket pocket, not measured",
   "printed parts carry no mass: print material and infill are not recorded",
   "SF30/C: LightWare's own model, unmoved; its centre of mass is its volume's, not a measured one"
  ],
@@ -23,7 +23,7 @@
   "plugins": {
    "common_axis": {
     "pass": true,
-    "note": "every part within 0.5 mm of the main body's axis; thread fit and overlap are not judged; SF30/C seated on the lens compressor"
+    "note": "every part but the tilted lens within 0.5 mm of the main body's axis; thread fit and overlap are not judged; SF30/C seated on the lens compressor"
    }
   }
  }

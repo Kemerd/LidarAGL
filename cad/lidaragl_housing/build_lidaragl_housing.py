@@ -10,9 +10,12 @@ Run:         nihil build cad lidaragl_housing
 The meshes are the design. The owner exported every part from one Autodesk model, so all of them share one frame (their
 axes agree and they stack along Z) and none is moved here. Nothing is redrawn, scaled or repaired.
 
+The lens is the one body made here. The owner fitted the smaller 2 in disc with the gasket (their word, 2026-12-22), and
+the gasket's drawing gives its size: the pocket it sits in is 50.8 mm across and 1.0 mm deep. The disc fills that pocket.
+
 What is not stated, because no file of the project says it:
   - mass and material: the print material and infill are not recorded, so the rows carry no mass;
-  - the acrylic lens: its outline is acrylic_lense_54_5mm.dxf, its thickness is not recorded, so it has no body here;
+  - the lens's real thickness: the disc is drawn as deep as its pocket, nobody has measured the fitted one;
   - the two boards inside: their places in the housing wait on bench rows B-MECH-01 and B-MECH-02.
 
 The SF30/C is LightWare's own model [REF-004], unmoved too: the owner drew the housing around it, so its flange already
@@ -32,7 +35,7 @@ FOLDER = "cad/lidaragl_housing"
 
 ASSEMBLY = {
     "title": "LidarAGL housing",
-    "summary": "the one-hole belly housing as the owner drew it, with the LightWare SF30/C lidar in its place",
+    "summary": "the one-hole belly housing as the owner drew it, with the 2 in lens and the LightWare SF30/C in place",
     "system": "lidaragl_box",
     "contains": [],
     "build_base": "main_body",
@@ -46,6 +49,12 @@ PARTS = [
     ("gasket", "GasketFor2in_v2.stl", (0.80, 0.35, 0.15), "gasket for a 2 in lens disc, v2"),
     ("cap_nut", "CapNut_v2.stl", (0.45, 0.47, 0.50), "cap nut that closes the top, v2"),
 ]
+
+# The 2 in lens: the pocket of GasketFor2in_v2.stl, measured on the mesh. The lens end is tilted 7 degrees about Y.
+LENS_R_MM = 25.4
+LENS_T_MM = 1.0
+LENS_TILT_DEG = 7.0
+LENS_CENTRE = (-6.327, 0.0, -55.675)    # centre of the outer face, in the tilted frame: on the main body's seat
 
 # LightWare's SF30/C: the mesh cad/bodies/import_sf30.py makes, in the maker's own frame
 SF30 = "cad/bodies/vendor/LightWare_SF30C.stl"
@@ -78,6 +87,32 @@ def read_mesh(path):
     return lo, hi, [m / (4.0 * six_v) for m in moment], abs(six_v) / 6.0
 
 
+def write_lens(path, segments=180):
+    """Write the 2 in disc as a binary STL in the housing's frame (stl/lens.stl, the row's own mesh)."""
+    c, s = math.cos(math.radians(LENS_TILT_DEG)), math.sin(math.radians(LENS_TILT_DEG))
+
+    def world(x, y, z):
+        # ---- tilted frame to model frame: the disc's axis is (-sin, 0, cos), as the gasket's faces are
+        x, y, z = x + LENS_CENTRE[0], y + LENS_CENTRE[1], z + LENS_CENTRE[2]
+        return c * x - s * z, y, s * x + c * z
+
+    rim = [(LENS_R_MM * math.cos(2 * math.pi * i / segments), LENS_R_MM * math.sin(2 * math.pi * i / segments))
+           for i in range(segments)]
+    tris = []
+    for (ax, ay), (bx, by) in zip(rim, rim[1:] + rim[:1]):
+        # ---- outer face, inner face, then the rim's two triangles, all wound outwards
+        tris += [((0, 0, 0), (bx, by, 0), (ax, ay, 0)),
+                 ((0, 0, LENS_T_MM), (ax, ay, LENS_T_MM), (bx, by, LENS_T_MM)),
+                 ((ax, ay, 0), (bx, by, 0), (bx, by, LENS_T_MM)),
+                 ((ax, ay, 0), (bx, by, LENS_T_MM), (ax, ay, LENS_T_MM))]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as f:
+        f.write(b"LidarAGL 2 in lens".ljust(80, b" ") + struct.pack("<I", len(tris)))
+        for tri in tris:
+            # ---- a zero normal: every reader works it out from the winding
+            f.write(struct.pack("<12fH", 0, 0, 0, *(v for p in tri for v in world(*p)), 0))
+
+
 def main():
     ap = argparse.ArgumentParser(description="The owner's housing meshes as an assembly")
     ap.add_argument("--out", default=str(HERE / "out"))
@@ -91,6 +126,14 @@ def main():
         # ---- no mass: the print material and infill are not recorded
         rows[name] = cx.part_row(None, "print material not recorded", com, color=color, volume_mm3=volume,
                                  part={"kind": "printed", "spec": spec}, stl=f"{FOLDER}/{file}", who=name)
+
+    # ---- the lens: no mass, since the fitted disc's material grade and thickness are not measured
+    write_lens(out / "stl" / "lens.stl")
+    lo, hi, com, volume = read_mesh(out / "stl" / "lens.stl")
+    boxes["lens"] = (lo, hi)
+    rows["lens"] = cx.part_row(None, "acrylic", com, color=(0.72, 0.86, 0.95), volume_mm3=volume,
+                               part={"kind": "lens", "spec": "2 in (50.8 mm) clear acrylic disc, drawn 1.0 mm thick: "
+                                                             "its gasket pocket's depth"}, who="lens")
 
     # ---- the lidar: mass from the product guide; the centre is the volume's, since the maker gives none
     sensor = HERE.parents[1] / SF30
@@ -111,12 +154,15 @@ def main():
     # ---- one frame: every part on the main body's axis
     centre = {n: [(lo[k] + hi[k]) / 2 for k in (0, 1)] for n, (lo, hi) in boxes.items()}
     for name in centre:
+        # ---- the 2 in disc sits off the axis by design: the lens end is tilted
+        if name == "lens":
+            continue
         off = math.dist(centre[name], centre["main_body"])
         if off > AXIS_TOL_MM:
             problems.append(f"{name} sits {off:.2f} mm off the main body's axis")
     checks = cx.checks_block({"common_axis": {
         "pass": not problems,
-        "note": "; ".join(problems) or f"every part within {AXIS_TOL_MM} mm of the main body's axis; "
+        "note": "; ".join(problems) or f"every part but the tilted lens within {AXIS_TOL_MM} mm of the main body's axis; "
                                        "thread fit and overlap are not judged; "
                                        f"SF30/C {'seated on the lens compressor' if 'sf30c' in rows else 'not drawn'}"}}, problems)
 
@@ -125,7 +171,7 @@ def main():
     doc = cx.write_parts(str(out), rows, frame="the owner's Autodesk model frame, mm: Z along the housing's axis, "
                                                "the lens end at -Z", assembly=ASSEMBLY)
     cx.write_cad_json(str(out), "lidaragl_housing", checks, assembly=ASSEMBLY, outline_mm=outline,
-                      notes=["the owner's meshes, unmoved", "no lens body: its thickness is not recorded",
+                      notes=["the owner's meshes, unmoved", "lens: the 2 in disc, drawn 1.0 mm thick from its gasket pocket, not measured",
                              "printed parts carry no mass: print material and infill are not recorded",
                              sensor_note])
     return cx.print_summary("lidaragl_housing", doc, checks)

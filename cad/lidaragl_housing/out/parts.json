@@ -2,7 +2,7 @@
  "frame": "the owner's Autodesk model frame, mm: Z along the housing's axis, the lens end at -Z",
  "assembly": {
   "title": "LidarAGL housing",
-  "summary": "the one-hole belly housing as the owner drew it, with the LightWare SF30/C lidar in its place",
+  "summary": "the one-hole belly housing as the owner drew it, with the 2 in lens and the LightWare SF30/C in place",
   "system": "lidaragl_box",
   "contains": [],
   "build_base": "main_body"
@@ -107,6 +107,25 @@
     "spec": "cap nut that closes the top, v2"
    },
    "stl": "cad/lidaragl_housing/CapNut_v2.stl"
+  },
+  "lens": {
+   "mass_g": null,
+   "material": "acrylic",
+   "com_mm": [
+    0.444,
+    -0.0,
+    -55.535
+   ],
+   "volume_mm3": 2026.4,
+   "color": [
+    0.72,
+    0.86,
+    0.95
+   ],
+   "part": {
+    "kind": "lens",
+    "spec": "2 in (50.8 mm) clear acrylic disc, drawn 1.0 mm thick: its gasket pocket's depth"
+   }
   },
   "sf30c": {
    "mass_g": 30.0,
