@@ -78,7 +78,7 @@ def main():
     for name, file, color, spec in PARTS:
         lo, hi, com, volume = read_mesh(HERE / file)
         boxes[name] = (lo, hi)
-        # ---- no mass: it would be a guess until the print material and infill are known
+        # ---- no mass: the print material and infill are not recorded
         rows[name] = cx.part_row(None, "print material not recorded", com, color=color, volume_mm3=volume,
                                  part={"kind": "printed", "spec": spec}, stl=f"{FOLDER}/{file}", who=name)
 
