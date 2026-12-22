@@ -1,0 +1,207 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-1",
+   "title": "First build: spec, firmware, callout clips, web emulator",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-06-01T14:59:55-07:00",
+   "finished": "2026-06-02T17:33:52-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-1-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-1",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-1.SPEC",
+     "title": "Specification",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The repository and LidarAGL_SPEC.md: the intended design, written down before the code.",
+     "sha": "76acbeb",
+     "started": "2026-06-01T14:59:55-07:00",
+     "finished": "2026-06-01T15:00:15-07:00",
+     "facts": [
+      {
+       "text": "Initial commit",
+       "anchor": "3039578",
+       "at": "2026-06-01T14:59:55-07:00"
+      },
+      {
+       "text": "Create LidarAGL_SPEC.md",
+       "anchor": "76acbeb",
+       "at": "2026-06-01T15:00:15-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-1.CORE",
+     "title": "First firmware",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The first implementation: audio engine, boot buffer, SF30 driver, callouts, host tests and tools.",
+     "sha": "a3c15fc",
+     "started": "2026-06-01T15:32:08-07:00",
+     "finished": "2026-06-01T15:47:59-07:00",
+     "facts": [
+      {
+       "text": "Initial implementation",
+       "anchor": "f851f58",
+       "at": "2026-06-01T15:32:08-07:00"
+      },
+      {
+       "text": "Initial import of LidarAGL firmware",
+       "anchor": "a3c15fc",
+       "at": "2026-06-01T15:47:59-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-1.CLIPS",
+     "title": "Voice callouts as embedded PCM",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The recorded callouts, turned from WAV files into PCM clips the firmware embeds.",
+     "sha": "2c47222",
+     "started": "2026-06-01T16:00:33-07:00",
+     "finished": "2026-06-01T16:09:35-07:00",
+     "facts": [
+      {
+       "text": "Callouts",
+       "anchor": "8b48187",
+       "at": "2026-06-01T16:00:33-07:00"
+      },
+      {
+       "text": "Process wav files to pcm",
+       "anchor": "16066a9",
+       "at": "2026-06-01T16:04:20-07:00"
+      },
+      {
+       "text": "Update README",
+       "anchor": "2c47222",
+       "at": "2026-06-01T16:09:35-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-1.MENU",
+     "title": "Boot config menu, stereo audio, pin map",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The hold-at-boot menu with its stored settings, stereo output, the pin map for the small ESP32-S3 board and the one-hole mount guide.",
+     "sha": "ff7abab",
+     "started": "2026-06-02T12:59:47-07:00",
+     "finished": "2026-06-02T14:26:01-07:00",
+     "facts": [
+      {
+       "text": "Update README.md",
+       "anchor": "4168142",
+       "at": "2026-06-02T12:59:47-07:00"
+      },
+      {
+       "text": "Add boot config menu, stereo audio, and docs",
+       "anchor": "94d49d9",
+       "at": "2026-06-02T14:05:01-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "ec4cfa9",
+       "at": "2026-06-02T14:07:55-07:00"
+      },
+      {
+       "text": "Add one-hole mount guide; update docs & button",
+       "anchor": "fbad77d",
+       "at": "2026-06-02T14:08:39-07:00"
+      },
+      {
+       "text": "Rework wiring/docs, change pins, add audio clips",
+       "anchor": "2d0ac40",
+       "at": "2026-06-02T14:18:03-07:00"
+      },
+      {
+       "text": "Update app_main.c",
+       "anchor": "ff7abab",
+       "at": "2026-06-02T14:26:01-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-1.EMU",
+     "title": "Web emulator running the real firmware logic",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The firmware's own logic compiled to WebAssembly in a browser page, kept in step with the audio work: flare fade, second harmonic, master volume and the voice duck.",
+     "sha": "c93ce8b",
+     "started": "2026-06-02T14:54:40-07:00",
+     "finished": "2026-06-02T17:33:52-07:00",
+     "facts": [
+      {
+       "text": "Add web emulator for LidarAGL firmware",
+       "anchor": "3e5de70",
+       "at": "2026-06-02T14:54:40-07:00"
+      },
+      {
+       "text": "Add boot-config UI, audio modes, and flare fade",
+       "anchor": "2322fa1",
+       "at": "2026-06-02T15:22:26-07:00"
+      },
+      {
+       "text": "Add 2nd harmonic, mix LPF and soft-clip flag",
+       "anchor": "b5dcd98",
+       "at": "2026-06-02T15:30:19-07:00"
+      },
+      {
+       "text": "Add scripted ILS approach demo",
+       "anchor": "79a1f9e",
+       "at": "2026-06-02T15:40:24-07:00"
+      },
+      {
+       "text": "Add master volume, tone trim and duck envelope",
+       "anchor": "08c5d70",
+       "at": "2026-06-02T15:52:51-07:00"
+      },
+      {
+       "text": "Add master volume, voice-duck, and ground-reset",
+       "anchor": "d31ca7f",
+       "at": "2026-06-02T16:12:13-07:00"
+      },
+      {
+       "text": "emulator: add manual config menu & volume preview",
+       "anchor": "ae554af",
+       "at": "2026-06-02T16:34:41-07:00"
+      },
+      {
+       "text": "Add sidechain voice duck follower",
+       "anchor": "a7abcf5",
+       "at": "2026-06-02T17:25:58-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "c93ce8b",
+       "at": "2026-06-02T17:33:52-07:00"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

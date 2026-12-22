@@ -1,0 +1,80 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-3",
+   "title": "Show demo build and the first range filter (v1.59)",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-07-06T22:03:58-07:00",
+   "finished": "2026-07-07T14:20:30-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-3-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-3",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-3.DEMO",
+     "title": "DEMO_MODE for the show-floor rig",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "A compile-time build that scales height for a demo rig and never stores a ground reference. Branch demo-mode points here.",
+     "sha": "5b1da92",
+     "started": "2026-07-06T22:03:58-07:00",
+     "finished": "2026-07-06T22:03:58-07:00",
+     "facts": [
+      {
+       "text": "Add DEMO_MODE demo-scaling feature",
+       "anchor": "5b1da92",
+       "at": "2026-07-06T22:03:58-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-3.FILTER",
+     "title": "Robust range filter and fault injection",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "A filter against phantom descents from corrupted serial data, and a fault injector to test it.",
+     "sha": "27b7b3e",
+     "started": "2026-07-06T23:08:21-07:00",
+     "finished": "2026-07-07T14:20:30-07:00",
+     "facts": [
+      {
+       "text": "Add robust range filter and bump firmware",
+       "anchor": "1359750",
+       "at": "2026-07-06T23:08:21-07:00"
+      },
+      {
+       "text": "Robust range pipeline and state-machine fixes",
+       "anchor": "1d63e33",
+       "at": "2026-07-06T23:29:48-07:00"
+      },
+      {
+       "text": "Update sf30c.c",
+       "anchor": "4b54150",
+       "at": "2026-07-07T12:07:13-07:00"
+      },
+      {
+       "text": "Add fault injection for robust filter testing",
+       "anchor": "27b7b3e",
+       "at": "2026-07-07T14:20:30-07:00"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

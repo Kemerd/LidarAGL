@@ -1,0 +1,123 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-6",
+   "title": "Flight recorder and the Kalman tracker (v1.63, v1.64)",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-09-03T14:16:14-07:00",
+   "finished": "2026-09-22T22:07:37-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-6-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-6",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-6.QC",
+     "title": "Hardware check scripts",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Scripts that run the box on the bench and read its log; simulated ranges can no longer overwrite the stored ground.",
+     "sha": "bd571f3",
+     "started": "2026-09-03T14:16:14-07:00",
+     "finished": "2026-09-03T14:37:40-07:00",
+     "facts": [
+      {
+       "text": "Update CMakeLists.txt",
+       "anchor": "234afe1",
+       "at": "2026-09-03T14:16:14-07:00"
+      },
+      {
+       "text": "Prevent ground persist in sim and add QC tools",
+       "anchor": "bd571f3",
+       "at": "2026-09-03T14:37:40-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-6.LOGGER",
+     "title": "v1.63: flight recorder",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "A black box in flash: raw sensor data, decisions and audio events, with a decoder on the PC.",
+     "sha": "410fb2f",
+     "started": "2026-09-22T20:44:57-07:00",
+     "finished": "2026-09-22T20:44:57-07:00",
+     "facts": [
+      {
+       "text": "Add flight recorder (flightlog) and related fixes",
+       "anchor": "410fb2f",
+       "at": "2026-09-22T20:44:57-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-6.TRACK",
+     "title": "v1.64: Kalman range tracker",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The filter rebuilt as a per-sample Kalman tracker with callout lead and late-rung re-entry. Branch v1.64-kalman-tracker points here.",
+     "sha": "9861703",
+     "started": "2026-09-22T20:49:21-07:00",
+     "finished": "2026-09-22T22:07:37-07:00",
+     "facts": [
+      {
+       "text": "Enable SF30C last-return mode",
+       "anchor": "b98b87a",
+       "at": "2026-09-22T20:49:21-07:00"
+      },
+      {
+       "text": "Use alpha-beta tracker for range & add callout lead",
+       "anchor": "8b6142d",
+       "at": "2026-09-22T21:03:32-07:00"
+      },
+      {
+       "text": "Redesign range tracking and re-entry logic",
+       "anchor": "b599f6c",
+       "at": "2026-09-22T21:31:56-07:00"
+      },
+      {
+       "text": "Late-rung re-entry, repeat-hold, and logging",
+       "anchor": "7c29f3f",
+       "at": "2026-09-22T21:43:08-07:00"
+      },
+      {
+       "text": "Harden Kalman tracker; add 288-flight acceptance matrix",
+       "anchor": "9861703",
+       "at": "2026-09-22T22:07:37-07:00"
+      }
+     ],
+     "acceptance": [
+      {
+       "text": "690 host tests pass [9861703]",
+       "command": "git show -s 9861703"
+      },
+      {
+       "text": "0 phantoms, 0 in-flight disarms [9861703]",
+       "command": "git show -s 9861703"
+      },
+      {
+       "text": "flat-terrain heard error <= 1.9 ft at every rate (v1.63: 7.3 ft at 4000 fpm, 15.8 ft at 6000 fpm) [9861703]",
+       "command": "git show -s 9861703"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

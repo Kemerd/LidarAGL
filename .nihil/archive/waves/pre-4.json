@@ -1,0 +1,86 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-4",
+   "title": "Two pre-flight audits (v1.60, v1.61)",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-07-25T14:26:44-07:00",
+   "finished": "2026-07-25T15:26:58-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-4-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-4",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-4.AUDIT60",
+     "title": "v1.60: critical and major audit findings",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "A full review of the firmware; every critical and major finding fixed.",
+     "sha": "59cdb5f",
+     "started": "2026-07-25T14:26:44-07:00",
+     "finished": "2026-07-25T14:31:10-07:00",
+     "facts": [
+      {
+       "text": "v1.60: address all critical/major audit findings",
+       "anchor": "b0548e4",
+       "at": "2026-07-25T14:26:44-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "59cdb5f",
+       "at": "2026-07-25T14:31:10-07:00"
+      }
+     ],
+     "acceptance": [
+      {
+       "text": "identified 28 findings [b0548e4]",
+       "command": "git show -s b0548e4"
+      },
+      {
+       "text": "223/223 host tests pass [b0548e4]",
+       "command": "git show -s b0548e4"
+      }
+     ]
+    },
+    {
+     "id": "pre-4.AUDIT61",
+     "title": "v1.61: second audit",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Six more defects fixed at the cause, among them callouts lost on resume, no watchdog on the flight loops and a sensor failure in flight that made no sound. Branch v161-audit-fixes points here.",
+     "sha": "b9658be",
+     "started": "2026-07-25T15:26:58-07:00",
+     "finished": "2026-07-25T15:26:58-07:00",
+     "facts": [
+      {
+       "text": "v1.61: fresh-eyes audit fixes ahead of flight testing Six verified defects from a full re-review of the firmware, all fixed at the cause. Host suite: 235 tes...",
+       "anchor": "b9658be",
+       "at": "2026-07-25T15:26:58-07:00"
+      }
+     ],
+     "acceptance": [
+      {
+       "text": "Host suite: 235 tests, 0 failures [b9658be]",
+       "command": "git show -s b9658be"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

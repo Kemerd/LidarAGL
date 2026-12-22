@@ -1,0 +1,28 @@
+{
+  "schema": "nihil-versions/1",
+  "things": [
+    {
+      "thing": "firmware:esp32s3_lidaragl",
+      "in_force": {
+        "title": "v1.69, the image to flash (D-088)",
+        "date": "2026-12-17",
+        "where": { "commit": "a96ff2c", "path": "docs/data/builds/2026-12-17_v1.69/" },
+        "faults": ["not run on hardware yet"]
+      },
+      "last_complete": {
+        "title": "v1.65, the build flown in the aircraft",
+        "date": "2026-10-12",
+        "where": { "commit": "a2e380a", "branch": "pre-nihil" },
+        "faults": ["silent approaches reported in flight", "drops callouts in the simulated sortie (docs/data/twin_sortie/2026-12-16/)"]
+      },
+      "wip": [
+        {
+          "id": "usb-update",
+          "title": "Update from a USB-C flash drive (D-089, target v1.70)",
+          "where": { "branch": "swarm/usbup" },
+          "open": ["updater app", "partition table and bootloader", "host tests, builds and the simulated catalogue", "bench checklist"]
+        }
+      ]
+    }
+  ]
+}
