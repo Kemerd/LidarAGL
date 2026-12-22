@@ -1,0 +1,29 @@
+{
+ "assembly": {
+  "title": "LidarAGL housing",
+  "summary": "the one-hole belly housing as the owner drew it: body, compression nut, lens compressor, gasket, cap nut",
+  "system": "lidaragl_box",
+  "contains": [],
+  "build_base": "main_body"
+ },
+ "outline_mm": [
+  80.24,
+  87.99,
+  123.99
+ ],
+ "notes": [
+  "the owner's meshes, unmoved",
+  "no lens body: its thickness is not recorded",
+  "no masses: print material and infill are not recorded"
+ ],
+ "checks": {
+  "pass": true,
+  "problems": [],
+  "plugins": {
+   "common_axis": {
+    "pass": true,
+    "note": "every part within 0.5 mm of the main body's axis; thread fit and overlap are not judged"
+   }
+  }
+ }
+}

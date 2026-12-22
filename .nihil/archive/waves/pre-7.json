@@ -1,0 +1,52 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-7",
+   "title": "The flown build (v1.65)",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-10-12T13:14:28-07:00",
+   "finished": "2026-10-12T13:14:28-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-7-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-7",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-7.I2S",
+     "title": "v1.65: I2S timeout units, real ground reference in the log",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The audio write timeout was given in ticks where milliseconds were meant, which buried any real stall in the flight log. The last build before Nihil, kept on branch pre-nihil.",
+     "sha": "a2e380a",
+     "started": "2026-10-12T13:14:28-07:00",
+     "finished": "2026-10-12T13:14:28-07:00",
+     "facts": [
+      {
+       "text": "Fix I2S write timeout units; log the real ground ref (v1.65)",
+       "anchor": "a2e380a",
+       "at": "2026-10-12T13:14:28-07:00"
+      }
+     ],
+     "acceptance": [
+      {
+       "text": "15k over a 16 h bench soak, zero dropped audio [a2e380a]",
+       "command": "git show -s a2e380a"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

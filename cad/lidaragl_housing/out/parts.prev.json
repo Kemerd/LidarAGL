@@ -1,0 +1,120 @@
+{
+ "frame": "the owner's Autodesk model frame, mm: Z along the housing's axis, the lens end at -Z",
+ "assembly": {
+  "title": "LidarAGL housing",
+  "summary": "the one-hole belly housing as the owner drew it: body, compression nut, lens compressor, gasket, cap nut",
+  "system": "lidaragl_box",
+  "contains": [],
+  "build_base": "main_body"
+ },
+ "parts": {
+  "main_body": {
+   "mass_g": null,
+   "material": "print material not recorded",
+   "com_mm": [
+    -2.992,
+    -0.043,
+    -28.156
+   ],
+   "volume_mm3": 59424.2,
+   "color": [
+    0.22,
+    0.23,
+    0.25
+   ],
+   "part": {
+    "kind": "printed",
+    "spec": "main body with the integral thread, v2.1"
+   },
+   "stl": "cad/lidaragl_housing/mainbody_v2_1.stl"
+  },
+  "compression_nut": {
+   "mass_g": null,
+   "material": "print material not recorded",
+   "com_mm": [
+    -0.002,
+    -0.089,
+    -28.743
+   ],
+   "volume_mm3": 17780.2,
+   "color": [
+    0.45,
+    0.47,
+    0.5
+   ],
+   "part": {
+    "kind": "printed",
+    "spec": "nut that clamps the body in the 2.5 in hole"
+   },
+   "stl": "cad/lidaragl_housing/BodyCompressionNut.stl"
+  },
+  "lens_compressor": {
+   "mass_g": null,
+   "material": "print material not recorded",
+   "com_mm": [
+    -0.871,
+    -0.0,
+    -42.044
+   ],
+   "volume_mm3": 31410.0,
+   "color": [
+    0.62,
+    0.64,
+    0.68
+   ],
+   "part": {
+    "kind": "printed",
+    "spec": "ring that presses the lens on its seat, v2"
+   },
+   "stl": "cad/lidaragl_housing/LenseCompressor_v2.stl"
+  },
+  "gasket": {
+   "mass_g": null,
+   "material": "print material not recorded",
+   "com_mm": [
+    -2.005,
+    0.0,
+    -55.712
+   ],
+   "volume_mm3": 638.5,
+   "color": [
+    0.8,
+    0.35,
+    0.15
+   ],
+   "part": {
+    "kind": "printed",
+    "spec": "gasket for a 2 in lens disc, v2"
+   },
+   "stl": "cad/lidaragl_housing/GasketFor2in_v2.stl"
+  },
+  "cap_nut": {
+   "mass_g": null,
+   "material": "print material not recorded",
+   "com_mm": [
+    -0.001,
+    -0.048,
+    55.848
+   ],
+   "volume_mm3": 32770.0,
+   "color": [
+    0.45,
+    0.47,
+    0.5
+   ],
+   "part": {
+    "kind": "printed",
+    "spec": "cap nut that closes the top, v2"
+   },
+   "stl": "cad/lidaragl_housing/CapNut_v2.stl"
+  }
+ },
+ "totals": {
+  "mass_g": 0,
+  "cg_mm": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

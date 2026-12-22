@@ -1,0 +1,81 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-5",
+   "title": "The silent approach after a climb out of range (v1.62)",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-08-12T12:07:24-07:00",
+   "finished": "2026-08-12T12:38:22-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-5-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-5",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-5.SILENT",
+     "title": "v1.62: silent approach, tracking policy, sortie tests",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Climbing above the sensor's ceiling left the next approach silent. Fixed, with sleep tied to sensor tracking, stored data hardened and full simulated sorties as tests.",
+     "sha": "391137c",
+     "started": "2026-08-12T12:07:24-07:00",
+     "finished": "2026-08-12T12:38:22-07:00",
+     "facts": [
+      {
+       "text": "Fix silent approach after climbing out of sensor range",
+       "anchor": "f6c312d",
+       "at": "2026-08-12T12:07:24-07:00"
+      },
+      {
+       "text": "Key off sensor tracking for sleep/poll policy",
+       "anchor": "c087e02",
+       "at": "2026-08-12T12:14:35-07:00"
+      },
+      {
+       "text": "Harden sensor, audio, and boot-buffer logic",
+       "anchor": "a41c585",
+       "at": "2026-08-12T12:29:23-07:00"
+      },
+      {
+       "text": "Add boot_buffer tests; fix low-side threshold",
+       "anchor": "111b29d",
+       "at": "2026-08-12T12:32:21-07:00"
+      },
+      {
+       "text": "Add full-sortie integration tests",
+       "anchor": "16bf5fb",
+       "at": "2026-08-12T12:36:30-07:00"
+      },
+      {
+       "text": "Update Makefile",
+       "anchor": "391137c",
+       "at": "2026-08-12T12:38:22-07:00"
+      }
+     ],
+     "acceptance": [
+      {
+       "text": "the original failure plus 9 corruption scenarios [f6c312d]",
+       "command": "git show -s f6c312d"
+      },
+      {
+       "text": "across seven sorties [16bf5fb]",
+       "command": "git show -s 16bf5fb"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

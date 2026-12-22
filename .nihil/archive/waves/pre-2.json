@@ -1,0 +1,370 @@
+{
+ "schema": "nihil-lanes/2",
+ "mode": "single",
+ "waves": [
+  {
+   "id": "pre-2",
+   "title": "On the bench: hardware bring-up, audio, options (v1.58)",
+   "titleBy": "importer",
+   "status": "done",
+   "started": "2026-06-03T16:47:44-07:00",
+   "finished": "2026-06-10T12:25:56-07:00"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "pre-2-main",
+   "title": "Main line",
+   "status": "done",
+   "wave": "pre-2",
+   "domains": [
+    "firmware"
+   ],
+   "cards": [
+    {
+     "id": "pre-2.WIRE",
+     "title": "Wiring guide and ESP-IDF v6 build",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Wiring guide updates, 4 MB flash defaults and the driver components ESP-IDF v6 asks for.",
+     "sha": "3282ba9",
+     "started": "2026-06-03T16:47:44-07:00",
+     "finished": "2026-06-03T18:44:39-07:00",
+     "facts": [
+      {
+       "text": "Update WIRING.md",
+       "anchor": "aabdf3d",
+       "at": "2026-06-03T16:47:44-07:00"
+      },
+      {
+       "text": "Update WIRING.md",
+       "anchor": "0edc0b8",
+       "at": "2026-06-03T16:49:45-07:00"
+      },
+      {
+       "text": "Create settings.json",
+       "anchor": "f0eada0",
+       "at": "2026-06-03T18:35:40-07:00"
+      },
+      {
+       "text": "4MB flash defaults, CMake glob fix, dev commands",
+       "anchor": "8849d4c",
+       "at": "2026-06-03T18:41:57-07:00"
+      },
+      {
+       "text": "Require per-peripheral drivers for ESP-IDF v6",
+       "anchor": "3282ba9",
+       "at": "2026-06-03T18:44:39-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-2.BENCH",
+     "title": "Bench simulator over USB, I2S hardening",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "A PC tool that streams simulated SF30 frames over USB so the box runs without the lidar, and bounded, retried I2S writes.",
+     "sha": "9a01984",
+     "started": "2026-06-03T18:48:07-07:00",
+     "finished": "2026-06-03T22:09:53-07:00",
+     "facts": [
+      {
+       "text": "Force-link main objects; add idf.py size task",
+       "anchor": "f925371",
+       "at": "2026-06-03T18:48:07-07:00"
+      },
+      {
+       "text": "Add bench HIL sim (USB-Serial-JTAG) support",
+       "anchor": "0ce6254",
+       "at": "2026-06-03T19:37:32-07:00"
+      },
+      {
+       "text": "Make serial worker resilient; update bench UI",
+       "anchor": "28e98a7",
+       "at": "2026-06-03T19:49:49-07:00"
+      },
+      {
+       "text": "Bounded I2S write, task core fixes, add checks",
+       "anchor": "60586b6",
+       "at": "2026-06-03T20:07:18-07:00"
+      },
+      {
+       "text": "Add sensor max-range handling to bench sim",
+       "anchor": "98e3d29",
+       "at": "2026-06-03T20:09:16-07:00"
+      },
+      {
+       "text": "Bench sim: reboot-to-config and audio suspend fix",
+       "anchor": "80b7036",
+       "at": "2026-06-03T20:32:50-07:00"
+      },
+      {
+       "text": "Update WIRING.md",
+       "anchor": "5228312",
+       "at": "2026-06-03T21:01:54-07:00"
+      },
+      {
+       "text": "Reserve output headroom; fix DMA tails",
+       "anchor": "265776d",
+       "at": "2026-06-03T21:16:11-07:00"
+      },
+      {
+       "text": "I2S PM lock, tone-snapshot fix, bench-sim tweaks",
+       "anchor": "5051d51",
+       "at": "2026-06-03T21:41:35-07:00"
+      },
+      {
+       "text": "Enforce 32-bit I2S slot; resilient I2S write",
+       "anchor": "9a01984",
+       "at": "2026-06-03T22:09:53-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-2.LEVELS",
+     "title": "Loudness and voice clean-up",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Output makeup gain, a lower full-tone level, separate tone and voice trims, softer consonants.",
+     "sha": "60f1f29",
+     "started": "2026-06-03T22:13:46-07:00",
+     "finished": "2026-06-04T00:09:28-07:00",
+     "facts": [
+      {
+       "text": "Add output makeup gain (OUTPUT_MAKEUP_DB)",
+       "anchor": "7e1ffbd",
+       "at": "2026-06-03T22:13:46-07:00"
+      },
+      {
+       "text": "Add COM4 flash script; lower TONE_FULL_DB",
+       "anchor": "937bbea",
+       "at": "2026-06-03T22:18:32-07:00"
+      },
+      {
+       "text": "Lower TONE_FULL_DB from -10dB to -16dB",
+       "anchor": "6d91abe",
+       "at": "2026-06-03T22:20:34-07:00"
+      },
+      {
+       "text": "Split master volume into tone & voice trims",
+       "anchor": "1d71d2d",
+       "at": "2026-06-03T23:11:12-07:00"
+      },
+      {
+       "text": "Soften harsh sounds for PCM files",
+       "anchor": "9c34767",
+       "at": "2026-06-03T23:36:31-07:00"
+      },
+      {
+       "text": "Add voice high-pass and update audio assets",
+       "anchor": "60f1f29",
+       "at": "2026-06-04T00:09:28-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-2.CALLS",
+     "title": "Check-gear and positive-rate callouts",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Two optional reminders, with their menu entries, stored settings and tests.",
+     "sha": "34734d7",
+     "started": "2026-06-04T00:46:46-07:00",
+     "finished": "2026-06-04T00:55:08-07:00",
+     "facts": [
+      {
+       "text": "Add check-gear and positive-rate callouts",
+       "anchor": "5b8e408",
+       "at": "2026-06-04T00:46:46-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "34734d7",
+       "at": "2026-06-04T00:55:08-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-2.VARIO",
+     "title": "Sink and climb blip",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The tone chopped by vertical rate, as an Off / Sink / Climb choice, and a scaled real-sensor bench mode.",
+     "sha": "80765e3",
+     "started": "2026-06-04T01:36:49-07:00",
+     "finished": "2026-06-04T03:18:52-07:00",
+     "facts": [
+      {
+       "text": "Add variometer blip (sink/climb-rate) feature",
+       "anchor": "c0cb658",
+       "at": "2026-06-04T01:36:49-07:00"
+      },
+      {
+       "text": "Add bench real-sensor scaled debug mode",
+       "anchor": "7e175f3",
+       "at": "2026-06-04T01:49:53-07:00"
+      },
+      {
+       "text": "Remove vario accel derivative from blip logic",
+       "anchor": "53e4c42",
+       "at": "2026-06-04T01:55:23-07:00"
+      },
+      {
+       "text": "Add tone-start config and vario smoothing",
+       "anchor": "90648b9",
+       "at": "2026-06-04T02:11:22-07:00"
+      },
+      {
+       "text": "Vario blip: 3-way OFF / Sink / Climb",
+       "anchor": "6be03a0",
+       "at": "2026-06-04T02:40:54-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "cba43f8",
+       "at": "2026-06-04T02:48:34-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "d4fe249",
+       "at": "2026-06-04T02:56:24-07:00"
+      },
+      {
+       "text": "Don't auto-start sim/HELLO on connect",
+       "anchor": "fb34592",
+       "at": "2026-06-04T03:12:29-07:00"
+      },
+      {
+       "text": "Add bench real-sensor mode state",
+       "anchor": "c28940f",
+       "at": "2026-06-04T03:13:29-07:00"
+      },
+      {
+       "text": "Bench: fast tape log, poll cap, bench-real UI",
+       "anchor": "80765e3",
+       "at": "2026-06-04T03:18:52-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-2.SF30",
+     "title": "SF30/C distance-over-serial driver",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "The driver moved to the serial format the real SF30/C speaks, with a raw byte dump for wiring checks.",
+     "sha": "4bb71f2",
+     "started": "2026-06-04T12:54:45-07:00",
+     "finished": "2026-06-04T14:09:34-07:00",
+     "facts": [
+      {
+       "text": "Add bench-scale override, SF30C ASCII mode & docs",
+       "anchor": "e9f418b",
+       "at": "2026-06-04T12:54:45-07:00"
+      },
+      {
+       "text": "Add web emulator and improve flash script",
+       "anchor": "4bb71f2",
+       "at": "2026-06-04T14:09:34-07:00"
+      }
+     ]
+    },
+    {
+     "id": "pre-2.UI",
+     "title": "Emulator page, disclaimer, photos",
+     "status": "done",
+     "domains": [
+      "firmware"
+     ],
+     "goal": "Tone start and ILS controls in the emulator, its layout and demo package, the disclaimer and the photos. The boot log names the firmware version from here (v1.58).",
+     "sha": "bf7bb9c",
+     "started": "2026-06-04T14:14:46-07:00",
+     "finished": "2026-06-10T12:25:56-07:00",
+     "facts": [
+      {
+       "text": "Scale tone full-altitude with start",
+       "anchor": "132420b",
+       "at": "2026-06-04T14:14:46-07:00"
+      },
+      {
+       "text": "Add segmented UI, ILS control & tone-start API",
+       "anchor": "d04a22b",
+       "at": "2026-06-04T14:16:09-07:00"
+      },
+      {
+       "text": "Log firmware version on boot",
+       "anchor": "5e853a3",
+       "at": "2026-06-04T14:16:17-07:00"
+      },
+      {
+       "text": "Add gear/pos-rate, vario, tone-start, ILS",
+       "anchor": "ef3ef93",
+       "at": "2026-06-04T14:35:09-07:00"
+      },
+      {
+       "text": "Make sheet scrollable and pin actions",
+       "anchor": "e477876",
+       "at": "2026-06-04T14:38:53-07:00"
+      },
+      {
+       "text": "Create banner.jpg",
+       "anchor": "a74493b",
+       "at": "2026-06-04T14:42:55-07:00"
+      },
+      {
+       "text": "Update README with banner image and STL file note",
+       "anchor": "e65f36d",
+       "at": "2026-06-04T14:43:02-07:00"
+      },
+      {
+       "text": "Add DISCLAIMER.md and reference in docs",
+       "anchor": "733dcba",
+       "at": "2026-06-04T14:56:11-07:00"
+      },
+      {
+       "text": "Update .gitignore",
+       "anchor": "0b9caf3",
+       "at": "2026-06-04T16:16:40-07:00"
+      },
+      {
+       "text": "Update .gitignore",
+       "anchor": "9959454",
+       "at": "2026-06-04T16:22:39-07:00"
+      },
+      {
+       "text": "Add photos",
+       "anchor": "2f8c483",
+       "at": "2026-06-09T19:33:57-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "e47e19b",
+       "at": "2026-06-09T19:34:20-07:00"
+      },
+      {
+       "text": "emulator: UI layout, package demo, cache-bust",
+       "anchor": "57070bd",
+       "at": "2026-06-10T12:12:19-07:00"
+      },
+      {
+       "text": "Update README.md",
+       "anchor": "bf7bb9c",
+       "at": "2026-06-10T12:25:56-07:00"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

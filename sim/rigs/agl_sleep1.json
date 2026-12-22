@@ -3,6 +3,7 @@
   "name": "agl_sleep1",
   "title": "LidarAGL on the firmware host (sleep on)",
   "about": "As the agl rig with the sleep-on build (SLEEP_MODE_ENABLE=1), the catalogue's second variant.",
+  "systems": ["lidaragl_box"],
   "plant": "agl",
   "params": "sim/twin/agl/params/agl_sleep1.txt",
   "scenarios": "sim/twin/agl/scenarios",

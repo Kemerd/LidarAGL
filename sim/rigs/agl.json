@@ -3,6 +3,7 @@
   "name": "agl",
   "title": "LidarAGL on the firmware host (sleep off)",
   "about": "The unmodified LidarAGL firmware (light sleep off, the default build, D-070) on the virtual-time host, flown through the scenario catalogue: a Glasair III phase program over the SF30/C's 2-byte serial stream, judged from the box's own audio (callouts, tone, alert) and its flight recorder.",
+  "systems": ["lidaragl_box"],
   "plant": "agl",
   "params": "sim/twin/agl/params/agl.txt",
   "scenarios": "sim/twin/agl/scenarios",
