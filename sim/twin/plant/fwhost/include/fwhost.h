@@ -186,6 +186,80 @@ int fwhost_nvs_import(fwhost_t *h, const uint8_t *in, size_t len);
 /** @brief  Bytes a present USB host sends now (needs usj_host_present). 0 on success. */
 int fwhost_usj_host_send(fwhost_t *h, const uint8_t *data, size_t len);
 
+/* ==========================================================================
+ *  v1.70: the USB-drive updater in front of the flight program
+ * ==========================================================================
+ *  On a partition table with an `otadata` partition (this tree's v1.70) every
+ *  reset goes through a model of the bootloader and of the updater
+ *  (src/fwh_ota.c): a chip power-on runs the updater first, which hands over
+ *  to the flight program after poweron_us; a reset of an image that never
+ *  confirmed itself is rolled back to the updater, which selects it again
+ *  after select_us (crash_look_us more after a panic or a watchdog). The
+ *  world's on_reset callback reports the reset that started the chain; the
+ *  flight program itself starts when the updater hands over and sees
+ *  ESP_RST_SW, with the original reason in the boot record. On a table
+ *  without otadata (v1.65 as flown) none of this applies.
+ */
+#define FWHOST_HAS_BOOT_CHAIN 1
+
+/** fwhost_ota_set_state(): otadata holds no entry for ota_0 (as a cable flash
+ *  of ota_data_initial.bin leaves it). The other values are esp_ota_img_states_t:
+ *  0 NEW, 1 PENDING_VERIFY, 2 VALID, 3 INVALID, 4 ABORTED, 0xFFFFFFFF UNDEFINED. */
+#define FWHOST_OTA_NO_ENTRY 0xFFFFFFFEu
+
+/** Times the updater takes before it restarts into the flight program. */
+typedef struct {
+    uint64_t poweron_us;     /**< chip power-on, no drive: reset -> handover
+                                  (default UPD_ATTACH_WINDOW_MS, DESIGN.md 1.1 s) */
+    uint64_t select_us;      /**< a non-power-on reset routed to the updater
+                                  (first install, restart before confirmation):
+                                  reset -> handover (default 0, DESIGN "at once") */
+    uint64_t crash_look_us;  /**< added after a panic or a watchdog
+                                  (default UPD_CRASH_LOOK_MS, DESIGN 10 s)        */
+} fwhost_boot_chain_t;
+
+/** What the boot chain did since fwhost_create(). */
+typedef struct {
+    uint32_t updater_runs;        /**< boots that went through the updater            */
+    uint32_t direct_boots;        /**< boots straight into the flight program         */
+    uint32_t selects;             /**< updater re-selections of ota_0 (state NEW)     */
+    uint32_t aborted_marks;       /**< PENDING_VERIFY entries the bootloader aborted  */
+    uint32_t confirms;            /**< confirm writes the flight program made         */
+    uint32_t otadata_writes;      /**< otadata sector rewrites by anyone              */
+    uint32_t ota_state;           /**< ota_0's otadata state now (or NO_ENTRY)        */
+    uint64_t updater_us;          /**< total time spent in the updater                */
+    uint64_t last_boot_delay_us;  /**< reset -> flight program start, the last boot   */
+} fwhost_boot_stats_t;
+
+/** @brief  true when the partition table has the v1.70 updater layout. */
+bool fwhost_has_updater(const fwhost_t *h);
+
+/** @brief  Set the updater's times. 0, or -1 for NULL or a time above 10 min. */
+int fwhost_set_boot_chain(fwhost_t *h, const fwhost_boot_chain_t *c);
+
+/** @brief  Read the updater's times. */
+int fwhost_get_boot_chain(const fwhost_t *h, fwhost_boot_chain_t *out);
+
+/**
+ * @brief  Give ota_0 an otadata state (a fresh host starts VALID: a unit in the
+ *         field). @p state: an esp_ota_img_states_t value or FWHOST_OTA_NO_ENTRY.
+ * @return 0; -1 without the updater layout; -2 for an unknown state.
+ */
+int fwhost_ota_set_state(fwhost_t *h, uint32_t state);
+
+/** @brief  ota_0's otadata state now. 0, or -1 without the updater layout. */
+int fwhost_ota_get_state(const fwhost_t *h, uint32_t *state);
+
+/**
+ * @brief  Make the next @p n_ops program/erase calls the FIRMWARE makes on the
+ *         partition labelled @p label fail with ESP_ERR_FLASH_OP_FAIL, writing
+ *         nothing (0 clears it). 0, or -1 if no data partition has that label.
+ */
+int fwhost_flash_fail(fwhost_t *h, const char *label, uint32_t n_ops);
+
+/** @brief  Copy the boot-chain statistics. */
+void fwhost_boot_stats(const fwhost_t *h, fwhost_boot_stats_t *out);
+
 /** @brief  Destroy the host and every fibre. */
 void fwhost_destroy(fwhost_t *h);
 

@@ -956,6 +956,12 @@ static void maybe_enter_light_sleep(void)
     if (K.asleep) {
         return;
     }
+    /* v1.70: the updater runs (src/fwh_ota.c); the flight program and its PM
+     * configuration do not exist yet, so the time is charged to the updater. */
+    if (fwh_boot_in_updater()) {
+        V.cur = veto_bucket("updater:", "running, no flight program yet");
+        return;
+    }
     if (!fwh_pm_light_sleep_mode()) {
         const char *why = fwh_pm_sleep_veto();
         V.cur = (why != NULL) ? veto_bucket("pm:", why) : -1;
@@ -1045,10 +1051,12 @@ void fwh_kernel_run_until(uint64_t t_end)
         uint64_t ue   = fwh_uart_next_event_us();
         uint64_t ie   = fwh_i2s_next_event_us();
         uint64_t we   = fwh_twdt_next_event_us();
+        uint64_t be   = fwh_boot_next_event_us();   /* v1.70: updater handover */
         if (tw < next) next = tw;
         if (ue < next) next = ue;
         if (ie < next) next = ie;
         if (we < next) next = we;
+        if (be < next) next = be;
 
         if (next > t_end) {
             /* Nothing more before the limit: let the time pass and stop. */
@@ -1077,5 +1085,7 @@ void fwh_kernel_run_until(uint64_t t_end)
         if (!K.asleep) {
             expire_timeouts();
         }
+        /* The updater's handover, in task-free context (no task exists then). */
+        fwh_system_service(K.now_us);
     }
 }

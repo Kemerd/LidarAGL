@@ -27,6 +27,7 @@
 #include "fwh_internal.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "esp_ota_ops.h"
 #include "nvs.h"
 
 /* The firmware's entry point and the clip-bundle anchor (cmake/embed_clips.cmake). */
@@ -260,6 +261,13 @@ const char *esp_err_to_name(esp_err_t code)
     case ESP_ERR_NVS_VALUE_TOO_LONG:    return "ESP_ERR_NVS_VALUE_TOO_LONG";
     case ESP_ERR_NVS_PART_NOT_FOUND:    return "ESP_ERR_NVS_PART_NOT_FOUND";
     case ESP_ERR_NVS_NEW_VERSION_FOUND: return "ESP_ERR_NVS_NEW_VERSION_FOUND";
+    case FWH_ERR_FLASH_OP_FAIL:         return "ESP_ERR_FLASH_OP_FAIL";
+    case ESP_ERR_OTA_PARTITION_CONFLICT:     return "ESP_ERR_OTA_PARTITION_CONFLICT";
+    case ESP_ERR_OTA_SELECT_INFO_INVALID:    return "ESP_ERR_OTA_SELECT_INFO_INVALID";
+    case ESP_ERR_OTA_VALIDATE_FAILED:        return "ESP_ERR_OTA_VALIDATE_FAILED";
+    case ESP_ERR_OTA_SMALL_SEC_VER:          return "ESP_ERR_OTA_SMALL_SEC_VER";
+    case ESP_ERR_OTA_ROLLBACK_FAILED:        return "ESP_ERR_OTA_ROLLBACK_FAILED";
+    case ESP_ERR_OTA_ROLLBACK_INVALID_STATE: return "ESP_ERR_OTA_ROLLBACK_INVALID_STATE";
     default:                            return "UNKNOWN ERROR";
     }
 }
@@ -415,8 +423,28 @@ static void do_reset(fwhost_reset_kind_t kind)
     if (power_on) {
         s_poweron_count++;
         rtc_power_on_fill();
+        fwh_ota_power_on_fill(s_poweron_count);   /* RTC FAST: the boot record's area */
     }
     s_pending = 0;
+    /* v1.70: the bootloader may start the updater first (fwh_ota.c). Then the
+     * flight program starts at the handover, from fwh_system_service().     */
+    if (fwh_boot_route(kind, (int)s_reason)) {
+        return;
+    }
+    s_cnt.boots++;
+    fwh_kernel_boot(app_main);
+}
+
+void fwh_system_service(uint64_t now_us)
+{
+    /* The updater's handover is due: it restarts into the flight program with
+     * esp_restart(), so the program itself reports ESP_RST_SW (no hint).    */
+    uint64_t at = fwh_boot_next_event_us();
+    if (at == FWH_NEVER || at > now_us || fwh_reset_pending()) {
+        return;
+    }
+    fwh_boot_handover();
+    s_reason = ESP_RST_SW;
     s_cnt.boots++;
     fwh_kernel_boot(app_main);
 }
@@ -467,6 +495,7 @@ fwhost_t *fwhost_create(const fwhost_world_t *world)
     fwh_sleep_vetoes_clear();           /* report is per host, like s_cnt */
     fwh_kernel_init();
     fwh_storage_init();
+    fwh_ota_init();                     /* after storage: otadata gets its field state */
     fwh_uart_world_reset();
     fwh_i2s_boot_reset();
     fwh_twdt_boot_reset();
@@ -576,6 +605,48 @@ int fwhost_nvs_import(fwhost_t *h, const uint8_t *in, size_t len)
 int fwhost_usj_host_send(fwhost_t *h, const uint8_t *data, size_t len)
 {
     return host_ok(h) ? fwh_usj_host_send(data, len) : -1;
+}
+
+bool fwhost_has_updater(const fwhost_t *h)
+{
+    return host_ok(h) && fwh_updater_layout();
+}
+
+int fwhost_set_boot_chain(fwhost_t *h, const fwhost_boot_chain_t *c)
+{
+    return host_ok(h) ? fwh_set_boot_chain(c) : -1;
+}
+
+int fwhost_get_boot_chain(const fwhost_t *h, fwhost_boot_chain_t *out)
+{
+    if (!host_ok(h) || out == NULL) {
+        return -1;
+    }
+    fwh_get_boot_chain(out);
+    return 0;
+}
+
+int fwhost_ota_set_state(fwhost_t *h, uint32_t state)
+{
+    return host_ok(h) ? fwh_ota_set_state(state) : -1;
+}
+
+int fwhost_ota_get_state(const fwhost_t *h, uint32_t *state)
+{
+    return host_ok(h) ? fwh_ota_get_state(state) : -1;
+}
+
+int fwhost_flash_fail(fwhost_t *h, const char *label, uint32_t n_ops)
+{
+    return host_ok(h) ? fwh_flash_fail(label, n_ops) : -1;
+}
+
+void fwhost_boot_stats(const fwhost_t *h, fwhost_boot_stats_t *out)
+{
+    if (!host_ok(h) || out == NULL) {
+        return;
+    }
+    fwh_get_boot_stats(out);
 }
 
 void fwhost_destroy(fwhost_t *h)

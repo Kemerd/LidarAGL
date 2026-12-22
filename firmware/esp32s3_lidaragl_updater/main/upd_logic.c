@@ -63,6 +63,9 @@ void upd_sha256_init(upd_sha256_t *s)
         0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
         0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u,
     };
+    if (s == NULL) {
+        return;
+    }
     memcpy(s->h, H0, sizeof H0);
     s->total = 0;
     s->fill  = 0;
@@ -71,6 +74,10 @@ void upd_sha256_init(upd_sha256_t *s)
 void upd_sha256_update(upd_sha256_t *s, const void *data, size_t n)
 {
     const uint8_t *p = (const uint8_t *)data;
+    /* Nothing to hash, or nowhere to hash it: leave the state as it is. */
+    if (s == NULL || p == NULL || n == 0u) {
+        return;
+    }
     s->total += n;
     if (s->fill > 0) {
         size_t take = 64u - s->fill;
@@ -100,6 +107,9 @@ void upd_sha256_update(upd_sha256_t *s, const void *data, size_t n)
 
 void upd_sha256_final(upd_sha256_t *s, uint8_t out[UPD_SHA256_LEN])
 {
+    if (s == NULL || out == NULL) {
+        return;
+    }
     /* FIPS 180-4 section 5.1.1: a 1 bit, zeros, then the bit length (64-bit BE). */
     uint64_t bits = s->total * 8u;
     s->block[s->fill++] = 0x80u;
@@ -124,6 +134,12 @@ void upd_sha256_final(upd_sha256_t *s, uint8_t out[UPD_SHA256_LEN])
 void upd_hex(const uint8_t *in, size_t n, char *out)
 {
     static const char digits[] = "0123456789abcdef";
+    if (out == NULL) {
+        return;
+    }
+    if (in == NULL) {
+        n = 0;
+    }
     for (size_t i = 0; i < n; ++i) {
         out[2 * i]     = digits[in[i] >> 4];
         out[2 * i + 1] = digits[in[i] & 0x0Fu];
@@ -150,6 +166,12 @@ static bool is_space(uint8_t c)
 upd_shafile_t upd_parse_sha256_file(const uint8_t *text, size_t n, uint8_t out[UPD_SHA256_LEN])
 {
     size_t i = 0;
+    if (out == NULL) {
+        return UPD_SHAFILE_BAD_HEX;
+    }
+    if (text == NULL || n == 0u) {
+        return UPD_SHAFILE_EMPTY;
+    }
     /* A UTF-16 file (PowerShell 5's Out-File default writes FF FE) or any NUL
      * is not the ASCII the README asks for: say so instead of "bad hex".      */
     if (n >= 2 && ((text[0] == 0xFFu && text[1] == 0xFEu) || (text[0] == 0xFEu && text[1] == 0xFFu))) {
@@ -213,8 +235,19 @@ static uint32_t rd32(const uint8_t *p)
 
 void upd_image_walk_init(upd_image_walk_t *w, const upd_image_expect_t *exp)
 {
+    if (w == NULL) {
+        return;
+    }
     memset(w, 0, sizeof *w);
-    w->exp      = *exp;
+    /* Without an expectation (or a project name) nothing can be accepted:
+     * max_len 0 makes the walk refuse the image as too big.                 */
+    if (exp != NULL) {
+        w->exp = *exp;
+    }
+    if (w->exp.project_name == NULL) {
+        w->exp.project_name = UPD_FLIGHT_PROJECT_NAME;
+        w->exp.max_len      = 0u;
+    }
     w->state    = UPD_WALK_HEADER;
     w->err      = UPD_IMG_OK;
     w->checksum = UPD_IMG_CHECKSUM_SEED;
@@ -284,6 +317,12 @@ static void consume(upd_image_walk_t *w, const uint8_t *p, size_t take)
 upd_img_result_t upd_image_walk_feed(upd_image_walk_t *w, const uint8_t *data, size_t n)
 {
     size_t i = 0;
+    if (w == NULL) {
+        return UPD_IMG_TRUNCATED;
+    }
+    if (data == NULL || n == 0u) {
+        return w->err;
+    }
     while (i < n && w->err == UPD_IMG_OK) {
         switch (w->state) {
         case UPD_WALK_HEADER: {
@@ -423,8 +462,13 @@ upd_img_result_t upd_image_walk_feed(upd_image_walk_t *w, const uint8_t *data, s
 
 upd_img_result_t upd_image_walk_finish(upd_image_walk_t *w, uint8_t file_sha[UPD_SHA256_LEN])
 {
+    if (w == NULL) {
+        return UPD_IMG_TRUNCATED;
+    }
     upd_sha256_t copy = w->sha;
-    upd_sha256_final(&copy, file_sha);
+    if (file_sha != NULL) {
+        upd_sha256_final(&copy, file_sha);
+    }
     if (w->err == UPD_IMG_OK && w->state != UPD_WALK_DONE) {
         w->err = UPD_IMG_TRUNCATED;
     }
@@ -433,15 +477,21 @@ upd_img_result_t upd_image_walk_finish(upd_image_walk_t *w, uint8_t file_sha[UPD
 
 uint32_t upd_image_walk_length(const upd_image_walk_t *w)
 {
+    if (w == NULL) {
+        return 0u;
+    }
     return (w->state == UPD_WALK_DONE) ? (uint32_t)(w->pad_end + UPD_SHA256_LEN) : 0u;
 }
 
 void upd_image_walk_version(const upd_image_walk_t *w, char *out, size_t n)
 {
-    if (n == 0) {
+    if (out == NULL || n == 0) {
         return;
     }
     out[0] = '\0';
+    if (w == NULL) {
+        return;
+    }
     if (w->app_desc_fill < 48u || rd32(w->app_desc) != UPD_APP_DESC_MAGIC) {
         return;
     }
@@ -480,7 +530,7 @@ const char *upd_img_result_text(upd_img_result_t r)
 bool upd_log_folder_name(const uint8_t mac[6], uint32_t session, unsigned attempt,
                          char *out, size_t n)
 {
-    if (attempt == 0u || attempt > 9999u || out == NULL) {
+    if (attempt == 0u || attempt > 9999u || out == NULL || mac == NULL || n == 0u) {
         return false;
     }
     /* Sessions above 99999 keep all their digits (%05 is a minimum width). */
@@ -498,19 +548,81 @@ bool upd_log_folder_name(const uint8_t mac[6], uint32_t session, unsigned attemp
 /* ===========================================================================
  *  The boot mode
  * ===========================================================================*/
-upd_mode_t upd_boot_mode(bool power_on, upd_slot_state_t ota_state, bool ota_image_ok)
+upd_mode_t upd_boot_mode(upd_reset_kind_t reset, upd_slot_state_t ota_state, bool ota_image_ok)
 {
-    if (power_on) {
+    /*  Power-on: the bootloader started this updater without reading otadata.
+     *  Look for a drive, then let the hand-over decide (it checks the image).  */
+    if (reset == UPD_RESET_POWER_ON) {
         return UPD_MODE_SESSION_THEN_HANDOFF;
     }
-    /*  Not a power-on: the bootloader's normal choice (otadata, rollback) landed
-     *  here. Only a blank otadata with a good image in ota_0 is a first install;
-     *  every other case means ota_0 could not or may not boot. Restarting then
-     *  would land here again, so the updater stays and waits for a drive.     */
-    if (ota_state == UPD_SLOT_NO_ENTRY && ota_image_ok) {
+    /*  Not a power-on: the bootloader's normal choice (otadata with rollback)
+     *  landed here. Without a flight program that verifies there is nothing to
+     *  hand over to, so this is the one case where the updater stays.         */
+    if (!ota_image_ok) {
+        return UPD_MODE_NO_FLIGHT_PROGRAM;
+    }
+    /*  Blank otadata and a good ota_0: the first boot after a cable flash.    */
+    if (ota_state == UPD_SLOT_NO_ENTRY) {
         return UPD_MODE_FIRST_INSTALL;
     }
-    return UPD_MODE_NO_FLIGHT_PROGRAM;
+    /*  Any entry (ABORTED/INVALID/PENDING after a restart before confirmation,
+     *  or a state the bootloader should have booted): never stay. A panic or a
+     *  watchdog gets a short look so a crashing program's logs can be fetched;
+     *  a software restart, a brownout or anything else hands over at once.    */
+    if (reset == UPD_RESET_PANIC || reset == UPD_RESET_WATCHDOG) {
+        return UPD_MODE_LOOK_THEN_HANDOFF;
+    }
+    /*  UPD_RESET_UPDATER_FAULT lands here too: the crash was the updater's own
+     *  while it had a drive, so it does not look again before a power cycle.  */
+    return UPD_MODE_HANDOFF_NOW;
+}
+
+/* ===========================================================================
+ *  The recorder's newest session
+ * ===========================================================================*/
+void upd_session_scan_init(upd_session_scan_t *s)
+{
+    if (s == NULL) {
+        return;
+    }
+    s->have   = false;
+    s->newest = 0u;
+}
+
+void upd_session_scan_add(upd_session_scan_t *s, uint32_t magic, uint32_t boot_id)
+{
+    /* Unused, erased (0xFFFFFFFF) or foreign sectors carry no session. */
+    if (s == NULL || magic != UPD_FLOG_MAGIC) {
+        return;
+    }
+    /* Same comparison as flightlog.c's resume scan, so the two agree. */
+    if (!s->have || (int32_t)(boot_id - s->newest) > 0) {
+        s->newest = boot_id;
+    }
+    s->have = true;
+}
+
+uint32_t upd_session_scan_result(const upd_session_scan_t *s)
+{
+    if (s == NULL || !s->have) {
+        return 0u;
+    }
+    return s->newest;
+}
+
+upd_handoff_t upd_handoff_action(upd_slot_state_t ota_state, bool ota_image_ok)
+{
+    /*  Nothing that verifies: restarting would only land here again.          */
+    if (!ota_image_ok) {
+        return UPD_HANDOFF_WAIT_FOR_DRIVE;
+    }
+    /*  Confirmed: the bootloader picks it on its own; write nothing.          */
+    if (ota_state == UPD_SLOT_VALID) {
+        return UPD_HANDOFF_RESTART;
+    }
+    /*  NEW, PENDING, ABORTED, INVALID, UNDEFINED or no entry: select it again
+     *  (a fresh NEW entry), so the bootloader boots it and rollback stays on. */
+    return UPD_HANDOFF_SELECT_AND_RESTART;
 }
 
 /* ===========================================================================
@@ -519,6 +631,12 @@ upd_mode_t upd_boot_mode(bool power_on, upd_slot_state_t ota_state, bool ota_ima
 upd_fw_decision_t upd_decide_firmware(const upd_fw_inputs_t *in)
 {
     upd_fw_decision_t d = { UPD_ACT_REFUSE, UPD_WHY_NONE };
+    /* No inputs at all: nothing is known, so nothing is written. */
+    if (in == NULL) {
+        d.action = UPD_ACT_NOTHING;
+        d.why    = UPD_WHY_NO_FIRMWARE_FILE;
+        return d;
+    }
     if (!in->fw_present) {
         d.action = UPD_ACT_NOTHING;
         d.why    = UPD_WHY_NO_FIRMWARE_FILE;
@@ -589,7 +707,33 @@ const char *upd_mode_text(upd_mode_t m)
     switch (m) {
     case UPD_MODE_SESSION_THEN_HANDOFF: return "power-on: look for a drive, then start the flight program";
     case UPD_MODE_FIRST_INSTALL:        return "first boot after a cable flash: select the flight program";
-    case UPD_MODE_NO_FLIGHT_PROGRAM:    return "no bootable flight program: waiting for a drive";
+    case UPD_MODE_HANDOFF_NOW:          return "restart before confirmation: start the flight program again now";
+    case UPD_MODE_LOOK_THEN_HANDOFF:    return "crash before confirmation: look for a drive for 10 s, then start the flight program";
+    case UPD_MODE_NO_FLIGHT_PROGRAM:    return "no flight program that verifies: waiting for a drive";
+    }
+    return "?";
+}
+
+const char *upd_reset_kind_text(upd_reset_kind_t r)
+{
+    switch (r) {
+    case UPD_RESET_POWER_ON: return "power-on";
+    case UPD_RESET_SOFTWARE: return "software restart";
+    case UPD_RESET_BROWNOUT: return "brownout";
+    case UPD_RESET_PANIC:    return "panic";
+    case UPD_RESET_WATCHDOG: return "watchdog";
+    case UPD_RESET_OTHER:    return "other reset";
+    case UPD_RESET_UPDATER_FAULT: return "the updater's own panic or watchdog while using USB";
+    }
+    return "?";
+}
+
+const char *upd_handoff_text(upd_handoff_t h)
+{
+    switch (h) {
+    case UPD_HANDOFF_RESTART:            return "restart into the confirmed flight program";
+    case UPD_HANDOFF_SELECT_AND_RESTART: return "select the flight program again, then restart";
+    case UPD_HANDOFF_WAIT_FOR_DRIVE:     return "the flight program does not verify: wait for a drive";
     }
     return "?";
 }

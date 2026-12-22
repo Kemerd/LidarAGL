@@ -28,6 +28,7 @@
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
+#include "esp_partition.h"
 
 /* ---- Constants ------------------------------------------------------------ */
 #define FWH_NEVER          UINT64_MAX                              /**< no event     */
@@ -166,5 +167,38 @@ int         fwh_nvs_import(const uint8_t *in, size_t len);
 
 /* ---- USJ host side (fwh_periph.c) ------------------------------------------- */
 int         fwh_usj_host_send(const uint8_t *data, size_t len);
+
+/* ---- Partitions beyond the recorder (fwh_storage.c), v1.70 ------------------- */
+/** esp_flash's code for a failed chip operation (spi_flash_mmap.h, IDF 6.0.1). */
+#define FWH_ERR_FLASH_OP_FAIL  (ESP_ERR_FLASH_BASE + 1)
+const esp_partition_t *fwh_part_by_label(const char *label);  /**< NULL if absent */
+uint8_t    *fwh_part_bytes(const esp_partition_t *p);         /**< NULL: not backed */
+int         fwh_part_count(void);
+const esp_partition_t *fwh_part_at(int i);
+/** The next @p n_ops program/erase calls on @p label fail. 0, or -1 if no
+ *  backed partition has that label. */
+int         fwh_flash_fail(const char *label, uint32_t n_ops);
+
+/* ---- OTA calls and the boot chain (fwh_ota.c), v1.70 ------------------------- */
+void        fwh_ota_init(void);                      /**< at create: defaults, field otadata */
+bool        fwh_updater_layout(void);                /**< the table has otadata  */
+int         fwh_ota_set_state(uint32_t state);       /**< ESP_OTA_IMG_* or FWHOST_OTA_NO_ENTRY */
+int         fwh_ota_get_state(uint32_t *state);
+int         fwh_set_boot_chain(const fwhost_boot_chain_t *c);
+void        fwh_get_boot_chain(fwhost_boot_chain_t *c);
+void        fwh_get_boot_stats(fwhost_boot_stats_t *s);
+void        fwh_ota_power_on_fill(uint32_t poweron_count);   /**< RTC FAST garbage */
+/**
+ * @brief  The bootloader (and the updater) after a reset of @p kind whose
+ *         esp_reset_reason is @p reason. false: the flight program starts now.
+ *         true: the updater runs first; the event loop waits until
+ *         fwh_boot_next_event_us() and calls fwh_system_service(), which hands
+ *         over (fwh_boot_handover) and starts the flight program.
+ */
+bool        fwh_boot_route(fwhost_reset_kind_t kind, int reason);
+uint64_t    fwh_boot_next_event_us(void);            /**< handover time or FWH_NEVER */
+bool        fwh_boot_in_updater(void);               /**< the updater is running */
+void        fwh_boot_handover(void);                 /**< updater -> flight program */
+void        fwh_system_service(uint64_t now_us);     /**< event loop: due handover */
 
 #endif /* FWHOST_FWH_INTERNAL_H */

@@ -1,10 +1,12 @@
 # =============================================================================
 #  LidarAGL — host unit-test build, CMake flavour (NO hardware required)
 # -----------------------------------------------------------------------------
-#  The CMake twin of the Makefile in this folder: the SAME eight executables,
-#  each built from its test main plus the SAME list of pure firmware modules,
-#  compiled with UNIT_TEST defined so config.h / boot_buffer.c fence out their
-#  hardware-only regions. Every suite is registered with CTest, so a failed
+#  The CMake twin of the Makefile in this folder: the SAME ten executables.
+#  Eight are built from their test main plus the SAME list of pure firmware
+#  modules, compiled with UNIT_TEST defined so config.h / boot_buffer.c fence
+#  out their hardware-only regions. Two test the USB-drive updater's pure parts
+#  (../../esp32s3_lidaragl_updater: main/upd_logic.c and shared/boot_handoff.h)
+#  and are built from those alone. Every suite is registered with CTest, so a failed
 #  assertion (the suite's non-zero exit code) fails the run.
 #
 #  The firmware sources in ../main are compiled UNCHANGED. Nothing in this file
@@ -130,3 +132,28 @@ foreach(_i RANGE 0 ${_suite_last} 2)
     # The suite's exit code is its verdict (0 = every assertion passed).
     add_test(NAME ${_exe} COMMAND ${_exe})
 endforeach()
+
+# -----------------------------------------------------------------------------
+#  The USB-drive updater (D-089, v1.70): its pure decision logic and the boot
+#  record shared by the bootloader, the updater and the flight program. Both
+#  are host-safe by design (no ESP-IDF header outside an ESP_PLATFORM fence),
+#  so each suite is its test main plus the updater files it tests, nothing of
+#  the flight firmware's PURE set.
+# -----------------------------------------------------------------------------
+set(UPD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../esp32s3_lidaragl_updater")
+set(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
+
+#  run_updater_logic reads the REAL released v1.69 flight image out of git, so
+#  its path is handed in absolute: CTest runs the suite from the build folder.
+add_executable(run_updater_logic
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_updater_logic.c"
+    "${UPD_DIR}/main/upd_logic.c")
+target_include_directories(run_updater_logic PRIVATE "${UPD_DIR}/main")
+target_compile_definitions(run_updater_logic PRIVATE
+    "LIDARAGL_V169_BIN=\"${REPO_ROOT}/docs/data/builds/2026-12-17_v1.69/LidarAGL.bin\"")
+add_test(NAME run_updater_logic COMMAND run_updater_logic)
+
+#  boot_handoff.h is header-only: the suite is its test main alone.
+add_executable(run_boot_handoff "${CMAKE_CURRENT_SOURCE_DIR}/test_boot_handoff.c")
+target_include_directories(run_boot_handoff PRIVATE "${UPD_DIR}/shared")
+add_test(NAME run_boot_handoff COMMAND run_boot_handoff)

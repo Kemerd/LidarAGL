@@ -47,8 +47,13 @@ idf_component_register(
         "callouts.c"
         "flightlog_codec.c"
         "flightlog.c"
+        "boot_confirm.c"      # v1.70: confirm the image, original reset reason
     INCLUDE_DIRS
         "."
+        #  The boot record shared with the bootloader and the USB-drive updater
+        #  (boot_handoff.h). One file for all three programs, so its layout
+        #  cannot drift between them (firmware/esp32s3_lidaragl_updater/DESIGN.md).
+        "../../esp32s3_lidaragl_updater/shared"
     REQUIRES
         #  ESP-IDF v6 split the monolithic 'driver' component into one component
         #  per peripheral and now strictly enforces that each <driver/xxx.h> we
@@ -62,6 +67,10 @@ idf_component_register(
         esp_pm           # automatic light-sleep
         esp_timer        # microsecond timing for dt / poll cadence
         esp_partition    # flight recorder: the 'flightlog' flash ring
+        #  v1.70 (USB-drive updater, D-089): the flight program runs from ota_0
+        #  with app rollback and confirms itself (boot_confirm.c).
+        app_update          # esp_ota_ops.h: running partition, state, mark valid
+        bootloader_support  # boot_handoff.h: bootloader_common_get_rtc_retain_mem()
     EMBED_FILES
         ${CLIP_FILES}
 

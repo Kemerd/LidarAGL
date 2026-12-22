@@ -175,6 +175,15 @@ __declspec(dllexport) const agl_fw_api_t *agl_fw_get_api(void)
         s_api.flog_hdr_valid   = fw_hdr_valid;
         s_api.consts           = &s_consts;
         s_api.sleep_vetoes     = fwhost_sleep_vetoes;
+#ifdef FWHOST_HAS_BOOT_CHAIN
+        /* v1.70 boot chain: present in every host from v1.70 on. */
+        s_api.has_updater      = fwhost_has_updater;
+        s_api.set_boot_chain   = fwhost_set_boot_chain;
+        s_api.ota_set_state    = fwhost_ota_set_state;
+        s_api.ota_get_state    = fwhost_ota_get_state;
+        s_api.flash_fail       = fwhost_flash_fail;
+        s_api.boot_stats       = fwhost_boot_stats;
+#endif
         s_ready                = 1;
     }
     return &s_api;

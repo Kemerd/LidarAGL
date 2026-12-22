@@ -18,11 +18,26 @@ Usage
     python tools/flightlog/flightlog.py pull --port COM4
     python tools/flightlog/flightlog.py decode dump.bin   # decode a saved image
     python tools/flightlog/flightlog.py decode dump.bin --sessions 0   # every session
+    python tools/flightlog/flightlog.py drive E:/LIDARAGL/LOGS/AB0DEF_S00042   # logs off a USB drive
 
 'backup' is the one to run before anything is flashed: it reads the whole 4 MB
 flash in one esptool session, keeps the image, reads the unit's own partition
 table, decodes every recorder session, dumps the saved settings (NVS) and names
-the firmware in the app slot. See backup() below for the folder it writes.
+the firmware it holds. See backup() below for the folder it writes.
+
+Two flash layouts are in service, and every command reads the unit's own table
+instead of assuming one:
+    up to v1.69   the flight program in 'factory' at 0x10000, the recorder at 0x1D0000;
+    v1.70 on      the USB-drive updater in 'factory' at 0x10000, the flight
+                  program in 'ota_0' at 0xA0000, 'otadata' at 0x220000 and the
+                  recorder at 0x222000 (firmware/esp32s3_lidaragl_updater/DESIGN.md).
+'backup' names both programs and decodes otadata (which one boots, and whether
+the flight program confirmed itself).
+
+'drive' takes the folder the updater wrote on a USB drive
+(LIDARAGL/LOGS/<unit>_S<session>/: flightlog.bin, nvs.bin, checksums.sha256,
+result.txt), checks every file against checksums.sha256 and refuses on any
+mismatch, then decodes it like 'backup' does. See drive() below.
 
 Output of 'decode' and 'pull' (one folder per run, next to the .bin; an existing
 folder is never overwritten, the next free '_decoded_N' name is used):
@@ -45,6 +60,7 @@ ground; the reboot simply starts a new session in the log.
 
 import argparse
 import base64
+import binascii
 import codecs
 import csv
 import datetime
@@ -531,18 +547,66 @@ def find_port():
     return hits[0]
 
 
+# The recorder moved in v1.70 (0x1D0000 -> 0x222000), so 'pull' must read the
+# UNIT's partition table, not this checkout's partitions.csv: a v1.69 unit read
+# at the v1.70 offset would lose its oldest 328 KB of recorder. Both reads are
+# made in ONE esptool session (esptool 5's Python API, the same calls its own
+# command line makes: detect_chip, run_stub, change_baud, attach_flash,
+# read_flash, reset_chip), so the box is reset once, as before. The helper runs
+# in the Python that has esptool, which may not be this one.
+PULL_HELPER = r"""
+import sys
+sys.path.insert(0, sys.argv[1])
+import flightlog
+from esptool.cmds import detect_chip, run_stub, attach_flash, read_flash, reset_chip
+port, out_path = sys.argv[2], sys.argv[3]
+esp = detect_chip(port, 115200, "default-reset")
+try:
+    esp = run_stub(esp)
+    esp.change_baud(460800)
+    attach_flash(esp)
+    table = read_flash(esp, flightlog.PT_OFFSET, flightlog.PT_MAX_LEN)
+    off, size, layout = flightlog.recorder_region(table)
+    print(f"Unit's table: {layout}; reading 'flightlog' ({size // 1024} KB at 0x{off:X}) ...", flush=True)
+    read_flash(esp, off, size, out_path)
+finally:
+    reset_chip(esp, "hard-reset")
+    esp._port.close()
+"""
+
+
+def recorder_region(table):
+    """(offset, size, layout words) of 'flightlog' in a partition-table blob.
+
+    'table' is the 0xC00 bytes read at 0x8000 (or a whole-flash image, from
+    which the table is taken). Raises PartitionTableError when the table is
+    bad or has no 'flightlog' entry."""
+    blob = bytes(table)
+    # A bare table read at 0x8000 is placed where parse_partition_table looks,
+    # and the partitions are checked against the unit's 4 MB flash instead of
+    # the length of this short blob.
+    if len(blob) < PT_OFFSET + PT_MAX_LEN:
+        blob = b"\xff" * PT_OFFSET + blob[:PT_MAX_LEN]
+        parts, _ = parse_partition_table(blob, flash_end=UNIT_FLASH_BYTES)
+    else:
+        parts, _ = parse_partition_table(blob)
+    hit = [p for p in parts if p["name"] == "flightlog"]
+    if not hit:
+        raise PartitionTableError("the unit's partition table has no 'flightlog' partition")
+    return hit[0]["offset"], hit[0]["size"], layout_name(parts)
+
+
 def pull(port, out_path):
-    off, size = find_partition()
     port = port or find_port()
     # Never write over an earlier pull: an existing name gets the next _N.
     out_path = free_path(*os.path.splitext(out_path))
-    print(f"Reading 'flightlog' ({size // 1024} KB at 0x{off:X}) from {port} ...")
-    cmd = [esptool_python(), "-m", "esptool", "--chip", "esp32s3", "-p", port,
-           "--before", "default-reset", "--after", "hard-reset",
-           "read-flash", hex(off), hex(size), out_path]
-    rc = subprocess.call(cmd)
-    if rc != 0:
-        raise SystemExit(f"esptool failed (exit {rc}). Is a serial monitor holding the port?")
+    print(f"Reading the unit's partition table and its 'flightlog' from {port} (one esptool session) ...")
+    rc = subprocess.call([esptool_python(), "-c", PULL_HELPER, os.path.dirname(os.path.abspath(__file__)),
+                          port, out_path])
+    if rc != 0 or not os.path.isfile(out_path) or os.path.getsize(out_path) == 0:
+        raise SystemExit(f"esptool failed (exit {rc}). Is a serial monitor holding the port? "
+                         "A unit whose partition table is erased or corrupt cannot be pulled: "
+                         "use 'backup', which keeps the whole flash whatever it holds.")
     return out_path
 
 
@@ -559,6 +623,7 @@ PT_ENTRY = struct.Struct("<2sBBII16sI")
 PT_MAGIC = b"\xaa\x50"
 PT_MD5_MAGIC = b"\xeb\xeb"
 PT_TYPES = {0x00: "app", 0x01: "data"}
+UNIT_FLASH_BYTES = 4 * 1024 * 1024     # the fitted ESP32-S3FH4R2 (README BOM row 1)
 PT_SUBTYPES = {
     0x00: {0x00: "factory", 0x20: "test", **{0x10 + n: f"ota_{n}" for n in range(16)}},
     0x01: {0x00: "ota", 0x01: "phy", 0x02: "nvs", 0x03: "coredump", 0x04: "nvs_keys",
@@ -571,8 +636,91 @@ class PartitionTableError(Exception):
     """The image's partition table is missing or corrupt; nothing is sliced from it."""
 
 
-def parse_partition_table(flash, base=PT_OFFSET):
+# App subtypes (gen_esp32part.py): factory 0x00, ota_0..ota_15 0x10..0x1F.
+APP_SUBTYPE_FACTORY = 0x00
+APP_SUBTYPE_OTA_0 = 0x10
+DATA_SUBTYPE_OTA = 0x00
+
+
+def _is_ota_app(p):
+    """An ota_N application partition."""
+    return p["type"] == 0 and APP_SUBTYPE_OTA_0 <= p["subtype"] <= APP_SUBTYPE_OTA_0 + 15
+
+
+def app_slots(parts):
+    """Which app partition holds which program, from a unit's own table.
+
+    v1.70 layout (an ota_N app exists): flight program = ota_0, updater =
+    factory. Up to v1.69 (no ota app): flight program = factory (else the first
+    app), no updater. Returns {"flight": part or None, "updater": part or None}."""
+    apps = [p for p in parts if p["type"] == 0]
+    factory = next((p for p in apps if p["subtype"] == APP_SUBTYPE_FACTORY), None)
+    ota0 = next((p for p in apps if p["subtype"] == APP_SUBTYPE_OTA_0), None)
+    if any(_is_ota_app(p) for p in apps):
+        return {"flight": ota0, "updater": factory}
+    return {"flight": factory or (apps[0] if apps else None), "updater": None}
+
+
+def layout_name(parts):
+    """A plain name for the layout a table describes."""
+    if any(_is_ota_app(p) for p in parts):
+        return "v1.70 layout (updater in factory, flight program in ota_0)"
+    return "pre-v1.70 layout (flight program in factory, no updater)"
+
+
+# otadata: two esp_ota_select_entry_t, one per 4 KiB sector of the 0x2000
+# partition (components/bootloader_support/include/esp_flash_partitions.h):
+# ota_seq u32, seq_label[20], ota_state u32, crc u32 = 32 bytes. The CRC is
+# esp_rom_crc32_le(UINT32_MAX, &ota_seq, 4) (bootloader_common_loader.c), which
+# is binascii.crc32(seq_le, 0xFFFFFFFF) (app_update/otatool.py does the same).
+# An entry is bootable when seq != 0xFFFFFFFF, its state is not INVALID or
+# ABORTED and the CRC matches; the newest bootable seq selects app slot
+# (seq - 1) % <number of ota apps> (esp_ota_ops.c).
+OTA_ENTRY = struct.Struct("<I20sII")
+OTA_SECTOR = 0x1000
+OTA_STATES = {0x0: "NEW", 0x1: "PENDING_VERIFY", 0x2: "VALID", 0x3: "INVALID",
+              0x4: "ABORTED", 0xFFFFFFFF: "UNDEFINED"}
+
+
+def decode_otadata(otadata, parts):
+    """Both otadata copies and the bootloader's resulting choice, in plain words.
+
+    Returns {"entries": [...], "selected": str, "flight_state": str}. The flight
+    state is "no entry" when no copy names a slot (a fresh cable flash writes
+    ota_data_initial.bin, which is all 0xFF)."""
+    n_ota = sum(1 for p in parts if _is_ota_app(p))
+    entries = []
+    for i in range(2):
+        raw = otadata[i * OTA_SECTOR:i * OTA_SECTOR + OTA_ENTRY.size]
+        if len(raw) < OTA_ENTRY.size:
+            entries.append({"copy": i, "present": False, "note": "otadata too short"})
+            continue
+        seq, _, state, crc = OTA_ENTRY.unpack(raw)
+        if raw == b"\xff" * OTA_ENTRY.size:
+            entries.append({"copy": i, "present": False, "note": "erased"})
+            continue
+        crc_ok = crc == (binascii.crc32(struct.pack("<I", seq), 0xFFFFFFFF) & 0xFFFFFFFF)
+        bootable = seq != 0xFFFFFFFF and state not in (0x3, 0x4) and crc_ok
+        slot = f"ota_{(seq - 1) % n_ota}" if n_ota and seq not in (0, 0xFFFFFFFF) else "?"
+        entries.append({"copy": i, "present": True, "seq": seq, "slot": slot,
+                        "state": OTA_STATES.get(state, f"0x{state:08X}"),
+                        "crc_ok": crc_ok, "bootable": bootable})
+    # The flight program's state: the newest copy with a good CRC, whatever its state.
+    named = [e for e in entries if e.get("present") and e["crc_ok"] and e["seq"] != 0xFFFFFFFF]
+    newest = max(named, key=lambda e: e["seq"]) if named else None
+    boot = [e for e in entries if e.get("bootable")]
+    best = max(boot, key=lambda e: e["seq"]) if boot else None
+    return {"entries": entries,
+            "flight_state": newest["state"] if newest else "no entry",
+            "selected": (f"{best['slot']} (otadata copy {best['copy']}, seq {best['seq']}, {best['state']})"
+                         if best else "factory (no bootable otadata entry)")}
+
+
+def parse_partition_table(flash, base=PT_OFFSET, flash_end=None):
     """Read the partition table out of a whole-flash image.
+
+    'flash_end' is where flash ends for the bounds check (default: the image's
+    own length); 'pull' passes the unit's flash size for a table read alone.
 
     Returns (partitions, md5_checked): a list of dicts (name, type, subtype,
     offset, size, flags, type_name, subtype_name) and whether the table carried
@@ -610,7 +758,7 @@ def parse_partition_table(flash, base=PT_OFFSET):
         _, typ, sub, off, size, name, flags = PT_ENTRY.unpack(row)
         name = name.split(b"\x00", 1)[0].decode("ascii", "replace")
         # Every partition must lie inside the image it was read from.
-        if off + size > len(flash):
+        if off + size > (flash_end if flash_end is not None else len(flash)):
             raise PartitionTableError(
                 f"partition '{name}' (0x{off:X} + 0x{size:X}) runs past the end of the "
                 f"{len(flash)}-byte image: the table is corrupt or the image is truncated")
@@ -685,7 +833,46 @@ def known_images(repo=REPO):
             out.append({"label": f"{m.group(3)} as flown", "size": int(m.group(1).replace(",", "")),
                         "sha256": m.group(2),
                         "source": os.path.relpath(readme, repo).replace(os.sep, "/")})
+    # v1.70 on: a release folder's SHA256SUMS (tools/release/make_release.py)
+    # names the flight program and the updater; the folder name carries the
+    # version ("2026-12-22_v1.70"). The size is the file's own, beside it.
+    seen = {(k["label"], k["sha256"]) for k in out}
+    for sums in sorted(glob.glob(os.path.join(repo, "docs", "data", "builds", "*", "SHA256SUMS"))):
+        folder = os.path.dirname(sums)
+        ver = re.search(r"_(v\d+\.\d+[^\\/]*)$", folder)
+        for digest, name in parse_sha256sums(sums):
+            label = {"LidarAGL.bin": "", "LidarAGL_updater.bin": "updater "}.get(name)
+            path = os.path.join(folder, name)
+            if label is None or not ver or not os.path.isfile(path):
+                continue
+            entry = {"label": label + ver.group(1), "size": os.path.getsize(path), "sha256": digest,
+                     "source": os.path.relpath(sums, repo).replace(os.sep, "/")}
+            if (entry["label"], digest) not in seen:
+                seen.add((entry["label"], digest))
+                out.append(entry)
     return out
+
+
+SUMS_LINE_RE = re.compile(r"^([0-9a-fA-F]{64}) [ *](.+)$")
+
+
+def parse_sha256sums(path):
+    """[(sha256 lower-case, file name)] from a `sha256sum` file; [] if unreadable.
+
+    Lines are '<64 hex> <space or *><name>' (the GNU coreutils format, text or
+    binary mode); CRLF, a UTF-8 BOM and blank lines are tolerated, anything
+    else is skipped (the caller decides whether a missing name is fatal)."""
+    try:
+        with open(path, "rb") as f:
+            text = f.read().decode("utf-8-sig", "replace")
+    except OSError:
+        return []
+    rows = []
+    for line in text.splitlines():
+        m = SUMS_LINE_RE.match(line.strip("\r"))
+        if m:
+            rows.append((m.group(1).lower(), m.group(2).strip()))
+    return rows
 
 
 def identify_app(app, known):
@@ -964,23 +1151,26 @@ def write_backup_readme(folder, meta):
               f"`0x{p['size']:X}` |" for p in meta["partitions"]]
         L += ["", "MD5 row: " + ("present and matching." if meta["partition_md5_checked"]
                                  else "absent, so the table could not be integrity-checked."), ""]
-        app = meta.get("app")
-        L += ["## Firmware in the app slot", ""]
-        if not app:
-            L += ["No app partition in the table.", ""]
-        else:
-            d = app["app_desc"] or {}
-            match = ", ".join(f"{m['label']} ({m['size']:,} bytes, from `{m['source']}`)"
-                              for m in app["matches"]) or "none of the released images this repo has evidence for"
-            L += ["| Item | Value |", "|---|---|",
-                  f"| Image header | {'valid (0xE9)' if app['image_header_ok'] else 'NOT an app image (slot erased or damaged)'} |",
-                  f"| Project | {d.get('project_name', '-')} |",
-                  f"| esp_app_desc version (git describe at build) | `{d.get('version', '-')}` |",
-                  f"| LidarAGL version string(s) | {', '.join(app['firmware_versions']) or '-'} |",
-                  f"| Compiled | {d.get('date', '-')} {d.get('time', '-')} |",
-                  f"| ESP-IDF | {d.get('idf_ver', '-')} |",
-                  f"| Image length / SHA-256 | {app['image_len'] or '-'} / `{app['image_sha256'] or '-'}` |",
-                  f"| Matches | {match} |", ""]
+        L += [f"Layout: {meta.get('layout', '-')}.", ""]
+        # The flight program, then (v1.70 layout) the updater, then otadata.
+        L += [f"## Flight program (`{meta.get('app_slot') or '-'}`)", ""]
+        L += _app_lines(meta.get("app"), "No app partition in the table.")
+        if meta.get("updater_slot"):
+            L += [f"## USB-drive updater (`{meta['updater_slot']}`)", ""]
+            L += _app_lines(meta.get("updater"), "No updater slot.")
+        if meta.get("otadata"):
+            od = meta["otadata"]
+            L += ["## Boot selection (`otadata`)", "",
+                  f"Flight program state: **{od['flight_state']}**. A reset other than a power-on boots: "
+                  f"{od['selected']}. A power-on always starts the updater first (DESIGN.md).", "",
+                  "| Copy | Sequence | Slot | State | CRC |", "|---:|---:|---|---|---|"]
+            for e in od["entries"]:
+                if e.get("present"):
+                    L.append(f"| {e['copy']} | {e['seq']} | {e['slot']} | {e['state']} | "
+                             f"{'ok' if e['crc_ok'] else 'BAD'} |")
+                else:
+                    L.append(f"| {e['copy']} | - | - | {e.get('note', '-')} | - |")
+            L.append("")
         L += ["## Saved settings (NVS)", ""]
         if meta.get("nvs_error"):
             L += [meta["nvs_error"], ""]
@@ -1071,38 +1261,40 @@ def backup(port, label, from_image, out_root):
         hit = [p for p in parts if pred(p)]
         return flash[hit[0]["offset"]:hit[0]["offset"] + hit[0]["size"]] if hit else None
 
-    # ---- 3. The app: the factory slot (else the first app partition).
-    app = part(lambda p: p["type"] == 0 and p["subtype"] == 0) or part(lambda p: p["type"] == 0)
-    meta["app"] = identify_app(app, known_images()) if app is not None else None
-    if meta["app"]:
-        a = meta["app"]
-        print(f"  app: {(a['app_desc'] or {}).get('project_name', '?')} "
-              f"{', '.join(a['firmware_versions']) or '?'}; matches "
-              f"{', '.join(m['label'] for m in a['matches']) or 'no known image'}")
+    # ---- 3. The programs. Which slot holds which depends on the layout the
+    #      unit carries: the flight program is in 'factory' up to v1.69 and in
+    #      'ota_0' from v1.70, where 'factory' holds the USB-drive updater.
+    slots = app_slots(parts)
+    meta["layout"] = layout_name(parts)
+    known = known_images()
+    for key, slot_key in (("app", "flight"), ("updater", "updater")):
+        p = slots[slot_key]
+        meta[key + "_slot"] = p["name"] if p else None
+        meta[key] = (identify_app(flash[p["offset"]:p["offset"] + p["size"]], known)
+                     if p else None)
+        if meta[key]:
+            a = meta[key]
+            print(f"  {'flight program' if key == 'app' else 'updater'} in {p['name']}: "
+                  f"{(a['app_desc'] or {}).get('project_name', '?')} "
+                  f"{', '.join(a['firmware_versions']) or (a['app_desc'] or {}).get('version', '?')}; matches "
+                  f"{', '.join(m['label'] for m in a['matches']) or 'no known image'}")
+    otadata = part(lambda p: p["type"] == 1 and p["subtype"] == DATA_SUBTYPE_OTA)
+    if otadata is not None:
+        meta["otadata"] = decode_otadata(otadata, parts)
+        print(f"  otadata: flight program {meta['otadata']['flight_state']}; a non-power-on reset boots "
+              f"{meta['otadata']['selected']}")
 
     # ---- 4. The saved settings.
     nvs = part(lambda p: p["type"] == 1 and p["subtype"] == 2)
     if nvs is not None:
-        entries, err = read_nvs(nvs, folder)
-        if err:
-            meta["nvs_error"] = err
-        else:
-            cfg = config_from_nvs(entries)
-            meta["config"] = {k: (v.hex() if isinstance(v, bytes) else v) for k, v in cfg.items()}
-            meta["config_lines"] = write_config_txt(os.path.join(folder, "config.txt"), cfg,
-                                                    entries, "the nvs partition of flash_full.bin")
+        _explain_nvs(nvs, folder, meta, "the nvs partition of flash_full.bin")
 
     # ---- 5. The flight recorder: every session, decoded into this folder.
     rec = part(lambda p: p["name"] == "flightlog")
     if rec is None:
         meta["recorder_note"] = "No 'flightlog' partition in this unit's table."
     else:
-        sessions = parse_image(rec)
-        meta["sessions"] = _session_rows(sessions)
-        if not sessions:
-            meta["recorder_note"] = "The flightlog partition holds no recorder sector (never written, or erased)."
-        else:
-            decode_image(rec, 0, folder)
+        _explain_recorder(rec, folder, meta, "The flightlog partition")
     meta["gzipped"] = _cap_sizes(folder)
 
     write_backup_readme(folder, meta)
@@ -1110,11 +1302,242 @@ def backup(port, label, from_image, out_root):
     return folder
 
 
-def _write_json(folder, meta):
-    """backup.json: the same facts as README.md, for scripts and tests."""
+def _write_json(folder, meta, name="backup.json"):
+    """backup.json (drive.json for 'drive'): the README's facts, for scripts and tests."""
     slim = {k: v for k, v in meta.items() if k != "config_lines"}
-    with open(os.path.join(folder, "backup.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
         json.dump(slim, f, indent=2)
+
+
+def _app_lines(app, none_text):
+    """README table lines for one program slot (identify_app's answer)."""
+    if not app:
+        return [none_text, ""]
+    d = app["app_desc"] or {}
+    match = ", ".join(f"{m['label']} ({m['size']:,} bytes, from `{m['source']}`)"
+                      for m in app["matches"]) or "none of the released images this repo has evidence for"
+    return ["| Item | Value |", "|---|---|",
+            f"| Image header | {'valid (0xE9)' if app['image_header_ok'] else 'NOT an app image (slot erased or damaged)'} |",
+            f"| Project | {d.get('project_name', '-')} |",
+            f"| esp_app_desc version (git describe at build) | `{d.get('version', '-')}` |",
+            f"| LidarAGL version string(s) | {', '.join(app['firmware_versions']) or '-'} |",
+            f"| Compiled | {d.get('date', '-')} {d.get('time', '-')} |",
+            f"| ESP-IDF | {d.get('idf_ver', '-')} |",
+            f"| Image length / SHA-256 | {app['image_len'] or '-'} / `{app['image_sha256'] or '-'}` |",
+            f"| Matches | {match} |", ""]
+
+
+def _explain_nvs(nvs_bytes, folder, meta, source):
+    """nvs.bin, nvs.txt, nvs.json and config.txt in 'folder'; facts into meta."""
+    entries, err = read_nvs(nvs_bytes, folder)
+    if err:
+        meta["nvs_error"] = err
+        return
+    cfg = config_from_nvs(entries)
+    meta["config"] = {k: (v.hex() if isinstance(v, bytes) else v) for k, v in cfg.items()}
+    meta["config_lines"] = write_config_txt(os.path.join(folder, "config.txt"), cfg, entries, source)
+
+
+def _explain_recorder(rec, folder, meta, what):
+    """Every recorder session in 'rec' decoded into 'folder'; facts into meta."""
+    sessions = parse_image(rec)
+    meta["sessions"] = _session_rows(sessions)
+    if not sessions:
+        meta["recorder_note"] = f"{what} holds no recorder sector (never written, or erased)."
+    else:
+        decode_image(rec, 0, folder)
+
+
+# =============================================================================
+#  drive: the logs the USB-drive updater wrote, checked and decoded
+#  (firmware/esp32s3_lidaragl_updater/DESIGN.md, "On the drive"). The updater
+#  writes LIDARAGL/LOGS/<unit>_S<session>/ with flightlog.bin (the raw
+#  'flightlog' partition), nvs.bin (the raw 'nvs' partition), checksums.sha256
+#  (`sha256sum -c` format) and result.txt (what it did, written last).
+#  Nothing is decoded unless every file checksums.sha256 names is present and
+#  matches, and flightlog.bin is among them: a copy that does not verify is not
+#  evidence. Output: docs/data/flight_logs/<stamp>_drive_<unit folder>[_label]/
+#  (never reused) holding the verified files, the decoded recorder, config.txt,
+#  README.md and drive.json.
+# =============================================================================
+DRIVE_SUMS = "checksums.sha256"
+DRIVE_RECORDER = "flightlog.bin"
+DRIVE_NVS = "nvs.bin"
+DRIVE_RESULT = "result.txt"
+DRIVE_FOLDER_RE = re.compile(r"^([0-9A-F]{6})_S(\d{5,})(?:_(\d+))?$")
+
+
+def _sha256_file(path):
+    """SHA-256 of a file, read in 1 MiB pieces."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_drive_folder(folder):
+    """Check a drive log folder against its checksums.sha256.
+
+    Returns {name: sha256} of the verified files. Raises SystemExit, with a
+    sentence that starts 'DRIVE LOGS REFUSED', when checksums.sha256 is missing
+    or empty, names a path instead of a file in the folder, names a file twice
+    with two hashes, does not name flightlog.bin, or when any named file is
+    missing or does not match."""
+    def refuse(why):
+        raise SystemExit(f"DRIVE LOGS REFUSED: {why}\nFolder: {folder}\nNothing was decoded or copied.")
+
+    if not os.path.isdir(folder):
+        refuse("no such folder")
+    sums = os.path.join(folder, DRIVE_SUMS)
+    if not os.path.isfile(sums):
+        refuse(f"there is no {DRIVE_SUMS} beside the logs, so they cannot be checked")
+    rows = parse_sha256sums(sums)
+    if not rows:
+        refuse(f"{DRIVE_SUMS} holds no '<sha256>  <file>' line")
+    wanted = {}
+    for digest, name in rows:
+        # Only plain names of files in this folder: never follow a path out of it.
+        if name in ("", ".", "..") or name != os.path.basename(name) or "/" in name or "\\" in name:
+            refuse(f"{DRIVE_SUMS} names '{name}', which is not a file in this folder")
+        if name in wanted and wanted[name] != digest:
+            refuse(f"{DRIVE_SUMS} gives two different SHA-256 for {name}")
+        wanted[name] = digest
+    if DRIVE_RECORDER not in wanted:
+        refuse(f"{DRIVE_SUMS} does not list {DRIVE_RECORDER}")
+    for name, digest in sorted(wanted.items()):
+        path = os.path.join(folder, name)
+        if not os.path.isfile(path):
+            refuse(f"{name} is listed in {DRIVE_SUMS} but is not in the folder")
+        actual = _sha256_file(path)
+        if actual != digest:
+            refuse(f"{name} does not match {DRIVE_SUMS} (listed {digest}, file {actual}): "
+                   "the copy is damaged; copy the folder off the drive again")
+        print(f"  ok  {name}  {digest}")
+    return wanted
+
+
+def write_drive_readme(folder, meta):
+    """README.md of a drive import folder."""
+    L = [f"# USB-drive logs {os.path.basename(folder)}", "",
+         "The logs a LidarAGL unit's USB-drive updater copied to a drive, checked against the "
+         "drive's checksums.sha256 and decoded.", "",
+         "| Item | Value |", "|---|---|",
+         f"| Date | {meta['date']} |",
+         f"| Command | `{meta['command']}` |",
+         f"| Tool | `tools/flightlog/flightlog.py` on `{meta['git_branch']}` at `{meta['git_commit']}` |",
+         f"| Source | `{meta['source']}` |",
+         f"| Unit (last 3 MAC bytes) | {meta.get('unit_id') or '-'} |",
+         f"| Recorder session at the copy | {meta.get('unit_session') if meta.get('unit_session') is not None else '-'} |",
+         "| State | CURRENT |", "",
+         "## Files (every one matched checksums.sha256)", "",
+         "| File | Bytes | SHA-256 |", "|---|---:|---|"]
+    L += [f"| `{f['name']}` | {f['bytes']:,} | `{f['sha256']}` |" for f in meta["files"]]
+    L.append("")
+    if meta.get("recorder_size_note"):
+        L += [meta["recorder_size_note"], ""]
+    L += ["## What the updater did (result.txt, written after the checksums, so not covered by them)", ""]
+    if meta.get("result_txt") is not None:
+        L += ["```"] + meta["result_txt"].splitlines() + ["```", ""]
+    else:
+        L += ["No result.txt in the folder.", ""]
+    L += ["## Saved settings (NVS)", ""]
+    if meta.get("nvs_error"):
+        L += [meta["nvs_error"], ""]
+    elif meta.get("config_lines") is not None:
+        L += ["From `config.txt` (full dump: `nvs.txt`, `nvs.json`):", "", "```"]
+        L += meta["config_lines"] + ["```", ""]
+    else:
+        L += ["nvs.bin was not on the drive or not listed in checksums.sha256.", ""]
+    L += ["## Flight recorder", ""]
+    if meta.get("sessions"):
+        L += [f"{len(meta['sessions'])} power-up session(s), oldest first; decoded into "
+              "`summary.txt`, `timeline.txt`, `decisions.csv`, `raw.csv`, `audio.csv`, `events.csv`.", "",
+              "| Boot id | Records | Sectors | Torn | Span, s | Reset reason |", "|---:|---:|---:|---:|---:|---|"]
+        L += [f"| {s['boot_id']} | {s['records']} | {s['sectors']} | {s['torn']} | "
+              f"{s['span_s']:.1f} | {s['reset_reason'] or '?'} |" for s in meta["sessions"]]
+        L.append("")
+    else:
+        L += [meta.get("recorder_note", "No recorder data found."), ""]
+    if meta.get("gzipped"):
+        L += ["Gzipped to stay under 50 MB per file: " + ", ".join(meta["gzipped"]), ""]
+    L += ["## Re-decode", "", "```",
+          f"python tools/flightlog/flightlog.py drive {meta['rel_folder']} --out-root .tmp/redecode",
+          "```", ""]
+    with open(os.path.join(folder, "README.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L))
+
+
+def drive(path, label, out_root):
+    """Check and decode a log folder copied off a USB drive; returns the new folder.
+
+    'path' is the LIDARAGL/LOGS/<unit>_S<session> folder (or its flightlog.bin).
+    Raises SystemExit, creating nothing, when the files do not verify."""
+    src = os.path.abspath(path)
+    if os.path.isfile(src):
+        src = os.path.dirname(src)
+    print(f"Checking {src} against its {DRIVE_SUMS} ...")
+    verified = verify_drive_folder(src)
+
+    # ---- Only now, with every file verified, is anything written.
+    out_root = out_root or os.path.join(REPO, "docs", "data", "flight_logs")
+    stamp = time.strftime("%Y-%m-%d_%H%M%S")
+    unit_folder = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(src)).strip("_") or "drive"
+    tag = re.sub(r"[^A-Za-z0-9._-]+", "_", label).strip("_") if label else ""
+    folder = os.path.join(out_root, f"{stamp}_drive_{unit_folder}" + (f"_{tag}" if tag else ""))
+    if os.path.exists(folder):
+        raise SystemExit(f"{folder} already exists; an import never writes over another. "
+                         "Run it again a second later or pass another --label.")
+    os.makedirs(folder)
+    meta = {"date": datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z"),
+            "command": "python tools/flightlog/flightlog.py " + " ".join(sys.argv[1:]),
+            "git_branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
+            "git_commit": _git("rev-parse", "HEAD"), "source": src, "files": []}
+    try:
+        meta["rel_folder"] = os.path.relpath(src, REPO).replace(os.sep, "/")
+    except ValueError:                       # another drive (the USB stick itself)
+        meta["rel_folder"] = src
+    m = DRIVE_FOLDER_RE.match(os.path.basename(src))
+    if m:
+        meta["unit_id"], meta["unit_session"] = m.group(1), int(m.group(2))
+
+    # ---- The verified files and the list itself, copied byte for byte.
+    for name in sorted(verified) + [DRIVE_SUMS]:
+        shutil.copyfile(os.path.join(src, name), os.path.join(folder, name))
+        if name != DRIVE_SUMS:
+            meta["files"].append({"name": name, "bytes": os.path.getsize(os.path.join(src, name)),
+                                  "sha256": verified[name]})
+    result = os.path.join(src, DRIVE_RESULT)
+    if os.path.isfile(result) and DRIVE_RESULT not in verified:
+        shutil.copyfile(result, os.path.join(folder, DRIVE_RESULT))
+        with open(result, "rb") as f:
+            meta["result_txt"] = f.read().decode("utf-8", "replace")
+
+    # ---- The recorder. Its size should be the unit's 'flightlog' partition.
+    with open(os.path.join(src, DRIVE_RECORDER), "rb") as f:
+        rec = f.read()
+    try:
+        _, part_size = find_partition()
+        if len(rec) != part_size:
+            meta["recorder_size_note"] = (f"flightlog.bin is {len(rec):,} bytes; the v1.70 'flightlog' "
+                                          f"partition is {part_size:,}. Decoded anyway: every sector "
+                                          "carries its own header and record CRCs.")
+    except SystemExit:
+        pass                                 # no partitions.csv beside this tool: nothing to compare
+    _explain_recorder(rec, folder, meta, DRIVE_RECORDER)
+
+    # ---- The settings, when nvs.bin came with the logs and verified.
+    if DRIVE_NVS in verified:
+        with open(os.path.join(src, DRIVE_NVS), "rb") as f:
+            nvs_bytes = f.read()
+        try:
+            _explain_nvs(nvs_bytes, folder, meta, "nvs.bin from the drive")
+        except SystemExit as e:              # no ESP-IDF tree for nvs_tool.py
+            meta["nvs_error"] = f"nvs.bin was kept but not decoded: {e}"
+    meta["gzipped"] = _cap_sizes(folder)
+    write_drive_readme(folder, meta)
+    _write_json(folder, meta, "drive.json")
+    return folder
 
 
 # A Windows console starts in a legacy code page; a character it cannot encode would
@@ -1144,11 +1567,19 @@ def main():
     p2.add_argument("image")
     p2.add_argument("--sessions", type=int, default=5,
                     help="decode the newest N power-up sessions (0 = all; default 5)")
+    p3 = sub.add_parser("drive", help="check and decode the logs the USB-drive updater "
+                                      "wrote (LIDARAGL/LOGS/<unit>_S<session>/)")
+    p3.add_argument("folder", help="the log folder on (or copied off) the drive, or its flightlog.bin")
+    p3.add_argument("--label", help="suffix for the folder name")
+    p3.add_argument("--out-root", help="parent folder (default: docs/data/flight_logs)")
     a = ap.parse_args()
 
     if a.cmd == "backup":
         folder = backup(a.port, a.label, a.from_image, a.out_root)
         print(f"\nBackup folder: {folder}")
+    elif a.cmd == "drive":
+        folder = drive(a.folder, a.label, a.out_root)
+        print(f"\nDrive logs folder: {folder}")
     elif a.cmd == "pull":
         out = a.out or os.path.join(os.getcwd(),
                                     time.strftime("flightlog_%Y%m%d_%H%M%S.bin"))

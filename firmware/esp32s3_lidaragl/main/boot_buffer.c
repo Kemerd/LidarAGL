@@ -31,6 +31,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "boot_confirm.h"   /* boot_confirm_restart(): confirm, then restart (v1.70) */
 #else
 /*  Host build: the persistence/GPIO surface is compiled out entirely (see the
  *  #ifndef UNIT_TEST fence further down), so only these logging shims are
@@ -134,7 +135,7 @@ void boot_buffer_wipe_and_reboot(void)
     boot_buffer_wipe_ground();
     ESP_LOGW(TAG, "rebooting after wipe");
     vTaskDelay(pdMS_TO_TICKS(50));   /* let the log flush */
-    esp_restart();                   /* does not return */
+    boot_confirm_restart();          /* confirm the image (v1.70), restart   */
 }
 
 /* ---- Audio config (selected AUDIO_MODE_* index) -------------------------- */

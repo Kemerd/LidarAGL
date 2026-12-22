@@ -36,8 +36,17 @@
 extern "C" {
 #endif
 
-/** @brief Layout version of agl_fw_api_t; the plant refuses any other. */
-#define AGL_FW_API_VERSION 3u
+/** @brief Layout version of agl_fw_api_t; the plant refuses any other.
+ *  4: the v1.70 boot-chain calls appended at the end of the table. */
+#define AGL_FW_API_VERSION 4u
+
+#ifndef FWHOST_HAS_BOOT_CHAIN
+/*  Built against a host older than v1.70 (the staged v1.65 tree's host until it
+ *  is restaged from a commit that has the boot chain): the two types exist only
+ *  as names, used through pointers that the export leaves NULL.              */
+typedef struct agl_fw_no_boot_chain fwhost_boot_chain_t;
+typedef struct agl_fw_no_boot_stats fwhost_boot_stats_t;
+#endif
 
 /** @brief Most callout rungs a profile can carry (the SF30/C has 8). */
 #define AGL_FW_MAX_RUNGS 16
@@ -149,6 +158,17 @@ typedef struct {
     const agl_fw_consts_t *consts;
     /** fwhost_sleep_vetoes(): awake idle time charged to the reason light sleep did not happen. */
     size_t    (*sleep_vetoes)(const fwhost_t *h, fwhost_sleep_veto_t *out, size_t cap);
+
+    /* ---- v1.70: the updater in front of the flight program (fwhost.h) --------
+     *  NULL when the host the library was built against has no boot chain (a
+     *  host older than v1.70, as the staged v1.65 tree uses until it is
+     *  restaged). The plant then cannot set the times and says so if asked.  */
+    bool      (*has_updater)(const fwhost_t *h);
+    int       (*set_boot_chain)(fwhost_t *h, const fwhost_boot_chain_t *c);
+    int       (*ota_set_state)(fwhost_t *h, uint32_t state);
+    int       (*ota_get_state)(const fwhost_t *h, uint32_t *state);
+    int       (*flash_fail)(fwhost_t *h, const char *label, uint32_t n_ops);
+    void      (*boot_stats)(const fwhost_t *h, fwhost_boot_stats_t *out);
 } agl_fw_api_t;
 
 /** @brief The one symbol each firmware library exports. */

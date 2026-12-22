@@ -17,9 +17,11 @@
  *              the appended SHA-256, and that the file ends exactly where the
  *              image does (truncated or padded files are refused);
  *            - the name of the folder the logs are copied into;
- *            - which of its three jobs the updater does this boot (look for a
- *              drive, finish a first install, or wait for a drive because no
- *              flight program can boot);
+ *            - which of its jobs the updater does this boot (look for a drive
+ *              and hand over, finish a first install, hand over at once, look
+ *              for a while after a crash and hand over, or wait for a drive
+ *              because no flight program verifies), and what the hand-over
+ *              does (restart, select ota_0 again and restart, or wait);
  *            - the firmware decision after the logs were copied: flash it,
  *              refuse it (and why), or leave it because it is already installed.
  *
@@ -228,25 +230,106 @@ typedef enum {
     UPD_SLOT_UNDEFINED,     /* a record without a rollback state               */
 } upd_slot_state_t;
 
+/*  Waits the contract allows (DESIGN.md, "What the updater does").
+ *  A USB device must signal attach within 1 s of VBUS (USB 2.0 7.1.7.3); the
+ *  extra 100 ms covers the host stack's own start and the root port's
+ *  power-on settle, so the look ends about 1.1 s after reset.                */
+#define UPD_ATTACH_WINDOW_MS   1100u
+/*  After a panic or a watchdog the updater looks for a drive this long, so the
+ *  owner can fetch the logs of a crashing program, then hands over anyway.   */
+#define UPD_CRASH_LOOK_MS      10000u
+
+/** What reset started the updater, as its own esp_reset_reason() reports it. */
 typedef enum {
-    /*  Power-on (or the RST button): look for a drive, then restart into the
-     *  flight program (the bootloader picks it, with rollback).               */
+    UPD_RESET_POWER_ON = 0, /* ROM 0x01: chip power-on or the EN pin (the same
+                               code also covers chip brownout and the super
+                               watchdog on the ESP32-S3)                       */
+    UPD_RESET_SOFTWARE,     /* esp_restart(): ESP_RST_SW                       */
+    UPD_RESET_BROWNOUT,     /* ESP_RST_BROWNOUT                                */
+    UPD_RESET_PANIC,        /* ESP_RST_PANIC                                   */
+    UPD_RESET_WATCHDOG,     /* ESP_RST_INT_WDT, ESP_RST_TASK_WDT, ESP_RST_WDT  */
+    UPD_RESET_OTHER,        /* anything else (USB, deep sleep, glitch, unknown) */
+    UPD_RESET_UPDATER_FAULT,/* a panic or a watchdog while the UPDATER itself
+                               had the USB host running (boot record flag
+                               BOOT_HANDOFF_F_USB_ACTIVE): looking again could
+                               crash again, so it hands over at once          */
+} upd_reset_kind_t;
+
+typedef enum {
+    /*  Power-on: look for a drive for UPD_ATTACH_WINDOW_MS (a drive that
+     *  attaches gets its session), then hand over (upd_handoff_action).       */
     UPD_MODE_SESSION_THEN_HANDOFF = 0,
-    /*  Not a power-on and the bootloader chose this updater because otadata is
-     *  blank (the first boot after a cable flash) while ota_0 holds an image that
-     *  verifies: select ota_0 once and restart into it.                       */
+    /*  Not a power-on, otadata holds no entry and ota_0 verifies: the first
+     *  boot after a cable flash. Select ota_0 and restart at once.            */
     UPD_MODE_FIRST_INSTALL,
-    /*  Not a power-on and the flight program cannot boot (rolled back, never
-     *  confirmed, damaged or erased): stay here, signal, wait for a drive.    */
+    /*  Not a power-on, ota_0 verifies, otadata has an entry, the reset was not
+     *  a flight-program panic or watchdog (software restart, brownout, the
+     *  updater's own fault, anything else): hand over at once.               */
+    UPD_MODE_HANDOFF_NOW,
+    /*  Not a power-on, ota_0 verifies, otadata has an entry, the reset was a
+     *  panic or a watchdog: look for a drive for UPD_CRASH_LOOK_MS, then hand
+     *  over. Never stays.                                                     */
+    UPD_MODE_LOOK_THEN_HANDOFF,
+    /*  Not a power-on and ota_0 does not verify: wait for a drive for as long
+     *  as it takes (the only case where the updater may stay).               */
     UPD_MODE_NO_FLIGHT_PROGRAM,
 } upd_mode_t;
 
 /**
- * @param power_on     the reset was a chip power-on (or the EN/RST pin).
+ * @brief Which of its jobs the updater does this boot (DESIGN.md, "Who boots"
+ *        and "What the updater does").
+ *
+ * On a power-on the image check is not needed to choose (the look happens
+ * anyway, and the hand-over decides afterwards), so @p ota_image_ok is not
+ * consulted for UPD_RESET_POWER_ON.
+ *
+ * @param reset        the reset that started the updater.
  * @param ota_state    the slot's otadata state.
  * @param ota_image_ok ota_0 holds an image that passes esp_image_verify.
  */
-upd_mode_t upd_boot_mode(bool power_on, upd_slot_state_t ota_state, bool ota_image_ok);
+upd_mode_t upd_boot_mode(upd_reset_kind_t reset, upd_slot_state_t ota_state, bool ota_image_ok);
+
+/* ===========================================================================
+ *  The recorder's newest session (flightlog sector headers)
+ * ===========================================================================*/
+/*  FLOG_MAGIC of firmware/esp32s3_lidaragl/main/flightlog_codec.h ("FLG1" as a
+ *  little-endian u32), repeated here so this file stays free of the flight
+ *  program's headers; the updater checks the two are equal at compile time.  */
+#define UPD_FLOG_MAGIC 0x31474C46u
+
+/** Running fold over the sector headers of the 'flightlog' partition. */
+typedef struct {
+    bool     have;    /* at least one header carried the magic              */
+    uint32_t newest;  /* highest boot_id seen (wrap-safe compare)           */
+} upd_session_scan_t;
+
+void upd_session_scan_init(upd_session_scan_t *s);
+/**
+ * @brief Fold one sector header in. Headers without UPD_FLOG_MAGIC (erased or
+ *        stale sectors) are ignored; boot_id compares wrap-safe, as flightlog.c
+ *        does ((int32_t)(a - b) > 0).
+ */
+void upd_session_scan_add(upd_session_scan_t *s, uint32_t magic, uint32_t boot_id);
+/** @brief The newest session number, or 0 when no sector holds recorder data. */
+uint32_t upd_session_scan_result(const upd_session_scan_t *s);
+
+/** What the hand-over does, once any look for a drive has ended. */
+typedef enum {
+    UPD_HANDOFF_RESTART = 0,         /* ota_0 VALID and verifies: just restart */
+    UPD_HANDOFF_SELECT_AND_RESTART,  /* verifies, any other state (NEW,
+                                        PENDING, ABORTED, INVALID, UNDEFINED or
+                                        no entry): esp_ota_set_boot_partition,
+                                        then restart                          */
+    UPD_HANDOFF_WAIT_FOR_DRIVE,      /* ota_0 does not verify: stay and wait   */
+} upd_handoff_t;
+
+/**
+ * @brief The hand-over decision. PENDING on a power-on (power cut before the
+ *        flight program confirmed itself) selects it again: it never strands.
+ * @param ota_state    the slot's otadata state, read after any install.
+ * @param ota_image_ok ota_0 passes esp_image_verify, checked after any install.
+ */
+upd_handoff_t upd_handoff_action(upd_slot_state_t ota_state, bool ota_image_ok);
 
 /* ===========================================================================
  *  The firmware decision, made only after the log copy
@@ -308,6 +391,8 @@ const char *upd_why_text(upd_why_t why);
 const char *upd_action_text(upd_action_t a);
 const char *upd_slot_state_text(upd_slot_state_t s);
 const char *upd_mode_text(upd_mode_t m);
+const char *upd_reset_kind_text(upd_reset_kind_t r);
+const char *upd_handoff_text(upd_handoff_t h);
 
 #ifdef __cplusplus
 }

@@ -76,4 +76,20 @@
 /* ---- Radio (only consulted for the PM APB_MAX computation) --------------- */
 #define CONFIG_ESP_WIFI_ENABLED                   1           /* sdkconfig:2078 */
 
+/* ---- v1.70 only: app rollback and the boot record (USB-drive updater) ----
+ *  FWH_UPDATER_LAYOUT is set by the host's CMakeLists when the firmware's
+ *  partitions.csv has an `otadata` partition (cmake/partitions.cmake), i.e.
+ *  for this tree's v1.70 and never for v1.65 as flown. The v1.70 image is
+ *  built from docs/data/flown_config/2026-12-22_v1.70/sdkconfig.v1.70: the
+ *  flown file plus exactly these lines (that folder's README). Line numbers
+ *  below are in sdkconfig.v1.70; every other value above is unchanged there. */
+#if defined(FWH_UPDATER_LAYOUT) && FWH_UPDATER_LAYOUT
+#define CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE     1           /* v1.70:696  */
+#define CONFIG_BOOTLOADER_RESERVE_RTC_SIZE        0x10        /* v1.70:789  */
+#define CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC      1           /* v1.70:790  */
+/* CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC_IN_CRC is not set (v1.70:791).       */
+#define CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC_SIZE 0x10        /* v1.70:792  */
+#define CONFIG_BOOTLOADER_RESERVE_RTC_MEM         1           /* v1.70:794  */
+#endif
+
 #endif /* FWHOST_SDKCONFIG_H */

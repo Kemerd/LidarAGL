@@ -53,11 +53,41 @@ message(STATUS "fwhost: compiler ${CMAKE_C_COMPILER} (${CMAKE_C_COMPILER_ID} ${C
 #  Paths
 # -----------------------------------------------------------------------------
 get_filename_component(FWH_REPO "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
-set(FWH_FW_DIR   "${FWH_REPO}/firmware/esp32s3_lidaragl")
+#  The firmware folder defaults to this repository's; -DFWH_FW_DIR=<folder>
+#  points the host at another tree laid out the same way (a staged tag).
+if(NOT FWH_FW_DIR)
+    set(FWH_FW_DIR "${FWH_REPO}/firmware/esp32s3_lidaragl")
+endif()
 set(FWH_MAIN_DIR "${FWH_FW_DIR}/main")
 set(FWH_CLIP_DIR "${FWH_FW_DIR}/assets/clips")
 if(NOT EXISTS "${FWH_MAIN_DIR}/app_main.c")
     message(FATAL_ERROR "firmware sources not found at ${FWH_MAIN_DIR}")
+endif()
+
+# -----------------------------------------------------------------------------
+#  The partition table: the firmware's own partitions.csv (cmake/partitions.cmake),
+#  so v1.70's updater layout and v1.65's single-app layout each get theirs.
+#  -DFWH_PARTITIONS_CSV=<file> overrides it (a tree that keeps it elsewhere).
+# -----------------------------------------------------------------------------
+if(NOT FWH_PARTITIONS_CSV)
+    set(FWH_PARTITIONS_CSV "${FWH_FW_DIR}/partitions.csv")
+endif()
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/partitions.cmake")
+set(FWH_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/gen")
+fwh_gen_partitions("${FWH_PARTITIONS_CSV}" "${FWH_GEN_DIR}/fwh_partitions.h" FWH_UPDATER_LAYOUT)
+message(STATUS "fwhost: partition table ${FWH_PARTITIONS_CSV} (updater layout: ${FWH_UPDATER_LAYOUT})")
+
+#  v1.70 (updater layout): the boot record shared by the bootloader, the updater
+#  and the flight program, and the updater's own decision code, which the boot
+#  chain model runs (src/fwh_ota.c). Both live beside the flight firmware.
+set(FWH_UPD_DIR "${FWH_FW_DIR}/../esp32s3_lidaragl_updater")
+if(FWH_UPDATER_LAYOUT)
+    foreach(_f IN ITEMS "${FWH_UPD_DIR}/shared/boot_handoff.h" "${FWH_UPD_DIR}/main/upd_logic.h"
+                        "${FWH_UPD_DIR}/main/upd_logic.c")
+        if(NOT EXISTS "${_f}")
+            message(FATAL_ERROR "fwhost: the updater layout needs ${_f}")
+        endif()
+    endforeach()
 endif()
 
 # The SRCS list of main/CMakeLists.txt, in its order.
@@ -75,6 +105,13 @@ set(FWH_FW_SOURCES
     "${FWH_MAIN_DIR}/callouts.c"
     "${FWH_MAIN_DIR}/flightlog_codec.c"
     "${FWH_MAIN_DIR}/flightlog.c")
+#  v1.70 added boot_confirm.c (main/CMakeLists.txt); a tree without it is older.
+if(EXISTS "${FWH_MAIN_DIR}/boot_confirm.c")
+    if(NOT FWH_UPDATER_LAYOUT)
+        message(FATAL_ERROR "fwhost: ${FWH_MAIN_DIR} has boot_confirm.c but its partition table has no otadata")
+    endif()
+    list(APPEND FWH_FW_SOURCES "${FWH_MAIN_DIR}/boot_confirm.c")
+endif()
 
 # -----------------------------------------------------------------------------
 #  Flags
@@ -96,10 +133,13 @@ set(FWH_FW_FLAGS
     "-fmacro-prefix-map=${FWH_FW_DIR}=."
     -fno-zero-initialized-in-bss
     -include "${CMAKE_CURRENT_SOURCE_DIR}/shim/fwh_force.h")
-set(FWH_FW_DEFS _GNU_SOURCE _CRT_SECURE_NO_WARNINGS)
+#  ESP_PLATFORM: the IDF build defines it for every component; v1.70's
+#  boot_handoff.h compiles its chip accessor only under it. FWH_UPDATER_LAYOUT
+#  switches the v1.70 CONFIG_ values on in shim/sdkconfig.h.
+set(FWH_FW_DEFS _GNU_SOURCE _CRT_SECURE_NO_WARNINGS ESP_PLATFORM FWH_UPDATER_LAYOUT=${FWH_UPDATER_LAYOUT})
 
 set(FWH_HOST_FLAGS -std=gnu11 -O2 -g ${FWH_WARN})
-set(FWH_HOST_DEFS  _CRT_SECURE_NO_WARNINGS)
+set(FWH_HOST_DEFS  _CRT_SECURE_NO_WARNINGS FWH_UPDATER_LAYOUT=${FWH_UPDATER_LAYOUT})
 
 # -----------------------------------------------------------------------------
 #  Embedded clips: generated at build time from the real files.
@@ -117,16 +157,25 @@ add_custom_command(
 # -----------------------------------------------------------------------------
 #  Host core: one object library shared by both variants.
 # -----------------------------------------------------------------------------
-add_library(fwhost_core OBJECT
+set(FWH_CORE_SOURCES
     src/fwh_kernel.c
     src/fwh_uart.c
     src/fwh_i2s.c
     src/fwh_periph.c
     src/fwh_storage.c
     src/fwh_system.c
+    src/fwh_ota.c
     src/fwh_sections.c
     "${FWH_CLIPS_S}")
-target_include_directories(fwhost_core PUBLIC include PRIVATE shim src)
+#  v1.70: the updater's decisions (pure C, the shipped file, unedited).
+if(FWH_UPDATER_LAYOUT)
+    list(APPEND FWH_CORE_SOURCES "${FWH_UPD_DIR}/main/upd_logic.c")
+endif()
+add_library(fwhost_core OBJECT ${FWH_CORE_SOURCES})
+target_include_directories(fwhost_core PUBLIC include PRIVATE shim src "${FWH_GEN_DIR}")
+if(FWH_UPDATER_LAYOUT)
+    target_include_directories(fwhost_core PRIVATE "${FWH_UPD_DIR}/shared" "${FWH_UPD_DIR}/main")
+endif()
 target_compile_options(fwhost_core PRIVATE $<$<COMPILE_LANGUAGE:C>:${FWH_HOST_FLAGS}>)
 target_compile_definitions(fwhost_core PRIVATE ${FWH_HOST_DEFS})
 
@@ -138,6 +187,10 @@ function(fwhost_variant name sleep_define)
     target_include_directories(${name}
         PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/include"
         PRIVATE "${FWH_MAIN_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/shim")
+    # main/CMakeLists.txt's INCLUDE_DIRS: v1.70 adds the updater's shared/ folder.
+    if(FWH_UPDATER_LAYOUT)
+        target_include_directories(${name} PRIVATE "${FWH_UPD_DIR}/shared")
+    endif()
     target_compile_options(${name} PRIVATE ${FWH_FW_FLAGS})
     target_compile_definitions(${name} PRIVATE ${FWH_FW_DEFS})
     if(sleep_define)

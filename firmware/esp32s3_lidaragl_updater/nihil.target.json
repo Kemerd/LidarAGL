@@ -1,0 +1,6 @@
+{
+  "kind": "idf",
+  "title": "LidarAGL USB-drive updater and bootloader (ESP32-S3)",
+  "chip": "esp32s3",
+  "artifacts": ["LidarAGL_updater.elf", "LidarAGL_updater.bin", "bootloader/bootloader.bin"]
+}

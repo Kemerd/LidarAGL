@@ -27,6 +27,7 @@
 #include "shared.h"
 #include "sf30c.h"     /* sf30c_sim_active() — gates the TEMP DEBUG render meter */
 #include "flightlog.h" /* black box: callout start/discard/end + 1 Hz snapshot   */
+#include "boot_confirm.h" /* v1.70: each loop pass is evidence of life         */
 
 #include <math.h>
 #include <string.h>
@@ -1169,6 +1170,9 @@ void audio_task(void *arg)
     for (;;) {
         /* Feed at the top: the suspended-idle path continues from mid-loop. */
         esp_task_wdt_reset();
+        /* Evidence of life for the image confirmation (boot_confirm.h), at the
+         * same place for the same reason: every path through the loop passes. */
+        boot_confirm_alive(BC_TASK_AUDIO);
 
         /* Single-owner channel control: apply the logic task's suspend/resume
          * REQUEST here, so THIS task is the only code that ever enables or

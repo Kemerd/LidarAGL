@@ -108,7 +108,8 @@ bool boot_buffer_button_down(void);
 /**
  * @brief Wipe the stored ground buffer and reboot the MCU.
  *
- * @details Erases the NVS key and calls esp_restart(). Does not return.
+ * @details Erases the NVS key and calls boot_confirm_restart(), which confirms
+ *          the image (v1.70) and calls esp_restart(). Does not return.
  */
 void boot_buffer_wipe_and_reboot(void);
 

@@ -34,6 +34,7 @@
 #include "audio.h"
 #include "callouts.h"
 #include "flightlog.h"       /* black box: decisions + every console line        */
+#include "boot_confirm.h"    /* v1.70: confirm the image, original reset reason  */
 
 #include <math.h>
 #include <string.h>
@@ -45,7 +46,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_pm.h"
-#include "esp_system.h"   /* esp_restart() — config menu reboot */
+#include "esp_system.h"   /* esp_reset_reason() for the boot banner              */
 #include "esp_task_wdt.h" /* TWDT: the flight-critical loops subscribe + feed    */
 #include "esp_attr.h"     /* RTC_NOINIT_ATTR — survives a software reboot         */
 #include "driver/usb_serial_jtag.h"  /* bench HIL: read the sim stream from USB  */
@@ -246,7 +247,8 @@ static size_t capture_ground_fill(float *out, size_t want)
  *       on the default. A tone feature, so it runs in every mode.
  *   10. A chirp marks each confirm. Persist all values and reboot.
  *
- *  This function does not return — it always ends in esp_restart().
+ *  This function does not return — it always ends in boot_confirm_restart(),
+ *  which confirms the image (v1.70) and calls esp_restart().
  * ------------------------------------------------------------------------- */
 #define CONFIG_COMMIT_MS    10000  /* idle time with no tap that auto-confirms   */
 #define CONFIG_POLL_MS      15     /* button poll cadence inside the menu        */
@@ -279,7 +281,7 @@ static void bench_ctrl_handler(uint8_t op, const uint8_t *arg, size_t n)
         case OP_REBOOT:
             ESP_LOGW(TAG, "sim: reboot requested by bench");
             vTaskDelay(pdMS_TO_TICKS(50));   /* let the log + DMA flush */
-            esp_restart();                   /* does not return */
+            boot_confirm_restart();          /* confirm (v1.70), restart; no return */
             break;
         case OP_ENTER_CONFIG:
             /* Software reboot into the config menu (RTS reset is suppressed while
@@ -288,7 +290,7 @@ static void bench_ctrl_handler(uint8_t op, const uint8_t *arg, size_t n)
             ESP_LOGW(TAG, "sim: reboot-to-config requested by bench");
             s_sim_cfg_boot_flag = SIM_CFG_BOOT_MAGIC;
             vTaskDelay(pdMS_TO_TICKS(50));
-            esp_restart();                   /* does not return */
+            boot_confirm_restart();          /* confirm (v1.70), restart; no return */
             break;
         case OP_MENU_NEXT:    s_sim_tap = TAP_SINGLE; break;
         case OP_MENU_CONFIRM: s_sim_tap = TAP_DOUBLE; break;
@@ -750,7 +752,9 @@ static void run_config_menu(void)
 
     ESP_LOGW(TAG, "config committed (mode %d); rebooting", selected_mode);
     vTaskDelay(pdMS_TO_TICKS(50));   /* let the log + DMA flush */
-    esp_restart();                   /* does not return */
+    /* v1.70: a restart the program asks for itself confirms the image first
+     * (DESIGN.md), or the bootloader would roll it back to the updater.     */
+    boot_confirm_restart();          /* does not return */
 }
 
 /* ---------------------------------------------------------------------------
@@ -1002,6 +1006,10 @@ static void logic_task(void *arg)
         /* Feed FIRST: every path below can continue the loop, and a missed feed
          * on any of them would be a false trip rather than a real hang.        */
         esp_task_wdt_reset();
+        /* Evidence of life for the image confirmation (boot_confirm.h). Here,
+         * before the sample wait, so a silent sensor still counts as a live
+         * logic loop: a silent sensor is not a firmware fault.               */
+        boot_confirm_alive(BC_TASK_LOGIC);
 
         /* Peek the freshest range sample (non-destructive). */
         range_sample_t s;
@@ -1627,6 +1635,12 @@ void app_main(void)
     flightlog_init();
 
     ESP_LOGI(TAG, "LidarAGL boot — firmware %s", FIRMWARE_VERSION);
+    /* v1.70: after a power-on the updater runs first, so the program itself
+     * sees only its software restart; the boot record carries the reset that
+     * started the chain (boot_confirm.h). Both are printed: the recorder's
+     * boot event holds the first, the second shows the path taken.          */
+    ESP_LOGI(TAG, "reset reason %d (this program saw %d)", boot_reset_reason(),
+             (int)esp_reset_reason());
 
     /* WiFi/BT are compiled out (sdkconfig) and never started here — net effect:
      * radios never powered, no draw, no EMI into the audio/avionics path.     */
@@ -2124,4 +2138,10 @@ void app_main(void)
     flightlog_start_writer();
 
     ESP_LOGI(TAG, "running");
+
+    /* v1.70: confirm the image once the three flight tasks have run
+     * BOOT_CONFIRM_RUN_MS together (boot_confirm.h). This main task runs at
+     * priority 1, below every flight task, and returns at once when the image
+     * is already confirmed; when it returns, IDF deletes the main task.      */
+    boot_confirm_run();
 }

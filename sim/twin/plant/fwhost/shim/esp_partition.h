@@ -1,12 +1,16 @@
 /**
  * @file    esp_partition.h
- * @brief   Host shim of ESP-IDF 6.0.3 `components/esp_partition/include/esp_partition.h`.
+ * @brief   Host shim of ESP-IDF `components/esp_partition/include/esp_partition.h`
+ *          (6.0.3; the values added for v1.70 checked against 6.0.1).
  *
- * @details The table is the flown one (firmware/esp32s3_lidaragl/partitions.csv).
- *          Only the `flightlog` partition is backed by bytes with NOR semantics
- *          (erase sets 0xFF per 4 KiB sector, program can only clear bits). The
- *          NVS partition is modelled at the nvs.h API level instead (src/fwh_storage.c);
- *          raw access to any partition but `flightlog` fails loudly.
+ * @details The table is generated at configure time from the partitions.csv of
+ *          the firmware being built (cmake/partitions.cmake): v1.70's updater
+ *          layout in this tree, v1.65's single-app layout at tag pre-nihil.
+ *          Every DATA partition except `nvs` is backed by bytes with NOR
+ *          semantics (erase sets 0xFF per 4 KiB sector, program can only clear
+ *          bits): `flightlog`, and on v1.70 `otadata`. The NVS partition is
+ *          modelled at the nvs.h API level instead (src/fwh_storage.c); raw
+ *          access to an app partition or to `nvs` fails loudly.
  */
 #ifndef FWHOST_ESP_PARTITION_H
 #define FWHOST_ESP_PARTITION_H
@@ -29,9 +33,16 @@ typedef enum {
     ESP_PARTITION_TYPE_ANY = 0xff,       //!< Used to search for partitions with any type
 } esp_partition_type_t;
 
-/** Partition subtype: the values the table and the firmware use (esp_partition.h). */
+/** Partition subtype: the values the two tables and the firmware use
+ *  (ESP-IDF 6.0.1 esp_partition.h; app and data subtypes share one enum there
+ *  too, so DATA_OTA and APP_FACTORY are both 0x00).                          */
 typedef enum {
     ESP_PARTITION_SUBTYPE_APP_FACTORY = 0x00,   //!< Factory application partition
+    ESP_PARTITION_SUBTYPE_APP_OTA_MIN = 0x10,   //!< Base for OTA partition subtypes
+    ESP_PARTITION_SUBTYPE_APP_OTA_0 = ESP_PARTITION_SUBTYPE_APP_OTA_MIN + 0,  //!< OTA partition 0
+    ESP_PARTITION_SUBTYPE_APP_OTA_MAX = ESP_PARTITION_SUBTYPE_APP_OTA_MIN + 16,//!< Max subtype of OTA partition
+    ESP_PARTITION_SUBTYPE_APP_TEST = 0x20,      //!< Test application partition
+    ESP_PARTITION_SUBTYPE_DATA_OTA = 0x00,      //!< OTA selection partition
     ESP_PARTITION_SUBTYPE_DATA_PHY = 0x01,      //!< PHY init data partition
     ESP_PARTITION_SUBTYPE_DATA_NVS = 0x02,      //!< NVS partition
     ESP_PARTITION_SUBTYPE_DATA_UNDEFINED = 0x06,//!< Undefined (or unspecified) data partition

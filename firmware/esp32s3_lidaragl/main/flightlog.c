@@ -18,7 +18,7 @@
 #include "esp_partition.h"
 #include "esp_log.h"
 #include "esp_timer.h"
-#include "esp_system.h"     /* esp_reset_reason() for the boot event */
+#include "boot_confirm.h"   /* boot_reset_reason(): the original reset (v1.70)  */
 
 static const char *TAG = "flog";
 
@@ -439,7 +439,11 @@ void flightlog_init(void)
     s_ring_live    = true;
     s_orig_vprintf = esp_log_set_vprintf(flog_vprintf);
 
-    flightlog_event(FLOG_EV_BOOT, (int32_t)esp_reset_reason(), (int32_t)s_boot_id);
+    /*  The reset that started this boot. Since v1.70 a power-on passes
+     *  through the updater first, which restarts into this program: the boot
+     *  record keeps the original reason, and boot_reset_reason() falls back
+     *  to esp_reset_reason() when there is no valid record (boot_confirm.h). */
+    flightlog_event(FLOG_EV_BOOT, (int32_t)boot_reset_reason(), (int32_t)s_boot_id);
 
     /* --- The writer idles until flightlog_start_writer() ----------------- */
     if (xTaskCreatePinnedToCore(flightlog_writer_task, "flog", FLOG_TASK_STACK,

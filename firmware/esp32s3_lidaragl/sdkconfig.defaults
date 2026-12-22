@@ -9,17 +9,33 @@
 # ---- Target -----------------------------------------------------------------
 CONFIG_IDF_TARGET="esp32s3"
 
-# ---- Custom partition table (dedicated NVS for the boot buffer) -------------
+# ---- Custom partition table (v1.70: updater + flight program, D-089) --------
+#  partitions.csv: the USB-drive updater in 'factory', this flight program in
+#  'ota_0', 'otadata' and the flight recorder (see the table's own header).
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 
+# ---- App rollback and the boot record (v1.70, D-089) ------------------------
+#  firmware/esp32s3_lidaragl_updater/DESIGN.md: the flight program boots from
+#  ota_0 with rollback, so a fresh image boots PENDING_VERIFY and confirms itself
+#  (boot_confirm.c). The boot record shared with the bootloader and the updater
+#  (esp32s3_lidaragl_updater/shared/boot_handoff.h) lives in the custom bytes of
+#  the reserved RTC FAST area: the SAME three lines must be in the bootloader's
+#  and the updater's configuration, or the record moves and the build stops.
+#  Enabling the custom area selects BOOTLOADER_RESERVE_RTC_MEM, which raises the
+#  default of BOOTLOADER_RESERVE_RTC_SIZE from 0 to 0x10 (the build does that on
+#  its own; docs/data/flown_config/2026-12-22_v1.70/README.md lists every line).
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC=y
+CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC_SIZE=0x10
+# CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC_IN_CRC is not set
+
 # ---- Flash size (4 MB ESP32-S3 devkit) --------------------------------------
-#  Pin the REAL chip geometry. Our partition table needs ~3.06 MB (the 3 MB
-#  'factory' app at offset 0x10000), so the IDF default of 2 MB is too small and
-#  the partition generator aborts with "does not fit in configured flash size".
-#  4 MB holds the layout with ~960 KB to spare. This value feeds BOTH the
-#  partition-table generator (--flash-size) and the flasher, so keep it matched
-#  to the hardware; bump to 8MB/16MB here if a larger module is ever used.
+#  Pin the REAL chip geometry. The partition table runs to the end of the 4 MB
+#  (the flight recorder takes everything after otadata), so the IDF default of
+#  2 MB is too small and the partition generator aborts with "does not fit in
+#  configured flash size". This value feeds BOTH the partition-table generator
+#  (--flash-size) and the flasher, so keep it matched to the hardware.
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
 

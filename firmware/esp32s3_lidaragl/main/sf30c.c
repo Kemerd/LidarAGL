@@ -13,6 +13,7 @@
 #include "range_filter.h"
 #include "shared.h"
 #include "flightlog.h"   /* black box: every raw sample + drain boundary */
+#include "boot_confirm.h" /* v1.70: each loop pass is evidence of life       */
 
 #include <string.h>
 #include <math.h>
@@ -552,6 +553,10 @@ void sensor_task(void *arg)
 
     for (;;) {
         esp_task_wdt_reset();
+        /* Evidence of life for the image confirmation (boot_confirm.h): this
+         * pass runs whether or not the sensor sends anything, so a silent
+         * sensor never blocks the confirm, only a stopped loop does.       */
+        boot_confirm_alive(BC_TASK_SENSOR);
 
         float range_ft;
         bool  valid;

@@ -1,4 +1,87 @@
+# =============================================================================
+#  LidarAGL USB-drive updater (D-089, v1.70): build configuration.
+#
+#  NOTE: an existing `sdkconfig` beside this file wins over these defaults
+#  (ESP-IDF applies defaults only to options the sdkconfig lacks). The
+#  out-of-tree build (.tmp/build_updater.ps1) starts from a fresh sdkconfig so
+#  these lines are what is built. Keep the in-tree sdkconfig in step.
+# =============================================================================
 CONFIG_IDF_TARGET="esp32s3"
+
+# --- Flash: the same settings as the flown flight build ----------------------
+#     (docs/data/flown_config/2026-12-09/sdkconfig.flown_v1.65)
+CONFIG_ESPTOOLPY_FLASH_MODE_AUTO_DETECT=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASH_SAMPLE_MODE_STR=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_BOOTLOADER_VDDSDIO_BOOST_1_9V=y
+CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT=y
+CONFIG_SPI_FLASH_HPM_AUTO=y
+CONFIG_SPI_FLASH_HPM_DC_AUTO=y
+CONFIG_SPI_FLASH_BROWNOUT_RESET_XMC=y
+CONFIG_SPI_FLASH_YIELD_DURING_ERASE=y
+
+# --- Partition table: one table for both programs ----------------------------
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="../esp32s3_lidaragl/partitions.csv"
-CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_OFFSET=0x8000
+CONFIG_PARTITION_TABLE_MD5=y
+
+# --- Bootloader ---------------------------------------------------------------
+#     App rollback (DESIGN.md "Who boots").
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+#     The boot record (shared/boot_handoff.h): 16 custom bytes of
+#     rtc_retain_mem_t, outside the IDF's CRC. The flight program must set the
+#     same three lines, or the record's address differs between the programs.
+CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC=y
+CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC_SIZE=0x10
+# CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC_IN_CRC is not set
+#     Quiet: this bootloader runs before every boot of the flight program too.
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_BOOTLOADER_WDT_ENABLE=y
+CONFIG_BOOTLOADER_WDT_TIME_MS=9000
+CONFIG_BOOTLOADER_COMPILER_OPTIMIZATION_SIZE=y
+
+# --- CPU: full speed, no power management --------------------------------------
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# CONFIG_PM_ENABLE is not set
+
+# --- Console: USB-Serial-JTAG, as the flight program -------------------------
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# --- Watchdogs: a hung drive or stack resets the box -------------------------
+#     30 s bounds the longest single blocking call (an MSC transfer times out
+#     at 5 s, msc_host.c) with margin; the main task feeds it between chunks.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=y
+CONFIG_ESP_INT_WDT=y
+CONFIG_ESP_INT_WDT_TIMEOUT_MS=300
+CONFIG_ESP_INT_WDT_CHECK_CPU1=y
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+CONFIG_ESP_SYSTEM_PANIC_REBOOT_DELAY_SECONDS=0
+
+# --- Brownout: as the flight program (level 7, interrupt) --------------------
+CONFIG_ESP_BROWNOUT_DET=y
+CONFIG_ESP_BROWNOUT_DET_LVL_SEL_7=y
+CONFIG_ESP_BROWNOUT_USE_INTR=y
+
+# --- Logging: IDF at WARN, the updater raises its own tag to INFO -------------
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_LOG_MAXIMUM_LEVEL_INFO=y
+
+# --- FAT on the drive: long file names (LidarAGL.bin.sha256, flightlog.bin) ---
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+CONFIG_FATFS_VOLUME_COUNT=2
+
+# --- Tasks and build ------------------------------------------------------------
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_APP_PROJECT_VER_FROM_CONFIG=y
+CONFIG_APP_PROJECT_VER="1.70-updater"

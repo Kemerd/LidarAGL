@@ -11,10 +11,20 @@
  *          needed size; nvs_commit is immediate. The page format, wear levelling
  *          and capacity are not modelled (README, open items).
  *
- *          Flash: the partition table is partitions.csv. The `flightlog` span
- *          starts erased (0xFF, a factory-fresh or erase-flash'd chip). Program
- *          can only clear bits (new = old AND data); erase sets 4 KiB sectors to
- *          0xFF. Operations take zero virtual time (README, open items).
+ *          Flash: the partition table is the firmware's own partitions.csv,
+ *          turned into fwh_partitions.h at configure time (cmake/partitions.cmake):
+ *          v1.70's updater layout in this tree, v1.65's at tag pre-nihil. Every
+ *          DATA partition except `nvs` is backed by bytes (`flightlog`, and on
+ *          v1.70 `otadata`; `phy_init` too, which nothing touches). They start
+ *          erased (0xFF, a factory-fresh or erase-flash'd chip); otadata is then
+ *          given its field state by src/fwh_ota.c. Program can only clear bits
+ *          (new = old AND data); erase sets 4 KiB sectors to 0xFF. Operations
+ *          take zero virtual time (README, open items).
+ *
+ *          Fault: fwh_flash_fail() makes the next N program/erase calls on one
+ *          partition return ESP_ERR_FLASH_OP_FAIL (spi_flash_mmap.h, the code
+ *          esp_flash returns for a failed chip operation) without changing a
+ *          byte, so a test can reach the firmware's write-failure paths.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -26,19 +36,36 @@
 #include "nvs_flash.h"
 
 /* ==========================================================================
- *  Partition table (firmware/esp32s3_lidaragl/partitions.csv)
+ *  Partition table (the firmware's partitions.csv, generated at configure)
  * ========================================================================== */
 
-static const esp_partition_t s_parts[] = {
-    { NULL, ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS,       0x9000u,   0x6000u,   4096u, "nvs",       false, false },
-    { NULL, ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_PHY,       0xf000u,   0x1000u,   4096u, "phy_init",  false, false },
-    { NULL, ESP_PARTITION_TYPE_APP,  ESP_PARTITION_SUBTYPE_APP_FACTORY,    0x10000u,  0x1C0000u, 4096u, "factory",   false, false },
-    { NULL, ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_UNDEFINED, 0x1D0000u, 0x230000u, 4096u, "flightlog", false, false },
-};
-#define FLIGHTLOG_INDEX 3
+#include "fwh_partitions.h"   /* s_parts[], FWH_PARTITION_COUNT, FWH_PARTITIONS_CSV */
 
-/** Flightlog bytes (heap, survives resets, freed at destroy). */
-static uint8_t *s_flog;
+/** Bytes of each backed partition (heap, survive resets, freed at destroy);
+ *  NULL for app partitions and `nvs`, which have no raw access here.        */
+static uint8_t *s_back[FWH_PARTITION_COUNT];
+/** Program/erase calls still to fail on each partition (fwh_flash_fail).   */
+static uint32_t s_fail_ops[FWH_PARTITION_COUNT];
+/** Index of `flightlog` in s_parts (the recorder's FLOG_PARTITION_LABEL).  */
+static int      s_flog_index = -1;
+
+/** @brief  Index of @p p in the table, or -1 for a pointer that is not ours. */
+static int part_index(const esp_partition_t *p)
+{
+    for (int i = 0; i < FWH_PARTITION_COUNT; ++i) {
+        if (p == &s_parts[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/** @brief  Is this partition backed by bytes? (DATA and not nvs) */
+static bool part_backed(int i)
+{
+    return s_parts[i].type == ESP_PARTITION_TYPE_DATA &&
+           s_parts[i].subtype != ESP_PARTITION_SUBTYPE_DATA_NVS;
+}
 
 /* ==========================================================================
  *  NVS model
@@ -331,13 +358,26 @@ const esp_partition_t *esp_partition_find_first(esp_partition_type_t type,
     return NULL;
 }
 
-/** @brief  Only the flightlog partition is backed by modelled bytes. */
-static void require_flightlog(const esp_partition_t *p, const char *fn)
+/** @brief  The backing bytes of @p p; fatal for a partition without them. */
+static uint8_t *require_backed(const esp_partition_t *p, const char *fn)
 {
-    if (p != &s_parts[FLIGHTLOG_INDEX]) {
-        fwh_fatal("%s on partition \"%s\": only \"flightlog\" is backed by bytes in this model",
-                  fn, (p != NULL) ? p->label : "(null)");
+    int i = part_index(p);
+    if (i < 0 || s_back[i] == NULL) {
+        fwh_fatal("%s on partition \"%s\": only DATA partitions other than nvs are backed by bytes in "
+                  "this model", fn, (p != NULL) ? p->label : "(null)");
     }
+    return s_back[i];
+}
+
+/** @brief  Consume one injected failure of @p p's program/erase, if any. */
+static bool take_fault(const esp_partition_t *p)
+{
+    int i = part_index(p);
+    if (i >= 0 && s_fail_ops[i] > 0u) {
+        s_fail_ops[i]--;
+        return true;
+    }
+    return false;
 }
 
 esp_err_t esp_partition_read(const esp_partition_t *partition, size_t src_offset,
@@ -346,14 +386,14 @@ esp_err_t esp_partition_read(const esp_partition_t *partition, size_t src_offset
     if (partition == NULL || dst == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    require_flightlog(partition, __func__);
+    uint8_t *bytes = require_backed(partition, __func__);
     if (src_offset > partition->size) {
         return ESP_ERR_INVALID_ARG;
     }
     if (size > partition->size - src_offset) {
         return ESP_ERR_INVALID_SIZE;
     }
-    memcpy(dst, s_flog + src_offset, size);
+    memcpy(dst, bytes + src_offset, size);
     return ESP_OK;
 }
 
@@ -363,7 +403,7 @@ esp_err_t esp_partition_write(const esp_partition_t *partition, size_t dst_offse
     if (partition == NULL || src == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    require_flightlog(partition, __func__);
+    uint8_t *bytes = require_backed(partition, __func__);
     if (partition->readonly) {
         return ESP_ERR_NOT_ALLOWED;
     }
@@ -373,10 +413,14 @@ esp_err_t esp_partition_write(const esp_partition_t *partition, size_t dst_offse
     if (size > partition->size - dst_offset) {
         return ESP_ERR_INVALID_SIZE;
     }
+    /* An injected chip failure: nothing is programmed. */
+    if (take_fault(partition)) {
+        return FWH_ERR_FLASH_OP_FAIL;
+    }
     /* NOR program: bits can only go from 1 to 0. */
     const uint8_t *s = (const uint8_t *)src;
     for (size_t i = 0; i < size; ++i) {
-        s_flog[dst_offset + i] &= s[i];
+        bytes[dst_offset + i] &= s[i];
     }
     return ESP_OK;
 }
@@ -386,7 +430,7 @@ esp_err_t esp_partition_erase_range(const esp_partition_t *partition, size_t off
     if (partition == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    require_flightlog(partition, __func__);
+    uint8_t *bytes = require_backed(partition, __func__);
     if (partition->readonly) {
         return ESP_ERR_NOT_ALLOWED;
     }
@@ -402,8 +446,55 @@ esp_err_t esp_partition_erase_range(const esp_partition_t *partition, size_t off
     if (offset % partition->erase_size != 0u) {
         return ESP_ERR_INVALID_ARG;
     }
-    memset(s_flog + offset, 0xFF, size);
+    /* An injected chip failure: nothing is erased. */
+    if (take_fault(partition)) {
+        return FWH_ERR_FLASH_OP_FAIL;
+    }
+    memset(bytes + offset, 0xFF, size);
     return ESP_OK;
+}
+
+/* ==========================================================================
+ *  Host-side access for the OTA and boot-chain models (src/fwh_ota.c)
+ * ========================================================================== */
+
+const esp_partition_t *fwh_part_by_label(const char *label)
+{
+    if (label == NULL) {
+        return NULL;
+    }
+    for (int i = 0; i < FWH_PARTITION_COUNT; ++i) {
+        if (strncmp(s_parts[i].label, label, sizeof s_parts[i].label) == 0) {
+            return &s_parts[i];
+        }
+    }
+    return NULL;
+}
+
+uint8_t *fwh_part_bytes(const esp_partition_t *p)
+{
+    int i = part_index(p);
+    return (i >= 0) ? s_back[i] : NULL;
+}
+
+int fwh_part_count(void)
+{
+    return FWH_PARTITION_COUNT;
+}
+
+const esp_partition_t *fwh_part_at(int i)
+{
+    return (i >= 0 && i < FWH_PARTITION_COUNT) ? &s_parts[i] : NULL;
+}
+
+int fwh_flash_fail(const char *label, uint32_t n_ops)
+{
+    int i = part_index(fwh_part_by_label(label));
+    if (i < 0 || s_back[i] == NULL) {
+        return -1;                        /* no such backed partition */
+    }
+    s_fail_ops[i] = n_ops;
+    return 0;
 }
 
 /* ==========================================================================
@@ -412,22 +503,40 @@ esp_err_t esp_partition_erase_range(const esp_partition_t *partition, size_t off
 
 void fwh_storage_init(void)
 {
-    s_flog = (uint8_t *)malloc(s_parts[FLIGHTLOG_INDEX].size);
+    /* Every backed partition starts erased, like a chip after erase-flash. */
+    for (int i = 0; i < FWH_PARTITION_COUNT; ++i) {
+        s_fail_ops[i] = 0u;
+        s_back[i]     = NULL;
+        if (part_backed(i)) {
+            s_back[i] = (uint8_t *)malloc(s_parts[i].size);
+            if (s_back[i] == NULL) {
+                fwh_fatal("storage: out of host memory for partition \"%s\"", s_parts[i].label);
+            }
+            memset(s_back[i], 0xFF, s_parts[i].size);
+        }
+    }
+    /* The recorder's partition is found by label, as flightlog.c finds it. */
+    s_flog_index = part_index(fwh_part_by_label("flightlog"));
+    if (s_flog_index < 0 || s_back[s_flog_index] == NULL) {
+        fwh_fatal("storage: %s has no data partition labelled \"flightlog\"", FWH_PARTITIONS_CSV);
+    }
     N.items = (nvs_item_t *)calloc(NVS_MAX_ITEMS, sizeof(nvs_item_t));
-    if (s_flog == NULL || N.items == NULL) {
+    if (N.items == NULL) {
         fwh_fatal("storage: out of host memory");
     }
-    memset(s_flog, 0xFF, s_parts[FLIGHTLOG_INDEX].size);
     N.n_ns        = 0;
     N.initialized = false;
 }
 
 void fwh_storage_fini(void)
 {
-    free(s_flog);
+    for (int i = 0; i < FWH_PARTITION_COUNT; ++i) {
+        free(s_back[i]);
+        s_back[i] = NULL;
+    }
     free(N.items);
-    s_flog  = NULL;
-    N.items = NULL;
+    N.items      = NULL;
+    s_flog_index = -1;
 }
 
 void fwh_storage_boot_reset(void)
@@ -437,8 +546,8 @@ void fwh_storage_boot_reset(void)
     memset(N.handles, 0, sizeof N.handles);
 }
 
-size_t   fwh_flash_flightlog_size(void)  { return s_parts[FLIGHTLOG_INDEX].size; }
-uint8_t *fwh_flash_flightlog_bytes(void) { return s_flog; }
+size_t   fwh_flash_flightlog_size(void)  { return (s_flog_index >= 0) ? s_parts[s_flog_index].size : 0u; }
+uint8_t *fwh_flash_flightlog_bytes(void) { return (s_flog_index >= 0) ? s_back[s_flog_index] : NULL; }
 
 /** Export layout: magic[8], u32 count, then per item ns[16] key[16] type u32len data. */
 static const uint8_t NVS_MAGIC[8] = { 'F', 'W', 'N', 'V', 'S', '1', 0, 0 };

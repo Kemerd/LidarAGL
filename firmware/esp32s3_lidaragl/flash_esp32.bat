@@ -1,30 +1,50 @@
 @echo off
 REM ============================================================================
-REM  flash_esp32.bat  -  Back up, then flash LidarAGL to an ESP32-S3.
+REM  flash_esp32.bat  -  Back up, then install LidarAGL v1.70 on an ESP32-S3.
+REM
+REM  v1.70 puts TWO programs on the box (D-089,
+REM  firmware\esp32s3_lidaragl_updater\DESIGN.md): the USB-drive updater in
+REM  'factory' and the flight program in 'ota_0'. A cable install writes five
+REM  files, and this script writes all five or nothing:
+REM
+REM      0x0       bootloader.bin         the UPDATER project's bootloader
+REM      0x8000    partition-table.bin    the v1.70 table
+REM      0x10000   LidarAGL_updater.bin   factory: the updater
+REM      0x220000  ota_data_initial.bin   otadata, blank: first boot selects ota_0
+REM      0xA0000   LidarAGL.bin           ota_0: the flight program
 REM
 REM  ORDER, ALWAYS:
-REM    1. BACKUP. The whole flash of the unit is read first (one esptool session,
+REM    1. CHECK. The release folder docs\data\builds\2026-12-22_v1.70\ must hold
+REM       SHA256SUMS listing every one of the five files, each must match, and
+REM       flash_args must be the set above (tools\release\make_release.py verify).
+REM       A missing SHA256SUMS, an unlisted file or one wrong byte: nothing is
+REM       read from or written to the unit.
+REM    2. BACKUP. The whole flash of the unit is read (one esptool session,
 REM       tools\flightlog\flightlog.py backup) into
 REM       docs\data\flight_logs\<YYYY-MM-DD_HHMMSS>\ : the image, the decoded
-REM       flight recorder, the saved settings and the firmware it held. The
-REM       recorder and the settings are evidence. If the backup fails, NOTHING
-REM       is flashed. Reading reboots the unit (harmless on the ground).
-REM    2. FLASH. By default the RELEASED v1.69 files in
-REM       docs\data\builds\2026-12-17_v1.69\ : their SHA-256 is checked against
-REM       that folder's README, then exactly those three files are written at
-REM       the offsets in its flash_args. The flash is NEVER erased (nvs at
-REM       0x9000 and flightlog at 0x1D0000 stay as they are).
+REM       flight recorder, the saved settings and the firmware it held (either
+REM       layout). If the backup fails, NOTHING is flashed. Reading reboots the
+REM       unit (harmless on the ground).
+REM    3. CHECK AGAIN, then WRITE the five files in one esptool session. The
+REM       flash is NEVER erased: nvs at 0x9000 (settings, learned ground) is not
+REM       touched. On a unit that still has the v1.69 layout, the flight program
+REM       and otadata land inside the old app slot and the first 8 KB of the old
+REM       recorder ring (0x220000-0x222000); the rest of the old ring stays
+REM       readable at 0x222000 on. That is why step 2 comes first.
 REM
-REM  Why the released files and not `idf.py flash`:
-REM    idf.py builds from this tree with sdkconfig.defaults, which differs from
-REM    the flown sdkconfig (docs\data\flown_config\2026-12-09\README.md); that
-REM    image would not be the one the evidence page describes.
+REM  Why released files and not `idf.py flash`:
+REM    `idf.py flash` in the flight project writes the flight project's own
+REM    bootloader and puts LidarAGL.bin in the first app slot, which in v1.70 is
+REM    'factory', over the updater. It cannot install this layout. The released
+REM    set is also the image its evidence page describes.
 REM
 REM  Usage:
-REM    flash_esp32.bat                 -> port picker, backup, flash released v1.69
+REM    flash_esp32.bat                 -> port picker, check, backup, install v1.70
 REM    flash_esp32.bat COM7            -> same on COM7, no picker
-REM    flash_esp32.bat --build [COM7]  -> backup, then build this tree and flash it
-REM                                       with idf.py (DEMO_MODE=0 pinned)
+REM    flash_esp32.bat --build [COM7]  -> build BOTH projects from this tree,
+REM                                       assemble them into a checked set with
+REM                                       make_release.py, then back up and install
+REM                                       that set exactly as above
 REM    flash_esp32.bat --no-backup ... -> skip the backup; asks you to type YES.
 REM                                       Only for a blank new board.
 REM
@@ -38,27 +58,30 @@ REM    profile, AND that profile leaves IDF_TOOLS_PATH / IDF_PYTHON_ENV_PATH emp
 REM    so idf.py looks for its venv in the wrong place. We set them explicitly.
 REM
 REM  DEMO_MODE (the --build path):
-REM    -DDEMO_MODE=0 is ALWAYS passed. The flag is a sticky CMake cache entry: once
-REM    anyone runs `idf.py -DDEMO_MODE=1 build` here, later plain builds keep
-REM    producing DEMO images. A demo image on the AIRCRAFT drops ARM_FT to 50 ft
-REM    and self-arms its AGL scaling - phantom callouts at wrong heights.
+REM    -DDEMO_MODE=0 is ALWAYS passed to the flight build. The flag is a sticky
+REM    CMake cache entry: once anyone runs `idf.py -DDEMO_MODE=1 build`, later
+REM    plain builds keep producing DEMO images. A demo image on the AIRCRAFT
+REM    drops ARM_FT to 50 ft and self-arms its AGL scaling - phantom callouts at
+REM    wrong heights. make_release.py refuses a -DEMO image as a second guard.
+REM
+REM  Power (B-PWR-03): the harness 5 V and the PC's USB are NEVER connected at
+REM  the same time. Unplug the cockpit cable before the USB-C cable goes in.
 REM ============================================================================
 setlocal enabledelayedexpansion
 
 REM --- Where this script lives (captured before any SHIFT moves %0). ---------
 set "HERE=%~dp0"
 cd /d "%HERE%"
+for %%R in ("%HERE%..\..") do set "ROOT=%%~fR"
 
 REM --- The ESP-IDF venv Python: it has esptool 5.x and pyserial. ------------
 set "IDF_PY=C:\Espressif\tools\python\v6.0.1\venv\Scripts\python.exe"
-set "FLIGHTLOG=%HERE%..\..\tools\flightlog\flightlog.py"
+set "FLIGHTLOG=%ROOT%\tools\flightlog\flightlog.py"
+set "MKREL=%ROOT%\tools\release\make_release.py"
 
-REM --- The released image: folder, and SHA-256 of each file from its README.
-REM --- (docs\data\builds\2026-12-17_v1.69\README.md, "Files" table) ----------
-set "REL=%HERE%..\..\docs\data\builds\2026-12-17_v1.69"
-set "SHA_BOOT=530c328cc1df2b741dcb3b72ad8f207eb85014b3ce231942aecd6732b6836c19"
-set "SHA_PT=4f192d2e455194c8fc1e978cdb7d284d4b31417ebf8b8bbb595fc34b83779bb1"
-set "SHA_APP=da60535b4ba1d4a6936ddea3474e81c3a3397a0bbb36903fab63fe82d37c726f"
+REM --- The released v1.70 set. Its hashes live in its own SHA256SUMS, never in
+REM --- this script: make_release.py verify reads and checks them. -------------
+set "REL=%ROOT%\docs\data\builds\2026-12-22_v1.70"
 
 REM ----------------------------------------------------------------------------
 REM  Arguments: --build, --no-backup, and at most one port (COMx).
@@ -94,6 +117,61 @@ if not exist "%IDF_PY%" (
     goto finish
 )
 
+REM ============================================================================
+REM  0. THE SET TO INSTALL: the released folder, or (--build) a fresh build of
+REM     both projects assembled into a checked set under .tmp\flash_build\.
+REM ============================================================================
+if "%MODE%"=="build" goto build_set
+set "SET=%REL%"
+goto check_set
+
+:build_set
+REM  A new folder per run, so an old build can never be flashed by mistake.
+for /f "usebackq delims=" %%T in (`powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"`) do set "STAMP=%%T"
+set "BOUT=%ROOT%\.tmp\flash_build\%STAMP%"
+set "SET=%BOUT%\release"
+echo.
+echo  Step 0: building BOTH programs from this tree into %BOUT%
+echo  Note: these images use each project's sdkconfig, NOT the flown sdkconfig.
+echo  ----------------------------------------------
+echo  - flight program ^(FLIGHT build, DEMO_MODE=0^)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; Set-Location -LiteralPath '%HERE%'; idf.py -B '%BOUT%\flight' -DDEMO_MODE=0 build; exit $LASTEXITCODE"
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" (
+    echo.
+    echo  **** FLIGHT BUILD FAILED ^(exit %RC%^) - NOTHING WAS READ OR FLASHED ****
+    goto finish
+)
+echo  - USB-drive updater
+powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; Set-Location -LiteralPath '%ROOT%\firmware\esp32s3_lidaragl_updater'; idf.py -B '%BOUT%\updater' build; exit $LASTEXITCODE"
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" (
+    echo.
+    echo  **** UPDATER BUILD FAILED ^(exit %RC%^) - NOTHING WAS READ OR FLASHED ****
+    echo  The v1.70 layout cannot be installed without the updater.
+    goto finish
+)
+REM  The same assembly and checks as a release: project names, one partition
+REM  table shared by both, every file in its slot, no DEMO image.
+"%IDF_PY%" "%MKREL%" build --flight-build "%BOUT%\flight" --updater-build "%BOUT%\updater" --version from-image --out "%SET%"
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" (
+    echo.
+    echo  **** THE BUILT SET WAS REFUSED ^(exit %RC%^) - NOTHING WAS READ OR FLASHED ****
+    goto finish
+)
+
+REM ============================================================================
+REM  1. CHECK THE SET before the unit is touched at all
+REM ============================================================================
+:check_set
+echo.
+echo  Step 1: checking %SET% against its SHA256SUMS
+echo  ----------------------------------------------
+"%IDF_PY%" "%MKREL%" verify "%SET%"
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" goto set_failed
+
 REM ----------------------------------------------------------------------------
 REM  Run the interactive picker. It renders the menu to the console itself and
 REM  prints ONLY the chosen "COMx" on stdout, which we capture here. An explicit
@@ -117,12 +195,12 @@ if not defined PORT (
 )
 
 REM ============================================================================
-REM  1. BACKUP (or the explicit, typed-out skip for a blank board)
+REM  2. BACKUP (or the explicit, typed-out skip for a blank board)
 REM ============================================================================
 if "%NOBACKUP%"=="1" goto skip_backup
 
 echo.
-echo  Step 1: backing up the WHOLE flash of the unit on %PORT% before anything is written
+echo  Step 2: backing up the WHOLE flash of the unit on %PORT% before anything is written
 echo  ----------------------------------------------
 "%IDF_PY%" "%FLIGHTLOG%" backup --port %PORT%
 set "RC=%ERRORLEVEL%"
@@ -141,8 +219,8 @@ goto do_flash
 :skip_backup
 echo.
 echo  --no-backup: the unit's flash will NOT be read before it is written.
-echo  Its flight recorder and saved settings are kept by the flash ^(no erase^),
-echo  but no copy of them is made. Only for a blank new board.
+echo  Its saved settings are kept by the flash ^(no erase^), but no copy of them
+echo  or of its flight recorder is made. Only for a blank new board.
 set "CONFIRM="
 set /p "CONFIRM=  Type YES to flash without a backup: "
 if not "!CONFIRM!"=="YES" (
@@ -151,75 +229,52 @@ if not "!CONFIRM!"=="YES" (
     goto finish
 )
 
+REM ============================================================================
+REM  3. CHECK AGAIN, then WRITE THE FIVE FILES (one esptool session, no erase)
+REM ============================================================================
 :do_flash
-if "%MODE%"=="build" goto build_flash
-
-REM ============================================================================
-REM  2a. FLASH THE RELEASED v1.69 FILES (default)
-REM ============================================================================
 echo.
-echo  Step 2: checking the released v1.69 files against their evidence page
+echo  Step 3: checking the set once more, right before writing
 echo  ----------------------------------------------
-call :check_sha "%REL%\bootloader.bin" %SHA_BOOT% || goto sha_failed
-call :check_sha "%REL%\partition-table.bin" %SHA_PT% || goto sha_failed
-call :check_sha "%REL%\LidarAGL.bin" %SHA_APP% || goto sha_failed
+"%IDF_PY%" "%MKREL%" verify "%SET%"
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" goto set_failed
 
 echo.
-echo  Step 3: writing v1.69 to %PORT% ^(three regions, no erase^)
+echo  Step 4: writing the v1.70 set to %PORT% ^(five regions, no erase^)
 echo  ----------------------------------------------
-REM  Offsets and flash settings from docs\data\builds\2026-12-17_v1.69\flash_args.
-"%IDF_PY%" -m esptool --chip esp32s3 -p %PORT% -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 4MB 0x0 "%REL%\bootloader.bin" 0x8000 "%REL%\partition-table.bin" 0x10000 "%REL%\LidarAGL.bin"
+REM  Offsets and flash settings: the set's flash_args, which verify has just
+REM  confirmed is exactly this list (DESIGN.md, "Flash layout").
+"%IDF_PY%" -m esptool --chip esp32s3 -p %PORT% -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 4MB 0x0 "%SET%\bootloader.bin" 0x8000 "%SET%\partition-table.bin" 0x10000 "%SET%\LidarAGL_updater.bin" 0x220000 "%SET%\ota_data_initial.bin" 0xA0000 "%SET%\LidarAGL.bin"
 set "RC=%ERRORLEVEL%"
 echo.
 echo  ==== esptool exited with code %RC% ====
-goto flash_result
-
-:sha_failed
-echo.
-echo  **** A RELEASED FILE DOES NOT MATCH ITS SHA-256 - NOTHING FLASHED ****
-echo  Re-copy docs\data\builds\2026-12-17_v1.69\ from git; never flash a file that does not match.
-set "RC=1"
-goto finish
-
-REM ============================================================================
-REM  2b. BUILD THIS TREE AND FLASH IT WITH idf.py (--build)
-REM ============================================================================
-:build_flash
-echo.
-echo  Step 2: building ^& flashing LidarAGL from this tree ^(FLIGHT build, DEMO_MODE=0^)  -^>  %PORT%
-echo  Note: this image is built with sdkconfig.defaults, NOT the flown sdkconfig.
-echo  ----------------------------------------------
-powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; idf.py -DDEMO_MODE=0 -p %PORT% flash; exit $LASTEXITCODE"
-set "RC=%ERRORLEVEL%"
-echo.
-echo  ==== idf.py exited with code %RC% ====
-
-:flash_result
 if not "%RC%"=="0" (
     echo.
-    echo  **** FLASH FAILED - THE UNIT STILL HOLDS ITS PREVIOUS FIRMWARE ****
-    echo  ^(close the bench-sim / serial monitor first if you see a port-busy error^)
+    echo  **** FLASH FAILED - THE UNIT MAY HOLD A HALF-WRITTEN SET ****
+    echo  Run flash_esp32.bat again: a complete write fixes it. Close the bench sim
+    echo  or a serial monitor first if you saw a port-busy error. Nothing was erased,
+    echo  so the saved settings are still on the unit.
+    goto finish
 )
+echo.
+echo  Installed. The unit restarts into the updater, which selects the flight
+echo  program and restarts into it ^(first boot after a cable install^).
+echo  Check the boot banner on a serial monitor, then unplug USB-C before the
+echo  harness supply goes back on ^(B-PWR-03^).
+goto finish
+
+:set_failed
+echo.
+echo  **** THE SET DID NOT CHECK OUT ^(exit %RC%^) - NOTHING WAS FLASHED ****
+echo  The release folder needs SHA256SUMS listing bootloader.bin, partition-table.bin,
+echo  LidarAGL_updater.bin, ota_data_initial.bin and LidarAGL.bin, each matching.
+echo  Re-copy the folder from git; never flash a file that does not match.
 
 :finish
 echo.
 pause
-REM  Propagate the real result: exiting 0 on a failed backup or flash would report
-REM  stale firmware as freshly flashed - the one lie this script must never tell.
+REM  Propagate the real result: exiting 0 on a failed check, backup or flash
+REM  would report stale firmware as freshly flashed - the one lie this script
+REM  must never tell.
 endlocal & exit /b %RC%
-
-REM ----------------------------------------------------------------------------
-REM  :check_sha FILE EXPECTED  -> errorlevel 0 when FILE's SHA-256 is EXPECTED.
-REM ----------------------------------------------------------------------------
-:check_sha
-if not exist "%~1" (
-    echo   MISSING  %~1
-    exit /b 1
-)
-powershell -NoProfile -Command "if ((Get-FileHash -Algorithm SHA256 -LiteralPath '%~1').Hash -ne '%~2') { exit 1 }"
-if errorlevel 1 (
-    echo   MISMATCH %~nx1
-    exit /b 1
-)
-echo   ok       %~nx1  %~2
-exit /b 0

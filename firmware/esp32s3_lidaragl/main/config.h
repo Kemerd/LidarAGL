@@ -46,9 +46,9 @@
 #define DEMO_MODE 0                 /* compiled OUT unless the build defines it */
 #endif
 #if DEMO_MODE
-#define FIRMWARE_VERSION "v1.69-DEMO"
+#define FIRMWARE_VERSION "v1.70-DEMO"
 #else
-#define FIRMWARE_VERSION "v1.69"
+#define FIRMWARE_VERSION "v1.70"
 #endif
 
 /* ---- Sensor model identifiers ------------------------------------------- */
@@ -870,6 +870,38 @@
  *  equal scheduled dB sounds equally loud across the whole sweep.
  *  Set to 0 to A/B the raw (uncorrected) behaviour on the bench.               */
 #define EQUAL_LOUDNESS_CORRECTION 1
+
+/* ---- Image confirmation (v1.70, USB-drive updater, D-089) ----------------- */
+/*  The flight program lives in ota_0 and boots with app rollback enabled. Each
+ *  newly selected image boots PENDING_VERIFY and must confirm itself
+ *  (esp_ota_mark_app_valid_cancel_rollback) before its next reset, or the
+ *  bootloader marks it ABORTED and starts the updater instead, which costs a
+ *  restart (firmware/esp32s3_lidaragl_updater/DESIGN.md, "What the flight
+ *  program does"). boot_confirm.c decides WHEN, from these numbers:
+ *
+ *    - RUN_MS: the contract's "once it has run 15 s with its three flight
+ *      tasks alive". The window opens the first time all three tasks are seen
+ *      alive together and closes again if any of them goes quiet.
+ *    - ALIVE_MAX_MS: a task counts as alive while its last loop pass is no
+ *      older than this. Four times the slowest healthy pass (the sensor task's
+ *      POLL_MS_GROUND 750 ms; the audio task's suspended idle is 500 ms, the
+ *      logic task's longest wait POLL_MS_CRUISE 500 ms) and well inside the
+ *      10 s task watchdog, so only a task that has really stopped looping
+ *      breaks the window.
+ *    - PERIOD_MS: how often the decision is taken (the confirm runs in the
+ *      main task, below every flight task).
+ *    - RETRY_MS / MAX_TRIES: a failed otadata write is retried a few times,
+ *      then left alone: the updater re-selects an unconfirmed image on the
+ *      next power-on (DESIGN.md "Hand over"), so giving up never strands it.
+ *    - RESTART_QUIET_MS: before a restart the program asks for itself (config
+ *      menu, bench reboot) the confirm waits this long for the audio to fall
+ *      quiet, then writes anyway: the restart that follows ends the audio.  */
+#define BOOT_CONFIRM_RUN_MS            15000u
+#define BOOT_CONFIRM_ALIVE_MAX_MS      3000u
+#define BOOT_CONFIRM_PERIOD_MS         250u
+#define BOOT_CONFIRM_RETRY_MS          5000u
+#define BOOT_CONFIRM_MAX_TRIES         5u
+#define BOOT_CONFIRM_RESTART_QUIET_MS  1000u
 
 /* ===========================================================================
  *  REGION 2 — HARDWARE-ONLY CONSTANTS  (firmware build only)
