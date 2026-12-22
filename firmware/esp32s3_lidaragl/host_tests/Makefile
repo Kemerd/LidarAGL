@@ -8,7 +8,7 @@
 #      make            # build + run every test
 #      make clean
 #
-#  If you don't have 'make', CMakeLists.txt in this folder builds the same ten
+#  If you don't have 'make', CMakeLists.txt in this folder builds the same eleven
 #  suites for CTest, and the equivalent one-liners are in the repo-root
 #  README.md and the CI snippet below (run from this folder); e.g.:
 #      gcc -I../main -DUNIT_TEST ../main/robust.c ../main/sensor_profile.c \
@@ -31,7 +31,7 @@ V169BIN := ../../../docs/data/builds/2026-12-17_v1.69/LidarAGL.bin
 
 TESTS := run_robust run_state_machine run_audio_math run_lwnx \
          run_range_filter run_boot_buffer run_flight run_flightlog_codec \
-         run_updater_logic run_boot_handoff
+         run_updater_logic run_boot_handoff run_boot_confirm
 
 .PHONY: all clean
 all: $(TESTS)
@@ -69,6 +69,10 @@ run_updater_logic: test_updater_logic.c $(UPD)/main/upd_logic.c
 
 # boot_handoff.h is header-only.
 run_boot_handoff: test_boot_handoff.c
+	$(CC) $(CFLAGS) -I$(UPD)/shared $^ $(LDLIBS) -o $@
+
+# The flight program's self-confirmation (pure bc_* part) and the shared record.
+run_boot_confirm: test_boot_confirm.c $(SRC)/boot_confirm.c
 	$(CC) $(CFLAGS) -I$(UPD)/shared $^ $(LDLIBS) -o $@
 
 clean:

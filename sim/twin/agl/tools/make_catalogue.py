@@ -105,9 +105,12 @@ def scenarios():
     S = []
     tc = t_climb_end()
 
-    def add(sid, family, title, desc, run_s, env, lines, injects=(), tier="regression", tags=(), sleeps=True):
+    def add(sid, family, title, desc, run_s, env, lines, injects=(), tier="regression", tags=(), sleeps=True,
+            variants=("sleep0", "sleep1"), extra=None):
+        """variants: which builds fly it (VARIANTS); extra: {variant: [lines]} added to that variant only."""
         S.append(dict(id=sid, family=family, title=title, description=desc, run_s=run_s, env=env,
-                      lines=lines, injects=list(injects), tier=tier, tags=list(tags), sleeps=sleeps))
+                      lines=lines, injects=list(injects), tier=tier, tags=list(tags), sleeps=sleeps,
+                      variants=list(variants), extra=dict(extra or {})))
 
     # ---- approaches -----------------------------------------------------------------------------------------------
     add("nominal_flare", "approach", "Nominal flared approach at 2000 ft/min",
@@ -239,6 +242,70 @@ def scenarios():
                           ("boots", "==", 1, "derived", "one power-up")],
         tags=["power", "in-flight-power"], sleeps=False)
 
+    # ---- v1.70: the USB-drive updater in front of the flight program (D-089) ---------------------------------------
+    # Which supply events are which on the ESP32-S3 (ESP-IDF 6.0.1): the brown-out scenarios above are the brown-out
+    # DETECTOR's reset (CONFIG_ESP_BROWNOUT_USE_INTR=y in the flown configuration: its interrupt sets the BROWNOUT hint
+    # and calls esp_rom_software_reset_system(), esp_hw_support/power_supply/brownout.c; ROM reason CORE_SW 0x03,
+    # esp_reset_reason() ESP_RST_BROWNOUT, RTC memory kept). That is not a power-on, so on v1.70 the bootloader takes
+    # otadata's normal choice and a confirmed image boots straight away: no updater, no added time. A dip deep or long
+    # enough to drop the chip below its power-on reset, or a full loss, gives ROM reason 0x01 (CHIP_POWER_ON, the same
+    # code as CHIP_BROWN_OUT on this chip; esp_system/port/soc/esp32s3/reset_reason.c maps it to ESP_RST_POWERON), and
+    # on v1.70 the updater runs first (fw.updater_poweron_s, agl_common.txt). The power-cut scenarios below are that
+    # case, flown on v1.70 (this tree) and on v1.65 as flown (no updater) so the cost is measured, not assumed.
+    cut_lines = [("touchdowns", "==", 1, "derived", "one landing"),
+                 ("power_cuts", "==", 1, "derived", "one full power loss"),
+                 ("boots", "==", 2, "derived", "power-up and the power-on after the cut"),
+                 ("flog_boot_reason_wrong", "==", 0, "requirement",
+                  "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 "
+                  "the power-on that ran the updater, carried by the boot record (boot_handoff.h)")]
+    v170_cut = [("updater_runs", "==", 2, "requirement",
+                 "DESIGN.md \"Who boots\": every chip power-on starts the updater (the first power-up and the cut)"),
+                ("ota_state_end", "==", 2, "requirement",
+                 "DESIGN.md \"What the flight program does\": a confirmed image stays VALID and writes nothing"),
+                ("ota_confirms", "==", 0, "requirement",
+                 "DESIGN.md: an already confirmed program writes nothing")]
+    add("power_cut_250_1s", "power", "Full power loss at 250 ft on final, back after 1 s",
+        "The box and the sensor lose power at 250 ft on the 2000 ft/min final (a supply connector or breaker, not the "
+        "brown-out detector), after the \"three hundred\" has ended on every seed (a cut inside a word truncates it, "
+        "which the listener rightly calls an unidentified sound), and get it back 1 s later: a chip power-on. On v1.70 "
+        "the USB-drive updater runs first "
+        "(fw.updater_poweron_s); v1.65 has none. The box must come back armed, call what it crosses once running, and "
+        "record the power-on in both boots. ready_after_reset_max_s, rungs_owed and first_callout_after_reset_s give "
+        "the cost against the v1.65 run of the same flight.",
+        190, {**program(*takeoff(), *land(2000)), "fault.power_cut_at_ft": 250, "fault.power_cut_s": 1.0,
+              "recorder.dump": 1},
+        common_lines() + cut_lines, tags=["power", "power-cut", "updater"], variants=("sleep0", "noupd", "v165"),
+        extra={"sleep0": v170_cut})
+    add("power_cut_150_0s2", "power", "Power bounce at 150 ft on final (0.2 s off)",
+        "A 0.2 s loss of power at 150 ft on the 2000 ft/min final (a connector bounce deep enough to reach the chip's "
+        "power-on reset): the box is back at about 143 ft and, on v1.70, starts the flight program only after the "
+        "updater's look for a drive. Flown on v1.70 and v1.65 to measure which low rungs that time costs.",
+        190, {**program(*takeoff(), *land(2000)), "fault.power_cut_at_ft": 150, "fault.power_cut_s": 0.2,
+              "recorder.dump": 1},
+        common_lines() + cut_lines, tags=["power", "power-cut", "updater"], variants=("sleep0", "noupd", "v165"),
+        extra={"sleep0": v170_cut})
+    add("fresh_install_flight", "power", "First flight after a USB-drive install: the image confirms itself",
+        "ota_0 was just written by the updater (otadata NEW). Power-on: the updater looks for a drive, selects the "
+        "image again and restarts; the bootloader starts it PENDING_VERIFY. Once its three flight tasks have run "
+        "BOOT_CONFIRM_RUN_MS (15 s, config.h) together and the audio is quiet, it confirms itself (VALID) once; the "
+        "flight after it is the nominal one.",
+        190, {**program(*takeoff(), *land(2000)), "ota.state": 0, "recorder.dump": 1},
+        common_lines() + ladder_lines(7, 1) + [
+            ("ota_confirms", "==", 1, "requirement", "DESIGN.md \"What the flight program does\": it confirms itself once"),
+            ("ota_state_end", "==", 2, "requirement", "the image ends VALID"),
+            ("updater_runs", "==", 1, "requirement", "one power-on, one updater run"),
+            ("flog_boot_reason_wrong", "==", 0, "requirement", "the recorder holds the power-on")],
+        tags=["power", "updater", "confirm"], variants=("sleep0",))
+    add("fresh_install_write_fail", "power", "First flight after an install: the first two otadata writes fail",
+        "As fresh_install_flight, but the flight program's first two otadata program/erase calls fail "
+        "(ESP_ERR_FLASH_OP_FAIL). It must retry after BOOT_CONFIRM_RETRY_MS (config.h) and confirm on the third try, "
+        "with no effect on the callouts.",
+        190, {**program(*takeoff(), *land(2000)), "ota.state": 0, "fault.otadata_fail_ops": 2, "recorder.dump": 1},
+        common_lines() + ladder_lines(7, 1) + [
+            ("ota_confirms", "==", 1, "requirement", "boot_confirm.c: a failed write is retried, then it confirms"),
+            ("ota_state_end", "==", 2, "requirement", "the image ends VALID")],
+        tags=["power", "updater", "confirm", "fault"], variants=("sleep0",))
+
     # ---- the long run -------------------------------------------------------------------------------------------------
     add("long_run", "sortie", "Taxi, take-off, 20 min above range, approach, landing, taxi back, 30 s parked",
         "One sortie: 60 s taxi, take-off, climb to the pattern, 20 minutes above the sensor's reach, the 2000 ft/min "
@@ -270,20 +337,36 @@ def main():
         }},
         "scenarios": [],
     }
+    # The builds a scenario can be flown on: id suffix, params file, title and description additions, tags, and the
+    # plant settings the variant adds to the scenario's own.
+    VARIANTS = {
+        "sleep0": ("", "agl.txt", "", " Default build, light sleep off (D-070).", ["sleep-off"], {}),
+        "sleep1": ("_sleep1", "agl_sleep1.txt", " (light sleep on)", " Sleep-on build (SLEEP_MODE_ENABLE=1).",
+                   ["sleep-on"], {}),
+        "v165": ("_v165", "agl_v165.txt", " (v1.65 as flown)",
+                 " v1.65 as flown (tag pre-nihil, light sleep off): no updater in front of it, for comparison.",
+                 ["sleep-off", "v1.65"], {}),
+        "noupd": ("_noupd", "agl.txt", " (updater time 0)",
+                  " This tree's default build with the updater's power-on time set to 0 (updater.poweron_s): the "
+                  "same firmware and flight without the look for a drive, so the difference to the default run is "
+                  "the updater's cost alone.",
+                  ["sleep-off", "updater-time-0"], {"updater.poweron_s": 0}),
+    }
     for s in scenarios():
-        for variant, suffix, params in ((0, "", "agl.txt"), (1, "_sleep1", "agl_sleep1.txt")):
+        for vname in s["variants"]:
+            suffix, params, t_add, d_add, v_tags, v_env = VARIANTS[vname]
+            variant = 1 if vname == "sleep1" else 0
             sc = {
                 "id": s["id"] + suffix,
                 "family": s["family"],
-                "title": s["title"] + (" (light sleep on)" if variant else ""),
-                "description": s["description"] + (" Sleep-on build (SLEEP_MODE_ENABLE=1)." if variant else
-                                                   " Default build, light sleep off (D-070)."),
+                "title": s["title"] + t_add,
+                "description": s["description"] + d_add,
                 "params": params,
                 "run_s": s["run_s"],
                 "tier": s["tier"],
-                "tags": s["tags"] + (["sleep-on"] if variant else ["sleep-off"]),
-                "environment": {"plant": s["env"]},
-                "thresholds": [threshold(*ln) for ln in s["lines"]],
+                "tags": s["tags"] + v_tags,
+                "environment": {"plant": {**s["env"], **v_env}},
+                "thresholds": [threshold(*ln) for ln in s["lines"] + s["extra"].get(vname, [])],
             }
             if variant and s["sleeps"]:
                 sc["thresholds"].append(threshold(

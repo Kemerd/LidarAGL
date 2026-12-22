@@ -5,7 +5,7 @@
  *          ROM reset reasons (soc_reset_reason_t), values copied from the IDF.
  *
  * @details boot_handoff.h checks its own copies of three of them against this
- *          enum at compile time; src/fwh_boot.c uses them for the ROM reason
+ *          enum at compile time; src/fwh_ota.c uses them for the ROM reason
  *          the bootloader sees at each modelled reset.
  */
 #ifndef FWHOST_SOC_RESET_REASONS_H

@@ -16,5 +16,6 @@ idf_component_register(SRCS "bootloader_start.c"
 idf_build_get_property(scripts BOOTLOADER_LINKER_SCRIPT)
 target_linker_script(${COMPONENT_LIB} INTERFACE "${scripts}")
 
-# Keep the weak bootloader hooks object, exactly as the IDF's component does.
-target_link_libraries(${COMPONENT_LIB} INTERFACE "-u bootloader_hooks_include")
+# No "-u bootloader_hooks_include": this project has no bootloader hook
+# component and bootloader_start.c calls no hook (as the IDF example
+# examples/custom_bootloader/bootloader_override).

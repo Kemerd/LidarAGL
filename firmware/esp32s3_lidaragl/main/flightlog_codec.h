@@ -152,7 +152,10 @@ typedef struct FLOG_PACKED {
 
 /** Discrete occurrences worth a timestamp. Values are part of the format. */
 typedef enum {
-    FLOG_EV_BOOT              = 1,  /**< a = esp_reset_reason(), b = boot_id.     */
+    FLOG_EV_BOOT              = 1,  /**< a = the reset that started this boot (an
+                                         esp_reset_reason_t; since v1.70 carried
+                                         through the updater by the boot record,
+                                         boot_reset_reason()), b = boot_id.      */
     FLOG_EV_CALLOUT_DEQUEUED  = 2,  /**< a = callout id, b = 1 if it was STARTED. */
     FLOG_EV_CALLOUT_DISCARDED = 3,  /**< a = id; dropped while channel suspended.*/
     FLOG_EV_CLIP_END          = 4,  /**< a = samples played.                     */

@@ -91,9 +91,11 @@ static fwhost_boot_stats_t s_stats;
 
 /** The updater's pending handover: its time, the reason it saw, its ROM reason. */
 static uint64_t s_handover_at = FWH_NEVER;
+static uint64_t s_chain_start_us;
+#if FWH_UPDATER_LAYOUT
 static int      s_upd_reason;
 static uint8_t  s_upd_rom;
-static uint64_t s_chain_start_us;
+#endif
 
 /* ==========================================================================
  *  otadata helpers (bootloader_common_loader.c / esp_ota_ops.c)
@@ -180,6 +182,7 @@ static const esp_partition_t *read_otadata(esp_ota_select_entry_t two[2], bool l
     return p;
 }
 
+#if FWH_UPDATER_LAYOUT
 /**
  * @brief  Rewrite one entry the way the bootloader and the updater do (an
  *         erase and a program of the sector), straight on the bytes: the
@@ -199,6 +202,7 @@ static void raw_write_entry(const esp_partition_t *p, int sec, const esp_ota_sel
     }
     s_stats.otadata_writes++;
 }
+#endif /* FWH_UPDATER_LAYOUT: only the bootloader and the updater use it */
 
 /* ==========================================================================
  *  The OTA calls (esp_ota_ops.h)
@@ -572,6 +576,18 @@ bool fwh_boot_route(fwhost_reset_kind_t kind, int reason)
     /* A zero delay hands over at this same instant, through the event loop. */
     return true;
 #endif
+}
+
+void fwh_boot_power_off(void)
+{
+    /* An updater run that power cuts short is time spent in the updater too,
+     * but it never hands over: the next power-on starts the chain again.    */
+    if (s_handover_at != FWH_NEVER) {
+        s_stats.updater_us += fwh_now_us() - s_chain_start_us;
+        fwh_console_printf("[fwhost] updater (model): power lost before its hand-over\n");
+    }
+    s_handover_at = FWH_NEVER;
+    s_running     = NULL;              /* no program runs without power */
 }
 
 uint64_t fwh_boot_next_event_us(void)

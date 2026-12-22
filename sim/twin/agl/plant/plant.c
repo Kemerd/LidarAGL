@@ -87,6 +87,14 @@ static const tw_plant_item k_settable[] = {
     { "fault.brownout_at_ft", "ft", "fault", "> 0: brown-out reset when descending through this" },
     { "fault.brownouts_n", "1", "fault", "brown-outs in the height-triggered series (default 1)" },
     { "fault.brownout_every_s", "s", "fault", "spacing of the series" },
+    /* v1.70 (USB-drive updater, D-089). A power cut is a full loss of power, unlike a brown-out (the detector's
+     * interrupt and a software system reset, RTC memory kept): when power returns the chip takes a power-on reset
+     * (ROM reason 0x01) and on v1.70 the updater runs before the flight program. */
+    { "fault.power_cut_at_ft", "ft", "fault", "> 0: the box and the sensor lose power when descending through this" },
+    { "fault.power_cut_s", "s", "fault", "how long the power stays off before it returns (a chip power-on)" },
+    { "ota.state", "code", "env", "v1.70: ota_0's otadata state at the first power-up: 0 NEW, 1 PENDING_VERIFY, 2 VALID (default), 3 INVALID, 4 ABORTED, 254 no entry (before the first step)" },
+    { "fault.otadata_fail_ops", "1", "fault", "v1.70: the flight program's next N otadata program/erase calls fail (before the first step)" },
+    { "updater.poweron_s", "s", "env", "v1.70: the updater's power-on time, reset to hand-over (params fw.updater_poweron_s; before the first step)" },
     /* Cards WHY1 and SIM2: the 3-D flight, the terrain, the housing's window, the audio path, vibration and the saved
      * settings. Every one is off until a scenario sets it, so the catalogue's runs are unchanged. */
     { "geo.enable", "1", "env", "1: fly the 3-D flight (beam on the airframe over the terrain); before the first step only" },
@@ -836,6 +844,72 @@ static int load_fw(tw_plant *pl, char *err, size_t errlen)
 }
 
 /**
+ * @brief v1.70: put the USB-drive updater's times (and, for the flight's own host, the otadata state and faults a
+ *        scenario set) on a freshly created host, before its first power-on.
+ *
+ * @details The firmware host models the bootloader and the updater only when the firmware's partition table has the
+ *          v1.70 updater layout (fwhost.h "the USB-drive updater in front of the flight program"). v1.65 as flown has
+ *          none: the times are then not used (agl_common.txt is shared by both images), but an otadata key a scenario
+ *          set is a scenario that cannot be flown on that image, and is refused.
+ *
+ * @param pl     the plant
+ * @param h      the host just created (NULL: refused)
+ * @param flight 1 for the flight's host (otadata keys apply), 0 for the ramp boot's (times only)
+ * @param err    what went wrong, on failure
+ * @return 0, or -1 with @p err set
+ */
+static int apply_boot_chain(tw_plant *pl, fwhost_t *h, int flight, char *err, size_t errlen)
+{
+    if (pl == NULL || h == NULL || pl->fw == NULL) {
+        snprintf(err, errlen, "boot chain: no host");
+        return -1;
+    }
+    /* Does this image have the updater in front of it? A library from a host without the calls has NULL slots. */
+    int has = pl->fw->has_updater != NULL && pl->fw->has_updater(h);
+    int wants_ota = flight && (pl->ota_state0 >= 0 || pl->ota_fail_ops > 0);
+    if (!has) {
+        if (wants_ota) {
+            snprintf(err, errlen, "boot chain: ota.state / fault.otadata_fail_ops need the v1.70 partition table, and "
+                                  "this image (%s) has no otadata", pl->k ? pl->k->fw_version : "?");
+            return -1;
+        }
+        return 0;
+    }
+    if (pl->fw->set_boot_chain == NULL || pl->fw->ota_set_state == NULL || pl->fw->flash_fail == NULL) {
+        snprintf(err, errlen, "boot chain: the firmware library lacks the boot-chain calls");
+        return -1;
+    }
+    /* The three times, seconds to microseconds (validated at params / set time: 0 to 600 s). */
+    fwhost_boot_chain_t c;
+    memset(&c, 0, sizeof c);
+    c.poweron_us    = (uint64_t)llround(pl->upd_poweron_s * 1e6);
+    c.select_us     = (uint64_t)llround(pl->upd_select_s * 1e6);
+    c.crash_look_us = (uint64_t)llround(pl->upd_crash_look_s * 1e6);
+    if (pl->fw->set_boot_chain(h, &c) != 0) {
+        snprintf(err, errlen, "boot chain: the host refused the updater times (%.3f, %.3f, %.3f s)", pl->upd_poweron_s,
+                 pl->upd_select_s, pl->upd_crash_look_s);
+        return -1;
+    }
+    if (!flight) {
+        return 0;
+    }
+    /* The otadata state the unit is found in (default VALID: a unit in the field), 254 = no entry. */
+    if (pl->ota_state0 >= 0) {
+        uint32_t st = (pl->ota_state0 == 254) ? FWHOST_OTA_NO_ENTRY : (uint32_t)pl->ota_state0;
+        if (pl->fw->ota_set_state(h, st) != 0) {
+            snprintf(err, errlen, "boot chain: the host refused ota.state %d", pl->ota_state0);
+            return -1;
+        }
+    }
+    /* The flight program's own otadata writes that fail (the updater's and the bootloader's are not touched). */
+    if (pl->ota_fail_ops > 0 && pl->fw->flash_fail(h, "otadata", (uint32_t)pl->ota_fail_ops) != 0) {
+        snprintf(err, errlen, "boot chain: the host has no otadata partition to fail");
+        return -1;
+    }
+    return 0;
+}
+
+/**
  * @brief A unit that has flown before: boot it parked on the ramp for prior_boot_s, keep its NVS, drop the rest.
  * @return the NVS image (malloc'd, *len set), or NULL when there is no ramp boot
  */
@@ -854,6 +928,12 @@ static uint8_t *ramp_boot(tw_plant *pl, size_t *len, char *err, size_t errlen)
         return NULL;
     }
     agl_wire_set_power(&pl->wire_prior, 1, 0.0);
+    /* The same updater in front of the ramp boot as in front of the flight (v1.70); its otadata stays VALID. */
+    if (apply_boot_chain(pl, h, 0, err, errlen) != 0) {
+        pl->fw->destroy(h);
+        pl->in_prior = 0;
+        return NULL;
+    }
     pl->fw->power_on(h);
     pl->fw->run_until(h, (uint64_t)llround(pl->prior_boot_s * 1e6));
     size_t n = pl->fw->nvs_export(h, NULL, 0);
@@ -951,6 +1031,13 @@ static int box_power_on(tw_plant *pl, double t)
         pl->fw->nvs_import(pl->host, nvs, nvs_len);
     }
     free(nvs);
+    /* v1.70: the updater's times, and the otadata state and faults a scenario asked for. */
+    if (apply_boot_chain(pl, pl->host, 1, err, sizeof err) != 0) {
+        if (pl->console) {
+            fprintf(pl->console, "%10.4f  [plant] power-on refused: %s\n", t, err);
+        }
+        return -1;
+    }
     pl->box_on = 1;
     agl_wire_set_power(&pl->wire, 1, t);
     pl->fw->power_on(pl->host);
@@ -974,6 +1061,52 @@ static void brownout(tw_plant *pl)
     tw_plant_emit(&pl->sink, pl->t, "inject", "brownout", agl_h_at(pl, pl->t));
 }
 
+/**
+ * @brief Power cut: the box and the sensor lose power now (a full loss, not a brown-out reset).
+ * @details The host keeps running time with nothing in it (fwhost_power_off): no word, no tone, the flash kept. The
+ *          truth marks the box unpowered, so nothing is owed while it is off. power_cut_end() applies power again.
+ */
+static void power_cut_begin(tw_plant *pl)
+{
+    if (!pl->box_on || pl->host == NULL || pl->cut_active) {
+        return;
+    }
+    if (pl->fw->power_off == NULL) {
+        /* A library without the call cannot fly this fault: say so in the console and leave the box alone. */
+        if (pl->console) {
+            fprintf(pl->console, "%10.4f  [plant] power cut not possible: the firmware library has no power_off\n",
+                    pl->t);
+        }
+        return;
+    }
+    pl->fw->power_off(pl->host);
+    pl->power_cuts++;
+    pl->cut_active = 1;
+    pl->cut_until  = pl->t + pl->cut_s;
+    pl->box_on     = 0;
+    pl->box_ready  = 0;
+    /* The sensor is on the same rail: it goes dark now and starts up again when power returns. */
+    agl_wire_set_power(&pl->wire, 0, pl->t);
+    if (pl->console) {
+        fprintf(pl->console, "%10.4f  [plant] power cut for %.3f s, true height %.1f ft\n", pl->t, pl->cut_s,
+                agl_h_at(pl, pl->t));
+    }
+    tw_plant_emit(&pl->sink, pl->t, "inject", "power_cut", agl_h_at(pl, pl->t));
+}
+
+/** @brief Power returns after a cut: the chip's power-on reset (the updater first on v1.70) and the sensor's start-up. */
+static void power_cut_end(tw_plant *pl)
+{
+    if (!pl->cut_active || pl->host == NULL) {
+        return;
+    }
+    pl->cut_active = 0;
+    pl->box_on     = 1;
+    agl_wire_set_power(&pl->wire, 1, pl->t);
+    pl->fw->power_on(pl->host);
+    tw_plant_emit(&pl->sink, pl->t, "inject", "power_restored", agl_h_at(pl, pl->t));
+}
+
 /* =====================================================================================================================
  *  Lifetime
  * ===================================================================================================================== */
@@ -990,6 +1123,7 @@ int tw_plant_create(tw_plant *pl, tw_params *p, uint64_t seed, const char *trace
     pl->above_arm_since = -1.0;
     pl->ground_since = -1.0;
     pl->cfg_posrate = pl->cfg_audio_mode = pl->cfg_start_alt_ft = pl->cfg_gear_check_ft = -1;   /* card WHY1: unset */
+    pl->ota_state0 = -1;                                    /* v1.70: otadata left as a field unit has it (VALID) */
 
     /* ---- run and firmware ------------------------------------------------------------ */
     double v, dec;
@@ -1012,6 +1146,18 @@ int tw_plant_create(tw_plant *pl, tw_params *p, uint64_t seed, const char *trace
     }
     pl->image = (int)v;
     if (rd(p, "fw.prior_ground_boot_s", &pl->prior_boot_s, err, errlen)) return -1;
+    /* v1.70: the updater's times (used only on an image with the updater layout; agl_common.txt has the sources). */
+    if (rd(p, "fw.updater_poweron_s", &pl->upd_poweron_s, err, errlen) ||
+        rd(p, "fw.updater_select_s", &pl->upd_select_s, err, errlen) ||
+        rd(p, "fw.updater_crash_look_s", &pl->upd_crash_look_s, err, errlen)) {
+        return -1;
+    }
+    if (!(pl->upd_poweron_s >= 0.0 && pl->upd_poweron_s <= 600.0) ||
+        !(pl->upd_select_s >= 0.0 && pl->upd_select_s <= 600.0) ||
+        !(pl->upd_crash_look_s >= 0.0 && pl->upd_crash_look_s <= 600.0)) {
+        snprintf(err, errlen, "params: fw.updater_* times must be 0 to 600 s");
+        return -1;
+    }
     if (load_fw(pl, err, errlen)) return -1;
 
     /* ---- aircraft ------------------------------------------------------------------------ */
@@ -1244,6 +1390,14 @@ static void triggers(tw_plant *pl)
         brownout(pl);
         pl->next_brownout = t + pl->brownout_every_s;
     }
+    /* Power cut (v1.70 twin): a full loss when descending through cut_at_ft, power back cut_s later. */
+    if (pl->cut_at_ft > 0.0 && !pl->cut_done && descending && h <= pl->cut_at_ft) {
+        pl->cut_done = 1;
+        power_cut_begin(pl);
+    }
+    if (pl->cut_active && t >= pl->cut_until) {
+        power_cut_end(pl);
+    }
     /* Vibration on the supply lead (card SIM2): resets at random, vib_brownout_hz per second on average, in the air
      * only (the engine's vibration, not the ramp). Drawn only when switched on. */
     if (pl->vib_brownout_hz > 0.0 && pl->box_on && !pl->ac.on_ground &&
@@ -1310,7 +1464,9 @@ int tw_plant_step(tw_plant *pl)
 
     /* ---- the firmware to the end of the step ------------------------------------------------ */
     agl_ac_advance(&pl->ac, t1);
-    if (pl->box_on && pl->host) {
+    /* During a power cut the host still runs: its time goes on with nothing in it, so the chip comes back at the
+     * right instant (box_on is 0 then, the truth's view of the supply). */
+    if ((pl->box_on || pl->cut_active) && pl->host) {
         uint64_t fw_us = (uint64_t)llround((t1 - pl->fw_t0) * 1e6);
         if (pl->fw->run_until(pl->host, fw_us) != 0) {
             return -1;
@@ -1488,6 +1644,23 @@ int tw_plant_set_scalar(tw_plant *pl, const char *name, double value)
     }
     if (strcmp(name, "fault.brownouts_n") == 0 && value >= 1.0 && value == floor(value)) { pl->brownout_n = (int)value; return 0; }
     if (strcmp(name, "fault.brownout_every_s") == 0 && value >= 0.0) { pl->brownout_every_s = value; return 0; }
+    /* ---- v1.70: the power cut (any time before it triggers) and the boot chain (before the first step) ------------- */
+    if (strcmp(name, "fault.power_cut_at_ft") == 0 && value >= 0.0) { pl->cut_at_ft = value; return 0; }
+    if (strcmp(name, "fault.power_cut_s") == 0 && value >= 0.0 && value <= 3600.0) { pl->cut_s = value; return 0; }
+    if (pl->steps == 0 && strcmp(name, "ota.state") == 0 &&
+        ((value >= 0.0 && value <= 4.0) || value == 254.0) && value == floor(value)) {
+        pl->ota_state0 = (int)value;
+        return 0;
+    }
+    if (pl->steps == 0 && strcmp(name, "fault.otadata_fail_ops") == 0 && value >= 0.0 && value <= 1000.0 &&
+        value == floor(value)) {
+        pl->ota_fail_ops = (int)value;
+        return 0;
+    }
+    if (pl->steps == 0 && strcmp(name, "updater.poweron_s") == 0 && value >= 0.0 && value <= 600.0) {
+        pl->upd_poweron_s = value;
+        return 0;
+    }
     /* ---- card SIM2: the 3-D flight (enable before the first step; its numbers at any time) ------------------------- */
     agl_flight_t *g = &pl->fl;
     if (strcmp(name, "geo.enable") == 0 && (value == 0.0 || value == 1.0) && pl->steps == 0) {

@@ -19,13 +19,23 @@
  *          THE NO-DRIVE POWER-ON PATH IS FLIGHT-CRITICAL: the box may be
  *          restarting in the air. It does nothing but start the USB host, check
  *          ota_0 while the attach window runs, tear USB down and restart. It
- *          logs two lines. Expected reset-to-handover time: the attach window
- *          (1.1 s after power-on by the RTC counter; it rests on USB 2.0
- *          7.1.7.3, a device signals attach within 1 s of VBUS, and on VBUS
- *          coming up with the box because the Super Mini ties it to the 5 V
- *          rail), plus the USB teardown (milliseconds, bounded at 1 s), then a
- *          second boot through the bootloader into the flight program. None of
- *          these times has been measured on hardware.
+ *          logs three lines. Expected reset-to-handover time, about 1.15 s:
+ *            - the attach window ends 1.1 s after power-on by the RTC counter
+ *              (esp_rtc_get_time_us(), which counts from chip power-up). It
+ *              rests on USB 2.0 section 7.1.7.3 (a device signals attach within
+ *              1 s of VBUS) and on VBUS coming up with the box: the Super Mini's
+ *              5V pad IS the USB-C VBUS, with no diode (docs/datasheets/
+ *              SOURCES.md E1, a secondary source). The ota_0 check (one SHA-256
+ *              pass over a ~1.1 MB image) runs inside that window;
+ *            - the USB teardown: milliseconds with no device, bounded at 1 s
+ *              (LIB_STOP_WAIT_MS, upd_usb.c);
+ *            - console lines while the PHY is on USB-OTG cannot drain: the
+ *              USB-Serial-JTAG console waits at most 50 ms once, then drops
+ *              (TX_FLUSH_TIMEOUT_US, esp_driver_usb_serial_jtag);
+ *            - when ota_0 is not VALID, one otadata sector erase and write
+ *              (esp_ota_set_boot_partition(), after its own image check).
+ *          Then the bootloader starts the flight program after checking its
+ *          image once more. None of these times has been measured on hardware.
  */
 #include <stdbool.h>
 #include <stdint.h>

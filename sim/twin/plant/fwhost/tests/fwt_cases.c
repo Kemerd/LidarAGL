@@ -5,8 +5,9 @@
  *          firmware's codec, the console, and the I2S output it produced).
  *
  * @details Usage: fwt_<variant> <case>, case one of T1a T1b T1c T1d T1e T1f
- *          T1g, T1i, or T1h<fpm>[f] (the ladder at <fpm> ft/min, 'f' with a
- *          flare).
+ *          T1g, T1i, T1j (v1.70: the updater in front of the program, the
+ *          image's confirmation and a full power loss), or T1h<fpm>[f] (the
+ *          ladder at <fpm> ft/min, 'f' with a flare).
  *          Exit status 0 when every check passed, 1 otherwise. Each run prints
  *          its virtual and wall seconds.
  */
@@ -888,7 +889,10 @@ static void case_dead_sensor(void)
      * SIM_ATTACH_GRACE_MS + one 20 ms attach read + GROUND_FILL_MS + 2 ticks.  */
     double bound_ms = SIM_ATTACH_GRACE_MS + 20.0 + GROUND_FILL_MS + 20.0;
     long is = fwt_find_line(&w, "SENSOR SILENT at boot", 0);
-    double t_s = (is >= 0) ? (double)w.lines[is].t_us / 1e6 : -1.0;
+    /* Measured from the program's start: the reset, or on v1.70 the updater's
+     * hand-over after the power-on (fwt_boot_start_us).                     */
+    uint64_t t0_us = fwt_boot_start_us(&w, 1u);
+    double t_s = (is >= 0 && t0_us != UINT64_MAX) ? (double)(w.lines[is].t_us - t0_us) / 1e6 : -1.0;
     fwt_check(is >= 0 && t_s * 1000.0 <= bound_ms, "silent-sensor warning in time",
               "at %.3f s (bound %.0f ms)", t_s, bound_ms);
     /*  D-076: "please reset unit on the ground" is for readings that disagree
@@ -1120,9 +1124,12 @@ static size_t boot_lines(const fwt_world_t *w, uint64_t t0, uint64_t t1, char (*
         if (w->lines[i].t_us < t0 || w->lines[i].t_us >= t1) continue;
         const char *s = fwt_line_text(w, i);
         /* Session/sector numbers differ per boot by design; host lines and the
-         * brown-out ISR text belong to the reset itself, not to the new boot.  */
+         * brown-out ISR text belong to the reset itself, not to the new boot.
+         * v1.70's boot banner names the reset reason, which differs per boot by
+         * design too (case_reset_kinds checks it against the recorder).       */
         if (strstr(s, "flight recorder:") != NULL || strstr(s, "[fwhost]") != NULL ||
-            strstr(s, "BOD: ") != NULL || s[strspn(s, "\r")] == '\0') {
+            strstr(s, "BOD: ") != NULL || strstr(s, "app: reset reason ") != NULL ||
+            s[strspn(s, "\r")] == '\0') {
             continue;                    /* (the BOD text ends in blank lines) */
         }
         strip_ts(s, out[n], sizeof out[n]);
@@ -1158,6 +1165,15 @@ static bool bench_attach(fwhost_t *h, fwt_world_t *w)
     return true;
 }
 
+/**
+ * @brief  Where boot @p b's own output starts: the reset, or on v1.70 after a
+ *         chip power-on the updater's hand-over (fwt_boot_start_us).
+ */
+static uint64_t program_start_us(const fwt_world_t *w, uint32_t b)
+{
+    return fwt_boot_start_us(w, b);
+}
+
 static void case_reset_kinds(void)
 {
     fwt_world_t w;
@@ -1185,7 +1201,7 @@ static void case_reset_kinds(void)
     fwt_check(dec_rc == 0 && f.n_bad == 0u, "flight recorder decodes",
               "%zu sectors, %zu events, %zu bad", f.n_sectors, f.n_ev, f.n_bad);
     static char ref_lines[400][256], cur_lines[400][256];
-    size_t n_ref = boot_lines(&w, fwt_boot_start_us(&w, 2u), fwt_boot_start_us(&w, 2u) + 9000000u,
+    size_t n_ref = boot_lines(&w, program_start_us(&w, 2u), program_start_us(&w, 2u) + 9000000u,
                               ref_lines, 400u);
     uint32_t first_seq_ref = 0;
     for (uint32_t b = 1; b <= 6u; ++b) {
@@ -1211,7 +1227,7 @@ static void case_reset_kinds(void)
                       first_seq, first_seq_ref);
         }
         if (b >= 3u) {
-            size_t n_cur = boot_lines(&w, fwt_boot_start_us(&w, b), fwt_boot_start_us(&w, b) + 9000000u,
+            size_t n_cur = boot_lines(&w, program_start_us(&w, b), program_start_us(&w, b) + 9000000u,
                                       cur_lines, 400u);
             size_t diff = (n_cur == n_ref) ? 0u : 1u, at = 0;
             for (size_t i = 0; i < n_cur && i < n_ref && diff == 0u; ++i) {
@@ -1250,7 +1266,15 @@ static void case_reset_kinds(void)
             (void)run_until_line(h, &w, "chip reset: software", 1.0);
         }
         bool reset_seen = w.n_resets == resets_before + 1u;
-        uint64_t b = (w.n_resets > 0u) ? w.resets[w.n_resets - 1u].t_us : 0u;
+        /* v1.70: after a chip power-on the updater runs first; the bench can
+         * only talk to the flight program, so wait for its start.           */
+        if (RTC[k].kind == FWHOST_RESET_POWERON && fwhost_has_updater(h)) {
+            fwhost_boot_chain_t bc;
+            if (fwhost_get_boot_chain(h, &bc) == 0) {
+                run_to(h, (double)(fwhost_now_us(h) + bc.poweron_us) / 1e6);
+            }
+        }
+        uint64_t b = (w.n_resets > 0u) ? w.resets[w.n_resets - 1u].t_prog_us : 0u;
         bool att2 = bench_attach(h, &w);
         run_to(h, (double)b / 1e6 + 6.0);
         bool menu = fwt_count_lines(&w, "config mode: chirp + wipe", b, b + 6000000u) > 0u;
@@ -1271,6 +1295,276 @@ static void case_reset_kinds(void)
     finish(h, "T1e_reset_kinds");
     fwhost_destroy(h);
     fwt_world_free(&w);
+}
+
+/* ==========================================================================
+ *  T1.j  v1.70: the updater in front of the flight program (boot chain)
+ * ========================================================================== */
+
+/* esp_ota_img_states_t values (esp_flash_partitions.h, ESP-IDF 6.0.1). */
+#define OTA_NEW       0u
+#define OTA_PENDING   1u
+#define OTA_VALID     2u
+
+/** @brief  A fresh host, parked, with ota_0 in otadata state @p st, then power. */
+static fwhost_t *chain_host_up(fwt_world_t *w, fwhost_world_t *hw, uint32_t st, uint32_t fail_ops)
+{
+    fwt_world_init(w, 70.0);
+    fwt_profile_add(w, 0.0, 0.0);
+    *hw = fwt_world_bind(w);
+    fwhost_t *h = fwhost_create(hw);
+    if (h == NULL) {
+        fprintf(stderr, "fwhost_create failed\n");
+        exit(2);
+    }
+    /* The state and the fault go in before the first power-on, as a unit is found. */
+    if (fwhost_ota_set_state(h, st) != 0 ||
+        (fail_ops > 0u && fwhost_flash_fail(h, "otadata", fail_ops) != 0) || fwhost_power_on(h) != 0) {
+        fprintf(stderr, "boot chain setup failed\n");
+        exit(2);
+    }
+    return h;
+}
+
+/**
+ * @brief  When a flight program started at or after @p from_us: its IDF main
+ *         task's first line (the brown-out ISR's text and the host's own lines
+ *         come at the reset itself, before it). UINT64_MAX if none.
+ */
+static uint64_t first_fw_line_us(const fwt_world_t *w, uint64_t from_us)
+{
+    long i = fwt_find_line(w, "main_task: Started on CPU", from_us);
+    return (i >= 0) ? w->lines[i].t_us : UINT64_MAX;
+}
+
+/** @brief  The reset reason boot @p boot_id recorded (FLOG_EV_BOOT a), -1 if none. */
+static int recorded_reason(fwhost_t *h, uint32_t boot_id)
+{
+    fwt_flog_t f;
+    int rec = -1;
+    if (fwt_flog_decode(h, &f) == 0) {
+        for (size_t i = 0; i < f.n_ev; ++i) {
+            if (f.ev[i].code == FLOG_EV_BOOT && f.ev[i].boot_id == boot_id) rec = f.ev[i].a;
+        }
+    }
+    fwt_flog_free(&f);
+    return rec;
+}
+
+static void case_boot_chain(void)
+{
+#if !defined(BOOT_CONFIRM_RUN_MS)
+    /* A firmware tree older than v1.70 (no boot_confirm.c, no updater layout). */
+    printf("T1j_boot_chain [%s]: firmware without the v1.70 image confirmation: no boot chain to test\n",
+           FWT_VARIANT);
+#else
+    fwt_world_t w;
+    fwhost_world_t hw;
+    fwhost_boot_stats_t bs;
+    fwhost_boot_chain_t bc;
+    uint32_t st = 0;
+
+    /* ---- the v1.65 table has no updater: nothing to check, say so ---------- */
+    {
+        fwt_world_init(&w, 2.0);
+        fwt_profile_add(&w, 0.0, 0.0);
+        hw = fwt_world_bind(&w);
+        fwhost_t *h = fwhost_create(&hw);
+        bool has = (h != NULL) && fwhost_has_updater(h);
+        if (h != NULL) fwhost_destroy(h);
+        fwt_world_free(&w);
+        if (!has) {
+            printf("T1j_boot_chain [%s]: partition table without otadata (v1.65 layout): no boot chain to test\n",
+                   FWT_VARIANT);
+            return;
+        }
+    }
+
+    /* ---- Part A: a field unit (VALID) powered on: the updater, then the program ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_VALID, 0u);
+        (void)fwhost_get_boot_chain(h, &bc);
+        run_to(h, 12.0);
+        uint64_t t_fw = first_fw_line_us(&w, 0u);
+        /* Code costs zero virtual time, so the first line comes at the hand-over or within one tick of it. */
+        fwt_check(t_fw != UINT64_MAX && t_fw >= bc.poweron_us && t_fw - bc.poweron_us <= 20000u,
+                  "A: power-on: the program's first line at the updater's hand-over",
+                  "first line %.6f s, hand-over %.6f s", (double)t_fw / 1e6, (double)bc.poweron_us / 1e6);
+        fwt_check(fwt_find_line(&w, "reset reason 1 (this program saw 3)", 0u) >= 0,
+                  "A: the program sees its software restart and reports the power-on",
+                  "boot banner line %s", fwt_find_line(&w, "reset reason ", 0u) >= 0 ? "differs" : "missing");
+        int rec = recorded_reason(h, 1u);
+        fwt_check(rec == RR_POWERON && w.n_resets == 1u && w.resets[0].reason == RR_POWERON,
+                  "A: recorder BOOT event holds the power-on", "recorded %d, host %d", rec,
+                  w.n_resets ? w.resets[0].reason : -1);
+        fwhost_boot_stats(h, &bs);
+        fwt_check(bs.updater_runs == 1u && bs.selects == 0u && bs.confirms == 0u && bs.otadata_writes == 0u &&
+                  bs.ota_state == OTA_VALID, "A: a confirmed image writes nothing",
+                  "updater runs %u, selects %u, confirms %u, otadata writes %u, state %u", bs.updater_runs,
+                  bs.selects, bs.confirms, bs.otadata_writes, bs.ota_state);
+        /* A brown-out (the detector's software system reset) is not a power-on: straight into ota_0. */
+        uint64_t t_bo = fwhost_now_us(h);
+        fwhost_inject_reset(h, FWHOST_RESET_BROWNOUT);
+        run_to(h, 24.0);   /* 12 s: the recorder has written boot 2 by then */
+        fwhost_boot_stats(h, &bs);
+        uint64_t t_fw2 = first_fw_line_us(&w, t_bo);
+        fwt_check(bs.updater_runs == 1u && bs.direct_boots == 1u && t_fw2 != UINT64_MAX && t_fw2 - t_bo < 100000u &&
+                  recorded_reason(h, 2u) == RR_BROWNOUT, "A: brown-out boots the confirmed image directly",
+                  "updater runs %u, direct %u, program after %.3f s, recorded %d", bs.updater_runs,
+                  bs.direct_boots, t_fw2 == UINT64_MAX ? -1.0 : (double)(t_fw2 - t_bo) / 1e6,
+                  recorded_reason(h, 2u));
+        finish(h, "T1j_A_field_unit");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+
+    /* ---- Part B: first flight after an install (NEW): PENDING, then confirmed once ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_NEW, 0u);
+        run_to(h, 6.0);
+        (void)fwhost_ota_get_state(h, &st);
+        fwt_check(st == OTA_PENDING, "B: the bootloader starts the new image PENDING_VERIFY", "state %u", st);
+        run_to(h, 40.0);
+        long i_ok = fwt_find_line(&w, "bconf: image confirmed", 0u);
+        double t_ok = (i_ok >= 0) ? (double)w.lines[i_ok].t_us / 1e6 : -1.0;
+        fwhost_boot_stats(h, &bs);
+        fwt_check(i_ok >= 0 && t_ok >= 1.1 + BOOT_CONFIRM_RUN_MS / 1000.0 && t_ok < 1.1 + BOOT_CONFIRM_RUN_MS / 1000.0 + 6.0,
+                  "B: confirmed once the three tasks ran BOOT_CONFIRM_RUN_MS", "confirmed at %.3f s", t_ok);
+        fwt_check(bs.confirms == 1u && bs.ota_state == OTA_VALID && bs.selects == 1u && bs.updater_runs == 1u,
+                  "B: one confirm write, VALID", "confirms %u, state %u, selects %u, updater runs %u", bs.confirms,
+                  bs.ota_state, bs.selects, bs.updater_runs);
+        finish(h, "T1j_B_fresh_install");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+
+    /* ---- Part C: a brown-out before the confirm: rolled back, re-selected at once ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_NEW, 0u);
+        run_to(h, 6.0);
+        uint64_t t_bo = fwhost_now_us(h);
+        fwhost_inject_reset(h, FWHOST_RESET_BROWNOUT);
+        run_to(h, 8.0);
+        fwhost_boot_stats(h, &bs);
+        uint64_t t_fw = first_fw_line_us(&w, t_bo);
+        fwt_check(bs.aborted_marks == 1u && bs.updater_runs == 2u && bs.selects == 2u && t_fw != UINT64_MAX &&
+                  t_fw - t_bo <= bc.select_us + 1000u, "C: PENDING image after a brown-out: ABORTED, updater, again at once",
+                  "aborted %u, updater runs %u, selects %u, program after %.3f s", bs.aborted_marks, bs.updater_runs,
+                  bs.selects, t_fw == UINT64_MAX ? -1.0 : (double)(t_fw - t_bo) / 1e6);
+        run_to(h, 45.0);
+        int rec = recorded_reason(h, 2u);
+        fwhost_boot_stats(h, &bs);
+        fwt_check(rec == RR_BROWNOUT, "C: the recorder holds the brown-out, carried through the updater",
+                  "recorded %d", rec);
+        fwt_check(bs.confirms == 1u && bs.ota_state == OTA_VALID, "C: confirmed after the restart",
+                  "confirms %u, state %u", bs.confirms, bs.ota_state);
+        finish(h, "T1j_C_brownout_before_confirm");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+
+    /* ---- Part D: a panic before the confirm: the updater looks for a drive first ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_NEW, 0u);
+        run_to(h, 6.0);
+        uint64_t t_p = fwhost_now_us(h);
+        fwhost_inject_reset(h, FWHOST_RESET_PANIC);
+        run_to(h, 30.0);
+        uint64_t t_fw = first_fw_line_us(&w, t_p);
+        int rec = recorded_reason(h, 2u);
+        uint64_t want = bc.crash_look_us + bc.select_us;
+        fwt_check(t_fw != UINT64_MAX && t_fw - t_p >= want && t_fw - t_p - want <= 20000u && rec == RR_PANIC,
+                  "D: panic before confirm: the updater's look, then the program; recorder holds the panic",
+                  "program after %.3f s (want %.3f), recorded %d", t_fw == UINT64_MAX ? -1.0 : (double)(t_fw - t_p) / 1e6,
+                  (double)want / 1e6, rec);
+        finish(h, "T1j_D_panic_before_confirm");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+
+    /* ---- Part E: the first two otadata writes fail: retried, then confirmed ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_NEW, 2u);
+        run_to(h, 50.0);
+        size_t n_fail = fwt_count_lines(&w, "bconf: image confirm FAILED", 0u, UINT64_MAX);
+        long i_f = fwt_find_line(&w, "bconf: image confirm FAILED", 0u);
+        long i_ok = fwt_find_line(&w, "bconf: image confirmed", 0u);
+        double gap = (i_f >= 0 && i_ok >= 0) ? (double)(w.lines[i_ok].t_us - w.lines[i_f].t_us) / 1e6 : -1.0;
+        fwhost_boot_stats(h, &bs);
+        fwt_check(n_fail == 2u && i_ok >= 0 && gap >= 2.0 * BOOT_CONFIRM_RETRY_MS / 1000.0 - 0.001 &&
+                  bs.confirms == 1u && bs.ota_state == OTA_VALID,
+                  "E: two failed writes, retried after BOOT_CONFIRM_RETRY_MS, then VALID",
+                  "%zu failures, first failure to confirm %.3f s, confirms %u, state %u", n_fail, gap, bs.confirms,
+                  bs.ota_state);
+        finish(h, "T1j_E_write_failure");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+
+    /* ---- Part F: a restart the program asks for confirms first (bench reboot) ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_NEW, 0u);
+        run_to(h, 3.0);
+        w.usj_host = true;                    /* a bench attached: the next boot runs the sim stream */
+        fwhost_inject_reset(h, FWHOST_RESET_SW);
+        bool att = bench_attach(h, &w);
+        bool up  = run_until_line(h, &w, "app: running", 10.0);
+        (void)fwhost_ota_get_state(h, &st);
+        uint32_t st_before = st;
+        int rc = bench_send(h, OP_REBOOT);
+        bool rst = (rc == 0) && run_until_line(h, &w, "chip reset: software", 3.0);
+        run_to(h, (double)fwhost_now_us(h) / 1e6 + 3.0);
+        fwhost_boot_stats(h, &bs);
+        fwt_check(att && up && st_before == OTA_PENDING && rst && bs.confirms == 1u && bs.ota_state == OTA_VALID,
+                  "F: bench reboot of a PENDING image confirms it before esp_restart",
+                  "attach %d, running %d, state before %u, reset %d, confirms %u, state %u", att, up, st_before, rst,
+                  bs.confirms, bs.ota_state);
+        finish(h, "T1j_F_restart_confirms");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+
+    /* ---- Part G: a full power loss: nothing runs, then a power-on through the updater ---- */
+    {
+        fwhost_t *h = chain_host_up(&w, &hw, OTA_VALID, 0u);
+        run_to(h, 5.0);
+        uint64_t veto0 = fwt_sleep_veto_us(h, "power:");
+        int off = fwhost_power_off(h);
+        bool refused = fwhost_inject_reset(h, FWHOST_RESET_BROWNOUT) != 0;
+        run_to(h, 8.0);
+        /* Any line the firmware wrote while it had no power (host lines aside). */
+        uint64_t t_any = UINT64_MAX;
+        for (size_t i = 0; i < w.n_lines && t_any == UINT64_MAX; ++i) {
+            if (w.lines[i].t_us > 5000000u && w.lines[i].t_us < 8000000u &&
+                strstr(fwt_line_text(&w, i), "[fwhost]") == NULL) {
+                t_any = w.lines[i].t_us;
+            }
+        }
+        bool dark = t_any == UINT64_MAX;
+        uint64_t veto = fwt_sleep_veto_us(h, "power:") - veto0;
+        fwt_check(off == 0 && fwhost_powered_off(h) && refused && dark && veto >= 2900000u,
+                  "G: power off: no program, no reset, the idle time charged to the loss",
+                  "off %d, refused reset %d, first line %.3f s, power veto %.3f s", off, refused,
+                  t_any == UINT64_MAX ? -1.0 : (double)t_any / 1e6, (double)veto / 1e6);
+        fwhost_power_on(h);
+        run_to(h, 20.0);
+        uint64_t t_fw = first_fw_line_us(&w, 8000000u);
+        int rec = recorded_reason(h, 2u);
+        fwhost_boot_stats(h, &bs);
+        fwt_check(!fwhost_powered_off(h) && t_fw != UINT64_MAX && t_fw >= 8000000u + bc.poweron_us &&
+                  t_fw - (8000000u + bc.poweron_us) <= 20000u && rec == RR_POWERON &&
+                  bs.updater_runs == 2u, "G: power back: updater, then the program; recorder holds the power-on",
+                  "program at %.3f s, recorded %d, updater runs %u", t_fw == UINT64_MAX ? -1.0 : (double)t_fw / 1e6,
+                  rec, bs.updater_runs);
+        fwhost_counters_t c;
+        fwhost_get_counters(h, &c);
+        fwt_check(c.wdt_trips == 0u && c.panics == 0u, "G: no WDT trip or panic", "wdt %u, panics %u",
+                  c.wdt_trips, c.panics);
+        finish(h, "T1j_G_power_loss");
+        fwhost_destroy(h);
+        fwt_world_free(&w);
+    }
+#endif /* BOOT_CONFIRM_RUN_MS */
 }
 
 /* ==========================================================================
@@ -1304,7 +1598,7 @@ int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
     if (argc < 2) {
-        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f|T1g|T1i|T1h<fpm>[f]\n", argv[0]);
+        fprintf(stderr, "usage: %s T1a|T1b|T1c|T1d|T1e|T1f|T1g|T1i|T1j|T1h<fpm>[f]\n", argv[0]);
         return 2;
     }
     s_wall0 = fwt_wall_s();
@@ -1317,6 +1611,7 @@ int main(int argc, char **argv)
     else if (strcmp(argv[1], "T1f") == 0) case_determinism();
     else if (strcmp(argv[1], "T1g") == 0) case_frame_error();
     else if (strcmp(argv[1], "T1i") == 0) case_blind_approach();
+    else if (strcmp(argv[1], "T1j") == 0) case_boot_chain();
     else if (strncmp(argv[1], "T1h", 3) == 0) {
         /* T1h<fpm>[f]: the ladder at <fpm> ft/min, 'f' with a flare. */
         char *end = NULL;

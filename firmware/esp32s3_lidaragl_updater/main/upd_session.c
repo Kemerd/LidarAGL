@@ -156,12 +156,17 @@ void upd_session_run(const upd_session_in_t *in, upd_session_out_t *out)
 
     /* 4. result.txt in the log folder, or beside the firmware if no folder. */
     char path[UPD_PATH_MAX];
+    int  w = -1;
     if (logs->dir[0] != '\0') {
-        (void)snprintf(path, sizeof path, "%s/%s", logs->dir, UPD_RESULT_FILE_NAME);
-    } else {
-        (void)snprintf(path, sizeof path, "%s/%s/%s", UPD_MOUNT_POINT, UPD_DIR_NAME, UPD_RESULT_FILE_NAME);
+        w = snprintf(path, sizeof path, "%s/%s", logs->dir, UPD_RESULT_FILE_NAME);
     }
-    if (!write_result(path, in, logs, fw, state_after, image_ok_after, next)) {
+    /* No log folder (or a path that would not fit): beside the firmware. */
+    if (w <= 0 || (size_t)w >= sizeof path) {
+        w = snprintf(path, sizeof path, "%s/%s/%s", UPD_MOUNT_POINT, UPD_DIR_NAME, UPD_RESULT_FILE_NAME);
+    }
+    if (w <= 0 || (size_t)w >= sizeof path) {
+        ESP_LOGW(TAG, "result.txt: path too long");
+    } else if (!write_result(path, in, logs, fw, state_after, image_ok_after, next)) {
         ESP_LOGW(TAG, "result.txt not written");
     }
 

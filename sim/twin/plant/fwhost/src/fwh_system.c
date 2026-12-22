@@ -55,6 +55,8 @@ static fwhost_reset_kind_t s_pending;
 static int                 s_hint = ESP_RST_UNKNOWN;    /* RTC store register */
 static esp_reset_reason_t  s_reason = ESP_RST_UNKNOWN;
 static uint32_t            s_poweron_count;
+/* No power (fwhost_power_off .. fwhost_power_on): nothing runs, time passes. */
+static bool                s_powered_off;
 
 /* Pristine image of the firmware's writable data (taken once per process). */
 static uint8_t *s_fwd_image;
@@ -375,6 +377,26 @@ static void rtc_power_on_fill(void)
     }
 }
 
+/**
+ * @brief  Stop everything that lives in RAM or in a peripheral: the tasks and
+ *         kernel objects, the drivers' state, the log state. Flash and the
+ *         host-owned models of the RTC domain are left to the caller.
+ * @details Shared by a reset (do_reset) and a power loss (fwhost_power_off), so
+ *          the two can never disagree on what a chip loses.
+ */
+static void teardown_chip(void)
+{
+    fwh_kernel_teardown();
+    fwh_uart_boot_reset();
+    fwh_i2s_boot_reset();
+    fwh_twdt_boot_reset();
+    fwh_pm_boot_reset();
+    fwh_gpio_boot_reset();
+    fwh_usj_boot_reset();
+    fwh_storage_boot_reset();
+    fwh_log_boot_reset();
+}
+
 /** @brief  Perform a reset of @p kind right now and start the next boot. */
 static void do_reset(fwhost_reset_kind_t kind)
 {
@@ -408,15 +430,8 @@ static void do_reset(fwhost_reset_kind_t kind)
     }
 
     /* Everything in RAM goes: tasks, kernel objects, driver state. */
-    fwh_kernel_teardown();
-    fwh_uart_boot_reset();
-    fwh_i2s_boot_reset();
-    fwh_twdt_boot_reset();
-    fwh_pm_boot_reset();
-    fwh_gpio_boot_reset();
-    fwh_usj_boot_reset();
-    fwh_storage_boot_reset();
-    fwh_log_boot_reset();
+    teardown_chip();
+    s_powered_off = false;              /* a power-on ends a power loss */
 
     /* The bootloader reloads .data and zeroes .bss: restore the image. */
     memcpy(&fwh_fwd_start, s_fwd_image, s_fwd_len);
@@ -491,6 +506,7 @@ fwhost_t *fwhost_create(const fwhost_world_t *world)
     s_hint          = ESP_RST_UNKNOWN;
     s_reason        = ESP_RST_UNKNOWN;
     s_poweron_count = 0;
+    s_powered_off   = false;
     s_line_len      = 0;
     fwh_sleep_vetoes_clear();           /* report is per host, like s_cnt */
     fwh_kernel_init();
@@ -517,6 +533,46 @@ int fwhost_power_on(fwhost_t *h)
     return 0;
 }
 
+int fwhost_power_off(fwhost_t *h)
+{
+    if (!host_ok(h)) {
+        return -1;
+    }
+    /* Already without power: nothing more can be lost. */
+    if (s_powered_off) {
+        return 0;
+    }
+    /* Flush a half-written console line (the USB FIFO's last bytes are
+     * already on the wire), then mark the loss in the trace and the console. */
+    if (s_line_len > 0u) {
+        emit_line();
+    }
+    uint8_t rec[1] = { 0u };
+    fwh_trace('P', rec, sizeof rec);
+    fwh_console_printf("[fwhost] power off\n");
+
+    /* RAM and every peripheral stop; an updater run is cut off mid-way. */
+    teardown_chip();
+    fwh_boot_power_off();
+    /* The RTC domain loses power too: the reset-hint register (RTC_CNTL_STORE6)
+     * reads as no hint at the next power-on; RTC memory is refilled then
+     * (do_reset's power-on branch). A pending software reset never happens. */
+    s_hint        = ESP_RST_UNKNOWN;
+    s_pending     = 0;
+    s_powered_off = true;
+    return 0;
+}
+
+bool fwhost_powered_off(const fwhost_t *h)
+{
+    return host_ok(h) && s_powered_off;
+}
+
+bool fwh_powered_off(void)
+{
+    return s_powered_off;
+}
+
 int fwhost_run_until(fwhost_t *h, uint64_t t_us)
 {
     if (!host_ok(h) || t_us < fwh_now_us()) {
@@ -529,6 +585,10 @@ int fwhost_run_until(fwhost_t *h, uint64_t t_us)
 int fwhost_inject_reset(fwhost_t *h, fwhost_reset_kind_t kind)
 {
     if (!host_ok(h) || kind < FWHOST_RESET_POWERON || kind > FWHOST_RESET_PANIC) {
+        return -1;
+    }
+    /* A chip without power has nothing to reset: power it with fwhost_power_on. */
+    if (s_powered_off) {
         return -1;
     }
     if (kind == FWHOST_RESET_BROWNOUT) {

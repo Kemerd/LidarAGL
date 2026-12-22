@@ -7,7 +7,7 @@
  * @details bootloader_common_get_rtc_retain_mem() returns the reserved RTC FAST
  *          area (in an app build, IDF's `s_bootloader_retain_mem` linked into
  *          .rtc_reserved; bootloader_common_loader.c). The host serves its own
- *          copy from src/fwh_boot.c, kept across every reset but a power-on.
+ *          copy from src/fwh_ota.c, kept across every reset but a power-on.
  */
 #ifndef FWHOST_BOOTLOADER_COMMON_H
 #define FWHOST_BOOTLOADER_COMMON_H

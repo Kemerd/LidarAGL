@@ -9,7 +9,7 @@
  *          when CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC is set (shim/sdkconfig.h,
  *          v1.70 builds only). On the chip the area is 32 bytes at
  *          0x600fffe0 (the v1.70 map file: .bootloader_data_rtc_mem). On the
- *          host it is owned by src/fwh_boot.c and survives every reset but a
+ *          host it is owned by src/fwh_ota.c and survives every reset but a
  *          power-on, like the RTC FAST memory it stands for.
  */
 #ifndef FWHOST_ESP_IMAGE_FORMAT_H

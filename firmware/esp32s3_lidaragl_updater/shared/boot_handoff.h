@@ -101,7 +101,9 @@ extern "C" {
  *  hand-over. A panic or watchdog reset with this still set was the
  *  updater's own fault, so the next updater run hands over without looking
  *  for a drive again (no crash loop with the drive left in). Kept by the
- *  bootloader across every reset but a chip power-on.                       */
+ *  bootloader across every reset but a chip power-on, and cleared by the
+ *  bootloader when it starts anything but the updater (bootloader_start.c,
+ *  forget_updater_usb_mark()), so it never outlives the updater run.        */
 #define BOOT_HANDOFF_F_USB_ACTIVE   0x08u
 /** Flags the bootloader carries across non-power-on resets.                 */
 #define BOOT_HANDOFF_STICKY_MASK    (BOOT_HANDOFF_F_INSTALLED | BOOT_HANDOFF_F_USB_ACTIVE)

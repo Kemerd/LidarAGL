@@ -232,7 +232,7 @@ Method: Settings as found in B-LID-01, Distance over Serial at 460800. Aim the s
 
 ## 4. Flash and confirm
 
-Then follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 3 and 4: `flash_esp32.bat` backs the unit up again (the bench tests above added sessions), checks the released image and flashes the three regions; then confirm the boot.
+Then follow [FLASH_PROCEDURE.md](FLASH_PROCEDURE.md) steps 3 and 4: `flash_esp32.bat` backs the unit up again (the bench tests above added sessions), checks the released set and writes its five regions (v1.70 layout: bootloader, partition table, updater, `otadata`, flight program); then confirm the boot. Take B-USB-02's ten v1.69 captures before this step, while the unit still holds v1.69.
 
 ### B-LID-03: Corrupt-drain discards on the SF30/C link
 
@@ -248,6 +248,36 @@ Pass range: Exactly one discard per burst, each within 0.78 s of the burst, with
 | Delay from the bad frame to the discard | s | ______ |
 
 Method: A bench ESP32-S3 Super Mini running v1.66, never the aircraft unit. Parked on the bench with its SF30 RX pin (pad 9) fed from a 3.3 V USB-UART adapter in place of the sensor, common ground. Send valid 2-byte Distance over Serial frames at 460800 8N1 at 78 frames per second; every 10 s send one frame at 230400 baud instead, which the chip receives as framing errors. Run 10 minutes with the bursts, then 10 minutes of clean stream only. Record the console over USB, then pull the flight recorder with `python tools/flightlog/flightlog.py pull --sessions 0` and count the aborted drains in `raw.csv`. One run.
+
+## 5. USB-drive updater
+
+After step 4, run [USB_UPDATE_CHECKLIST.md](USB_UPDATE_CHECKLIST.md) from its step 2 on. Its procedure, the design values and the pass ranges of the three rows below are in the checklist and the register; write the readings here.
+
+### B-USB-01: The USB-C port powering and enumerating a drive
+
+| Drive (maker, VID:PID, plug) | Seen 3 of 3 | `5V` pad minimum, V | VBUS at the drive, V | Current, drive idle / no drive, mA | Hot plug: dip, V; reset? |
+|---|---|---|---|---|---|
+| ______ | ______ | ______ | ______ | ______ | ______ |
+| ______ | ______ | ______ | ______ | ______ | ______ |
+| ______ | ______ | ______ | ______ | ______ | ______ |
+
+### B-USB-02: Power-on to flight program with no drive
+
+| Quantity | Unit | Reading |
+|---|---|---|
+| v1.69, 10 power-ups: mean / maximum | s | ______ |
+| v1.70, 10 power-ups: mean / maximum | s | ______ |
+| Added delay (v1.70 maximum minus v1.69 maximum) | s | ______ |
+| v1.70 power-ups that did not reach the flight program | counts | ______ |
+
+### B-USB-03: The PC's serial port after a hand-over
+
+| Quantity | Unit | Reading |
+|---|---|---|
+| Port stable after hand-over, plug-ins (of 5) | counts | ______ |
+| Port stable straight after a drive session (of 2) | counts | ______ |
+| Time from plug-in to a stable port | s | ______ |
+| Banner and backup read every time | yes/no | ______ |
 
 ## After the session
 

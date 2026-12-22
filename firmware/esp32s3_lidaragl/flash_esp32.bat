@@ -41,10 +41,14 @@ REM
 REM  Usage:
 REM    flash_esp32.bat                 -> port picker, check, backup, install v1.70
 REM    flash_esp32.bat COM7            -> same on COM7, no picker
-REM    flash_esp32.bat --build [COM7]  -> build BOTH projects from this tree,
-REM                                       assemble them into a checked set with
-REM                                       make_release.py, then back up and install
-REM                                       that set exactly as above
+REM    flash_esp32.bat --build [COM7]  -> build BOTH projects from this tree
+REM                                       (flight: the v1.70 release sdkconfig;
+REM                                       updater: a fresh one from its
+REM                                       sdkconfig.defaults), assemble them into
+REM                                       a checked set with make_release.py,
+REM                                       then back up and install that set
+REM                                       exactly as above. A failed build or a
+REM                                       refused set flashes nothing.
 REM    flash_esp32.bat --no-backup ... -> skip the backup; asks you to type YES.
 REM                                       Only for a blank new board.
 REM
@@ -82,6 +86,10 @@ set "MKREL=%ROOT%\tools\release\make_release.py"
 REM --- The released v1.70 set. Its hashes live in its own SHA256SUMS, never in
 REM --- this script: make_release.py verify reads and checks them. -------------
 set "REL=%ROOT%\docs\data\builds\2026-12-22_v1.70"
+
+REM --- The --build path's flight configuration: the v1.70 release sdkconfig
+REM --- (the flown v1.65 one plus the layout, rollback and boot-record lines). -
+set "FLIGHTCFG=%ROOT%\docs\data\flown_config\2026-12-22_v1.70\sdkconfig.v1.70"
 
 REM ----------------------------------------------------------------------------
 REM  Arguments: --build, --no-backup, and at most one port (COMx).
@@ -132,10 +140,32 @@ set "BOUT=%ROOT%\.tmp\flash_build\%STAMP%"
 set "SET=%BOUT%\release"
 echo.
 echo  Step 0: building BOTH programs from this tree into %BOUT%
-echo  Note: these images use each project's sdkconfig, NOT the flown sdkconfig.
 echo  ----------------------------------------------
-echo  - flight program ^(FLIGHT build, DEMO_MODE=0^)
-powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; Set-Location -LiteralPath '%HERE%'; idf.py -B '%BOUT%\flight' -DDEMO_MODE=0 build; exit $LASTEXITCODE"
+REM  Neither build may use a project's own git-ignored sdkconfig: ESP-IDF
+REM  prefers it to sdkconfig.defaults, and a stale one builds a bootloader
+REM  without app rollback or a boot record at another address (make_release.py
+REM  refuses such a pair, but it is better not to build it). So:
+REM    - the flight program is built from the v1.70 release configuration,
+REM      copied into its build folder as that build's own sdkconfig, with light
+REM      sleep off (D-070) and DEMO_MODE off;
+REM    - the updater is built from a fresh sdkconfig in its build folder, which
+REM      ESP-IDF creates from the updater's sdkconfig.defaults.
+if not exist "%FLIGHTCFG%" (
+    echo.
+    echo  **** NO v1.70 FLIGHT CONFIGURATION AT %FLIGHTCFG% - NOTHING WAS BUILT, READ OR FLASHED ****
+    set "RC=1"
+    goto finish
+)
+mkdir "%BOUT%\flight" "%BOUT%\updater" 2>nul
+copy /y "%FLIGHTCFG%" "%BOUT%\flight\sdkconfig" >nul
+if errorlevel 1 (
+    echo.
+    echo  **** COULD NOT COPY THE FLIGHT CONFIGURATION INTO %BOUT%\flight - NOTHING FLASHED ****
+    set "RC=1"
+    goto finish
+)
+echo  - flight program ^(FLIGHT build, DEMO_MODE=0, SLEEP_MODE_ENABLE=0, v1.70 sdkconfig^)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; Set-Location -LiteralPath '%HERE%'; idf.py -B '%BOUT%\flight' -D 'SDKCONFIG=%BOUT%\flight\sdkconfig' -DDEMO_MODE=0 -DSLEEP_MODE_ENABLE=0 build; exit $LASTEXITCODE"
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
     echo.
@@ -143,7 +173,7 @@ if not "%RC%"=="0" (
     goto finish
 )
 echo  - USB-drive updater
-powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; Set-Location -LiteralPath '%ROOT%\firmware\esp32s3_lidaragl_updater'; idf.py -B '%BOUT%\updater' build; exit $LASTEXITCODE"
+powershell -NoProfile -ExecutionPolicy Bypass -Command ". 'C:\Espressif\tools\Microsoft.v6.0.1.PowerShell_profile.ps1' | Out-Null; $env:IDF_TOOLS_PATH='C:\Espressif\tools'; $env:IDF_PYTHON_ENV_PATH='C:\Espressif\tools\python\v6.0.1\venv'; Set-Location -LiteralPath '%ROOT%\firmware\esp32s3_lidaragl_updater'; idf.py -B '%BOUT%\updater' -D 'SDKCONFIG=%BOUT%\updater\sdkconfig' build; exit $LASTEXITCODE"
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
     echo.
@@ -152,7 +182,10 @@ if not "%RC%"=="0" (
     goto finish
 )
 REM  The same assembly and checks as a release: project names, one partition
-REM  table shared by both, every file in its slot, no DEMO image.
+REM  table shared by both, every file in its slot, no DEMO image, and both
+REM  builds configured with app rollback and the shared boot-record area. A set
+REM  without the updater cannot come out of this: make_release.py needs both
+REM  build folders and writes all five files or none.
 "%IDF_PY%" "%MKREL%" build --flight-build "%BOUT%\flight" --updater-build "%BOUT%\updater" --version from-image --out "%SET%"
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (

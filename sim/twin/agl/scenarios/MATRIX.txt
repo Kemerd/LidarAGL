@@ -35,6 +35,14 @@ agl.txt          brownout_x3_20s.scn                   3
 agl_sleep1.txt   brownout_x3_20s_sleep1.scn            3
 agl.txt          power_at_100.scn                      3
 agl_sleep1.txt   power_at_100_sleep1.scn               3
+agl.txt          power_cut_250_1s.scn                  3
+agl.txt          power_cut_250_1s_noupd.scn            3
+agl_v165.txt     power_cut_250_1s_v165.scn             3
+agl.txt          power_cut_150_0s2.scn                 3
+agl.txt          power_cut_150_0s2_noupd.scn           3
+agl_v165.txt     power_cut_150_0s2_v165.scn            3
+agl.txt          fresh_install_flight.scn              3
+agl.txt          fresh_install_write_fail.scn          3
 agl.txt          long_run.scn                          3
 agl_sleep1.txt   long_run_sleep1.scn                   3
 # <<< nihil-scenarios

@@ -56,7 +56,16 @@ function(fwh_gen_partitions csv out_header out_var_updater)
     endif()
     # Re-run the configure whenever the table changes.
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${csv}")
-    file(STRINGS "${csv}" lines)
+    # Read the whole file and split it into lines here. file(STRINGS) would keep
+    # only runs of printable ASCII (v1.65's table has an em dash in a comment)
+    # and a CMake list splits at ';' (v1.65's comments hold semicolons), either
+    # of which turns half a comment into a row. Every ';' becomes ASCII 1 first;
+    # one left in a row after the comment is dropped is refused below.
+    file(READ "${csv}" content)
+    string(ASCII 1 semi)
+    string(REPLACE ";" "${semi}" content "${content}")
+    string(REPLACE "\r" "" content "${content}")
+    string(REPLACE "\n" ";" lines "${content}")
 
     set(rows "")
     set(n 0)
@@ -68,6 +77,9 @@ function(fwh_gen_partitions csv out_header out_var_updater)
         string(STRIP "${line}" line)
         if(line STREQUAL "")
             continue()
+        endif()
+        if(line MATCHES "${semi}")
+            message(FATAL_ERROR "partitions.cmake: a row of ${csv} holds a ';' (gen_esp32part.py rows are comma-separated)")
         endif()
         # Five or six comma-separated fields; each trimmed.
         string(REPLACE "," ";" f "${line}")

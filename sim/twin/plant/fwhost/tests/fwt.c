@@ -157,6 +157,13 @@ static void cb_log_line(void *ctx, uint64_t t_us, const char *line)
         fprintf(stderr, "fwt: console capture full\n");
         exit(4);
     }
+    /* v1.70: the updater's hand-over (src/fwh_ota.c prints it as it restarts
+     * into the flight program) is where that boot's program, and its clock,
+     * start; the reset that began the chain stays in t_us.                 */
+    if (w->n_resets > 0u && strstr(line, "[fwhost] updater (model): ") != NULL &&
+        strstr(line, "esp_restart") != NULL) {
+        w->resets[w->n_resets - 1u].t_prog_us = t_us;
+    }
     w->lines[w->n_lines].t_us = t_us;
     w->lines[w->n_lines].off  = (uint32_t)w->pool_len;
     memcpy(&w->pool[w->pool_len], line, n + 1u);
@@ -178,9 +185,11 @@ static void cb_on_reset(void *ctx, uint64_t t_us, fwhost_reset_kind_t kind, int 
         fprintf(stderr, "fwt: too many resets\n");
         exit(4);
     }
-    w->resets[w->n_resets].t_us   = t_us;
-    w->resets[w->n_resets].kind   = kind;
-    w->resets[w->n_resets].reason = reason;
+    w->resets[w->n_resets].t_us      = t_us;
+    w->resets[w->n_resets].kind      = kind;
+    w->resets[w->n_resets].reason    = reason;
+    /* The program starts at the reset unless an updater runs first (below). */
+    w->resets[w->n_resets].t_prog_us = t_us;
     w->n_resets++;
 }
 
@@ -428,7 +437,8 @@ uint64_t fwt_boot_start_us(const fwt_world_t *w, uint32_t boot_id)
     if (w == NULL || boot_id == 0u || boot_id > w->n_resets) {
         return UINT64_MAX;
     }
-    return w->resets[boot_id - 1u].t_us;
+    /* The firmware's own clock (recorder t_ms, log stamps) counts from here. */
+    return w->resets[boot_id - 1u].t_prog_us;
 }
 
 /* ==========================================================================

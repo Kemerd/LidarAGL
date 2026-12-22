@@ -13,6 +13,20 @@ trace.decimate = 10                # one trace row per 100 ms
 # ---- the firmware (fw.variant is set by the file that includes this one) ---------------------------------------------
 fw.prior_ground_boot_s = 10        # a unit that has flown before: its NVS comes from a 10 s boot parked on the ramp
                                    #   (10 s covers boot, GROUND_FILL_MS 1000 and the boot-buffer write, config.h)
+# v1.70 (USB-drive updater, D-089): the updater in front of the flight program. Used only by an image whose partition
+# table has the updater layout (this tree); v1.65 as flown (fw.image 1) has none and ignores them. The firmware host's
+# pre-app_main boot (ROM, bootloader, startup) takes zero time on both images (fwhost README, deviation 4), so these
+# are the time the updater ADDS from the reset to the flight program's start.
+fw.updater_poweron_s = 1.1         # chip power-on (ROM reason 0x01), no drive: the updater looks for a drive, then hands
+                                   #   over. Nominal from firmware/esp32s3_lidaragl_updater/DESIGN.md ("the look ends about
+                                   #   1.1 s after reset"): a USB device must signal attach within 1 s of VBUS (USB 2.0
+                                   #   7.1.7.3) plus 100 ms for the host stack and the port (upd_logic.h
+                                   #   UPD_ATTACH_WINDOW_MS 1100). The updater's own image load, startup and the second
+                                   #   bootloader pass are NOT in it: an open bench item (sim/twin/README.md)
+fw.updater_select_s = 0            # a reset routed to the updater that is not a power-on (first install, a restart
+                                   #   before the image confirmed itself): DESIGN.md "select it again at once"
+fw.updater_crash_look_s = 10       # added after a panic or a watchdog before an unconfirmed image: DESIGN.md "look for a
+                                   #   drive for 10 s" (upd_logic.h UPD_CRASH_LOOK_MS 10000)
 
 # ---- the aircraft (Glasair III), integrated at 1 ms ------------------------------------------------------------------
 ac.step_s = 0.001

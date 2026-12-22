@@ -199,6 +199,8 @@ bool        fwh_boot_route(fwhost_reset_kind_t kind, int reason);
 uint64_t    fwh_boot_next_event_us(void);            /**< handover time or FWH_NEVER */
 bool        fwh_boot_in_updater(void);               /**< the updater is running */
 void        fwh_boot_handover(void);                 /**< updater -> flight program */
+void        fwh_boot_power_off(void);                /**< power lost: no app, no handover */
+bool        fwh_powered_off(void);                   /**< fwh_system.c: the chip has no power */
 void        fwh_system_service(uint64_t now_us);     /**< event loop: due handover */
 
 #endif /* FWHOST_FWH_INTERNAL_H */

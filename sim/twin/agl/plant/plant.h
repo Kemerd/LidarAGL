@@ -8,8 +8,11 @@
  *     aircraft   the wheel height of a Glasair III flying a phase program (aircraft.h)
  *     sensor     the SF30/C on UART1: readings, lost-signal behaviour, the surface's reach, line faults (sf30_wire.h)
  *     supply     the box and the sensor share the planned filtered USB 5 V rail (D-065, D-001): power is applied
- *                at a time or a height, and a brown-out is a reset commanded at a time or a height. No rail
- *                waveform is modelled here (that needs the circuit engine).
+ *                at a time or a height, a brown-out is a reset commanded at a time or a height (the ESP32-S3's
+ *                brown-out detector interrupt: a software system reset with the BROWNOUT hint, RTC memory kept),
+ *                and a power cut is a full loss of power for a set time (the chip's power-on reset when it
+ *                returns: on v1.70 the USB-drive updater runs first). No rail waveform is modelled here (that
+ *                needs the circuit engine).
  *     listener   the I2S output taken apart into words and tone (judge.h)
  *     verdict    every word, the tone, the alert and the flight recorder judged against the truth (verdict.c)
  *
@@ -185,6 +188,13 @@ typedef struct tw_plant {
     int                  cfg_start_alt_ft; /**< "startalt" u16: callout start-altitude cap, ft         */
     int                  cfg_gear_check_ft;/**< "gearchk" u16: gear-check altitude, ft (0 off)         */
     int                  in_prior;   /**< 1 while that ramp boot runs               */
+    /* v1.70 (USB-drive updater, D-089): the updater in front of the flight program. Applied to every host the plant
+     * creates when the firmware's partition table has the updater layout (has_updater); v1.65 as flown has none. */
+    double               upd_poweron_s;   /**< chip power-on, no drive: reset to hand-over, s (fw.updater_poweron_s) */
+    double               upd_select_s;    /**< a non-power-on reset routed to the updater: reset to hand-over, s     */
+    double               upd_crash_look_s;/**< added after a panic or a watchdog, s                                  */
+    int                  ota_state0;      /**< ota.state: ota_0's otadata state at the first power-up (-1: VALID)   */
+    int                  ota_fail_ops;    /**< fault.otadata_fail_ops: the program's otadata writes that fail        */
     int                  box_ready;  /**< current boot is past "running"            */
     agl_boot_t           boots[AGL_MAX_BOOTS];
     int                  n_boots;
@@ -212,6 +222,8 @@ typedef struct tw_plant {
     double blind_at_ft;    double blind_for_s;  int blind_done; double blind_until;
     double unplug_at_ft;   int unplug_done;
     double brownout_at_ft; int brownout_n;      double brownout_every_s; int brownouts_done; double next_brownout;
+    double cut_at_ft;      double cut_s;        int cut_done;  int cut_active; double cut_until; /**< power cut */
+    int    power_cuts;     /**< full power losses of the box (fault.power_cut_at_ft)                         */
 
     /* ---- the truth tracker ---------------------------------------------------------- */
     int     armed;           /**< ladder armed (truth)                            */

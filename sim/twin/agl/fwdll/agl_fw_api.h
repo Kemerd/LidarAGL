@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 /** @brief Layout version of agl_fw_api_t; the plant refuses any other.
- *  4: the v1.70 boot-chain calls appended at the end of the table. */
+ *  4: the v1.70 boot-chain calls and the power loss appended at the end of the table. */
 #define AGL_FW_API_VERSION 4u
 
 #ifndef FWHOST_HAS_BOOT_CHAIN
@@ -169,6 +169,8 @@ typedef struct {
     int       (*ota_get_state)(const fwhost_t *h, uint32_t *state);
     int       (*flash_fail)(fwhost_t *h, const char *label, uint32_t n_ops);
     void      (*boot_stats)(const fwhost_t *h, fwhost_boot_stats_t *out);
+    /** fwhost_power_off(): a full power loss (both images; NULL from a host without it). */
+    int       (*power_off)(fwhost_t *h);
 } agl_fw_api_t;
 
 /** @brief The one symbol each firmware library exports. */

@@ -87,6 +87,13 @@ const tw_plant_item agl_metric_items[] = {
     { "log_overflow", "1", "count", "truth or word log entries that did not fit (must be 0 for a valid verdict)" },
     { "decide_to_dac_ms", "ms", "final", "the box's decide-to-DAC latency, smallest measured (console callout line to the word's first DAC sample, voice idle)" },
     { "decide_to_dac_n", "1", "count", "words that latency was measured on (0: not measured, the skip test adds none)" },
+    /* v1.70 (USB-drive updater, D-089): the boot chain in front of the flight program and the full power loss. */
+    { "power_cuts", "1", "count", "full power losses of the box (fault.power_cut_at_ft)" },
+    { "updater_runs", "1", "count", "boots that went through the updater before the flight program (-1: this image has no updater)" },
+    { "updater_s", "s", "final", "total time spent in the updater (-1: no updater)" },
+    { "ota_confirms", "1", "count", "otadata confirm writes the flight program made (-1: no updater)" },
+    { "ota_state_end", "code", "final", "ota_0's otadata state at the end: 0 NEW, 1 PENDING_VERIFY, 2 VALID, 3 INVALID, 4 ABORTED, 254 no entry, 255 UNDEFINED (-1: no updater)" },
+    { "flog_boot_reason_wrong", "1", "count", "recorded BOOT events whose reset reason is not the reset that started that boot (-1: the recorder does not hold every boot)" },
 };
 const int agl_metric_count = (int)(sizeof agl_metric_items / sizeof agl_metric_items[0]);
 
@@ -148,6 +155,7 @@ static double late_tol(const tw_plant *pl, double r)
 typedef struct {
     int n_boot_ids;
     uint32_t boot_ids[AGL_MAX_BOOTS * 2];
+    int32_t  boot_reason[AGL_MAX_BOOTS * 2];  /**< FLOG_EV_BOOT a (the reset reason recorded), per boot_ids entry */
     int n_started;
     int started_ids[AGL_J_MAX_HEARD];
     int alerts;
@@ -210,6 +218,7 @@ static void read_flog(const tw_plant *pl, flog_sum_t *s)
                     seen |= s->boot_ids[i] == (uint32_t)b;
                 }
                 if (!seen && s->n_boot_ids < AGL_MAX_BOOTS * 2) {
+                    s->boot_reason[s->n_boot_ids] = a;    /* a = the reset reason the boot recorded */
                     s->boot_ids[s->n_boot_ids++] = (uint32_t)b;
                 }
             } else if (code == 2 && b == 1 && rung_of_clip(pl->k, a) >= 0) {
@@ -698,6 +707,40 @@ void agl_verdict(tw_plant *pl)
     SETM(pl, "touchdowns", pl->ac.touchdowns);
     SETM(pl, "td_sink_fpm", pl->ac.td_sink_fps * 60.0);
     SETM(pl, "garbage_pairs", (double)pl->wire.garb_pairs);
+    /* ---- v1.70: the boot chain and the power cuts ------------------------------------------------------------------- */
+    SETM(pl, "power_cuts", pl->power_cuts);
+    {
+        double runs = -1.0, upd_s = -1.0, confirms = -1.0, st_end = -1.0;
+        if (pl->host != NULL && pl->fw->has_updater != NULL && pl->fw->boot_stats != NULL &&
+            pl->fw->has_updater(pl->host)) {
+            fwhost_boot_stats_t bs;
+            memset(&bs, 0, sizeof bs);
+            pl->fw->boot_stats(pl->host, &bs);
+            runs     = (double)bs.updater_runs;
+            upd_s    = (double)bs.updater_us / 1e6;
+            confirms = (double)bs.confirms;
+            /* esp_ota_img_states_t 0..4 as they are; the two all-ones codes as small numbers a scenario can name. */
+            st_end = (bs.ota_state == FWHOST_OTA_NO_ENTRY) ? 254.0
+                   : (bs.ota_state == 0xFFFFFFFFu)         ? 255.0 : (double)bs.ota_state;
+        }
+        SETM(pl, "updater_runs", runs);
+        SETM(pl, "updater_s", upd_s);
+        SETM(pl, "ota_confirms", confirms);
+        SETM(pl, "ota_state_end", st_end);
+    }
+    {
+        /* Every boot's recorded reason against the reset that started it (on_reset: on v1.70 the reset that started
+         * the chain, which the boot record carries through the updater; esp_reset_reason() before v1.70). Checked
+         * only when the recorder holds exactly the boots the host made, so the two lists pair up in order. */
+        double wrong = -1.0;
+        if (fl.n_boot_ids == pl->n_boots && pl->n_boots > 0) {
+            wrong = 0.0;
+            for (int i = 0; i < pl->n_boots; ++i) {
+                wrong += (fl.boot_reason[i] != (int32_t)pl->boots[i].reason) ? 1.0 : 0.0;
+            }
+        }
+        SETM(pl, "flog_boot_reason_wrong", wrong);
+    }
     SETM(pl, "i2s_underruns", (double)cnt.i2s_underruns);
     SETM(pl, "log_overflow", pl->n_overflow + j->heard_overflow);
     pl->judged_at = pl->steps;

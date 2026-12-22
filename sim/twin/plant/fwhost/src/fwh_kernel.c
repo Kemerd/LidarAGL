@@ -956,6 +956,11 @@ static void maybe_enter_light_sleep(void)
     if (K.asleep) {
         return;
     }
+    /* A chip without power cannot sleep: the time is charged to the power loss. */
+    if (fwh_powered_off()) {
+        V.cur = veto_bucket("power:", "off, no program");
+        return;
+    }
     /* v1.70: the updater runs (src/fwh_ota.c); the flight program and its PM
      * configuration do not exist yet, so the time is charged to the updater. */
     if (fwh_boot_in_updater()) {

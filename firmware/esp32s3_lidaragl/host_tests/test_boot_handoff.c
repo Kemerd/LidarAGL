@@ -294,13 +294,119 @@ static void test_odd_orders(void)
     boot_handoff_seal(&rtc, ROM_POWER_ON, BOOT_HANDOFF_F_VIA_UPDATER, RST_POWERON);
     boot_handoff_next(&rtc, ROM_CPU0_SW, &next);
     ASSERT_TRUE(holds(&next, ROM_CPU0_SW, 0u, 0u), "VIA_UPDATER does not survive the next reset");
-    ASSERT_TRUE(BOOT_HANDOFF_STICKY_MASK == BOOT_HANDOFF_F_INSTALLED, "INSTALLED is the only sticky flag");
+    /* The sticky set is exactly the two marks that must outlive a crash (the
+     * one-write rule and the updater's own-fault mark); the per-boot hand-over
+     * flags are never in it.                                                  */
+    ASSERT_TRUE(BOOT_HANDOFF_STICKY_MASK == (BOOT_HANDOFF_F_INSTALLED | BOOT_HANDOFF_F_USB_ACTIVE) &&
+                (BOOT_HANDOFF_STICKY_MASK & (BOOT_HANDOFF_F_HANDOVER | BOOT_HANDOFF_F_VIA_UPDATER)) == 0u,
+                "INSTALLED and USB_ACTIVE are the sticky flags; HANDOVER and VIA_UPDATER are not");
+    /* The four flags are four different bits. */
+    ASSERT_TRUE((BOOT_HANDOFF_F_HANDOVER & BOOT_HANDOFF_F_VIA_UPDATER) == 0u &&
+                (BOOT_HANDOFF_F_HANDOVER & BOOT_HANDOFF_F_INSTALLED) == 0u &&
+                (BOOT_HANDOFF_F_HANDOVER & BOOT_HANDOFF_F_USB_ACTIVE) == 0u &&
+                (BOOT_HANDOFF_F_VIA_UPDATER & BOOT_HANDOFF_F_INSTALLED) == 0u &&
+                (BOOT_HANDOFF_F_VIA_UPDATER & BOOT_HANDOFF_F_USB_ACTIVE) == 0u &&
+                (BOOT_HANDOFF_F_INSTALLED & BOOT_HANDOFF_F_USB_ACTIVE) == 0u,
+                "the four flags are distinct bits");
 
     /* The hand-over never passes on a stale VIA_UPDATER or HANDOVER. */
     boot_handoff_seal(&rtc, ROM_POWER_ON, BOOT_HANDOFF_F_VIA_UPDATER | BOOT_HANDOFF_F_HANDOVER, 5u);
     boot_handoff_handover(&rtc, ROM_POWER_ON, RST_SW, false, &next);
     ASSERT_TRUE(holds(&next, ROM_POWER_ON, BOOT_HANDOFF_F_HANDOVER, RST_SW),
                 "hand-over keeps the reason, drops VIA_UPDATER, stores its own detail");
+}
+
+/* ===========================================================================
+ *  USB_ACTIVE: the updater's own crash is told apart from the flight program's
+ * ===========================================================================*/
+static void test_usb_active(void)
+{
+    printf("\n-- USB_ACTIVE: the updater's own panic or watchdog --\n");
+    boot_handoff_t rtc, next;
+
+    /* Power-on: the bootloader records it, the updater starts its USB host and
+     * marks that in the record, keeping the bootloader's reason.             */
+    boot_handoff_seal(&rtc, ROM_POWER_ON, 0u, 0u);
+    boot_handoff_update_flags(&rtc, ROM_POWER_ON, RST_POWERON, BOOT_HANDOFF_F_USB_ACTIVE, 0u, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, BOOT_HANDOFF_F_USB_ACTIVE, RST_POWERON),
+                "the updater marks USB_ACTIVE, keeping the power-on reason");
+    rtc = next;
+
+    /* The updater panics (esp_restart_noos: a software reset of the core) or a
+     * watchdog fires while the host runs: the mark lives through both, so the
+     * next updater run knows the crash was its own.                           */
+    {
+        const struct { uint8_t rom; const char *name; } r[] = {
+            { ROM_CORE_SW, "panic restart" }, { ROM_MWDT0, "main watchdog" }, { ROM_SYS_BROWN, "system brownout" },
+        };
+        for (size_t i = 0; i < 3; ++i) {
+            boot_handoff_t c = rtc;
+            boot_handoff_next(&c, r[i].rom, &next);
+            snprintf(g_msg, sizeof g_msg, "USB_ACTIVE survives a %s, which records itself", r[i].name);
+            ASSERT_TRUE(holds(&next, r[i].rom, BOOT_HANDOFF_F_USB_ACTIVE, 0u), g_msg);
+        }
+    }
+    boot_handoff_next(&rtc, ROM_CORE_SW, &next);
+    rtc = next;
+
+    /* The next updater run hands over: the host is down, so the mark goes. */
+    boot_handoff_handover(&rtc, ROM_CORE_SW, RST_PANIC, false, &next);
+    ASSERT_TRUE(holds(&next, ROM_CORE_SW, BOOT_HANDOFF_F_HANDOVER, RST_PANIC),
+                "the hand-over clears USB_ACTIVE and sets HANDOVER");
+
+    /* With INSTALLED also set, the hand-over keeps INSTALLED and drops only
+     * USB_ACTIVE.                                                             */
+    boot_handoff_seal(&rtc, ROM_POWER_ON, BOOT_HANDOFF_F_USB_ACTIVE | BOOT_HANDOFF_F_INSTALLED, RST_POWERON);
+    boot_handoff_handover(&rtc, ROM_POWER_ON, RST_POWERON, false, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, BOOT_HANDOFF_F_HANDOVER | BOOT_HANDOFF_F_INSTALLED, RST_POWERON),
+                "hand-over with INSTALLED and USB_ACTIVE: INSTALLED stays, USB_ACTIVE goes");
+
+    /* A chip power-on forgets it, like INSTALLED. */
+    boot_handoff_seal(&rtc, ROM_CORE_SW, BOOT_HANDOFF_F_USB_ACTIVE, 0u);
+    boot_handoff_next(&rtc, ROM_POWER_ON, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, 0u, 0u), "a power-on clears USB_ACTIVE");
+
+    /* update_flags: clear first, then set; a bit named in both ends up set. */
+    boot_handoff_seal(&rtc, ROM_POWER_ON, BOOT_HANDOFF_F_USB_ACTIVE, 9u);
+    boot_handoff_update_flags(&rtc, ROM_MWDT0, 9u, 0u, BOOT_HANDOFF_F_USB_ACTIVE, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, 0u, 9u), "update_flags clears USB_ACTIVE, keeps reason and detail");
+    boot_handoff_update_flags(&rtc, ROM_MWDT0, 9u, BOOT_HANDOFF_F_USB_ACTIVE, BOOT_HANDOFF_F_USB_ACTIVE, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, BOOT_HANDOFF_F_USB_ACTIVE, 9u),
+                "a bit named in both set and clear ends up set");
+
+    /* update_flags never carries a stale HANDOVER or VIA_UPDATER from the
+     * record: only a set that names them asks for them.                       */
+    boot_handoff_seal(&rtc, ROM_POWER_ON, BOOT_HANDOFF_F_HANDOVER | BOOT_HANDOFF_F_VIA_UPDATER, 1u);
+    boot_handoff_update_flags(&rtc, ROM_POWER_ON, 1u, BOOT_HANDOFF_F_USB_ACTIVE, 0u, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, BOOT_HANDOFF_F_USB_ACTIVE, 1u),
+                "update_flags drops HANDOVER and VIA_UPDATER found in the record");
+
+    /* No valid record: the updater's own ROM reading and only the bits it sets. */
+    memset(&rtc, 0xA5, sizeof rtc);
+    boot_handoff_update_flags(&rtc, ROM_MWDT0, RST_TASK_WDT, BOOT_HANDOFF_F_USB_ACTIVE, 0u, &next);
+    ASSERT_TRUE(holds(&next, ROM_MWDT0, BOOT_HANDOFF_F_USB_ACTIVE, RST_TASK_WDT),
+                "update_flags on a garbage record starts from the updater's own reading");
+    boot_handoff_update_flags(NULL, ROM_POWER_ON, RST_POWERON, 0u, 0u, &next);
+    ASSERT_TRUE(holds(&next, ROM_POWER_ON, 0u, RST_POWERON), "update_flags on a NULL record works too");
+    boot_handoff_update_flags(&rtc, ROM_POWER_ON, 0u, 0u, 0u, NULL);   /* NULL output: ignored */
+
+    /* The pure step itself keeps the mark across a software reset after the
+     * updater's crash (no HANDOVER, so the record describes the reset). When
+     * the bootloader then starts anything but the updater, its own
+     * forget_updater_usb_mark() (bootloader_start.c, ESP-only) reseals the
+     * record without the bit; that reseal is the plain seal checked here.     */
+    boot_handoff_seal(&rtc, ROM_CORE_SW, BOOT_HANDOFF_F_USB_ACTIVE | BOOT_HANDOFF_F_INSTALLED, 0u);
+    boot_handoff_next(&rtc, ROM_CPU0_SW, &next);
+    ASSERT_TRUE(holds(&next, ROM_CPU0_SW, BOOT_HANDOFF_F_USB_ACTIVE | BOOT_HANDOFF_F_INSTALLED, 0u),
+                "boot_handoff_next keeps USB_ACTIVE across a software reset (the bootloader drops it later)");
+    {
+        boot_handoff_t c = next;
+        uint8_t f = boot_handoff_flags(c.value);
+        boot_handoff_seal(&c, boot_handoff_rom_reason(c.value), (uint8_t)(f & (uint8_t)~BOOT_HANDOFF_F_USB_ACTIVE),
+                          c.detail);
+        ASSERT_TRUE(holds(&c, ROM_CPU0_SW, BOOT_HANDOFF_F_INSTALLED, 0u),
+                    "resealing without USB_ACTIVE keeps the reason, the detail and INSTALLED");
+    }
 }
 
 int main(void)
@@ -310,6 +416,7 @@ int main(void)
     test_power_on_chain();
     test_one_write_per_power_up();
     test_odd_orders();
+    test_usb_active();
     TEST_SUMMARY();
     return TEST_EXIT_CODE();
 }

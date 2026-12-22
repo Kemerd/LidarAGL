@@ -13,6 +13,7 @@ set(FWT_CASES
     "T1f:determinism"
     "T1g:frame_error"
     "T1i:blind_approach"
+    "T1j:boot_chain"
     "T1h1000:rate_1000fpm"
     "T1h1000f:rate_1000fpm_flare"
     "T1h2000:rate_2000fpm"

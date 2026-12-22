@@ -143,6 +143,28 @@ fwhost_t *fwhost_create(const fwhost_world_t *world);
 /** @brief  Apply power: power-on reset and boot. 0 on success. */
 int fwhost_power_on(fwhost_t *h);
 
+/** This host has fwhost_power_off() (v1.70 twin: a full power loss in flight). */
+#define FWHOST_HAS_POWER_OFF 1
+
+/**
+ * @brief  Take power away now: a full power loss, not a reset.
+ *
+ * @details Everything in RAM and every peripheral stops, the updater (if one
+ *          is running) is cut off, and the RTC domain loses its contents (the
+ *          reset-hint register and RTC memory are refilled at the next power-on,
+ *          as a chip that lost power finds them). Flash (NVS, the recorder,
+ *          otadata) keeps what it holds. Virtual time goes on through
+ *          fwhost_run_until() with nothing running: no console line, no I2S
+ *          buffer, no UART byte taken, no light sleep. fwhost_power_on() applies
+ *          power again (ROM reason chip power-on, the reset the world's on_reset
+ *          sees). A second power_off while off does nothing.
+ * @return 0; -1 for a bad handle.
+ */
+int fwhost_power_off(fwhost_t *h);
+
+/** @brief  true while the chip has no power (between power_off and power_on). */
+bool fwhost_powered_off(const fwhost_t *h);
+
 /** @brief  Run until absolute virtual time @p t_us (inclusive of events at it). */
 int fwhost_run_until(fwhost_t *h, uint64_t t_us);
 

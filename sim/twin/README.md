@@ -70,10 +70,12 @@ python -I sim/twin/agl/tools/compare_catalogue.py --new <run dir>/results.json -
 
 ## The sortie (v1.65 as flown against v1.66)
 
-`plant.cmake` stages the firmware at git tag `pre-nihil` (v1.65, the old layout: `main/` and `assets/` at the root)
-together with this tree's firmware host into `<build>/agl_v165_tree` by `git archive`, builds it there as a separate
-CMake project and wraps it as `agl_fw_v165_sleep0.dll`; `fw.image = 1` loads it. No source file is edited: the staged
-files are the tag's blobs. The sortie flies both builds over the same flight:
+`plant.cmake` stages the firmware at git tag `pre-nihil` (v1.65, the old layout: `main/`, `assets/` and
+`partitions.csv` at the root) into `<build>/agl_v165_tree` by `git archive`, builds this tree's firmware host on it as a
+separate CMake project (`-DFWH_FW_DIR`) and wraps it as `agl_fw_v165_sleep0.dll`; `fw.image = 1` loads it. No source
+file is edited: the staged files are the tag's blobs. The host reads the staged `partitions.csv`, so v1.65 runs on its
+own single-app table with no updater in front of it, while this tree's builds run on the v1.70 table (updater in
+`factory`, flight program in `ota_0`, `otadata`). The sortie flies both builds over the same flight:
 
 ```
 python -I sim/twin/agl/tools/make_sortie.py
@@ -164,6 +166,36 @@ Unsourced numbers, flown at three values each. Every one is an open bench item:
 | `geo.bank_deg`, `geo.turn_end_ft`, `geo.roll_dps` | 15 / 25 / 35 deg, 300 / 500 / 700 ft, 5 / 10 / 15 deg/s | how the owner flies the turn to final | every 3-D flight |
 | `geo.turb_deg`, `geo.turb_tau_s`, `geo.gust_ft`, `geo.gust_tau_s` | 0 / 1.5 / 3 deg, 0.5 / 1 / 2 s, 0 / 1.5 / 3 ft, 1 / 2 / 4 s | turbulence on the owner's approaches (flight data: an IMU log) | every 3-D flight |
 | `audio.recover_ms` | 1 / 20 / 100 ms | the PCM5102A's power-up sequence after a clock fault ([REF-005] p33 says it runs, not how long) | `audio.fault_kind 1` |
+
+## v1.70: the USB-drive updater in front of the flight program (D-089)
+
+This tree's firmware runs from `ota_0` behind the updater in `factory` (`firmware/esp32s3_lidaragl_updater/DESIGN.md`).
+The firmware host models the bootloader, the updater (its own decision code) and the OTA calls the flight program
+makes (`plant/fwhost/README.md`, "The partition table and the boot chain"); v1.65 as flown keeps its single-app table
+and has none of it.
+
+**Time from a reset to the program.** The host's pre-`app_main` boot (ROM, bootloader, startup) costs zero time on
+every image (fwhost README, deviation 4): a reset starts `app_main` at once and the firmware's own startup takes it to
+its "running" line (1.82 s in the default build at seeds 1-2). On v1.70 a chip power-on adds the updater's time before
+that, `fw.updater_poweron_s` (agl_common.txt, nominal 1.1 s from DESIGN.md: the USB attach window of USB 2.0 7.1.7.3
+plus 100 ms). Not in it, and an open bench item: the updater's own image load and startup and the second bootloader
+pass. A reset that is not a power-on, of a confirmed image, goes straight to `ota_0` and costs nothing more.
+
+**Which supply events are which on the ESP32-S3.** The `brownout_*` scenarios and `vib.brownout_hz` are the brown-out
+DETECTOR's reset: with `CONFIG_ESP_BROWNOUT_USE_INTR=y` (flown configuration) its interrupt sets the BROWNOUT hint and
+calls `esp_rom_software_reset_system()` (`esp_hw_support/power_supply/brownout.c`): ROM reason 0x03, ESP_RST_BROWNOUT,
+RTC memory kept. Not a power-on, so on v1.70 no updater runs and nothing is added. A dip that takes the chip below its
+power-on reset, or a full loss, gives ROM reason 0x01 (CHIP_POWER_ON, the same code as CHIP_BROWN_OUT on this chip),
+ESP_RST_POWERON, and the updater runs first. `power_at_100` is a power-on too. The `power_cut_*` scenarios
+(`fault.power_cut_at_ft`, `fault.power_cut_s`: the box and the sensor lose power, the host runs on with nothing in it,
+then a power-on) are that case, each flown three ways: v1.70 as configured, v1.70 with `updater.poweron_s 0`
+(`_noupd`: the same firmware without the look for a drive, so the difference is the updater alone) and v1.65 as flown
+(`_v165`, no updater; its other faults, the dropped low rungs of the twin findings, show up there too).
+
+Other keys: `ota.state` (ota_0's otadata state at the first power-up: a fresh install is 0, NEW),
+`fault.otadata_fail_ops` (the flight program's next N otadata writes fail). Metrics: `power_cuts`, `updater_runs`,
+`updater_s`, `ota_confirms`, `ota_state_end`, `flog_boot_reason_wrong` (the recorder's BOOT reason against the reset
+that started each boot).
 
 ## The 3-D flight (card SIM2)
 

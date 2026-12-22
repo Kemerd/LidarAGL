@@ -17,9 +17,11 @@
  *              and in odd chunks; every error code; truncation at every byte of a
  *              small image and at every section of the real one; trailing bytes;
  *              flipped-bit copies of the real image;
- *            - the log folder name;
+ *            - the log folder name, and the newest recorder session that goes
+ *              into it (upd_session_scan_*, wrap-safe like flightlog.c);
  *            - every row of DESIGN.md's boot-mode rules (upd_boot_mode and
- *              upd_handoff_action), and rule 3 for every reset and state;
+ *              upd_handoff_action), rule 3 for every reset and state, and the
+ *              updater's own crash (UPD_RESET_UPDATER_FAULT: no second look);
  *            - every gate of upd_decide_firmware, in order, plus an exhaustive
  *              sweep of its inputs against the rules of DESIGN.md.
  *
@@ -1200,7 +1202,9 @@ static void test_folder_names(void)
 /* ===========================================================================
  *  6a. The boot mode and the hand-over (DESIGN.md "What the updater does")
  * ===========================================================================*/
-#define N_RESETS 6   /* UPD_RESET_POWER_ON .. UPD_RESET_OTHER */
+/* Every reset kind upd_logic.h defines, UPD_RESET_POWER_ON .. UPD_RESET_UPDATER_FAULT
+ * (the last one: a panic or watchdog of the updater itself while its USB host ran). */
+#define N_RESETS ((int)UPD_RESET_UPDATER_FAULT + 1)
 #define N_STATES 7   /* UPD_SLOT_NO_ENTRY .. UPD_SLOT_UNDEFINED */
 
 static void test_boot_mode_rows(void)
@@ -1334,6 +1338,119 @@ static void test_boot_mode_rule3(void)
         ok = ok && t != NULL && strcmp(t, "?") != 0;
     }
     ASSERT_TRUE(ok, "every boot mode, reset kind and hand-over has its own text");
+}
+
+/**
+ * @brief The updater's own crash (UPD_RESET_UPDATER_FAULT).
+ *
+ * DESIGN.md does not name this reset; upd_logic.h does: a panic or watchdog
+ * while the updater itself had the USB host running (boot record flag
+ * BOOT_HANDOFF_F_USB_ACTIVE). Looking for the drive again could crash again,
+ * so it must hand over at once. Rule 3 still decides everything else: a
+ * verifying ota_0 is never left, and only a missing flight program waits.
+ */
+static void test_boot_mode_updater_fault(void)
+{
+    printf("\n-- boot mode: the updater's own panic or watchdog --\n");
+    bool now = true;
+    /* Every state that has an otadata entry: hand over at once, never the
+     * 10 s look a flight-program crash gets (that look is what crashed).     */
+    for (int st = UPD_SLOT_NEW; st <= UPD_SLOT_UNDEFINED; ++st) {
+        if (upd_boot_mode(UPD_RESET_UPDATER_FAULT, (upd_slot_state_t)st, true) != UPD_MODE_HANDOFF_NOW) {
+            now = false;
+            printf("        state %s -> %s\n", upd_slot_state_text((upd_slot_state_t)st),
+                   upd_mode_text(upd_boot_mode(UPD_RESET_UPDATER_FAULT, (upd_slot_state_t)st, true)));
+        }
+    }
+    ASSERT_TRUE(now, "updater fault, otadata entry, ota_0 verifies: hand over at once (no second look)");
+    /* No entry yet: the first-install row still applies (select, restart). */
+    ASSERT_TRUE(upd_boot_mode(UPD_RESET_UPDATER_FAULT, UPD_SLOT_NO_ENTRY, true) == UPD_MODE_FIRST_INSTALL,
+                "updater fault, no otadata entry, ota_0 verifies: FIRST_INSTALL");
+    /* Nothing to hand over to: the one case that may stay. */
+    bool waits = true;
+    for (int st = 0; st < N_STATES; ++st) {
+        waits = waits && upd_boot_mode(UPD_RESET_UPDATER_FAULT, (upd_slot_state_t)st, false) ==
+                         UPD_MODE_NO_FLIGHT_PROGRAM;
+    }
+    ASSERT_TRUE(waits, "updater fault and ota_0 does not verify: wait for a drive (every state)");
+    /* Its words for the console are its own, not the "?" of an unknown value. */
+    const char *t = upd_reset_kind_text(UPD_RESET_UPDATER_FAULT);
+    ASSERT_TRUE(t != NULL && strcmp(t, "?") != 0 && strcmp(t, upd_reset_kind_text(UPD_RESET_PANIC)) != 0,
+                "the updater's own fault has its own text, distinct from a flight-program panic");
+}
+
+/* ===========================================================================
+ *  6b. The recorder's newest session (the number in the log folder's name)
+ * ===========================================================================*/
+
+/* The flight recorder's sector magic, from the flight program's own codec. The
+ * updater repeats it as UPD_FLOG_MAGIC so it needs none of the flight headers;
+ * the two must be one number, or the folder name says session 0 for ever.   */
+#include "flightlog_codec.h"
+_Static_assert(UPD_FLOG_MAGIC == FLOG_MAGIC, "UPD_FLOG_MAGIC must equal flightlog_codec.h FLOG_MAGIC");
+
+static void test_session_scan(void)
+{
+    printf("\n-- newest recorder session (upd_session_scan_*) --\n");
+    upd_session_scan_t s;
+
+    /* Nothing folded in: no recorder data, session 0. */
+    upd_session_scan_init(&s);
+    ASSERT_TRUE(upd_session_scan_result(&s) == 0u, "no header: session 0");
+
+    /* Erased sectors (0xFFFFFFFF) and foreign magics carry no session. */
+    upd_session_scan_add(&s, 0xFFFFFFFFu, 77u);
+    upd_session_scan_add(&s, 0x31474C47u, 88u);       /* "GLG1": one bit off   */
+    upd_session_scan_add(&s, 0u, 99u);
+    ASSERT_TRUE(upd_session_scan_result(&s) == 0u, "erased, zero and foreign magics are ignored");
+
+    /* Real headers: the highest boot id, whatever order the ring holds them in. */
+    {
+        const uint32_t ids[] = { 41u, 42u, 40u, 42u, 39u };
+        upd_session_scan_init(&s);
+        for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i) {
+            upd_session_scan_add(&s, FLOG_MAGIC, ids[i]);
+        }
+        ASSERT_TRUE(upd_session_scan_result(&s) == 42u, "the newest of 41, 42, 40, 42, 39 is 42");
+    }
+
+    /* Wrap-safe, as flightlog.c compares ((int32_t)(a - b) > 0): 3 is newer
+     * than 0xFFFFFFFE after the counter wrapped, in either feeding order.     */
+    upd_session_scan_init(&s);
+    upd_session_scan_add(&s, FLOG_MAGIC, 0xFFFFFFFEu);
+    upd_session_scan_add(&s, FLOG_MAGIC, 3u);
+    bool fwd = upd_session_scan_result(&s) == 3u;
+    upd_session_scan_init(&s);
+    upd_session_scan_add(&s, FLOG_MAGIC, 3u);
+    upd_session_scan_add(&s, FLOG_MAGIC, 0xFFFFFFFEu);
+    bool rev = upd_session_scan_result(&s) == 3u;
+    ASSERT_TRUE(fwd && rev, "after the 32-bit wrap, session 3 is newer than 0xFFFFFFFE");
+
+    /* A first header is taken whatever its value, even one "older" than 0. */
+    upd_session_scan_init(&s);
+    upd_session_scan_add(&s, FLOG_MAGIC, 0x80000001u);
+    ASSERT_TRUE(upd_session_scan_result(&s) == 0x80000001u, "the first real header is taken as it is");
+
+    /* Foreign headers between real ones change nothing. */
+    upd_session_scan_init(&s);
+    upd_session_scan_add(&s, FLOG_MAGIC, 7u);
+    upd_session_scan_add(&s, 0xFFFFFFFFu, 1000u);
+    ASSERT_TRUE(upd_session_scan_result(&s) == 7u, "an erased sector after a real one changes nothing");
+
+    /* NULL never crashes and reads as "no data". */
+    upd_session_scan_init(NULL);
+    upd_session_scan_add(NULL, FLOG_MAGIC, 5u);
+    ASSERT_TRUE(upd_session_scan_result(NULL) == 0u, "NULL scan state: session 0, no crash");
+
+    /* The number lands in the folder name exactly. */
+    {
+        const uint8_t mac[6] = { 0, 0, 0, 0x12, 0x34, 0x56 };
+        char name[UPD_LOG_DIR_MAX];
+        upd_session_scan_init(&s);
+        upd_session_scan_add(&s, FLOG_MAGIC, 1234u);
+        bool ok = upd_log_folder_name(mac, upd_session_scan_result(&s), 1, name, sizeof name);
+        ASSERT_TRUE(ok && strcmp(name, "123456_S01234") == 0, "session 1234 names folder 123456_S01234");
+    }
 }
 
 /* ===========================================================================
@@ -1663,6 +1780,8 @@ int main(void)
     test_folder_names();
     test_boot_mode_rows();
     test_boot_mode_rule3();
+    test_boot_mode_updater_fault();
+    test_session_scan();
     test_decide_gates();
     test_decide_sweep();
     test_texts();

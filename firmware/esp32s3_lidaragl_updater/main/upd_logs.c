@@ -95,8 +95,15 @@ static bool make_log_dir(upd_logs_result_t *out)
 {
     char top[UPD_PATH_MAX];
     char logs[UPD_PATH_MAX];
-    (void)snprintf(top, sizeof top, "%s/%s", UPD_MOUNT_POINT, UPD_DIR_NAME);
-    (void)snprintf(logs, sizeof logs, "%s/%s", top, UPD_LOGS_DIR_NAME);
+    /* Both names are short constants; a cut name would still be refused
+     * here rather than create a folder with the wrong name.                  */
+    const int wt = snprintf(top, sizeof top, "%s/%s", UPD_MOUNT_POINT, UPD_DIR_NAME);
+    const int wl = snprintf(logs, sizeof logs, "%s/%s/%s", UPD_MOUNT_POINT, UPD_DIR_NAME,
+                            UPD_LOGS_DIR_NAME);
+    if (wt <= 0 || (size_t)wt >= sizeof top || wl <= 0 || (size_t)wl >= sizeof logs) {
+        set_error(out, "log path too long", 0);
+        return false;
+    }
     if (!ensure_dir(top) || !ensure_dir(logs)) {
         set_error(out, "cannot create " UPD_DIR_NAME "/" UPD_LOGS_DIR_NAME, errno);
         return false;

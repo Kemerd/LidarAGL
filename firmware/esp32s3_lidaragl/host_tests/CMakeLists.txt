@@ -1,12 +1,13 @@
 # =============================================================================
 #  LidarAGL — host unit-test build, CMake flavour (NO hardware required)
 # -----------------------------------------------------------------------------
-#  The CMake twin of the Makefile in this folder: the SAME ten executables.
+#  The CMake twin of the Makefile in this folder: the SAME eleven executables.
 #  Eight are built from their test main plus the SAME list of pure firmware
 #  modules, compiled with UNIT_TEST defined so config.h / boot_buffer.c fence
 #  out their hardware-only regions. Two test the USB-drive updater's pure parts
 #  (../../esp32s3_lidaragl_updater: main/upd_logic.c and shared/boot_handoff.h)
-#  and are built from those alone. Every suite is registered with CTest, so a failed
+#  and are built from those alone; one tests the flight program's
+#  self-confirmation (../main/boot_confirm.c, pure part) against that record. Every suite is registered with CTest, so a failed
 #  assertion (the suite's non-zero exit code) fails the run.
 #
 #  The firmware sources in ../main are compiled UNCHANGED. Nothing in this file
@@ -157,3 +158,13 @@ add_test(NAME run_updater_logic COMMAND run_updater_logic)
 add_executable(run_boot_handoff "${CMAKE_CURRENT_SOURCE_DIR}/test_boot_handoff.c")
 target_include_directories(run_boot_handoff PRIVATE "${UPD_DIR}/shared")
 add_test(NAME run_boot_handoff COMMAND run_boot_handoff)
+
+#  The flight program's side of the contract (DESIGN.md, "What the flight
+#  program does"): the pure bc_* decision of ../main/boot_confirm.c, built
+#  with UNIT_TEST like the PURE set. It reads the boot record through
+#  shared/boot_handoff.h, so that folder joins the include path.
+add_executable(run_boot_confirm
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_boot_confirm.c"
+    "${FW_MAIN}/boot_confirm.c")
+target_include_directories(run_boot_confirm PRIVATE "${UPD_DIR}/shared")
+add_test(NAME run_boot_confirm COMMAND run_boot_confirm)

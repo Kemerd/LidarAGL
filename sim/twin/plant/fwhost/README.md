@@ -126,6 +126,57 @@ The brown-out kind models the brown-out ISR path, which prints the IDF
 "Brownout detector was triggered" text and performs a software reset. A supply
 that collapses fully is a POWERON.
 
+**Power loss** (`fwhost_power_off`, v1.70 twin). A full loss of power, unlike a
+reset: RAM and every peripheral stop (the same teardown a reset does), an
+updater run is cut off, the reset-hint register reads as no hint afterwards and
+RTC memory is refilled at the next power-on. Flash keeps NVS, the recorder and
+otadata. Virtual time goes on with nothing running and the idle time is charged
+to the sleep-veto bucket `power: off, no program`. `fwhost_power_on` ends it
+with a POWERON reset. `fwhost_inject_reset` is refused while off.
+
+## The partition table and the boot chain (v1.70)
+
+The partition table is the firmware's own `partitions.csv`, turned into a C
+table at configure time (`cmake/partitions.cmake`); `-DFWH_FW_DIR=<tree>` points
+the host at another firmware tree (the plant builds v1.65 as flown this way, on
+its own single-app table). Every DATA partition but `nvs` is backed by bytes
+with NOR semantics (`flightlog`, `otadata`, `phy_init`).
+
+When the table has an `otadata` partition (v1.70: updater in `factory`, flight
+program in `ota_0`), `src/fwh_ota.c` models what stands in front of the flight
+program, from the ESP-IDF 6.0.1 sources and the updater's shipped code:
+
+- the three OTA calls the flight program makes (`esp_ota_get_running_partition`,
+  `esp_ota_get_state_partition`, `esp_ota_mark_app_valid_cancel_rollback`), on
+  the otadata bytes, after `app_update/esp_ota_ops.c` and
+  `bootloader_support/src/bootloader_common_loader.c` (entry CRC, active entry);
+- the bootloader on every reset (`firmware/esp32s3_lidaragl_updater/DESIGN.md`
+  "Who boots"): a chip power-on starts the updater without touching otadata;
+  any other reset takes `bootloader_utility_get_selected_boot_partition()`'s
+  choice with rollback (PENDING_VERIFY becomes ABORTED, both entries invalid
+  goes to `factory`, NEW becomes PENDING_VERIFY); the boot record of
+  `shared/boot_handoff.h` is rewritten with its own `boot_handoff_next()`;
+- the updater with no drive, by its own decision code (`main/upd_logic.c`
+  `upd_boot_mode`, `upd_handoff_action`, built unedited into the host): it runs
+  for the time set by `fwhost_set_boot_chain()` (defaults from DESIGN.md: 1.1 s
+  after a power-on, 0 for a re-select, 10 s more after a panic or watchdog),
+  selects `ota_0` again when it is not VALID (`esp_rewrite_ota_data`), writes the
+  handover record and restarts.
+
+ROM reasons per reset kind: power-on 0x01; brown-out 0x03 (`brownout.c` calls
+`esp_rom_software_reset_system()`); software restart, panic and task watchdog
+0x0C (`esp_restart_noos()` resets the CPUs). The world's `on_reset` reports the
+reset that started the chain; the flight program starts at the updater's
+hand-over and sees ESP_RST_SW, with the original reason in the boot record.
+`fwhost_ota_set_state()` puts ota_0 in any otadata state before power-on (a new
+host starts VALID, a unit in the field); `fwhost_flash_fail()` makes the
+firmware's next N program/erase calls on a partition fail with
+ESP_ERR_FLASH_OP_FAIL. T1.j proves the chain (field unit, fresh install, a
+brown-out and a panic before the confirm, failed writes, a restart the program
+asks for, a power loss). Not modelled: the updater's own image load and startup
+and the second bootloader pass (zero time, like every pre-`app_main` boot), any
+drive attached, the updater's USB host.
+
 ## Test world (`tests/fwt.c`) and its sources
 
 | Number | Value | Source |

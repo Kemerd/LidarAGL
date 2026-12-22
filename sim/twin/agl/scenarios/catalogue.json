@@ -7921,6 +7921,1810 @@
       ]
     },
     {
+      "id": "power_cut_250_1s",
+      "family": "power",
+      "title": "Full power loss at 250 ft on final, back after 1 s",
+      "description": "The box and the sensor lose power at 250 ft on the 2000 ft/min final (a supply connector or breaker, not the brown-out detector), after the \"three hundred\" has ended on every seed (a cut inside a word truncates it, which the listener rightly calls an unidentified sound), and get it back 1 s later: a chip power-on. On v1.70 the USB-drive updater runs first (fw.updater_poweron_s); v1.65 has none. The box must come back armed, call what it crosses once running, and record the power-on in both boots. ready_after_reset_max_s, rungs_owed and first_callout_after_reset_s give the cost against the v1.65 run of the same flight. Default build, light sleep off (D-070).",
+      "params": "agl.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "power-cut",
+        "updater",
+        "sleep-off"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "fault.power_cut_at_ft": 250,
+          "fault.power_cut_s": 1.0,
+          "recorder.dump": 1
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one landing"
+        },
+        {
+          "metric": "power_cuts",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one full power loss"
+        },
+        {
+          "metric": "boots",
+          "op": "==",
+          "limit": 2,
+          "kind": "derived",
+          "source": "power-up and the power-on after the cut"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 the power-on that ran the updater, carried by the boot record (boot_handoff.h)"
+        },
+        {
+          "metric": "updater_runs",
+          "op": "==",
+          "limit": 2,
+          "kind": "requirement",
+          "source": "DESIGN.md \"Who boots\": every chip power-on starts the updater (the first power-up and the cut)"
+        },
+        {
+          "metric": "ota_state_end",
+          "op": "==",
+          "limit": 2,
+          "kind": "requirement",
+          "source": "DESIGN.md \"What the flight program does\": a confirmed image stays VALID and writes nothing"
+        },
+        {
+          "metric": "ota_confirms",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "DESIGN.md: an already confirmed program writes nothing"
+        }
+      ]
+    },
+    {
+      "id": "power_cut_250_1s_noupd",
+      "family": "power",
+      "title": "Full power loss at 250 ft on final, back after 1 s (updater time 0)",
+      "description": "The box and the sensor lose power at 250 ft on the 2000 ft/min final (a supply connector or breaker, not the brown-out detector), after the \"three hundred\" has ended on every seed (a cut inside a word truncates it, which the listener rightly calls an unidentified sound), and get it back 1 s later: a chip power-on. On v1.70 the USB-drive updater runs first (fw.updater_poweron_s); v1.65 has none. The box must come back armed, call what it crosses once running, and record the power-on in both boots. ready_after_reset_max_s, rungs_owed and first_callout_after_reset_s give the cost against the v1.65 run of the same flight. This tree's default build with the updater's power-on time set to 0 (updater.poweron_s): the same firmware and flight without the look for a drive, so the difference to the default run is the updater's cost alone.",
+      "params": "agl.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "power-cut",
+        "updater",
+        "sleep-off",
+        "updater-time-0"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "fault.power_cut_at_ft": 250,
+          "fault.power_cut_s": 1.0,
+          "recorder.dump": 1,
+          "updater.poweron_s": 0
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one landing"
+        },
+        {
+          "metric": "power_cuts",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one full power loss"
+        },
+        {
+          "metric": "boots",
+          "op": "==",
+          "limit": 2,
+          "kind": "derived",
+          "source": "power-up and the power-on after the cut"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 the power-on that ran the updater, carried by the boot record (boot_handoff.h)"
+        }
+      ]
+    },
+    {
+      "id": "power_cut_250_1s_v165",
+      "family": "power",
+      "title": "Full power loss at 250 ft on final, back after 1 s (v1.65 as flown)",
+      "description": "The box and the sensor lose power at 250 ft on the 2000 ft/min final (a supply connector or breaker, not the brown-out detector), after the \"three hundred\" has ended on every seed (a cut inside a word truncates it, which the listener rightly calls an unidentified sound), and get it back 1 s later: a chip power-on. On v1.70 the USB-drive updater runs first (fw.updater_poweron_s); v1.65 has none. The box must come back armed, call what it crosses once running, and record the power-on in both boots. ready_after_reset_max_s, rungs_owed and first_callout_after_reset_s give the cost against the v1.65 run of the same flight. v1.65 as flown (tag pre-nihil, light sleep off): no updater in front of it, for comparison.",
+      "params": "agl_v165.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "power-cut",
+        "updater",
+        "sleep-off",
+        "v1.65"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "fault.power_cut_at_ft": 250,
+          "fault.power_cut_s": 1.0,
+          "recorder.dump": 1
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one landing"
+        },
+        {
+          "metric": "power_cuts",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one full power loss"
+        },
+        {
+          "metric": "boots",
+          "op": "==",
+          "limit": 2,
+          "kind": "derived",
+          "source": "power-up and the power-on after the cut"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 the power-on that ran the updater, carried by the boot record (boot_handoff.h)"
+        }
+      ]
+    },
+    {
+      "id": "power_cut_150_0s2",
+      "family": "power",
+      "title": "Power bounce at 150 ft on final (0.2 s off)",
+      "description": "A 0.2 s loss of power at 150 ft on the 2000 ft/min final (a connector bounce deep enough to reach the chip's power-on reset): the box is back at about 143 ft and, on v1.70, starts the flight program only after the updater's look for a drive. Flown on v1.70 and v1.65 to measure which low rungs that time costs. Default build, light sleep off (D-070).",
+      "params": "agl.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "power-cut",
+        "updater",
+        "sleep-off"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "fault.power_cut_at_ft": 150,
+          "fault.power_cut_s": 0.2,
+          "recorder.dump": 1
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one landing"
+        },
+        {
+          "metric": "power_cuts",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one full power loss"
+        },
+        {
+          "metric": "boots",
+          "op": "==",
+          "limit": 2,
+          "kind": "derived",
+          "source": "power-up and the power-on after the cut"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 the power-on that ran the updater, carried by the boot record (boot_handoff.h)"
+        },
+        {
+          "metric": "updater_runs",
+          "op": "==",
+          "limit": 2,
+          "kind": "requirement",
+          "source": "DESIGN.md \"Who boots\": every chip power-on starts the updater (the first power-up and the cut)"
+        },
+        {
+          "metric": "ota_state_end",
+          "op": "==",
+          "limit": 2,
+          "kind": "requirement",
+          "source": "DESIGN.md \"What the flight program does\": a confirmed image stays VALID and writes nothing"
+        },
+        {
+          "metric": "ota_confirms",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "DESIGN.md: an already confirmed program writes nothing"
+        }
+      ]
+    },
+    {
+      "id": "power_cut_150_0s2_noupd",
+      "family": "power",
+      "title": "Power bounce at 150 ft on final (0.2 s off) (updater time 0)",
+      "description": "A 0.2 s loss of power at 150 ft on the 2000 ft/min final (a connector bounce deep enough to reach the chip's power-on reset): the box is back at about 143 ft and, on v1.70, starts the flight program only after the updater's look for a drive. Flown on v1.70 and v1.65 to measure which low rungs that time costs. This tree's default build with the updater's power-on time set to 0 (updater.poweron_s): the same firmware and flight without the look for a drive, so the difference to the default run is the updater's cost alone.",
+      "params": "agl.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "power-cut",
+        "updater",
+        "sleep-off",
+        "updater-time-0"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "fault.power_cut_at_ft": 150,
+          "fault.power_cut_s": 0.2,
+          "recorder.dump": 1,
+          "updater.poweron_s": 0
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one landing"
+        },
+        {
+          "metric": "power_cuts",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one full power loss"
+        },
+        {
+          "metric": "boots",
+          "op": "==",
+          "limit": 2,
+          "kind": "derived",
+          "source": "power-up and the power-on after the cut"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 the power-on that ran the updater, carried by the boot record (boot_handoff.h)"
+        }
+      ]
+    },
+    {
+      "id": "power_cut_150_0s2_v165",
+      "family": "power",
+      "title": "Power bounce at 150 ft on final (0.2 s off) (v1.65 as flown)",
+      "description": "A 0.2 s loss of power at 150 ft on the 2000 ft/min final (a connector bounce deep enough to reach the chip's power-on reset): the box is back at about 143 ft and, on v1.70, starts the flight program only after the updater's look for a drive. Flown on v1.70 and v1.65 to measure which low rungs that time costs. v1.65 as flown (tag pre-nihil, light sleep off): no updater in front of it, for comparison.",
+      "params": "agl_v165.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "power-cut",
+        "updater",
+        "sleep-off",
+        "v1.65"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "fault.power_cut_at_ft": 150,
+          "fault.power_cut_s": 0.2,
+          "recorder.dump": 1
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one landing"
+        },
+        {
+          "metric": "power_cuts",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "one full power loss"
+        },
+        {
+          "metric": "boots",
+          "op": "==",
+          "limit": 2,
+          "kind": "derived",
+          "source": "power-up and the power-on after the cut"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c FLOG_EV_BOOT): each boot records the reset that started it; on v1.70 the power-on that ran the updater, carried by the boot record (boot_handoff.h)"
+        }
+      ]
+    },
+    {
+      "id": "fresh_install_flight",
+      "family": "power",
+      "title": "First flight after a USB-drive install: the image confirms itself",
+      "description": "ota_0 was just written by the updater (otadata NEW). Power-on: the updater looks for a drive, selects the image again and restarts; the bootloader starts it PENDING_VERIFY. Once its three flight tasks have run BOOT_CONFIRM_RUN_MS (15 s, config.h) together and the audio is quiet, it confirms itself (VALID) once; the flight after it is the nominal one. Default build, light sleep off (D-070).",
+      "params": "agl.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "updater",
+        "confirm",
+        "sleep-off"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "ota.state": 0,
+          "recorder.dump": 1
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "rungs_owed",
+          "op": ">=",
+          "limit": 7,
+          "kind": "derived",
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "the phase program's landings"
+        },
+        {
+          "metric": "tone_band_blocks",
+          "op": ">=",
+          "limit": 1,
+          "kind": "derived",
+          "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "ota_confirms",
+          "op": "==",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "DESIGN.md \"What the flight program does\": it confirms itself once"
+        },
+        {
+          "metric": "ota_state_end",
+          "op": "==",
+          "limit": 2,
+          "kind": "requirement",
+          "source": "the image ends VALID"
+        },
+        {
+          "metric": "updater_runs",
+          "op": "==",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "one power-on, one updater run"
+        },
+        {
+          "metric": "flog_boot_reason_wrong",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the recorder holds the power-on"
+        }
+      ]
+    },
+    {
+      "id": "fresh_install_write_fail",
+      "family": "power",
+      "title": "First flight after an install: the first two otadata writes fail",
+      "description": "As fresh_install_flight, but the flight program's first two otadata program/erase calls fail (ESP_ERR_FLASH_OP_FAIL). It must retry after BOOT_CONFIRM_RETRY_MS (config.h) and confirm on the third try, with no effect on the callouts. Default build, light sleep off (D-070).",
+      "params": "agl.txt",
+      "run_s": 190,
+      "tier": "regression",
+      "tags": [
+        "power",
+        "updater",
+        "confirm",
+        "fault",
+        "sleep-off"
+      ],
+      "environment": {
+        "plant": {
+          "ac.p0.kind": 4,
+          "ac.p0.a": 20.0,
+          "ac.p0.b": 0,
+          "ac.p0.c": 0,
+          "ac.p1.kind": 2,
+          "ac.p1.a": 1500,
+          "ac.p1.b": 1000,
+          "ac.p1.c": 0,
+          "ac.p2.kind": 1,
+          "ac.p2.a": 30.0,
+          "ac.p2.b": 0,
+          "ac.p2.c": 0,
+          "ac.p3.kind": 3,
+          "ac.p3.a": 2000,
+          "ac.p3.b": 0,
+          "ac.p3.c": 0,
+          "ac.p4.kind": 4,
+          "ac.p4.a": 20.0,
+          "ac.p4.b": 0,
+          "ac.p4.c": 0,
+          "ac.p5.kind": 1,
+          "ac.p5.a": 40.0,
+          "ac.p5.b": 0,
+          "ac.p5.c": 0,
+          "ota.state": 0,
+          "fault.otadata_fail_ops": 2,
+          "recorder.dump": 1
+        }
+      },
+      "thresholds": [
+        {
+          "metric": "rungs_late",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: every spoken rung is on time; window from CALLOUT_LEAD_S, CALLOUT_LEAD_MAX_FT and T_late (verdict.c), late-rung window CALLOUT_LATE_TOL_* after blindness"
+        },
+        {
+          "metric": "rungs_phantom",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-003: a wrong callout is worse than silence; no word without a true crossing of its rung, none early"
+        },
+        {
+          "metric": "callouts_on_ground",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2: no callouts on the ground (taxi, parked)"
+        },
+        {
+          "metric": "rungs_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: a rung is skipped only when speaking it would make it or a lower rung late"
+        },
+        {
+          "metric": "ten_not_on_time",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "D-069: \"ten\" is always on time"
+        },
+        {
+          "metric": "other_words",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config defaults: gear check and positive rate are off (config_load_gear_check_alt, config_load_positive_rate)"
+        },
+        {
+          "metric": "unidentified_sounds",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "every sound the box makes is one of its own clips (callouts.c)"
+        },
+        {
+          "metric": "alerts_missed",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "app_main.c sensor alert: a chirp within LOST_SIGNAL_MUTE_MS (config.h) of an outage above the tone band, plus 2 x POLL_MS_CRUISE, the 20 ms tick and the I2S queue"
+        },
+        {
+          "metric": "alerts_false",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "the chirp means missing data: never without an outage of at least LOST_SIGNAL_MUTE_MS"
+        },
+        {
+          "metric": "tone_band_silent",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 7.3: the tone sounds from TONE_START_FT down, full by TONE_FULL_FT (judged in word-free blocks from 100 ft, after T_late, to 2 x FLARE_FADE_FT, armed, clean data)"
+        },
+        {
+          "metric": "tone_parked_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "LidarAGL_SPEC 6.2 GROUND: no tone; FLARE_FADE_OUT_MS (config.h) after touchdown it is silent"
+        },
+        {
+          "metric": "tone_blind_audible",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h LOST_SIGNAL_MUTE_MS: data older than this mutes the tone (+ T_late)"
+        },
+        {
+          "metric": "tone_pitch_out",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "config.h F_AT_TONE_START..F_AT_GROUND (600-1400 Hz), judge.pitch_tol margin"
+        },
+        {
+          "metric": "flog_boots_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every boot leaves a BOOT event"
+        },
+        {
+          "metric": "flog_callouts_missing",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "flight recorder (flightlog.c): every spoken callout leaves a CALLOUT_DEQUEUED event"
+        },
+        {
+          "metric": "detector_mismatch",
+          "op": "<=",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the listener's words equal the recorder's started callouts whenever the recorder holds every boot (-1: not checkable)"
+        },
+        {
+          "metric": "wdt_trips",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "v1.61 task watchdog: no task may starve"
+        },
+        {
+          "metric": "panics",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "no panic reset"
+        },
+        {
+          "metric": "log_overflow",
+          "op": "==",
+          "limit": 0,
+          "kind": "derived",
+          "source": "the verdict saw every word and crossing"
+        },
+        {
+          "metric": "frame_errors_unseen",
+          "op": "==",
+          "limit": 0,
+          "kind": "requirement",
+          "source": "sf30c.c: the read path discards a drain that carried a framing error, so the driver must post UART_FRAME_ERR (robust range filter, v1.59)"
+        },
+        {
+          "metric": "rungs_owed",
+          "op": ">=",
+          "limit": 7,
+          "kind": "derived",
+          "source": "the approach reaches the ladder: the rungs crossed with the sensor clean for RF_BREAK_S (300 sits in the reach's edge; over grass 200 is within the ragged band's second)"
+        },
+        {
+          "metric": "touchdowns",
+          "op": "==",
+          "limit": 1,
+          "kind": "derived",
+          "source": "the phase program's landings"
+        },
+        {
+          "metric": "tone_band_blocks",
+          "op": ">=",
+          "limit": 1,
+          "kind": "derived",
+          "source": "the approach passes 100-20 ft armed with clean data and some of it free of words, so the tone check runs"
+        },
+        {
+          "metric": "ota_confirms",
+          "op": "==",
+          "limit": 1,
+          "kind": "requirement",
+          "source": "boot_confirm.c: a failed write is retried, then it confirms"
+        },
+        {
+          "metric": "ota_state_end",
+          "op": "==",
+          "limit": 2,
+          "kind": "requirement",
+          "source": "the image ends VALID"
+        }
+      ]
+    },
+    {
       "id": "long_run",
       "family": "sortie",
       "title": "Taxi, take-off, 20 min above range, approach, landing, taxi back, 30 s parked",

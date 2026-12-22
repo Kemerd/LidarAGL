@@ -122,6 +122,7 @@ The box's two boards are modelled 1:1 as boards, [pcb/esp32s3_supermini/](pcb/es
 - [Sensor profiles — SF30/C vs SF30/D](#sensor-profiles--sf30c-vs-sf30d)
 - [Configuring the unit](#configuring-the-unit)
 - [Software setup & flashing](#software-setup--flashing)
+- [Updating by USB drive](#updating-by-usb-drive)
 - [Voice clips](#voice-clips)
 - [How it works](#how-it-works)
 - [Enclosure (3D-printed housing)](#enclosure-3d-printed-housing)
@@ -136,7 +137,7 @@ The box's two boards are modelled 1:1 as boards, [pcb/esp32s3_supermini/](pcb/es
 
 | # | Component | Role | Notes |
 |---|-----------|------|-------|
-| 1 | **ESP32-S3 Super Mini** (ESP32-S3FH4R2: 4 MB flash, 2 MB PSRAM in package) | The MCU / brain | The fitted and supported board. `firmware/esp32s3_lidaragl/partitions.csv` and the sdkconfig are 4 MB. Native USB (USB-Serial-JTAG) used for flashing + logging. |
+| 1 | **ESP32-S3 Super Mini** (ESP32-S3FH4R2: 4 MB flash, 2 MB PSRAM in package) | The MCU / brain | The fitted and supported board. `firmware/esp32s3_lidaragl/partitions.csv` and the sdkconfig are 4 MB. Native USB (USB-Serial-JTAG) used for flashing + logging; since v1.70 the same port also reads a USB drive (see [Updating by USB drive](#updating-by-usb-drive)). |
 | 2 | **LightWare SF30/C** (100 m) **or SF30/D** (200 m) micro-lidar | Slant-range rangefinder | SF30/C is the default. The box auto-detects which is fitted. |
 | 3 | **PCM5102A** I2S DAC breakout | Digital audio → **line level** (stereo) | The common purple/black breakout. **SCK jumper must go to GND** (internal PLL). Output goes straight to the panel — it's line level, so the panel sets volume (no trim pot needed). |
 | 4 | **Momentary push button** | Config button (set audio modes + re-learn ground) | Hold at power-on for the config menu; wipes the learned ground + saved config. Active-low, internal pull-up. Mount in the cockpit on a harness conductor. |
@@ -535,26 +536,37 @@ idf.py build
 idf.py -p <PORT> flash monitor
 ```
 
+On the v1.70 partition table `idf.py flash` from the flight project puts the flight program in the first app slot,
+`factory`, with the flight project's own bootloader and no updater: fine for a bench board, but it cannot update from
+a USB drive. The full layout (updater plus flight program) is installed with `flash_esp32.bat`, below.
+
 ### Flashing the aircraft unit (back up first)
 
-The unit's flash holds evidence: the flight recorder (`flightlog`, `0x1D0000`) and the saved settings (`nvs`,
-`0x9000`: audio mode, volumes, callout start altitude, positive rate, the learned ground reference). It is read off
-whole before anything is written, and it is never erased.
+Since v1.70 the unit holds two programs (D-089): the USB-drive updater in `factory` (`0x10000`) and the flight program
+in `ota_0` (`0xA0000`). A cable flash is for the first v1.70 install, a new updater or bootloader, and recovery; flight
+program updates after that come from a USB drive (next section). The full procedure is
+[docs/bench/FLASH_PROCEDURE.md](docs/bench/FLASH_PROCEDURE.md).
+
+The unit's flash holds evidence: the flight recorder (`flightlog`, `0x222000` since v1.70, `0x1D0000` before) and the
+saved settings (`nvs`, `0x9000`: audio mode, volumes, callout start altitude, positive rate, the learned ground
+reference). It is read off whole before anything is written, and it is never erased.
 
 1. Power the unit as few times as possible before the pull: every power-up opens a new recorder session in the ring,
    and enough of them overwrite the oldest flights.
 2. Unplug the cockpit cable first. The Super Mini's `5V` pad is USB VBUS with no diode, so a USB host plugged in
    while the harness supply is on back-feeds it (bench row B-PWR-03).
 3. Plug in USB-C and run `firmware\esp32s3_lidaragl\flash_esp32.bat` (pick the port, or pass it: `flash_esp32.bat
-   COM7`). It first runs `python tools/flightlog/flightlog.py backup --port <PORT>`: one esptool session reads the
-   whole 4 MB into `docs/data/flight_logs/<YYYY-MM-DD_HHMMSS>/` with the unit's own partition table, the firmware it
-   held, `config.txt` (its settings) and every recorder session decoded. If the backup fails, nothing is flashed.
-   Then it checks the SHA-256 of the released v1.69 files in `docs/data/builds/2026-12-17_v1.69/` against their
-   evidence page and writes exactly those three regions (`0x0` bootloader, `0x8000` partition table, `0x10000` app).
+   COM7`). It checks the release folder `docs/data/builds/2026-12-22_v1.70/` against its `SHA256SUMS`, then runs
+   `python tools/flightlog/flightlog.py backup --port <PORT>`: one esptool session reads the whole 4 MB into
+   `docs/data/flight_logs/<YYYY-MM-DD_HHMMSS>/` with the unit's own partition table, the firmware it held,
+   `config.txt` (its settings) and every recorder session decoded. If the backup fails, nothing is flashed. Then it
+   checks the set again and writes exactly five regions: `0x0` bootloader (the updater project's), `0x8000` partition
+   table, `0x10000` updater, `0x220000` `ota_data_initial.bin`, `0xA0000` flight program.
 4. Commit the new `docs/data/flight_logs/<stamp>/` folder; the script prints its path.
 
-`flash_esp32.bat --build` backs up the same way, then builds this tree with `idf.py` (DEMO_MODE=0) and flashes that
-instead; that image is built with `sdkconfig.defaults`, not the flown sdkconfig, so it is not the released image.
+`flash_esp32.bat --build` backs up the same way, but first builds both programs from this tree (the flight program
+from the v1.70 release sdkconfig `docs/data/flown_config/2026-12-22_v1.70/sdkconfig.v1.70`, DEMO_MODE and sleep off;
+the updater from its `sdkconfig.defaults`) and checks them with `tools/release/make_release.py` like a release.
 `flash_esp32.bat --no-backup` skips the backup after you type YES, and is only for a blank new board. A saved image
 decodes again with no device: `python tools/flightlog/flightlog.py backup --from-image <flash_full.bin> --out-root
 .tmp/redecode`.
@@ -564,6 +576,73 @@ Serial" stream, so `config.h` ships `#define SF30C_MODE SF30C_ASCII` and that is
 the real sensor is read with. The bench simulator stays on the binary LWNX protocol.
 Sensor auto-detect is compiled only for `SF30C_BINARY`, so it does not run in the
 ASCII build.
+
+---
+
+## Updating by USB drive
+
+Since v1.70 the box updates itself from a USB drive: no PC, no cable, no radio (D-089; the contract is
+[firmware/esp32s3_lidaragl_updater/DESIGN.md](firmware/esp32s3_lidaragl_updater/DESIGN.md)). Plug a drive into the
+box's USB-C port, power up, and the box first copies its logs to the drive, then installs the flight program from it
+if one is there and every check passes.
+
+**Power, twice over:**
+
+- **The harness 5 V and a PC's USB must never be connected together** (bench row B-PWR-03). The Super Mini's `5V` pad
+  is USB VBUS with no diode, so the harness supply feeds whatever is on the USB-C port, a PC included. A drive goes in
+  instead of a PC, never beside one: no hub, no Y-cable.
+- **The drive is powered by the box.** That same path puts the box's 5 V rail on the drive, so the drive is live
+  whenever the box is on. Plug it in with the box off.
+
+**The drive.** FAT32 (FAT16 also works; exFAT and NTFS do not, and the box never formats a drive). Copy the release's
+`usb_drive/LIDARAGL/` folder to the root, so the drive holds:
+
+```
+LIDARAGL/LidarAGL.bin           the flight program, exactly as released (do not rename it)
+LIDARAGL/LidarAGL.bin.sha256    its SHA-256: 64 hex digits, then anything (sha256sum output works)
+```
+
+To make the `.sha256` yourself: `sha256sum LidarAGL.bin > LidarAGL.bin.sha256`, or in PowerShell
+`(Get-FileHash LidarAGL.bin -Algorithm SHA256).Hash | Set-Content -Encoding ascii -NoNewline LidarAGL.bin.sha256`
+(a UTF-16 file is refused). A drive with no `LidarAGL.bin` just collects the logs.
+
+**What the box does at power-up:**
+
+1. Looks for a drive. A USB device must connect within 1 s of power reaching it (USB 2.0 §7.1.7.3 with the Connect
+   Timing ECN), so with no drive the look ends about 1.1 s after power-on and the flight program starts: a restart in
+   the air costs about that plus one more boot (bench row B-USB-02).
+2. Copies the logs first: the whole flight recorder and the settings partition, into
+   `LIDARAGL/LOGS/<unit>_S<session>/` (`flightlog.bin`, `nvs.bin`, `checksums.sha256`), and reads every file back.
+   `<unit>` is the last three bytes of the chip's MAC, `<session>` the newest recorder session. Nothing on the drive is
+   ever written over: a folder that exists gets `_2`, `_3`, ... About 2 MB per power-up.
+3. Only if the logs read back equal, judges the firmware file: it must have its `.sha256` and match it, and be a
+   complete ESP32-S3 program image of the LidarAGL flight program that fits the slot, with its checksum and its
+   built-in SHA-256 intact. Then it writes it, verifies it in flash, reads it back, and selects it. An image that is
+   already installed and confirmed is left alone.
+4. Writes `result.txt` in the log folder: what it found, what it did and why, one fact per line.
+5. Starts the flight program, with the drive still in. The new program confirms itself after it has run 15 s with its
+   sensor, logic and audio tasks alive.
+
+**What it never does:** write the updater, the bootloader, the partition table or the settings; write anything before
+the logs are safe; write the flight program more than once per power-up; stay in the updater while a flight program that
+verifies is installed. A power cut at any moment, during the write included, leaves a box that recovers with a power
+cycle: if the cut left the flight-program slot half-written, the box waits (silent) for a drive and installs from it.
+
+**Read the result** on the PC: `LIDARAGL/LOGS/<unit>_S<session>/result.txt`, and check and decode the logs with
+
+```
+python tools/flightlog/flightlog.py drive <drive>:/LIDARAGL/LOGS/<unit>_S<session>
+```
+
+**Limits, plainly:**
+
+- Take the drive out before flight. A drive left in makes every power-up, an in-flight restart included, copy the
+  logs again before the flight program starts.
+- The box accepts any complete, correctly hashed LidarAGL flight image, older ones too: there is no version check.
+  Never put an image older than v1.70 on a drive: it does not confirm itself.
+- None of this has run on the real unit yet. The bench proves it: [docs/bench/USB_UPDATE_CHECKLIST.md](docs/bench/USB_UPDATE_CHECKLIST.md),
+  with register rows B-USB-01 (the port powering and enumerating a drive), B-USB-02 (the no-drive boot delay) and
+  B-USB-03 (the PC's serial port returning after the hand-over).
 
 ---
 
@@ -772,6 +851,10 @@ tools/
   wav_to_pcm.py     WAV → 16k mono PCM, with silence trim + normalize
   gen_clips.py      offline SAPI5 TTS clip generator
 firmware/esp32s3_lidaragl/host_tests/  host unit tests (no hardware) for the pure modules
+firmware/esp32s3_lidaragl_updater/  the USB-drive updater (factory partition): main/ the updater,
+                    bootloader_components/ the bootloader override (who boots), shared/ the boot record,
+                    DESIGN.md the contract
+tools/release/make_release.py  assembles and checks a release folder (five files, SHA256SUMS, drive copy)
 interfaces/WIRING.md standalone wiring reference
 ```
 

@@ -265,6 +265,7 @@ Board-level 3V3/5V limits are out of scope here (see E).
 | CHIP_PU levels (read 2026-12-17, card H4) | VIH_nRST 0.75 × VDD min; VIL_nRST 0.25 × VDD max | p65 §5.4 Table 5-4 | "VIH_nRST Chip reset release voltage … 0.75 × VDD1" / "VIL_nRST Chip reset voltage … 0.25 × VDD1" | pcb/esp32s3_supermini scenarios |
 | Current, Modem-sleep, 240 MHz (read 2026-12-17, card H4) | 107.9 mA typ, dual core 128-bit, all peripheral clocks on (the largest row); 47.6 mA WAITI; typical only, no maximum; PSRAM variants "might be higher" | p67–68 §5.6.2 Table 5-9 | "Dual core running 128-bit data access instructions 91.7 107.9" / "their current consumption might be higher" | pcb/esp32s3_supermini LOAD_U1 (r_src 3.3 V / 107.9 mA) |
 | Chip thermal resistance / junction maximum (read 2026-12-17, card H4) | NOT FOUND (no θJA, no junction maximum; only ambient −40 to 85 °C and storage −40 to 150 °C) | searched "Thermal", §5, §7 | — | U1 carries no thermal block |
+| CHIP_PU pin function (read 2026-12-22, lane USBUP) | high: chip on; low: chip off (powered down); it is the pin used for power-up and reset | p28 §2.4 Table 2-10 Analog Pins (pin 4); p30 §2.5.3 | "High: on, enables the chip (powered up). Low: off, disables the chip (powered down)." / "CHIP_PU – the pin used for power-up and reset – is pulled high to activate the chip" | USB-drive updater (D-089): the bootloader treats ROM reason 0x01 as "chip power-on or EN pin" (firmware/esp32s3_lidaragl_updater/DESIGN.md "Who boots"). The datasheet says EN low powers the chip down; that releasing it reads as 0x01 is inferred, and docs/bench/USB_UPDATE_CHECKLIST.md step 3 proves it. |
 
 ### C2. ESP32-S3 Technical Reference Manual
 
@@ -298,6 +299,9 @@ Board-level 3V3/5V limits are out of scope here (see E).
 | Clearing the UART wake signal | send data in Active mode or reset the UART, otherwise the next wake needs fewer edges | p933 §26.4.8 | "otherwise the number of rising edges required for the next wakeup will be reduced." | |
 | `UART_ACTIVE_THRESHOLD` reset value | 0xF0 | p958 Register 26.12 | "UART is activated from Light-sleep mode when the input RXD edge changes more times than the value of this field plus 3." | |
 | UART cannot reject sleep | the one wake source that cannot reject sleep | p580 Table 10.4-3 note 10 | "All wakeup sources can also be configured as the causes to reject sleep, except UART." | |
+| One internal USB PHY (read 2026-12-22, lane USBUP) | shared by USB-OTG and USB-Serial-JTAG; either can use it | p1244 §33.3.1 | "The ESP32-S3 has an internal PHY, which is shared between the USB-OTG and the USB Serial/JTAG hardware." | Updater upd_usb.c: the USB host (USB-OTG) takes the PHY away from the console while it looks for a drive. |
+| PHY select by eFuse or software (read 2026-12-22, lane USBUP) | by default the internal PHY is on USB-Serial-JTAG; with `RTC_CNTL_SW_HW_USB_PHY_SEL` set, `RTC_CNTL_SW_USB_PHY_SEL` decides in place of `EFUSE_USB_PHY_SEL` | p1229 §32; p1252 §33.4.1 | "In default, internal transceiver is connected to USB Serial/JTAG." / "if this bit is set, the USB PHY selection logic will use the value of the RTC_CNTL_SW_USB_PHY_SEL bit in place of that of EFUSE_USB_PHY_SEL." | Updater upd_usb.c `phy_rtc_select_serial_jtag()` sets SW_HW_USB_PHY_SEL and clears SW_USB_PHY_SEL before every restart. |
+| PHY select bits (read 2026-12-22, lane USBUP) | in `RTC_CNTL_RTC_USB_CONF_REG` (0x0120), an RTC_CNTL register; SW_USB_PHY_SEL 1 = USB-OTG, 0 = USB-Serial-JTAG; reset value 0 | p626-627 Register 10.56 | "RTC_CNTL_SW_USB_PHY_SEL Set this bit to allow USB OTG to use the internal USB transceiver. Clear this bit to allow USB-Serial-JTAG to use the internal USB transceiver. This field is valid when RTC_CNTL_SW_HW_USB_PHY_SEL is set." | With the Core Reset scope row above (RTC is not reset by a software restart), the reason DESIGN.md requires the PHY to be given back explicitly. Bench row B-USB-03. |
 
 ### C3. ESP-IDF Programming Guide v6.0.3 (ESP32-S3): Power Management
 
@@ -452,6 +456,31 @@ Board-level 3V3/5V limits are out of scope here (see E).
 | UART power-down in light sleep (S3) | not supported (no `SOC_UART_SUPPORT_SLEEP_RETENTION` on S3) | uart.c L1063–1065; esp32s3 soc_caps.h | "not able to power down in light sleep" | |
 | UART wake caveat | not every character is received | esp_sleep.h L514–520 | "Wakeup from light sleep takes some time, so not every character sent to the UART can be received by the application." | |
 | UART handling at light sleep | suspended if powered, flushed/discarded if powered down | esp_sleep.h L149 | "For light sleep, suspend if UART remains powered, flush/discard if UART power domain is powered down." | |
+
+### C10. Installed ESP-IDF source tree v6.0.1 (`C:/esp/v6.0.1/esp-idf`), the tree the v1.70 builds use
+
+- Maker: Espressif Systems (maker-published source)
+- Number / revision: `git describe --tags` = `v6.0.1`, HEAD `8c19b156084a0753687347cca1f5355782893533`
+- URL: local `C:/esp/v6.0.1/esp-idf` (upstream https://github.com/espressif/esp-idf, tag v6.0.1)
+- Fetched: 2026-12-22 (read in place, no copy; lane USBUP). CITATION.md REF-035.
+- SHA-256 of cited files:
+  `components/soc/esp32s3/include/soc/reset_reasons.h` `145dfe1b777844e685d57edc6a4ec507ce0d2e1269f0dc719f7de914c9fbcfaa`;
+  `components/esp_system/port/soc/esp32s3/reset_reason.c` `ff52c1dc1b086dd9d1e029da75098d53942df1dec3e24e3bd08c523c648b9b92`;
+  `components/esp_system/include/esp_system.h` `d29fb527ae8bfd21376799aacf33241fab8084caceca417529b8cffe9c6ce7b4`;
+  `components/soc/esp32s3/register/soc/rtc_cntl_reg.h` `3d424e581aa7df773af29a2340171cab8da23f07f6e5043d8c2892d2efb2f47e`;
+  `components/esp_hal_usb/esp32s3/include/hal/usb_serial_jtag_ll.h` `252be11c4cd7d9c050459a237f413fc312d27b3881817a877a45a1b78e9facf8`;
+  `components/partition_table/parttool.py` `a2e3eb680b44807cdcb19c8ef784d32251530caa8453d37ab3f218eb4dee7af3`
+- Terms: Apache License 2.0.
+
+| Fact | Value | Page / section | Exact quote | Firmware assumes |
+|---|---|---|---|---|
+| Three reasons share 0x01 | chip power-on, chip brown-out and chip Super Watchdog are all 0x01 | reset_reasons.h L38–40 | "RESET_REASON_CHIP_POWER_ON   = 0x01, // Power on reset" / "RESET_REASON_CHIP_BROWN_OUT  = 0x01" / "RESET_REASON_CHIP_SUPER_WDT  = 0x01" | Updater bootloader_start.c: 0x01 starts the updater; a chip brown-out therefore also goes through the updater (DESIGN.md "Who boots"). shared/boot_handoff.h checks its copy of 0x01 against this header at compile time. |
+| Software restart codes | CORE_SW 0x03, CPU0_SW 0x0C; USB-Serial-JTAG resets 0x15 / 0x16 | reset_reasons.h L41, L48, L59–60 | "RESET_REASON_CORE_SW         = 0x03" / "RESET_REASON_CPU0_SW         = 0x0C" / "RESET_REASON_CORE_USB_UART   = 0x15" | esptool's reset after a cable flash is 0x15, so the first boot takes the bootloader's normal path (docs/bench/FLASH_PROCEDURE.md step 4). |
+| esp_reset_reason() mapping | 0x01 to ESP_RST_POWERON; 0x03 / 0x0C to ESP_RST_SW unless a panic, brown-out, task or interrupt watchdog hint was stored; 0x0F to ESP_RST_BROWNOUT; 0x15 / 0x16 to ESP_RST_USB | reset_reason.c L19–54 | "case RESET_REASON_CHIP_POWER_ON: return ESP_RST_POWERON;" / "if (reset_reason_hint == ESP_RST_PANIC \|\| ..." | Updater upd_handoff.c `upd_reset_kind()`. |
+| esp_reset_reason_t values | ESP_RST_POWERON 1, ESP_RST_SW 3 | esp_system.h L25–28 | "ESP_RST_UNKNOWN," / "ESP_RST_POWERON," / "ESP_RST_EXT," / "ESP_RST_SW," | The flight program's console line `reset reason 1 (this program saw 3)` after a power-on through the updater (app_main.c). |
+| PHY select register | `RTC_CNTL_USB_CONF_REG` = `DR_REG_RTCCNTL_BASE + 0x120`; SW_HW_USB_PHY_SEL bit 20, SW_USB_PHY_SEL bit 19, both reset 0 | rtc_cntl_reg.h L3071–3083 | "#define RTC_CNTL_SW_HW_USB_PHY_SEL    (BIT(20))" / "#define RTC_CNTL_SW_USB_PHY_SEL    (BIT(19))" | Updater upd_usb.c `phy_is_serial_jtag()`, `phy_rtc_select_serial_jtag()`. |
+| IDF's own PHY routing | `usb_serial_jtag_ll_phy_enable_external(false)` leaves sw_hw_usb_phy_sel = 1 and sw_usb_phy_sel = 0 (internal PHY on USB-Serial-JTAG) | usb_serial_jtag_ll.h L209–219 | "RTCCNTL.usb_conf.sw_hw_usb_phy_sel = 1;" / "0 - Internal USB FSLS PHY is mapped to the USJ" | The state upd_usb.c restores by hand. |
+| Default boot partition for `idf.py flash` | `factory` first, then `ota_0` .. `ota_15` | parttool.py L142 | "search = ['factory'] + [f'ota_{d}' for d in range(16)]" | On the v1.70 table `idf.py flash` from the flight project writes the flight program over the updater (README, docs/bench/FLASH_PROCEDURE.md). |
 
 ---
 
@@ -735,6 +764,27 @@ Not the fitted board (owner's photo identification). Not researched.
 | Thermal (read 2026-12-17, card H4) | SOT-23-5 θJA 210 °C/W; junction −40 to +150 °C | p6 | "封装热阻 … θJA 230 210 270 …" (SOT23-3, SOT23-5, …) / "结温范围 TJ -40 ~ +150 ℃" | pcb/gy_pcm5102 U102 / U103 thermal blocks |
 | C33 accuracy, load regulation, quiescent current, CE (read 2026-12-17, card H4) | ×0.99 to ×1.01 at 30 mA; 9 mV typ over 1 to 100 mA (*derived*: 0.091 Ω); ISS 30 typ / 60 max µA; VCEH 1.0 V min; short-circuit 70 mA typ; IOUTMAX 500 mA typ (no current-limit row) | p11 ME6211C33 table | "负载特性 … 1mA≤IOUT≤100mA 9 mV" / "静态电流 ISS … 30 60 μA" / "CE 端“高”电平 VCEH Start up 1.0" / "短路电流 ISHORT … 70 mA" | U102 / U103 models |
 | Marking table | NOT FOUND (the fitted parts are marked LG33; nothing in V30 ties a marking to a part number) | whole document | — | BENCH B-DAC-02 |
+
+## F. Standards
+
+### F1. Universal Serial Bus Specification, Revision 2.0, and the USB 2.0 Connect Timing Update ECN
+
+- Maker: USB Implementers Forum; the core specification's authors are Compaq, Hewlett-Packard, Intel, Lucent, Microsoft, NEC and Philips (standard)
+- Number / revision: Revision 2.0, April 27, 2000 (`usb_20.pdf`); ECN "USB 2.0 Connect Timing Update", "Applies to: Universal Serial Bus Specification, Revision 2.0" (`Connect Timing ECN.pdf`, 6 pages, undated); both in the package `usb_20_20190524.zip`
+- URL: https://www.usb.org/sites/default/files/usb_20_20190524.zip
+- Fetched: 2026-12-22 (lane USBUP). CITATION.md REF-034.
+- SHA-256: zip `7d18ed2a791469994904bc567044989c8f46f42e38c5b535e6bbb1f4a2334da4`; usb_20.pdf `d39698a33486c399124af92bd02e4f978fd9a836b5cf4e52e6e4633eb1d89f61`; Connect Timing ECN.pdf `31528541e9d829b1401fd0c747829012c56e6d6d6b12d8f1591ff4cb6549b73b`
+- Local copy (not committed): the session scratchpad of lane USBUP; not yet in `.archive/research/`
+- Terms: usb_20.pdf p2: "Copyright © 2000, Compaq Computer Corporation, ... All rights reserved." and "... DOES NOT PROVIDE YOU WITH ANY LICENSE, EXPRESS OR IMPLIED ..."
+- Page / section: PDF page, printed page in brackets for usb_20.pdf.
+
+| Fact | Value | Page / section | Exact quote | Firmware assumes |
+|---|---|---|---|---|
+| Attach time, original text | TSIGATT: under 100 ms from VBUS valid (4.01 V) to the device signalling attach, for a device powered from the bus | usb_20.pdf p178 [150] §7.1.7.3; p216 [188] Table 7-14 | "t2 must be less than 100 ms for all hub and device implementations. (This requirement only applies if the device is drawing power from the bus.)" | Superseded by the ECN, next row. |
+| Attach time, as amended | TSVLD_CON_PWD: at most 1 s from VBUS crossing VSESS_VLD to a powered-up peripheral connecting; it applies to bus-powered peripherals and to peripherals already powered up | ECN p6 (Table 7-14 instruction); p4–5 Δt1; p3 ("In Section 7.1.7.3, replace Figure 7-29 ...") | "replace TSIGATT with TSVLD_CON_PWD. In the Parameter box, replace the existing text with “Time from VBUS crossing VSESS_VLD to a powered up peripheral connecting (pull D+ or D- above VIH).” Replace the max value of 100ms with 1sec." / "For bus powered peripherals and peripherals that are already powered up, this time is TSVLD_CON_PWD." | upd_logic.h `UPD_ATTACH_WINDOW_MS` 1100: the 1 s rule plus 100 ms for the host stack's start and the root port's settle. DESIGN.md cites "USB 2.0 7.1.7.3"; the 1 s is §7.1.7.3 as amended by this ECN. |
+| Why the ECN made it 1 s | compliance testing already required connect within 1 s of VBUS valid | ECN p2 | "During compliance testing, a device that is already powered up must connect within 1 second of VBUS valid." | |
+| Port voltage and device current | high-power port VBUS 4.75 to 5.25 V; high-power function 500 mA; unconfigured function 100 mA (ICCINIT) | usb_20.pdf p206 [178] Table 7-7 | "High-power Port VBUS ... 4.75 ... 5.25 V" / "High-power Function (in) ICCHPF ... 500 mA" / "Unconfigured Function/Hub (in) ICCINIT ... 100 mA" | Bench row B-USB-01: the box's 5 V rail is the drive's VBUS. |
+| Device load on VBUS at attach | at most 10 µF in parallel with 44 Ω; hub VBUS droop at most 330 mV | usb_20.pdf p205 [177] §7.2.4.1 | "The maximum load (CRPB) that can be placed at the downstream end of a cable is 10 µF in parallel with 44 Ω." / "The maximum droop in the hub VBUS is 330 mV" | Bench row B-USB-01 hot-plug capture: the box's rail has no port switch, so a drive plugged into a running box loads the 5 V rail directly. |
 
 ---
 

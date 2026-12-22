@@ -184,6 +184,10 @@ __declspec(dllexport) const agl_fw_api_t *agl_fw_get_api(void)
         s_api.flash_fail       = fwhost_flash_fail;
         s_api.boot_stats       = fwhost_boot_stats;
 #endif
+#ifdef FWHOST_HAS_POWER_OFF
+        /* A full power loss: in every host from v1.70 on, for both images. */
+        s_api.power_off        = fwhost_power_off;
+#endif
         s_ready                = 1;
     }
     return &s_api;

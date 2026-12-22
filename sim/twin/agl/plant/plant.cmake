@@ -51,16 +51,20 @@ endforeach()
 # =====================================================================================================================
 #  v1.65 as flown (git tag pre-nihil): agl_fw_v165_sleep0.dll
 #
-#  The flown sources sit at the tag in the old layout (main/ and assets/ at the repository root). The host finds the
-#  firmware relative to its own folder (<root>/firmware/esp32s3_lidaragl, fwhost CMakeLists "Paths") and its targets
-#  have fixed names, so it cannot be added a second time to this build. Instead a staging tree is assembled in the
-#  build folder from two git archives, neither touched afterwards:
-#      <stage>/firmware/esp32s3_lidaragl/{main,assets}   the tag's main/ and assets/, byte for byte
-#      <stage>/sim/twin/plant/fwhost                     the host as committed at HEAD, byte for byte
-#  and the host is configured and built there as a separate CMake project (ExternalProject). Only its sleep-off
+#  The flown sources sit at the tag in the old layout (main/, assets/ and partitions.csv at the repository root). The
+#  host's targets have fixed names, so it cannot be added a second time to this build. Instead the tag's firmware is
+#  staged in the build folder from a git archive, never touched afterwards:
+#      <stage>/firmware/esp32s3_lidaragl/{main,assets,partitions.csv}   the tag's files, byte for byte
+#  and THIS tree's host (the same sources the two builds above use, so both images share one host) is configured on it
+#  as a separate CMake project (ExternalProject), pointed at the staged firmware with -DFWH_FW_DIR. The host takes its
+#  partition table from that folder (cmake/partitions.cmake), so v1.65 keeps ITS single-app table (factory +
+#  flightlog, no otadata, no updater in front) while this tree's builds get the v1.70 table. BUILD_ALWAYS lets the
+#  host's own ninja decide what changed, so a host edit reaches this image like the other two. Only the sleep-off
 #  archive is built: the flown image had light sleep off (fwhost CMakeLists header). The export shim is compiled
-#  against the tag's headers and wrapped into its own DLL, exactly like the two builds above.
+#  against the tag's headers and the host's public header and wrapped into its own DLL, exactly like the two above.
 #  A missing tag (a shallow clone) skips this image with a warning; a scenario that asks for it then fails to load.
+#  (Until v1.70 the host was staged from HEAD by git archive too; a committed host could not carry a host change to
+#  this image before its commit, and HEAD's host already needs the tag's partitions.csv, which was never staged.)
 # =====================================================================================================================
 set(_v165_tag "pre-nihil")
 find_package(Git QUIET)
@@ -68,16 +72,15 @@ set(_v165_sha "")
 if(GIT_FOUND)
   execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${_agl_proj}" rev-parse --verify --quiet "${_v165_tag}^{commit}"
                   OUTPUT_VARIABLE _v165_sha OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _v165_rc)
-  execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${_agl_proj}" rev-parse --verify --quiet "HEAD^{commit}"
-                  OUTPUT_VARIABLE _v165_head OUTPUT_STRIP_TRAILING_WHITESPACE)
 endif()
 if(_v165_sha STREQUAL "")
   message(WARNING "plant ${HIL_PLANT_NAME}: git tag ${_v165_tag} not found: the v1.65 image (fw.image 1) is not built")
 else()
   set(_v165_stage "${CMAKE_BINARY_DIR}/agl_v165_tree")
   set(_v165_stamp "${_v165_stage}/.staged")
-  # ---- stage once per (tag commit, host commit): the stamp names both
-  set(_v165_want "${_v165_sha} ${_v165_head}")
+  # ---- stage once per tag commit; the stamp names the commit and the staging layout ("fw2": firmware only, with the
+  #      partition table), so a tree staged by the older layout (firmware and host from HEAD) is staged again
+  set(_v165_want "fw2 ${_v165_sha}")
   set(_v165_have "")
   if(EXISTS "${_v165_stamp}")
     file(READ "${_v165_stamp}" _v165_have)
@@ -85,43 +88,38 @@ else()
   if(NOT _v165_have STREQUAL _v165_want)
     file(REMOVE_RECURSE "${_v165_stage}")
     file(MAKE_DIRECTORY "${_v165_stage}/firmware/esp32s3_lidaragl")
-    # The tag's firmware: main/ and assets/ into the layout the host expects.
+    # The tag's firmware: main/, assets/ and the partition table into the layout the host expects.
     execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${_agl_proj}" archive --format=tar -o "${_v165_stage}/fw.tar"
-                            "${_v165_sha}" main assets RESULT_VARIABLE _rc1)
+                            "${_v165_sha}" main assets partitions.csv RESULT_VARIABLE _rc1)
     execute_process(COMMAND "${CMAKE_COMMAND}" -E tar xf "${_v165_stage}/fw.tar"
                     WORKING_DIRECTORY "${_v165_stage}/firmware/esp32s3_lidaragl" RESULT_VARIABLE _rc2)
-    # The committed host, at the same relative place as in the repository.
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${_agl_proj}" archive --format=tar -o "${_v165_stage}/host.tar"
-                            "${_v165_head}" sim/twin/plant/fwhost RESULT_VARIABLE _rc3)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E tar xf "${_v165_stage}/host.tar"
-                    WORKING_DIRECTORY "${_v165_stage}" RESULT_VARIABLE _rc4)
-    if(NOT (_rc1 EQUAL 0 AND _rc2 EQUAL 0 AND _rc3 EQUAL 0 AND _rc4 EQUAL 0))
-      message(FATAL_ERROR "plant ${HIL_PLANT_NAME}: staging ${_v165_tag} failed (git archive / tar: ${_rc1} ${_rc2} "
-                          "${_rc3} ${_rc4})")
+    if(NOT (_rc1 EQUAL 0 AND _rc2 EQUAL 0))
+      message(FATAL_ERROR "plant ${HIL_PLANT_NAME}: staging ${_v165_tag} failed (git archive / tar: ${_rc1} ${_rc2})")
     endif()
-    file(REMOVE "${_v165_stage}/fw.tar" "${_v165_stage}/host.tar")
+    file(REMOVE "${_v165_stage}/fw.tar")
     file(WRITE "${_v165_stamp}" "${_v165_want}")
   endif()
+  set(_v165_fw "${_v165_stage}/firmware/esp32s3_lidaragl")
 
   # ---- the host on the tag's sources, its own CMake project
   include(ExternalProject)
-  set(_v165_bin "${CMAKE_BINARY_DIR}/agl_v165_fwhost")
+  # (A folder name of its own: a build folder configured by the older staging holds a cache for another source.)
+  set(_v165_bin "${CMAKE_BINARY_DIR}/agl_v165_host")
   set(_v165_lib "${_v165_bin}/${CMAKE_STATIC_LIBRARY_PREFIX}lidaragl_fwhost_sleep0${CMAKE_STATIC_LIBRARY_SUFFIX}")
   ExternalProject_Add(agl_v165_fwhost
-    SOURCE_DIR "${_v165_stage}/sim/twin/plant/fwhost"
+    SOURCE_DIR "${_agl_fwhost}"
     BINARY_DIR "${_v165_bin}"
     CMAKE_GENERATOR "${CMAKE_GENERATOR}"
-    CMAKE_ARGS "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DCMAKE_BUILD_TYPE=Release"
+    CMAKE_ARGS "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DCMAKE_BUILD_TYPE=Release" "-DFWH_FW_DIR=${_v165_fw}"
     BUILD_COMMAND "${CMAKE_COMMAND}" --build "${_v165_bin}" --target lidaragl_fwhost_sleep0
     INSTALL_COMMAND ""
-    BUILD_ALWAYS OFF
+    BUILD_ALWAYS ON
     BUILD_BYPRODUCTS "${_v165_lib}")
 
   # ---- the DLL: the same export shim, compiled against the tag's headers
   add_library(agl_fw_v165_sleep0 SHARED "${_agl_dll}/agl_fw_export.c")
   set_target_properties(agl_fw_v165_sleep0 PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON PREFIX "")
-  target_include_directories(agl_fw_v165_sleep0 PRIVATE "${_agl_dll}" "${_v165_stage}/sim/twin/plant/fwhost/include"
-                             "${_v165_stage}/firmware/esp32s3_lidaragl/main")
+  target_include_directories(agl_fw_v165_sleep0 PRIVATE "${_agl_dll}" "${_agl_fwhost}/include" "${_v165_fw}/main")
   target_compile_definitions(agl_fw_v165_sleep0 PRIVATE SLEEP_MODE_ENABLE=0 _CRT_SECURE_NO_WARNINGS)
   add_dependencies(agl_fw_v165_sleep0 agl_v165_fwhost)
   target_link_libraries(agl_fw_v165_sleep0 PRIVATE "${_v165_lib}")
@@ -130,7 +128,8 @@ else()
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:agl_fw_v165_sleep0>"
             "$<TARGET_FILE_DIR:${HIL_PLANT_TARGET}>"
     VERBATIM)
-  message(STATUS "plant ${HIL_PLANT_NAME}: v1.65 image from ${_v165_tag} (${_v165_sha}) staged at ${_v165_stage}")
+  message(STATUS "plant ${HIL_PLANT_NAME}: v1.65 image from ${_v165_tag} (${_v165_sha}) staged at ${_v165_stage}, "
+                 "on the host at ${_agl_fwhost}")
 endif()
 
 # ---- the 3-D beam geometry's self-check (card SIM2): slant range, spot position, incidence, terrain lookup. Built

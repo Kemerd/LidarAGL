@@ -47,7 +47,12 @@ Checks, each a refusal with a plain sentence (nothing is written on refusal):
     - every file fits its slot: bootloader below the table, the table below nvs,
       the updater in factory, the flight program in ota_0, ota_data_initial the
       exact size of otadata;
-    - both builds used the same flash settings (mode, frequency, size).
+    - both builds used the same flash settings (mode, frequency, size);
+    - both builds were configured the v1.70 way (their config/sdkconfig.json:
+      app rollback on, the 16-byte boot-record RTC area outside the CRC, the
+      custom table at 0x8000): a stale git-ignored sdkconfig is refused;
+    - every image, the bootloader included, passes the segment checks the
+      updater makes (1..16 segments, lengths multiple of 4, checksum byte).
 
 'verify' is what firmware/esp32s3_lidaragl/flash_esp32.bat runs before it
 writes anything: SHA256SUMS must exist, list every file of the set, and every
@@ -185,6 +190,9 @@ def check_app(data, name, project, slot_size):
     chip = struct.unpack_from("<H", data, 12)[0]
     if chip != CHIP_ID_ESP32S3:
         raise ReleaseError(f"{name} is built for chip id 0x{chip:04X}, not the ESP32-S3 (0x0009)")
+    # The segment count first: a wrong one makes the length walk meaningless.
+    if data[1] == 0 or data[1] > 16:
+        raise ReleaseError(f"{name} says it has {data[1]} segments; an ESP image has 1 to 16")
     n = flightlog.app_image_length(data)
     if n is None:
         raise ReleaseError(f"{name} is {len(data):,} bytes and its segments run past the end of it: truncated")
@@ -192,6 +200,7 @@ def check_app(data, name, project, slot_size):
         raise ReleaseError(f"{name} is {len(data):,} bytes but its image ends at {n:,}: padded or not one image")
     if data[23] != 1:
         raise ReleaseError(f"{name} carries no appended SHA-256 (hash_appended != 1)")
+    walk_segments(data, name)
     if hashlib.sha256(data[:-32]).digest() != data[-32:]:
         raise ReleaseError(f"{name}'s appended SHA-256 does not match the image: the file is damaged")
     if len(data) > slot_size:
@@ -207,6 +216,82 @@ def check_app(data, name, project, slot_size):
             "app_desc_version": flightlog._cstr(f[4]), "project": proj,
             "idf_ver": flightlog._cstr(f[8]), "compiled": f"{flightlog._cstr(f[7])} {flightlog._cstr(f[6])}",
             "firmware_versions": sorted({m.decode("ascii") for m in flightlog.FW_VERSION_RE.findall(data)})}
+
+
+def walk_segments(data, name):
+    """The segment checks the updater's own walk makes (upd_logic.c), so a set
+    this tool passes is one the box will accept from a USB drive.
+
+    ESP-IDF 6.0.1 esp_image_format.c: 1..16 segments (ESP_IMAGE_MAX_SEGMENTS),
+    every segment length a multiple of 4 (process_segment), and the checksum
+    byte, the last byte of the 16-byte block after the segments, equal to
+    0xEF (ESP_ROM_CHECKSUM_INITIAL) XOR every segment data byte."""
+    nseg = data[1]
+    if nseg == 0 or nseg > 16:
+        raise ReleaseError(f"{name} says it has {nseg} segments; an ESP image has 1 to 16")
+    pos, ck = 24, 0xEF
+    for i in range(nseg):
+        # app_image_length() has already shown every segment lies inside the file.
+        seg_len = struct.unpack_from("<I", data, pos + 4)[0]
+        if seg_len % 4:
+            raise ReleaseError(f"{name}: segment {i} is {seg_len} bytes, not a multiple of 4")
+        seg = data[pos + 8:pos + 8 + seg_len]
+        # XOR of every byte, folded a word at a time (fast on a 1 MB image).
+        acc = 0
+        for (w,) in struct.iter_unpack("<I", seg):
+            acc ^= w
+        ck ^= (acc ^ (acc >> 8) ^ (acc >> 16) ^ (acc >> 24)) & 0xFF
+        pos += 8 + seg_len
+    at = ((pos + 16) & ~15) - 1            # the checksum byte, last of its 16-byte block
+    if data[at] != ck:
+        raise ReleaseError(f"{name}: checksum byte 0x{data[at]:02X} at 0x{at:X} is not the "
+                           f"segments' 0x{ck:02X}: the file is damaged")
+
+
+def check_bootloader(data):
+    """bootloader.bin: an ESP32-S3 image that ends before the table at 0x8000."""
+    if len(data) < 24 or data[0] != flightlog.APP_IMAGE_MAGIC:
+        raise ReleaseError("bootloader.bin is not an ESP image (first byte is not 0xE9)")
+    chip = struct.unpack_from("<H", data, 12)[0]
+    if chip != CHIP_ID_ESP32S3:
+        raise ReleaseError(f"bootloader.bin is built for chip id 0x{chip:04X}, not the ESP32-S3 (0x0009)")
+    n = flightlog.app_image_length(data)
+    if n is None or n > len(data):
+        raise ReleaseError("bootloader.bin is truncated: its segments run past the end of the file")
+    walk_segments(data, "bootloader.bin")
+
+
+# Options both builds must carry (DESIGN.md "Who boots" and shared/boot_handoff.h,
+# "WHAT EVERY BUILD THAT INCLUDES THE ESP SECTION MUST SET"), as the build's
+# config/sdkconfig.json spells them (Kconfig names without CONFIG_).
+REQUIRED_CONFIG = {
+    "BOOTLOADER_APP_ROLLBACK_ENABLE": True,
+    "BOOTLOADER_CUSTOM_RESERVE_RTC": True,
+    "BOOTLOADER_CUSTOM_RESERVE_RTC_SIZE": 16,
+    "BOOTLOADER_CUSTOM_RESERVE_RTC_IN_CRC": False,
+    "PARTITION_TABLE_CUSTOM": True,
+    "PARTITION_TABLE_OFFSET": 0x8000,
+}
+
+
+def check_config(build_dir, project):
+    """The configuration a build was really made with (its config/sdkconfig.json).
+
+    An ESP-IDF build uses the project's git-ignored sdkconfig, not
+    sdkconfig.defaults, so a stale one silently builds a bootloader without app
+    rollback or a record area at another address. This reads what was built."""
+    path = os.path.join(build_dir, "config", "sdkconfig.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError) as e:
+        raise ReleaseError(f"{project}: cannot read the configuration it was built with ({path}: {e})")
+    bad = [f"CONFIG_{k} is {cfg.get(k, 'not set')!r}, must be {v!r}"
+           for k, v in REQUIRED_CONFIG.items() if cfg.get(k, False if v is False else None) != v]
+    if bad:
+        raise ReleaseError(f"{project} was built with the wrong configuration (its sdkconfig is not the "
+                           "v1.70 one):\n  " + "\n  ".join(bad))
+    return cfg
 
 
 def check_flight_version(facts, version):
@@ -278,6 +363,10 @@ def build(flight_dir, updater_dir, version, date, out):
         raise ReleaseError(f"--version '{version}' is not vN.NN (or 'from-image')")
     fdesc = load_build(flight_dir, FLIGHT_PROJECT)
     udesc = load_build(updater_dir, UPDATER_PROJECT)
+    # The bootloader comes from the updater build, the record area is shared:
+    # both must have been configured the v1.70 way.
+    check_config(updater_dir, UPDATER_PROJECT)
+    check_config(flight_dir, FLIGHT_PROJECT)
 
     # ---- Gather the files: bootloader and blank otadata from the UPDATER build.
     files = {
@@ -295,6 +384,7 @@ def build(flight_dir, updater_dir, version, date, out):
     # ---- Every check, before anything is written.
     parts = check_table(files["partition-table.bin"])
     check_slot_fits(files, parts)
+    check_bootloader(files["bootloader.bin"])
     upd = check_app(files["LidarAGL_updater.bin"], "LidarAGL_updater.bin", UPDATER_PROJECT,
                     parts["factory"]["size"])
     fl = check_app(files["LidarAGL.bin"], "LidarAGL.bin", FLIGHT_PROJECT, parts["ota_0"]["size"])
@@ -385,6 +475,7 @@ def verify(folder, quiet=False):
     # The images and the table again: a release folder edited by hand is refused.
     parts = check_table(files["partition-table.bin"])
     check_slot_fits(files, parts)
+    check_bootloader(files["bootloader.bin"])
     check_app(files["LidarAGL_updater.bin"], "LidarAGL_updater.bin", UPDATER_PROJECT, parts["factory"]["size"])
     fl = check_app(files["LidarAGL.bin"], "LidarAGL.bin", FLIGHT_PROJECT, parts["ota_0"]["size"])
     check_flight_version(fl, "from-image")
@@ -443,10 +534,22 @@ def _make_app(project, version="selftest", body=4096, version_string=None):
     return bytes(img + hashlib.sha256(img).digest())
 
 
-def _make_build(root, project, app, table, settings=("dio", "80m", "4MB")):
-    """An IDF build folder as idf.py leaves one (the files this tool reads)."""
+def _make_build(root, project, app, table, settings=("dio", "80m", "4MB"), config=None):
+    """An IDF build folder as idf.py leaves one (the files this tool reads).
+
+    'config' overrides entries of the v1.70 configuration written to
+    config/sdkconfig.json (a value of None removes the entry)."""
     os.makedirs(os.path.join(root, "bootloader"))
     os.makedirs(os.path.join(root, "partition_table"))
+    os.makedirs(os.path.join(root, "config"))
+    cfg = dict(REQUIRED_CONFIG, IDF_TARGET=TARGET)
+    for k, v in (config or {}).items():
+        if v is None:
+            cfg.pop(k, None)
+        else:
+            cfg[k] = v
+    with open(os.path.join(root, "config", "sdkconfig.json"), "w", encoding="utf-8") as f:
+        json.dump(cfg, f)
     with open(os.path.join(root, "project_description.json"), "w", encoding="utf-8") as f:
         json.dump({"project_name": project, "target": TARGET, "app_bin": project + ".bin"}, f)
     with open(os.path.join(root, "flasher_args.json"), "w", encoding="utf-8") as f:
@@ -551,11 +654,11 @@ def self_test():
 
         # ---- build refusals.
         def pair(fapp=v169, uapp=upd_app, ftable=table, utable=table, fproj=FLIGHT_PROJECT,
-                 uproj=UPDATER_PROJECT, usettings=("dio", "80m", "4MB")):
+                 uproj=UPDATER_PROJECT, usettings=("dio", "80m", "4MB"), fconfig=None, uconfig=None):
             root = tempfile.mkdtemp(dir=tmp)
             f, u = os.path.join(root, "f"), os.path.join(root, "u")
-            _make_build(f, fproj, fapp, ftable)
-            _make_build(u, uproj, uapp, utable, usettings)
+            _make_build(f, fproj, fapp, ftable, config=fconfig)
+            _make_build(u, uproj, uapp, utable, usettings, config=uconfig)
             return f, u, os.path.join(root, "out")
 
         f, u, o = pair()
@@ -580,6 +683,52 @@ def self_test():
                 "not this tree's partitions.csv")
         f, u, o = pair(usettings=("qio", "80m", "4MB"))
         refused("build with other flash settings", lambda: build(f, u, "v1.69", "x", o), "flash settings")
+        # ---- The configuration the builds were really made with.
+        f, u, o = pair(uconfig={"BOOTLOADER_APP_ROLLBACK_ENABLE": False})
+        refused("build with an updater (bootloader) configured without app rollback",
+                lambda: build(f, u, "v1.69", "x", o), "BOOTLOADER_APP_ROLLBACK_ENABLE")
+        f, u, o = pair(uconfig={"BOOTLOADER_APP_ROLLBACK_ENABLE": None})
+        refused("build with app rollback absent from the updater's configuration",
+                lambda: build(f, u, "v1.69", "x", o), "not set")
+        f, u, o = pair(fconfig={"BOOTLOADER_CUSTOM_RESERVE_RTC_SIZE": 0})
+        refused("build with a flight program whose boot-record area differs",
+                lambda: build(f, u, "v1.69", "x", o), "RESERVE_RTC_SIZE")
+        f, u, o = pair(fconfig={"BOOTLOADER_CUSTOM_RESERVE_RTC_IN_CRC": True})
+        refused("build with the boot record inside the IDF's CRC", lambda: build(f, u, "v1.69", "x", o),
+                "RESERVE_RTC_IN_CRC")
+        root = tempfile.mkdtemp(dir=tmp)
+        f, u = os.path.join(root, "f"), os.path.join(root, "u")
+        _make_build(f, FLIGHT_PROJECT, v169, table)
+        _make_build(u, UPDATER_PROJECT, upd_app, table)
+        os.remove(os.path.join(u, "config", "sdkconfig.json"))
+        refused("build whose configuration cannot be read", lambda: build(f, u, "v1.69", "x",
+                os.path.join(root, "out")), "cannot read the configuration")
+
+        # ---- The segment checks the updater's own walk makes.
+        def resealed(img, edit):
+            """'img' edited by 'edit', its appended SHA-256 recomputed."""
+            d = bytearray(img[:-32])
+            edit(d)
+            return bytes(d + hashlib.sha256(d).digest())
+
+        def bump_checksum(d):
+            n = flightlog.app_image_length(bytes(d) + bytes(32)) - 32
+            d[n - 1] ^= 0x01
+
+        f, u, o = pair(fapp=resealed(v169, bump_checksum))
+        refused("build with a wrong checksum byte (digest re-sealed)", lambda: build(f, u, "v1.69", "x", o),
+                "checksum byte")
+        f, u, o = pair(uapp=resealed(upd_app, lambda d: d.__setitem__(1, 17)))
+        refused("build with 17 segments claimed", lambda: build(f, u, "v1.69", "x", o), "1 to 16")
+        expect(walk_segments(v169, "v1.69") is None, "the real v1.69 image passes the segment walk")
+        root = tempfile.mkdtemp(dir=tmp)
+        f, u = os.path.join(root, "f"), os.path.join(root, "u")
+        _make_build(f, FLIGHT_PROJECT, v169, table)
+        _make_build(u, UPDATER_PROJECT, upd_app, table)
+        with open(os.path.join(u, "bootloader", "bootloader.bin"), "wb") as fh:
+            fh.write(b"\x00" * 4096)
+        refused("build with a bootloader that is not an ESP image", lambda: build(f, u, "v1.69", "x",
+                os.path.join(root, "out")), "bootloader.bin is not an ESP image")
         expect(not any(os.path.exists(os.path.join(tmp, d, "out")) for d in os.listdir(tmp)
                        if os.path.isdir(os.path.join(tmp, d))), "no refused build wrote a folder")
     finally:

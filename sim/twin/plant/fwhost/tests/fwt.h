@@ -54,6 +54,9 @@ typedef struct {
     uint64_t            t_us;
     fwhost_reset_kind_t kind;
     int                 reason;   /**< esp_reset_reason() of the boot it starts */
+    /** When the flight program of this boot started, its clock's zero: the
+     *  reset itself, or on v1.70 the updater's hand-over after it. */
+    uint64_t            t_prog_us;
 } fwt_reset_t;
 
 /** Readings per second at rate code 8, the code the firmware configures
@@ -173,7 +176,8 @@ size_t fwt_count_lines(const fwt_world_t *w, const char *needle, uint64_t t0_us,
 int  fwt_flog_decode(fwhost_t *h, fwt_flog_t *out);
 void fwt_flog_free(fwt_flog_t *f);
 
-/** @brief  Absolute virtual time of boot @p boot_id (1-based, one per reset). */
+/** @brief  Absolute virtual time boot @p boot_id's program started (1-based,
+ *          one per reset): the reset, or on v1.70 the updater's hand-over. */
 uint64_t fwt_boot_start_us(const fwt_world_t *w, uint32_t boot_id);
 
 /* ---- Signal measurements ---------------------------------------------------- */
