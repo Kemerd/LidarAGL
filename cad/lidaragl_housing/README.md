@@ -26,6 +26,20 @@ The design: one-hole mount through a 2.5 in hole, held by an integral-thread com
 The STLs are binary, exported from Autodesk (header `ATF 15.8`). The latest revision of each part is the one with
 the highest version suffix; older revisions are kept as the owner kept them.
 
+## As an assembly
+
+`nihil build cad lidaragl_housing` reads the latest revision of each mesh where the owner drew it: all of them share
+one model frame, so no part is moved. The lens (thickness not recorded), the masses (print material and infill not
+recorded) and the boards' places inside (BENCH B-MECH-01, B-MECH-02) are left out, not estimated. Thread fit and
+overlap are not judged.
+
+What the build guide finds, all from the drawing as it stands:
+
+- the cap nut (z 47.48 to 61.00) is drawn 23.48 mm above the top of the main body (z 24.00), touching nothing: its
+  seated height is not recorded;
+- the compression nut, the lens compressor and the gasket have no straight way in. Parts that screw in read this way,
+  because the guide casts straight paths; the order of the lens end is not recorded.
+
 ## Measured sizes
 
 Bounding box and enclosed volume of each STL, as `python -I cad/lidaragl_housing/measure_meshes.py` prints them;

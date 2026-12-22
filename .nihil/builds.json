@@ -1,0 +1,75 @@
+{
+  "schema": "nihil-builds/1",
+  "builds": [
+    {
+      "thing": {
+        "kind": "assembly",
+        "id": "lidaragl_housing"
+      },
+      "built": "2026-12-22T05:50:05.180Z",
+      "by": "cad-build",
+      "inputs": [
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/BodyCompressionNut.stl",
+          "sha256": "369d10735a63814d"
+        },
+        {
+          "kind": "generator",
+          "path": "cad/lidaragl_housing/build_lidaragl_housing.py",
+          "sha256": "b731f67459bc8bfd"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/CapNut_v2.stl",
+          "sha256": "c3731cd6448178b5"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/CapNut.stl",
+          "sha256": "39d7b1e10eb7027f"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/GasketFor2in_v2.stl",
+          "sha256": "fa3ef2235d3a9065"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/GasketFor2in.stl",
+          "sha256": "00b5f0022effe9a1"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/LenseCompressor_v2.stl",
+          "sha256": "2a1b30deee21546d"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/LenseCompressor.stl",
+          "sha256": "c9eb1cf47d4d4217"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/mainbody_v1.stl",
+          "sha256": "f60dd88e294244e8"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/mainbody_v2_1.stl",
+          "sha256": "02cf59a59955ff7d"
+        },
+        {
+          "kind": "model",
+          "path": "cad/lidaragl_housing/mainbody_v2.stl",
+          "sha256": "7e287f793c0cc2ac"
+        },
+        {
+          "kind": "parts",
+          "path": "cad/lidaragl_housing/out/parts.json",
+          "sha256": "ab5c0de0ed974786"
+        }
+      ]
+    }
+  ]
+}
