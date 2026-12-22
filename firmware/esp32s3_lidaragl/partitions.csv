@@ -1,23 +1,27 @@
 # =============================================================================
-#  LidarAGL — partition table
+#  LidarAGL partition table, v1.70 (USB-drive updater, D-089)
 # -----------------------------------------------------------------------------
-#  Single-app layout for the 4 MB flash on the fitted ESP32-S3. The voice clips
-#  are EMBEDDED in the app image (EMBED_FILES), NOT stored in a data partition:
-#    - nvs       : boot-buffer ground reference + saved config (wear-leveled).
-#    - phy_init  : RF calibration data (kept for completeness; radios are off).
-#    - factory   : the application image (~1.04 MB today; 1.75 MB leaves ~700 KB
-#                  of headroom for growth).
-#    - flightlog : the black-box recorder ring (flightlog.c). Everything from
-#                  the end of the app slot to the end of flash, ~2.2 MB. Read it
-#                  out with tools/flightlog/flightlog.py.
+#  4 MB flash, shared by two programs: the updater and the flight program.
+#    - nvs, phy_init : ORIGINAL offsets, so a cable flash of this table keeps a
+#                      unit's saved settings and learned ground reference.
+#    - factory       : the USB-drive updater (firmware/esp32s3_lidaragl_updater).
+#                      Written by cable only; nothing in the field overwrites it.
+#    - ota_0         : the flight program (this project), 1.5 MB. The voice clips
+#                      are embedded in it.
+#    - otadata       : which program boots, and whether ota_0 confirmed itself.
+#                      A cable flash MUST write ota_data_initial.bin here: before
+#                      v1.70 this address was inside the flight recorder.
+#    - flightlog     : the flight-recorder ring, 1.87 MB, to the end of flash. It
+#                      stays on 4 KiB sectors inside the old ring, so old sectors
+#                      are still readable. Read with tools/flightlog/flightlog.py.
 #
-#  nvs and phy_init keep their ORIGINAL offsets, so re-flashing this table does
-#  not disturb a unit's saved configuration or learned ground reference.
 #  'undefined' is ESP-IDF's application-defined data subtype; the firmware finds
 #  the recorder by its LABEL, which must match FLOG_PARTITION_LABEL (config.h).
 # =============================================================================
 # Name,     Type, SubType,   Offset,   Size
 nvs,        data, nvs,       0x9000,   0x6000
 phy_init,   data, phy,       0xf000,   0x1000
-factory,    app,  factory,   0x10000,  0x1C0000
-flightlog,  data, undefined, 0x1D0000, 0x230000
+factory,    app,  factory,   0x10000,  0x90000
+ota_0,      app,  ota_0,     0xA0000,  0x180000
+otadata,    data, ota,       0x220000, 0x2000
+flightlog,  data, undefined, 0x222000, 0x1DE000

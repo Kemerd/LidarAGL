@@ -53,3 +53,6 @@ AUDIT_2026-07-25.md
 .nihil/build/
 .nihil/journal/
 .nihil/archive/history/
+
+# ESP-IDF component manager downloads: pinned by dependencies.lock, fetched at build
+firmware/esp32s3_lidaragl_updater/managed_components/
