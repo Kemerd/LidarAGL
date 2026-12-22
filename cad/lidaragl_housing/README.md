@@ -30,7 +30,9 @@ the highest version suffix; older revisions are kept as the owner kept them.
 
 `nihil build cad lidaragl_housing` reads the latest revision of each mesh where the owner drew it: all of them share
 one model frame, so no part is moved. The lens (thickness not recorded), the masses (print material and infill not
-recorded) and the boards' places inside (BENCH B-MECH-01, B-MECH-02) are left out, not estimated. Thread fit and
+recorded) and the boards' places inside (BENCH B-MECH-01, B-MECH-02) are left out, not estimated. The SF30/C is LightWare's own
+model, where the housing was drawn around it; its files are git-ignored (`cad/bodies/BODY_BASIS.md`, section 3), and a
+machine without them builds the housing without the sensor. Thread fit and
 overlap are not judged.
 
 What the build guide finds, all from the drawing as it stands:

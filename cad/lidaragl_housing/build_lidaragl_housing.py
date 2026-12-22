@@ -13,7 +13,11 @@ axes agree and they stack along Z) and none is moved here. Nothing is redrawn, s
 What is not stated, because no file of the project says it:
   - mass and material: the print material and infill are not recorded, so the rows carry no mass;
   - the acrylic lens: its outline is acrylic_lense_54_5mm.dxf, its thickness is not recorded, so it has no body here;
-  - the boards and the SF30/C inside: their places in the housing wait on bench rows B-MECH-01 and B-MECH-02.
+  - the two boards inside: their places in the housing wait on bench rows B-MECH-01 and B-MECH-02.
+
+The SF30/C is LightWare's own model [REF-004], unmoved too: the owner drew the housing around it, so its flange already
+lands on the lens compressor. Its files may not be republished and stay out of git; without them the housing builds
+without the sensor and says so (cad/bodies/import_sf30.py makes them).
 """
 import argparse
 import math
@@ -28,7 +32,7 @@ FOLDER = "cad/lidaragl_housing"
 
 ASSEMBLY = {
     "title": "LidarAGL housing",
-    "summary": "the one-hole belly housing as the owner drew it: body, compression nut, lens compressor, gasket, cap nut",
+    "summary": "the one-hole belly housing as the owner drew it, with the LightWare SF30/C lidar in its place",
     "system": "lidaragl_box",
     "contains": [],
     "build_base": "main_body",
@@ -42,6 +46,12 @@ PARTS = [
     ("gasket", "GasketFor2in_v2.stl", (0.80, 0.35, 0.15), "gasket for a 2 in lens disc, v2"),
     ("cap_nut", "CapNut_v2.stl", (0.45, 0.47, 0.50), "cap nut that closes the top, v2"),
 ]
+
+# LightWare's SF30/C: the mesh cad/bodies/import_sf30.py makes, in the maker's own frame
+SF30 = "cad/bodies/vendor/LightWare_SF30C.stl"
+SF30_MASS_G = 30.0      # "Weight 30 g / 1.06 oz (excluding cables)" [REF-001 p8 Table 2]
+SF30_FLANGE_Z = -29.5   # the flange's underside in the maker's model [REF-004], measured on the STEP
+SEAT_TOL_MM = 0.05      # the chord error the sensor's mesh is made with
 
 # Two parts of one model share an axis: their centres in X and Y may differ by a thread start or a key, no more
 AXIS_TOL_MM = 0.5
@@ -82,6 +92,22 @@ def main():
         rows[name] = cx.part_row(None, "print material not recorded", com, color=color, volume_mm3=volume,
                                  part={"kind": "printed", "spec": spec}, stl=f"{FOLDER}/{file}", who=name)
 
+    # ---- the lidar: mass from the product guide; the centre is the volume's, since the maker gives none
+    sensor = HERE.parents[1] / SF30
+    if sensor.is_file():
+        lo, hi, com, volume = read_mesh(sensor)
+        boxes["sf30c"] = (lo, hi)
+        rows["sf30c"] = cx.part_row(SF30_MASS_G, "LightWare SF30/C, as supplied", com, color=(0.10, 0.10, 0.11),
+                                    volume_mm3=volume, part={"kind": "sensor", "spec": "LightWare SF30/C lidar", "ref": "LID1"},
+                                    stl=SF30, who="sf30c")
+        sensor_note = "SF30/C: LightWare's own model, unmoved; its centre of mass is its volume's, not a measured one"
+        gap = SF30_FLANGE_Z - boxes["lens_compressor"][1][2]
+        if abs(gap) > SEAT_TOL_MM:
+            problems.append(f"the SF30/C's flange sits {gap:+.2f} mm off the lens compressor")
+    else:
+        sensor_note = f"SF30/C NOT DRAWN: {SF30} is not on this machine; run cad/bodies/import_sf30.py"
+    print(sensor_note)
+
     # ---- one frame: every part on the main body's axis
     centre = {n: [(lo[k] + hi[k]) / 2 for k in (0, 1)] for n, (lo, hi) in boxes.items()}
     for name in centre:
@@ -91,7 +117,8 @@ def main():
     checks = cx.checks_block({"common_axis": {
         "pass": not problems,
         "note": "; ".join(problems) or f"every part within {AXIS_TOL_MM} mm of the main body's axis; "
-                                       "thread fit and overlap are not judged"}}, problems)
+                                       "thread fit and overlap are not judged; "
+                                       f"SF30/C {'seated on the lens compressor' if 'sf30c' in rows else 'not drawn'}"}}, problems)
 
     lows, highs = zip(*boxes.values())
     outline = [round(max(h[k] for h in highs) - min(l[k] for l in lows), 2) for k in range(3)]
@@ -99,7 +126,8 @@ def main():
                                                "the lens end at -Z", assembly=ASSEMBLY)
     cx.write_cad_json(str(out), "lidaragl_housing", checks, assembly=ASSEMBLY, outline_mm=outline,
                       notes=["the owner's meshes, unmoved", "no lens body: its thickness is not recorded",
-                             "no masses: print material and infill are not recorded"])
+                             "printed parts carry no mass: print material and infill are not recorded",
+                             sensor_note])
     return cx.print_summary("lidaragl_housing", doc, checks)
 
 

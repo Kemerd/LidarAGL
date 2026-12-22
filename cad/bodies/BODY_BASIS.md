@@ -5,10 +5,9 @@ GY-PCM5102 breakout (D-066) and a LightWare SF30/C, joined by hand-soldered wire
 every dimension a cited source gives, the source, and the dimensions no source gives. A body is drawn in Nihil's CAD
 only from cited dimensions; a dimension no source gives is not drawn. Sources are rows of `CITATION.md`.
 
-**State: no body is drawn.** A solid needs a thickness. No source gives the board thickness, the height of any part on
+**State: the SF30/C is drawn from LightWare's own model (section 3); neither board is.** A solid needs a thickness. No source gives the board thickness, the height of any part on
 either board, or a mass, so any solid drawn now would rest on an invented number. Both board bodies wait on the
-caliper rows of `docs/bench/BENCH_REGISTER.md`: B-MECH-01 (Super Mini) and B-MECH-02 (GY-PCM5102). The SF30/C body
-waits on the owner (section 3).
+caliper rows of `docs/bench/BENCH_REGISTER.md`: B-MECH-01 (Super Mini) and B-MECH-02 (GY-PCM5102).
 
 ## Searched first
 
@@ -52,7 +51,7 @@ No maker, maker drawing or model was found (SOURCES E3, E3a, E3c: NOT FOUND). Ev
 | Board thickness, jack size and height, part heights | NOT GIVEN | — | B-MECH-02 |
 | Mass | NOT GIVEN | — | B-MECH-02 (spare board only) |
 
-## 3. LightWare SF30/C (open item for the owner)
+## 3. LightWare SF30/C (drawn from the maker's STEP, kept out of git)
 
 - LightWare publishes one STEP model for the SF11/C, SF30/C and SF30/D housing [REF-004]:
   https://lightwarelidar.com/wp-content/uploads/2025/01/LightWare-SF11_SF30-CAD.zip (ZIP SHA-256
@@ -63,7 +62,13 @@ No maker, maker drawing or model was found (SOURCES E3, E3a, E3c: NOT FOUND). Ev
   of all intellectual property rights, including its technology, software, products, product designs, services, […]
   product guides, data sheets, or any material created by and for LightWare and that reproduction in part or whole is
   prohibited without written consent from an authorized representative of LightWare." The EULA covers software only.
-- This repository is public, so the STEP is **not committed**. The owner decides: ask LightWare for written consent to
-  keep the model in the repository, or keep it outside git (the archive) and have the CAD read it from there.
-- The product guide gives an envelope, 56.5 x 50 x 30 mm with Ø3.1 mm mounting holes [REF-001 p18 §7.1 Figure 14]. A
-  box drawn from it would be stand-in geometry named as a part, which the requirements forbid, so it is not drawn.
+- This repository is public, so the STEP and the mesh made from it are **git-ignored** and stay on the owner's machine
+  (`cad/bodies/vendor/`; only the note with the source and the terms is tracked). LightWare's written consent would be
+  needed to commit them. `cad/bodies/import_sf30.py <zip>` makes both files; it refuses any zip but the one above. On
+  2026-12-22 the maker's site answered a scripted download with a block page (HTTP 403): use a browser.
+- Checked 2026-12-22: the model measures 56.50 x 30.00 x 50.00 mm, the product guide's own figures
+  [REF-001 p18 §7.1 Figure 14]. It is LightWare's SF11/SF30 housing with its boards; the cable is not in it.
+- Placed in `cad/lidaragl_housing` with no move: the flange's underside is at z -29.50, the lens compressor's top at
+  z -29.50, and the lens tubes clear the compressor by 0.10 mm.
+- Finding: the main body's bore has a key at +X, 2.6 mm wide, whose face is at x 27.95; the model's flange reaches
+  x 28.21 there, a 0.26 mm overlap. The drawing alone does not say whether the printed part was relieved.

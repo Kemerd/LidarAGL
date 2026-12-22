@@ -2,7 +2,7 @@
  "frame": "the owner's Autodesk model frame, mm: Z along the housing's axis, the lens end at -Z",
  "assembly": {
   "title": "LidarAGL housing",
-  "summary": "the one-hole belly housing as the owner drew it: body, compression nut, lens compressor, gasket, cap nut",
+  "summary": "the one-hole belly housing as the owner drew it, with the LightWare SF30/C lidar in its place",
   "system": "lidaragl_box",
   "contains": [],
   "build_base": "main_body"
@@ -107,14 +107,35 @@
     "spec": "cap nut that closes the top, v2"
    },
    "stl": "cad/lidaragl_housing/CapNut_v2.stl"
+  },
+  "sf30c": {
+   "mass_g": 30.0,
+   "material": "LightWare SF30/C, as supplied",
+   "com_mm": [
+    -0.034,
+    -0.025,
+    -11.955
+   ],
+   "volume_mm3": 23352.6,
+   "color": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "part": {
+    "kind": "sensor",
+    "spec": "LightWare SF30/C lidar",
+    "ref": "LID1"
+   },
+   "stl": "cad/bodies/vendor/LightWare_SF30C.stl"
   }
  },
  "totals": {
-  "mass_g": 0,
+  "mass_g": 30.0,
   "cg_mm": [
-   0.0,
-   0.0,
-   0.0
+   -0.034,
+   -0.025,
+   -11.955
   ]
  }
 }

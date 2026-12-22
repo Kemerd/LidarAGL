@@ -1,0 +1,6 @@
+{
+  "source": "https://lightwarelidar.com/wp-content/uploads/2025/01/LightWare-SF11_SF30-CAD.zip",
+  "fetched": "2026-12-09",
+  "licence": "none stated on the CAD page; LightWare Terms and Conditions 16.1 forbid reproduction without written consent, so the STEP and its mesh are git-ignored and stay on this machine",
+  "basis": "maker's STEP"
+}

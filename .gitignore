@@ -53,3 +53,7 @@ AUDIT_2026-07-25.md
 .nihil/build/
 .nihil/journal/
 .nihil/archive/history/
+
+# Maker CAD that may not be republished: only the notes beside it are tracked (cad/bodies/import_sf30.py makes the files)
+/cad/bodies/vendor/*
+!/cad/bodies/vendor/*.json
